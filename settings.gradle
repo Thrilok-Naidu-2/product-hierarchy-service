@@ -1,0 +1,5 @@
+rootProject.name = 'producthierarchy-service'
+include 'extractor'
+include 'dataextract'
+include 'webservice'
+
