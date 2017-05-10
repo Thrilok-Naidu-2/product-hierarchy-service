@@ -19,8 +19,8 @@
 [![ci.dachs.dog](https://ci.dachs.dog/api/v1/teams/mainframe-services/pipelines/product-service-webservice/jobs/test-pr-merge/badge)](https://ci.dachs.dog/?groups=mainframe-services)
 
 
-# product-service
-Service to hold the products.
+# producthierarchy-service
+Service to hold the product hierarchy.
 
 ## Setup
 This service uses Java, Gradle, and MongoDB.
