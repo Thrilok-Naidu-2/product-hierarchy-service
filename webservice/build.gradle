@@ -18,7 +18,7 @@ repositories {
 }
 
 springBoot {
-    mainClass = "com.marksandspencer.dataextract.Application"
+    mainClass = "com.marksandspencer.producthierarchy.Application"
 }
 
 jar {
