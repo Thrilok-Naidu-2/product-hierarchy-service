@@ -1,4 +1,3 @@
-
 *.class
 
 # Mobile Tools for Java (J2ME)
@@ -9,25 +8,32 @@
 *.war
 *.ear
 *.idea
-*.iml
-
+/infra/concourse/credentials.yml
 
 # virtual machine crash logs, see http://www.java.com/en/download/help/error_hotspot.xml
 hs_err_pid*
 /lib/*
 .gradle/*
-*/.gradle/*
 
-*/build/
+/build/
+/webservice/build/
+/webservice/out/
 /out/*
 /node_modules/*
 /aml/target/*
 /aml/apiproxy/resources/node/node_modules/*
-/aml/node_modules/*
 npm-debug.log
 /keyrings/live/pubring.gpg~
 /keyrings/live/pubring.kbx~
 /keyrings/live/secring.gpg
-/keystore.p12
 /webservice/src/main/resources/application.yml
-webservice/build
+/infra/k8s/dev-kubeconfig.yaml
+/infra/k8s/platform-kubeconfig.yaml
+/infra/k8s/test-kubeconfig.yaml
+/keystore.p12
+/infra/concourse/gpg-public.key
+/infra/concourse/gpg_private.key
+/extractor/src/main/resources/application.yml
+application.yml
+/extractor/gradle.properties
+/dataextract/build/*
