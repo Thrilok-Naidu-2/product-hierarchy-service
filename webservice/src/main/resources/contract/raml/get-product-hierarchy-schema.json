@@ -1,0 +1,23 @@
+{
+ "$schema":"http://json-schema.org/draft-04/schema#",
+ "type":"object",
+ "properties":{
+  "producthierarchy":{
+   "type":"object",
+   "properties":{
+    "name":{
+     "type":"string"
+    },
+    "nodelevel":{
+     "type":"string"
+    },
+    "productId":{
+     "type":"array",
+     "items":{
+      "type":"string"
+     }
+    }
+   }
+  }
+ }
+}
