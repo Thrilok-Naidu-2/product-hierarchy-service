@@ -107,7 +107,7 @@ public class  ApplicationConfig extends WebMvcConfigurerAdapter {
 
 
 	@Bean
-	public ProductHierarchyService productService(final MockConfig mockConfig, final ProductHierarchyRepository repo) {
+	public ProductHierarchyService productHierarchyService(final MockConfig mockConfig, final ProductHierarchyRepository repo) {
 		if (!mockConfig.getData()) {
 			return new ProductHierarchyServiceImpl(repo);
 		} else {
