@@ -2,6 +2,10 @@ package com.marksandspencer.producthierarchy.configuration;
 
 import ch.qos.logback.access.tomcat.LogbackValve;
 
+import com.marksandspencer.producthierarchy.repository.ProductHierarchyRepository;
+import com.marksandspencer.producthierarchy.service.ProductHierarchyService;
+import com.marksandspencer.producthierarchy.service.impl.ProductHierarchyServiceImpl;
+import com.marksandspencer.producthierarchy.service.impl.ProductHierarchyServiceMockImpl;
 import com.mongodb.MongoClientOptions;
 import org.springframework.boot.context.embedded.EmbeddedServletContainerFactory;
 import org.springframework.boot.context.embedded.tomcat.TomcatEmbeddedServletContainerFactory;
@@ -101,13 +105,13 @@ public class  ApplicationConfig extends WebMvcConfigurerAdapter {
 		return tomcat;
 	}
 
-	//TODO - to be uncommented when the service has been added
-//	@Bean
-//	public ProductService productService(final MockConfig mockConfig, final ProductRepository repo) {
-//		if (!mockConfig.getData()) {
-//			return new ProductServiceImpl(repo);
-//		} else {
-//			return new ProductServiceMockImpl();
-//		}
-//	}
+
+	@Bean
+	public ProductHierarchyService productService(final MockConfig mockConfig, final ProductHierarchyRepository repo) {
+		if (!mockConfig.getData()) {
+			return new ProductHierarchyServiceImpl(repo);
+		} else {
+			return new ProductHierarchyServiceMockImpl();
+		}
+	}
 }
