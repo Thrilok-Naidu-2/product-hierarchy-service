@@ -28,40 +28,40 @@ fly --target dachs sync
 
 ```bash
 ### from vars on command line for your laptop ; This will take your private key - so dont use this - only for test purposeß
-# fly set-pipeline --target dachs --config pipeline-webservice.yml --pipeline product-service-webservice --var "GIT_PRIVATE_KEY=$(cat ~/.ssh/id_rsa)" --var "product" --non-interactive
+# fly set-pipeline --target dachs --config pipeline-webservice.yml --pipeline producthierarchy-service-webservice --var "GIT_PRIVATE_KEY=$(cat ~/.ssh/id_rsa)" --var "producthierarchy" --non-interactive
 
 
 ## set webservice pipeline using credentials.yml - navigate to concourse directory
 fly set-pipeline --target dachs \
 --config pipeline-webservice.yml \
---pipeline product-service-webservice \
+--pipeline producthierarchy-service-webservice \
 --load-vars-from credentials.yml \
 --load-vars-from params.yml \
 --non-interactive
 
 ## destroy pipeline
-fly destroy-pipeline -t dachs --pipeline product-service-webservice
+fly destroy-pipeline -t dachs --pipeline producthierarchy-service-webservice
 
 ## unpause pipeline
-fly unpause-pipeline -t dachs --pipeline product-service-webservice
+fly unpause-pipeline -t dachs --pipeline producthierarchy-service-webservice
 
 ## make pipeline public in order to have icons on the root README
-fly -t dachs expose-pipeline --pipeline product-service-webservice
-fly -t dachs expose-pipeline --pipeline product-service-extractor
-fly -t dachs expose-pipeline --pipeline product-service-dataextract
-fly -t dachs expose-pipeline --pipeline product-service-flume
+fly -t dachs expose-pipeline --pipeline producthierarchy-service-webservice
+fly -t dachs expose-pipeline --pipeline producthierarchy-service-extractor
+fly -t dachs expose-pipeline --pipeline producthierarchy-service-dataextract
+fly -t dachs expose-pipeline --pipeline producthierarchy-service-flume
 
 # extractor, flume, dataextract pipeline creation
-fly set-pipeline --target dachs --config pipeline-extractor.yml --pipeline product-service-extractor --load-vars-from credentials.yml --load-vars-from params.yml --non-interactive
-fly set-pipeline --target dachs --config pipeline-dataextract.yml --pipeline product-service-dataextract --load-vars-from credentials.yml --load-vars-from params.yml --non-interactive
-fly set-pipeline --target dachs --config pipeline-flume.yml --pipeline product-service-flume --load-vars-from credentials.yml --load-vars-from params.yml --non-interactive
+fly set-pipeline --target dachs --config pipeline-extractor.yml --pipeline producthierarchy-service-extractor --load-vars-from credentials.yml --load-vars-from params.yml --non-interactive
+fly set-pipeline --target dachs --config pipeline-dataextract.yml --pipeline producthierarchy-service-dataextract --load-vars-from credentials.yml --load-vars-from params.yml --non-interactive
+fly set-pipeline --target dachs --config pipeline-flume.yml --pipeline producthierarchy-service-flume --load-vars-from credentials.yml --load-vars-from params.yml --non-interactive
 
 ```
 
 ### watching logs on the command line
 
 ```bash
-fly -t tutuorial watch --job product-service-webservice/check --build 1
+fly -t tutuorial watch --job producthierarchy-service-webservice/check --build 1
 ```
 
 ### Logging into dachs
