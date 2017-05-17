@@ -1,0 +1,10 @@
+apiVersion: v1
+name: producthierarchy-jmsbridge
+version: 1
+description: ProductHierarchy-Flume JMS bridge for
+home: https://github.com/DigitalInnovation/producthierarchy-service
+sources:
+  - https://github.com/DigitalInnovation/producthierarchy-service
+maintainers:
+  - name: Mainframe-Services
+    email: grp-mainframeservicesteam@mnscorp.onmicrosoft.com
