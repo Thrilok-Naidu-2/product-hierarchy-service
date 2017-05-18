@@ -5,7 +5,7 @@ ingress:
   domain: devk8s.mnsdigital.io
   ssl: true
 namespace: centralservices
-pullsecret: servicesimagepullsecret
+pullsecret: servicesimagepullsecretd
 svcPort: http
 resources:
   requests:
