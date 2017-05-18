@@ -25,177 +25,45 @@ documentation:
 resourceTypes:
   general-types: !include header-resourcetypes-trait.yaml
 traits: !include common-traits.yaml
-/nodelevel:
-  /{level number}:
-  description:  listing products at node level
+
+/parentNodes:
+  /{parentNodelevel}:
+  description:  getting parent node values
   type: general-types
   get:
-    description: This will retrieve the list of products at the node level
+    description: This will retrieve the list of parent nodes for the given childNode
     securedBy: basic
+    queryParameters:
+      childNode: string
+      childNodeValue: string
     is: [with-common-error-responses-json,with-common-error-responses-xml]
     responses:
       200:
         body:
           application/json:
-            schema: !include get-product-hierarchy-schema.json
-            example: !include get-product-hierarchy-example.json
+            schema: !include get-parent-node-usinglevel-schema.json
+            example: !include get-parent-node-usinglevel.json
           application/xml:
-            schema: !include get-products-schema.xsd
-            example: !include get-products-200.example.xml
+            schema: !include get-parent-node-schema.xsd
+            example: !include get-parent-node-example.xml
 
-/products:
-  /{productid}:
-   description: Hierarchy Details of the product
+/childNodes:
+  /{childNodelevel}:
+   description: getting child node values
    type: general-types
    get:
-     description: This will return the node details of the product
+     description: This will retrieve the list of child nodes for the given parent node
      securedBy: basic
+     queryParameters:
+       parentNode: string
+       parentNodeValue : string
      is: [with-common-error-responses-json,with-common-error-responses-xml]
-         responses:
+     responses:
            200:
              body:
                application/json:
-                 schema: !include get-node-details-product-schema.json
-                 example: !include get-node-details-product-example.json
+                 schema: !include get-child-nodes-schema.json
+                 example: !include get-child-nodes-example.json
                application/xml:
-                 schema: !include get-products-schema.xsd
-                 example: !include get-products-200.example.xml
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-/{productId}:
-  description: Interact with a specific product
-  type: general-types
-  displayName: product details
-  uriParameters:
-    productId:
-      displayName: productId
-      description: unique ID of the product
-      example: "1234"
-      required: true
-/details?barcode=xxx&status=xx:
-    description: Get product based on barcode and status
-      type: general-types
-      uriParameters: barcode which is a product identifier and status
-        is: [with-common-error-responses-json,with-common-error-responses-xml]
-        responses:
-          200:
-            body:
-              application/json:
-                schema: !include get-products-productId.schema.json
-                example: !include get-products-productId-200.example.json
-              application/xml:
-                schema: !include get-products-productId.schema.xsd
-                example: !include get-products-productId-200.example.xml
-  get:
-    displayName: Get product
-    description: This will return an object of the product details and the hypermedia
-    securedBy: basic
-    is: [with-common-error-responses-json,with-common-error-responses-xml]
-    responses:
-      200:
-        body:
-          application/json:
-            schema: !include get-products-productId.schema.json
-            example: !include get-products-productId-200.example.json
-          application/xml:
-            schema: !include get-products-productId.schema.xsd
-            example: !include get-products-productId-200.example.xml
-  put:
-    description: This will create a new product entry
-    securedBy: basic
-    is: [with-common-error-responses-json,with-common-error-responses-xml]
-    body:
-      application/json:
-        schema: !include put-products-productId.schema.json
-        example: !include put-products-productId-200.example.json
-      application/xml:
-        schema: !include put-products-productId.schema.xsd
-        example: !include put-products-productId-200.example.xml
-    responses:
-      201:
-        description: Successful creation of product
-        body:
-          application/json:
-            schema: common-error-response-json
-            example: |
-              { "message":"Successfully added product"}
-          application/xml:
-            schema: common-error-response-xml
-            example: |
-              <message>Successfully added product</message>
-  post:
-    description: This will updateproduct an existing product entry
-    securedBy: basic
-    is: [with-common-error-responses-json,with-common-error-responses-xml]
-    body:
-      application/json:
-        schema: !include post-products-productId.schema.json
-        example: !include post-products-productId-200.example.json
-      application/xml:
-        schema: !include post-products-productId.schema.xsd
-        example: !include post-products-productId-200.example.xml
-    responses:
-      200:
-        description: Successful edit of product
-        body:
-          application/json:
-            schema: common-error-response-json
-            example: |
-              { "message":"Successfully edited product"}
-          application/xml:
-            schema: common-error-response-xml
-            example: |
-              <message>Successfully edited product</message>
-  delete:
-    description: This will delete the given product
-    securedBy: basic
-    is: [with-common-error-responses-json,with-common-error-responses-xml]
-    responses:
-      200:
-        description: Successful deletion of product
-        body:
-          application/json:
-            schema: common-error-response-json
-            example: |
-              { "message":"Successfully deleted product"}
-          application/xml:
-            schema: common-error-response-xml
-            example: |
-              <message>Successfully deleted product</message>
-
-/search:
-  description: listing of products matching regex from query parameters
-  type: general-types
-  get:
-    description: This will return a collection list of all the products and the hypermedia
-    queryParameters:
-        productDescription?: string
-        productCode?: string
-    securedBy: basic
-    is: [with-common-error-responses-json,with-common-error-responses-xml]
-    responses:
-      200:
-        body:
-          application/json:
-            schema: !include get-products-schema.json
-            example: !include get-products-200.example.json
-          application/xml:
-            schema: !include get-products-schema.xsd
-            example: !include get-products-200.example.xml
+                 schema: !include get-child-nodes-schema.xsd
+                 example: !include get-child-nodes-example.xml

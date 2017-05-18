@@ -1,0 +1,33 @@
+{
+ "$schema": "http://json-schema.org/draft-04/schema#",
+ "properties": {
+  "nodeDescription": {
+   "type": "string"
+  },
+  "nodeLevel": {
+   "type": "string"
+  },
+  "nodeValue": {
+   "type": "string"
+  },
+  "parentNode": {
+   "items": {
+    "properties": {
+     "nodeDescription": {
+      "type": "string"
+     },
+     "nodeLevel": {
+      "type": "string"
+     },
+     "nodeValue": {
+      "type": "string"
+     }
+    },
+    "type": "object"
+   },
+   "type": "array"
+  }
+ },
+ "type": "object",
+ "required": ["nodeDescription","nodeLevel","nodeValue","parentNode"]
+}
