@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<node>
+<nodeValue>T68</nodeValue>
+<nodeLevel>05</nodeLevel>
+<nodeDescription>Department</nodeDescription>
+<childNode>
+<nodeValue>G8-T9723A</nodeValue>
+<nodeLevel>08</nodeLevel>
+<nodeDescription>Item</nodeDescription>
+</childNode>
+<childNode>
+<nodeValue>G8-T9723C</nodeValue>
+<nodeLevel>08</nodeLevel>
+<nodeDescription>Item</nodeDescription>
+</childNode>
+<childNode>
+<nodeValue>G8-T9723B</nodeValue>
+<nodeLevel>08</nodeLevel>
+<nodeDescription>Item</nodeDescription>
+</childNode>
+</node>

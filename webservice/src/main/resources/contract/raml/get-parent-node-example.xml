@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<node>
+<nodeValue>G88975</nodeValue>
+<nodeLevel>08</nodeLevel>
+<nodeDescription>Item</nodeDescription>
+<parentNode>
+<nodeValue>T68</nodeValue>
+<nodeLevel>05</nodeLevel>
+<nodeDescription>Department</nodeDescription>
+</parentNode>
+</node>
