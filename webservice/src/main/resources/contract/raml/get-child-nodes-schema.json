@@ -1,33 +1,51 @@
 {
   "$schema": "http://json-schema.org/draft-04/schema#",
   "properties": {
-    "nodeDescription": {
-      "type": "string"
-    },
-    "nodeLevel": {
-      "type": "string"
-    },
-    "nodeValue": {
-      "type": "string"
-    },
-    "childNode": {
-      "items": {
-        "properties": {
-          "nodeDescription": {
-            "type": "string"
+    "nodedetails": {
+      "properties": {
+        "childNode": {
+          "items": {
+            "properties": {
+              "nodeDescription": {
+                "type": "string"
+              },
+              "nodeLevel": {
+                "type": "string"
+              },
+              "nodeValue": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "nodeDescription",
+              "nodeValue",
+              "nodeLevel"
+            ],
+            "type": "object"
           },
-          "nodeLevel": {
-            "type": "string"
-          },
-          "nodeValue": {
-            "type": "string"
-          }
+          "type": "array"
         },
-        "type": "object"
+        "nodeDescription": {
+          "type": "string"
+        },
+        "nodeLevel": {
+          "type": "string"
+        },
+        "nodeValue": {
+          "type": "string"
+        }
       },
-      "type": "array"
+      "required": [
+        "childNode",
+        "nodeDescription",
+        "nodeValue",
+        "nodeLevel"
+      ],
+      "type": "object"
     }
   },
-  "type": "object",
-  "required": ["nodeDescription","nodeLevel","nodeValue","childNode"]
+  "required": [
+    "nodedetails"
+  ],
+  "type": "object"
 }

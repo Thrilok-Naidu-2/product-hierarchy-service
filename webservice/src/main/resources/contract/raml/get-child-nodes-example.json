@@ -1,9 +1,10 @@
 {
+  "nodedetails":
+{
   "nodeValue": "T68",
   "nodeLevel": "05",
   "nodeDescription": "Department",
-  "childNode":
-  [
+  "childNode": [
     {
       "nodeValue": "G8-T9723A",
       "nodeLevel": "08",
@@ -20,4 +21,5 @@
       "nodeDescription": "Item"
     }
   ]
+}
 }

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<node>
+<nodedetails>
 <nodeValue>G88975</nodeValue>
 <nodeLevel>08</nodeLevel>
 <nodeDescription>Item</nodeDescription>
@@ -8,4 +8,4 @@
 <nodeLevel>05</nodeLevel>
 <nodeDescription>Department</nodeDescription>
 </parentNode>
-</node>
+</nodedetails>
