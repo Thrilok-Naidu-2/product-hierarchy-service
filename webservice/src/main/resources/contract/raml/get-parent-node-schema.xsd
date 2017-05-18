@@ -2,15 +2,15 @@
     <xs:element name="nodedetails">
         <xs:complexType>
             <xs:sequence>
-                <xs:element type="xs:string" name="nodeValue"/>
-                <xs:element type="xs:string" name="nodeLevel"/>
-                <xs:element type="xs:string" name="nodeDescription"/>
-                <xs:element name="parentNode">
+                <xs:element type="xs:string" name="nodeValue" minOccurs="1"/>
+                <xs:element type="xs:string" name="nodeLevel" minOccurs="1"/>
+                <xs:element type="xs:string" name="nodeDescription" minOccurs="1"/>
+                <xs:element name="parentNode" minOccurs="1" maxOccurs="unbounded">
                     <xs:complexType>
                         <xs:sequence>
-                            <xs:element type="xs:string" name="nodeValue"/>
-                            <xs:element type="xs:string" name="nodeLevel"/>
-                            <xs:element type="xs:string" name="nodeDescription"/>
+                            <xs:element type="xs:string" name="nodeValue" minOccurs="1"/>
+                            <xs:element type="xs:string" name="nodeLevel" minOccurs="1"/>
+                            <xs:element type="xs:string" name="nodeDescription" minOccurs="1"/>
                         </xs:sequence>
                     </xs:complexType>
                 </xs:element>

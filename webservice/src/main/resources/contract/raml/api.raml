@@ -1,9 +1,10 @@
 #%RAML 1.0
 title: producthierarchy-service
 version: v1
-baseUri: http://api.marksandspencer.com/api/producthierarchy/{apiversion}
+#baseUri: http://api.marksandspencer.com/api/producthierarchy/{apiversion}
+baseUri: https://mocksvc.mulesoft.com/mocks/65d25d27-e2be-4af7-90c7-66d92165018a/api/producthierarchy/{apiversion}
 #baseUri: https://mocksvc.mulesoft.com/mocks/1719cf19-7993-4c48-b949-bf7b24995cfb/product/{apiversion}
-description: This is the parent resource for all enterprise services on the product
+description: This is the parent resource for all enterprise services on the producthierarchy
 baseUriParameters:
  apiversion:
    displayName: ApiVersion
@@ -28,24 +29,24 @@ traits: !include common-traits.yaml
 
 /parentNodes:
   /{parentNodelevel}:
-  description:  getting parent node values
-  type: general-types
-  get:
-    description: This will retrieve the list of parent nodes for the given childNode
-    securedBy: basic
-    queryParameters:
-      childNode: string
-      childNodeValue: string
-    is: [with-common-error-responses-json,with-common-error-responses-xml]
-    responses:
-      200:
-        body:
-          application/json:
-            schema: !include get-parent-node-usinglevel-schema.json
-            example: !include get-parent-node-usinglevel.json
-          application/xml:
-            schema: !include get-parent-node-schema.xsd
-            example: !include get-parent-node-example.xml
+    description:  getting parent node values
+    type: general-types
+    get:
+      description: This will retrieve the list of parent nodes for the given childNode
+      securedBy: basic
+      queryParameters:
+        childNodeLevel: string
+        childNodeValue: string
+      is: [with-common-error-responses-json,with-common-error-responses-xml]
+      responses:
+        200:
+          body:
+            application/json:
+              schema: !include get-parent-node-schema.json
+              example: !include get-parent-node-example.json
+            application/xml:
+              schema: !include get-parent-node-schema.xsd
+              example: !include get-parent-node-example.xml
 
 /childNodes:
   /{childNodelevel}:
@@ -55,7 +56,7 @@ traits: !include common-traits.yaml
      description: This will retrieve the list of child nodes for the given parent node
      securedBy: basic
      queryParameters:
-       parentNode: string
+       parentNodeLevel: string
        parentNodeValue : string
      is: [with-common-error-responses-json,with-common-error-responses-xml]
      responses:
