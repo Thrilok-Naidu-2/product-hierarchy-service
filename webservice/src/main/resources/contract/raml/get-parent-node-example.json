@@ -1,0 +1,14 @@
+{
+  "nodedetails": {
+    "nodeValue": "G88975",
+    "nodeLevel": "08",
+    "nodeDescription": "Item",
+    "parentNode": [
+      {
+        "nodeValue": "T68",
+        "nodeLevel": "05",
+        "nodeDescription": "Department"
+      }
+    ]
+  }
+}
