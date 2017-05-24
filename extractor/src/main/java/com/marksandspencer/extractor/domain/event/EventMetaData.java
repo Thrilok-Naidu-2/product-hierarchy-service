@@ -7,10 +7,6 @@ import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 import java.util.HashMap;
 import java.util.Map;
 
-
-/**
- * Created by c2072347 on 07/04/2017.
- */
 @JsonPropertyOrder(value =
                 {"productId",
                 "changedAttributes",

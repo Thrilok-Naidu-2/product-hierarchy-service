@@ -1,10 +1,10 @@
 package com.marksandspencer.extractor.kafka;
 
-import com.marksandspencer.extractor.domain.kafka.I0016Message;
-import com.marksandspencer.extractor.domain.persistence.Product;
-import com.marksandspencer.extractor.handler.ProductUpdateHandler;
-import com.marksandspencer.extractor.parser.I0016Parser;
-import com.marksandspencer.extractor.repository.ProductRepository;
+import com.marksandspencer.extractor.domain.kafka.I0160Message;
+import com.marksandspencer.extractor.domain.persistence.ProductHierarchy;
+import com.marksandspencer.extractor.handler.ProductHierarchyUpdateHandler;
+import com.marksandspencer.extractor.parser.I0160Parser;
+import com.marksandspencer.extractor.repository.ProductHierarchyRepository;
 import com.marksandspencer.helper.FileUtils;
 import org.apache.kafka.clients.consumer.ConsumerRecord;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -14,18 +14,15 @@ import org.springframework.kafka.annotation.KafkaListener;
 import java.util.List;
 import java.util.concurrent.CountDownLatch;
 
-/**
- * Created by b8966378 on 16/03/2017.
- */
 public class Listener {
     @Autowired
-    private ProductRepository repository;
+    private ProductHierarchyRepository repository;
 
     @Autowired
-    private ProductUpdateHandler productUpdateHandler;
+    private ProductHierarchyUpdateHandler productHierarchyUpdateHandler;
 
     @Autowired
-    private I0016Parser i0016Parser;
+    private I0160Parser i0160Parser;
 
     public CountDownLatch getLatch() {
         return latch;
@@ -39,34 +36,35 @@ public class Listener {
 
     @KafkaListener(topics = "${kafka.topic}")
     public void listen(final ConsumerRecord<?, ?> record) {
-        final I0016Message i0016Message = (I0016Message) FileUtils.convertXmlStringToObject((String) record.value(), I0016Message.class);
-        final List<Product> productList = i0016Parser.parse(i0016Message);
-        for (Product product : productList) {
-            final Product existingProduct = repository.findByArticleNo(product.getArticleNo());
+        final I0160Message i0160Message = (I0160Message) FileUtils.convertXmlStringToObject((String) record.value(), I0160Message.class);
+        final List<ProductHierarchy> productHierarchyList = i0160Parser.parse(i0160Message);
+        for (ProductHierarchy productHierarchy : productHierarchyList) {
+            //TODO - this logic is not correct for Product Hierarchy as we are repopulating the complete database for every feed
+            /*final ProductHierarchy existingProduct = repository.findByArticleNo(productHierarchy.getArticleNo());
             if (existingProduct != null) {
-                productUpdateHandler.processMessage(product, existingProduct);
+                productHierarchyUpdateHandler.processMessage(product, existingProduct);
             } else {
                 repository.save(product);
             }
-
+*/
         }
         latch.countDown();
     }
 
-    public ProductRepository getRepository() {
+    public ProductHierarchyRepository getRepository() {
         return repository;
     }
 
-    public void setRepository(final ProductRepository repository) {
+    public void setRepository(final ProductHierarchyRepository repository) {
         this.repository = repository;
     }
 
-    public ProductUpdateHandler getProductUpdateHandler() {
-        return productUpdateHandler;
+    public ProductHierarchyUpdateHandler getProductHierarchyUpdateHandler() {
+        return productHierarchyUpdateHandler;
     }
 
-    public void setProductUpdateHandler(final ProductUpdateHandler productUpdateHandler) {
-        this.productUpdateHandler = productUpdateHandler;
+    public void setProductUpdateHandler(final ProductHierarchyUpdateHandler productUpdateHandler) {
+        this.productHierarchyUpdateHandler = productHierarchyUpdateHandler;
     }
 
 }

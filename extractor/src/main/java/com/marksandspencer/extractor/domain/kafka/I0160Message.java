@@ -9,7 +9,7 @@ import java.util.List;
 
 
 @XStreamAlias("MnSDocument")
-public class I160Message {
+public class I0160Message {
 
     @XStreamAlias("Header")
     private Header header;

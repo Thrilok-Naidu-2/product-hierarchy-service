@@ -4,10 +4,11 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.fasterxml.jackson.databind.node.POJONode;
 
-import com.marksandspencer.extractor.domain.persistence.Product;
+//import com.marksandspencer.extractor.domain.persistence.Product;
 import com.marksandspencer.extractor.domain.event.EventMetaData;
 import com.marksandspencer.extractor.domain.event.ProductHierarchyUpdateEvent;
-import com.marksandspencer.extractor.repository.ProductRepository;
+import com.marksandspencer.extractor.domain.persistence.ProductHierarchy;
+import com.marksandspencer.extractor.repository.ProductHierarchyRepository;
 import com.marksandspencer.location.service.EventHubService;
 
 import org.javers.core.Javers;
@@ -27,14 +28,14 @@ import java.util.Map;
  */
 
 @Component
-public class ProductUpdateHandler {
+public class ProductHierarchyUpdateHandler {
 
     private static final String UPDATE_EVENT_TYPE = "Product update";
 
     private static final String UPDATE_EVENT_MESSAGE = "changed attributes";
 
     @Autowired
-    private ProductRepository productRepository;
+    private ProductHierarchyRepository productRepository;
 
     @Autowired
     private EventHubService eventHubService;
@@ -47,9 +48,9 @@ public class ProductUpdateHandler {
 
     public static final String version = "v1/";
 
-    public void processMessage(final Product product, final Product existingProduct) {
-        productRepository.save(product);
-        final ProductHierarchyUpdateEvent event = buildUpdateEvent(product, existingProduct);
+    public void processMessage(final ProductHierarchy productHierarchy, final ProductHierarchy existingProductHierarchy) {
+        productRepository.save(productHierarchy);
+        final ProductHierarchyUpdateEvent event = buildUpdateEvent(productHierarchy, existingProductHierarchy);
         if (event.getEventMetaData() != null
                 && event.getEventMetaData().getChangedAttributes() != null
                 && event.getEventMetaData().getChangedAttributes().size() > 0) {
@@ -58,23 +59,24 @@ public class ProductUpdateHandler {
 
     }
 
-    private Diff findDelta(final Product product, final Product existingProduct) {
+    private Diff findDelta(final ProductHierarchy productHierarchy, final ProductHierarchy existingProductHierarchy) {
         final Javers javers = JaversBuilder.javers().build();
-        final Diff diff = javers.compare(existingProduct, product);
+        final Diff diff = javers.compare(existingProductHierarchy, productHierarchy);
         return diff;
     }
 
-    public ProductHierarchyUpdateEvent buildUpdateEvent(final Product product , final Product existingProduct) {
+    public ProductHierarchyUpdateEvent buildUpdateEvent(final ProductHierarchy productHierarchy , final ProductHierarchy existingProductHierarchy) {
         final ProductHierarchyUpdateEvent event = new ProductHierarchyUpdateEvent();
         event.setEventTime(generateEventTime());
         event.setEventType(UPDATE_EVENT_TYPE);
 
-        final EventMetaData eventMetaData = new EventMetaData();
+        //TODO - add logic for productHierarchy
+        /*final EventMetaData eventMetaData = new EventMetaData();
         eventMetaData.setEventMessage(UPDATE_EVENT_MESSAGE);
         eventMetaData.setProductId(product.getArticleNo());
         final Map changedAttributes = new HashMap();
 
-        final Diff diff = findDelta(product, existingProduct);
+        final Diff diff = findDelta(product, existingProductHierarchy);
         for (Change change : diff.getChanges()) {
             if (change instanceof ValueChange) {
                 final ValueChange valueChange = (ValueChange) change;
@@ -85,7 +87,7 @@ public class ProductUpdateHandler {
         eventMetaData.setChangedAttributes(changedAttributes);
         event.setUrl(generateUri(product));
         event.setEventHash(generateEventHash(changedAttributes));
-        event.setEventMetaData(eventMetaData);
+        event.setEventMetaData(eventMetaData);*/
         return event;
 
     }
@@ -118,18 +120,18 @@ public class ProductUpdateHandler {
 
     }
 
-    private String generateUri(final Product product) {
-        final String apiKey = baseUrl + pathToResource + version + product.getArticleNo();
+    private String generateUri(final ProductHierarchy productHierarchy) {
+        final String apiKey = baseUrl + pathToResource + version + productHierarchy.getChildNode().getNodeValue();
         return apiKey;
     }
 
 
-    public ProductRepository getProductRepository() {
+    public ProductHierarchyRepository getProductRepository() {
         return productRepository;
     }
 
     //TODO - do injection throiugh constructor
-    public void setProductRepository(final ProductRepository productRepository) {
+    public void setProductRepository(final ProductHierarchyRepository productRepository) {
         this.productRepository = productRepository;
     }
 

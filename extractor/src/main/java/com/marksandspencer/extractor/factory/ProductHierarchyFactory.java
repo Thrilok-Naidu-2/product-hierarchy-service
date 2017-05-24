@@ -1,6 +1,6 @@
 package com.marksandspencer.extractor.factory;
 
-import com.marksandspencer.extractor.domain.persistence.Product;
+import com.marksandspencer.extractor.domain.persistence.ProductHierarchy;
 import org.springframework.stereotype.Component;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -9,16 +9,13 @@ import java.time.ZoneId;
 import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
 
-
-/**
- * Created by c2072347 on 21/04/2017.
- */
 @Component
-public class ProductFactory {
+public class ProductHierarchyFactory {
 
-    public  static Product getProduct_001() {
-        final Product product = new Product();
-        product.setArticleNo("000000021200085999");
+    public  static ProductHierarchy getProduct_001() {
+        //TODO - change to return ProductHierarchy
+        final ProductHierarchy productHierarchy = new ProductHierarchy();
+        /*product.setArticleNo("000000021200085999");
         product.setParentArticleNo("000000000021200085");
         product.setArticleType("Hard Goods");
         product.setMerchandiseCat("A51020102");
@@ -33,13 +30,14 @@ public class ProductFactory {
         final LocalDateTime result = LocalDateTime.ofInstant(instant, ZoneId.of(ZoneOffset.UTC.getId()));
         product.setCreatedTimestamp(result);
         final LocalDate lDate2 = LocalDate.parse("20170314", format);
-        product.setLastChange(lDate2);
-        return product;
+        product.setLastChange(lDate2);*/
+        return productHierarchy;
     }
 
-    public static Product getProduct_001_Changed() {
-        final Product product = new Product();
-        product.setArticleNo("000000021200085999");
+    public static ProductHierarchy getProduct_001_Changed() {
+        //TODO - change to return ProductHierarchy
+        final ProductHierarchy productHierarchy = new ProductHierarchy();
+        /*product.setArticleNo("000000021200085999");
         product.setParentArticleNo("000000000021200085");
         product.setArticleType("Hard Goods");
         product.setMerchandiseCat("A51020102");
@@ -54,8 +52,8 @@ public class ProductFactory {
         final LocalDateTime result = LocalDateTime.ofInstant(instant, ZoneId.of(ZoneOffset.UTC.getId()));
         product.setCreatedTimestamp(result);
         final LocalDate lDate2 = LocalDate.parse("20170304", format);
-        product.setLastChange(lDate2);
-        return product;
+        product.setLastChange(lDate2);*/
+        return productHierarchy;
     }
 
 
