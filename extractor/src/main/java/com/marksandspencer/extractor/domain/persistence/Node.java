@@ -1,18 +1,23 @@
 package com.marksandspencer.extractor.domain.persistence;
 
-/**
- * Created by b8280463 on 23/05/2017.
- */
 public class Node {
 	private String nodeValue;
+
 	private String nodeLevel;
+
 	private String nodeDescription;
+
+	public Node(final String nodeLevel, final String nodeValue, final String nodeDescription) {
+		this.nodeLevel = nodeLevel;
+		this.nodeValue = nodeValue;
+		this.nodeDescription = nodeDescription;
+	}
 
 	public String getNodeValue() {
 		return nodeValue;
 	}
 
-	public void setNodeValue(String nodeValue) {
+	public void setNodeValue(final String nodeValue) {
 		this.nodeValue = nodeValue;
 	}
 
@@ -20,7 +25,7 @@ public class Node {
 		return nodeLevel;
 	}
 
-	public void setNodeLevel(String nodeLevel) {
+	public void setNodeLevel(final String nodeLevel) {
 		this.nodeLevel = nodeLevel;
 	}
 
@@ -28,7 +33,7 @@ public class Node {
 		return nodeDescription;
 	}
 
-	public void setNodeDescription(String nodeDescription) {
+	public void setNodeDescription(final String nodeDescription) {
 		this.nodeDescription = nodeDescription;
 	}
 }
