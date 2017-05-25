@@ -4,8 +4,6 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.fasterxml.jackson.databind.node.POJONode;
 
-//import com.marksandspencer.extractor.domain.persistence.Product;
-import com.marksandspencer.extractor.domain.event.EventMetaData;
 import com.marksandspencer.extractor.domain.event.ProductHierarchyUpdateEvent;
 import com.marksandspencer.extractor.domain.persistence.ProductHierarchy;
 import com.marksandspencer.extractor.repository.ProductHierarchyRepository;
@@ -13,14 +11,11 @@ import com.marksandspencer.location.service.EventHubService;
 
 import org.javers.core.Javers;
 import org.javers.core.JaversBuilder;
-import org.javers.core.diff.Change;
 import org.javers.core.diff.Diff;
-import org.javers.core.diff.changetype.ValueChange;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
-import java.util.HashMap;
 import java.util.Map;
 
 /**
@@ -35,7 +30,7 @@ public class ProductHierarchyUpdateHandler {
     private static final String UPDATE_EVENT_MESSAGE = "changed attributes";
 
     @Autowired
-    private ProductHierarchyRepository productRepository;
+    private ProductHierarchyRepository productHierarchyRepository;
 
     @Autowired
     private EventHubService eventHubService;
@@ -49,7 +44,7 @@ public class ProductHierarchyUpdateHandler {
     public static final String version = "v1/";
 
     public void processMessage(final ProductHierarchy productHierarchy, final ProductHierarchy existingProductHierarchy) {
-        productRepository.save(productHierarchy);
+        productHierarchyRepository.save(productHierarchy);
         final ProductHierarchyUpdateEvent event = buildUpdateEvent(productHierarchy, existingProductHierarchy);
         if (event.getEventMetaData() != null
                 && event.getEventMetaData().getChangedAttributes() != null
@@ -126,13 +121,13 @@ public class ProductHierarchyUpdateHandler {
     }
 
 
-    public ProductHierarchyRepository getProductRepository() {
-        return productRepository;
+    public ProductHierarchyRepository getProductHierarchyRepository() {
+        return productHierarchyRepository;
     }
 
     //TODO - do injection throiugh constructor
-    public void setProductRepository(final ProductHierarchyRepository productRepository) {
-        this.productRepository = productRepository;
+    public void setProductHierarchyRepository(final ProductHierarchyRepository productHierarchyRepository) {
+        this.productHierarchyRepository = productHierarchyRepository;
     }
 
     public EventHubService getEventHubService() {

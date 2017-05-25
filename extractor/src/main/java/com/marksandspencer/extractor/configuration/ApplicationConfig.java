@@ -10,9 +10,6 @@ import org.springframework.context.annotation.Profile;
 import org.springframework.web.servlet.config.annotation.EnableWebMvc;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurerAdapter;
 
-/**
- * Created by c2072347 on 18/04/2017.
- */
 @EnableWebMvc
 @EnableCaching
 @Configuration

@@ -1,9 +1,9 @@
 package com.marksandspencer.extractor;
 
-import com.marksandspencer.extractor.domain.persistence.Product;
-import com.marksandspencer.extractor.factory.ProductFactory;
+import com.marksandspencer.extractor.domain.persistence.ProductHierarchy;
+import com.marksandspencer.extractor.factory.ProductHierarchyFactory;
 import com.marksandspencer.extractor.kafka.Listener;
-import com.marksandspencer.extractor.repository.ProductRepository;
+import com.marksandspencer.extractor.repository.ProductHierarchyRepository;
 import com.marksandspencer.location.service.EventHubService;
 import org.junit.BeforeClass;
 import org.junit.ClassRule;
@@ -23,9 +23,7 @@ import java.util.Map;
 import java.util.concurrent.TimeUnit;
 
 import static org.mockito.Matchers.anyString;
-import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
 import static org.springframework.boot.test.context.SpringBootTest.WebEnvironment.RANDOM_PORT;
 
 /**
@@ -41,10 +39,10 @@ public class ProductUpdateEventAcceptanceTest {
     @MockBean(name = "eventHubService")
     EventHubService eventHubService;
 
-    @MockBean(name = "productRepository")
-    ProductRepository productRepository;
+    @MockBean(name = "productHierarchyRepository")
+    ProductHierarchyRepository productHierarchyRepository;
 
-    private static KafkaTemplate<Product, String> template;
+    private static KafkaTemplate<ProductHierarchy, String> template;
 
     @ClassRule
     public static KafkaEmbedded embeddedKafka = new KafkaEmbedded(1, false);
@@ -55,40 +53,32 @@ public class ProductUpdateEventAcceptanceTest {
     @Value("${kafka.timeout}")
     private int kafkaTimeout;
 
-    private final Product product = ProductFactory.getProduct_001();
+    //private final ProductHierarchy productHierarchy = ProductHierarchyFactory.getProductHierarchy_001();
 
-    private final String mockedProductId = product.getArticleNo();
+    //private final String mockedProductId = productHierarchy.getArticleNo();
 
-    private final String productMessage = ProductFactory.getI0016Message_SingleArticle_001();
+    private final String productHierarchyCompleteMessage = ProductHierarchyFactory.getI0160Message_CompleteMessage();
 
 
     @BeforeClass
     public static void setUpBeforeClass() throws Exception {
         System.setProperty("kafka.bootstrap-server", embeddedKafka.getBrokersAsString());
         final Map<String, Object> senderProps = KafkaTestUtils.senderProps(embeddedKafka.getBrokersAsString());
-        final DefaultKafkaProducerFactory<Product, String> pf = new DefaultKafkaProducerFactory<>(senderProps);
+        final DefaultKafkaProducerFactory<ProductHierarchy, String> pf = new DefaultKafkaProducerFactory<>(senderProps);
         template = new KafkaTemplate<>(pf);
     }
 
     @Test
-    public void processKafkaMessageForExistingProductShouldEmitEvents() throws Exception {
-        final String messageForProdUpdate = ProductFactory.getI0016Message_SingleArticle_001_Changed();
-        when(productRepository.findByArticleNo(mockedProductId)).thenReturn(product);
+    public void processKafkaMessageForNewProductHierarchyShouldEmitEvents() throws Exception {
+        final String messageForProductHierarchyUpdate = ProductHierarchyFactory.getI0160Message_CompleteMessage();
+        //when(productHierarchyRepository.findByArticleNo(mockedProductId)).thenReturn(product);
 
-        putMessageOnKafka(topic, messageForProdUpdate);
+        putMessageOnKafka(topic, productHierarchyCompleteMessage);
         listener.getLatch().await(kafkaTimeout, TimeUnit.MILLISECONDS);
         Thread.sleep(500);
         verify(eventHubService).sendEvent(anyString());
     }
 
-    @Test
-    public void processKafkaMessageForNewProductShouldNotEmitEvents() throws Exception {
-        when(productRepository.findByArticleNo(product.getArticleNo())).thenReturn(null);
-        putMessageOnKafka(topic, productMessage);
-        listener.getLatch().await(kafkaTimeout, TimeUnit.MILLISECONDS);
-        Thread.sleep(500);
-        verify(eventHubService, never()).sendEvent(anyString());
-    }
 
     private void putMessageOnKafka(final String topic, final String message) throws Exception {
         Thread.sleep(2000);
