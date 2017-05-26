@@ -101,7 +101,9 @@ public class I0160Message {
             this.hierLevel = hierLevel;
         }
 
-        public String getHierLevel() { return hierLevel; }
+        public String getHierLevel() {
+            return hierLevel;
+        }
 
 
     }
