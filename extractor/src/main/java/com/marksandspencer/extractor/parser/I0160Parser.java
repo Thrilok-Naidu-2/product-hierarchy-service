@@ -13,7 +13,9 @@ public class I0160Parser {
 
     public List<ProductHierarchy> parse(final I0160Message i0160Message) {
         final List<ProductHierarchy> productHierarchyList = new ArrayList<>();
-        //TODO - this is just a dummy parser - need to write implementation logic
+        //TODO - this is just a dummy parser - need to write implementation logic need some java8 functional stuff to relate the child nodes to their parents
+
+
         return productHierarchyList;
     }
 
