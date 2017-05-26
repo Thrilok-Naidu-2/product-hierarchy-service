@@ -3,7 +3,6 @@ package com.marksandspencer.extractor.domain.kafka;
 import com.thoughtworks.xstream.annotations.XStreamAlias;
 import com.thoughtworks.xstream.annotations.XStreamImplicit;
 
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -31,218 +30,80 @@ public class I0160Message {
     }
 
     public static class Payload {
-        @XStreamAlias("ArticleHeader")
-        private ArticleHeader articleHeader;
+        @XStreamAlias("ArtHierId")
+        private ArtHierId artHierId;
 
 
-        public ArticleHeader getArticleHeader() {
-            return articleHeader;
+        public ArtHierId getArtHierId() {
+            return artHierId;
         }
 
-        public void setArticleHeader(final ArticleHeader articleHeader) {
-            this.articleHeader = articleHeader;
-        }
-    }
-
-    public static class ArticleHeader {
-        @XStreamAlias("ParentArticleNo")
-        private String parentArticleNo;
-
-        @XStreamAlias("ArticleType")
-        private String articleType;
-
-        @XStreamAlias("ArticleCategory")
-        private String articleCategory;
-
-        @XStreamAlias("MerchandiseCat")
-        private String merchandiseCat;
-
-        @XStreamImplicit(itemFieldName = "Article")
-        private List<Article> article;
-
-
-        public String getParentArticleNo() {
-            return parentArticleNo;
-        }
-
-        public void setParentArticleNo(final String parentArticleNo) {
-            this.parentArticleNo = parentArticleNo;
-        }
-
-        public String getArticleType() {
-            return articleType;
-        }
-
-        public void setArticleType(final String articleType) {
-            this.articleType = articleType;
-        }
-
-        public String getArticleCategory() {
-            return articleCategory;
-        }
-
-        public void setArticleCategory(final String articleCategory) {
-            this.articleCategory = articleCategory;
-        }
-
-        public String getMerchandiseCat() {
-            return merchandiseCat;
-        }
-
-        public void setMerchandiseCat(final String merchandiseCat) {
-            this.merchandiseCat = merchandiseCat;
-        }
-
-        public List<Article> getArticle() {
-            return article;
-        }
-
-        public void setArticle(final List<Article> article) {
-            this.article = article;
+        public void setArtHierId(final ArtHierId artHierId) {
+            this.artHierId = artHierId;
         }
     }
 
-    public static class Article {
+    public static class ArtHierId {
 
-        @XStreamAlias("ArticleNo")
-        private String articleNo;
+        @XStreamAlias("HierId")
+        private String hierId;
 
-        @XStreamAlias("ArticleCategory")
-        private String articleCategory;
-
-        @XStreamAlias("NetWeight")
-        private String netWeight;
-
-        @XStreamAlias("CreationStatus")
-        private String creationStatus;
-
-        @XStreamAlias("ArticleDescription")
-        private ArticleDescription articleDescription;
-
-        @XStreamAlias("CreatedOn")
-        private LocalDate createdOn;
-
-        @XStreamAlias("LastChange")
-        private LocalDate lastChange;
-
-        @XStreamImplicit(itemFieldName = "UOM")
-        private List<Uom> uomList;
+        @XStreamImplicit(itemFieldName = "ArtHierNode")
+        private List<ArtHierNode> artHierNode;
 
 
-        @XStreamAlias("Stroke")
-        private String strokeNumber;
-
-        public String getArticleNo() {
-            return articleNo;
+        public List<ArtHierNode> getArtHierNode() {
+            return artHierNode;
         }
 
-        public void setArticleNo(final String articleNo) {
-            this.articleNo = articleNo;
+        public void setArtHierNode(final List<ArtHierNode> artHierNode) {
+            this.artHierNode = artHierNode;
         }
 
-        public String getArticleCategory() {
-            return articleCategory;
+        public String getHierId() {
+            return hierId;
         }
 
-        public void setArticleCategory(final String articleCategory) {
-            this.articleCategory = articleCategory;
-        }
-
-        public String getNetWeight() {
-            return netWeight;
-        }
-
-        public void setNetWeight(final String netWeight) {
-            this.netWeight = netWeight;
-        }
-
-        public String getCreationStatus() {
-            return creationStatus;
-        }
-
-        public void setCreationStatus(final String creationStatus) {
-            this.creationStatus = creationStatus;
-        }
-
-        public ArticleDescription getArticleDescription() {
-            return articleDescription;
-        }
-
-        public void setArticleDescription(final ArticleDescription articleDescription) {
-            this.articleDescription = articleDescription;
-        }
-
-        public LocalDate getCreatedOn() {
-            return createdOn;
-        }
-
-        public void setCreatedOn(final LocalDate createdOn) {
-            this.createdOn = createdOn;
-        }
-
-        public LocalDate getLastChange() {
-            return lastChange;
-        }
-
-        public void setLastChange(final LocalDate lastChange) {
-            this.lastChange = lastChange;
-        }
-
-        public List<Uom> getUomList() {
-            return uomList;
-        }
-
-        public void setUomList(final List<Uom> uomList) {
-            this.uomList = uomList;
-        }
-
-        public String getStrokeNumber() {
-            return strokeNumber;
-        }
-
-        public void setStrokeNumber(final String strokeNumber) {
-            this.strokeNumber = strokeNumber;
+        public void setHierId(final String hierId) {
+            this.hierId = hierId;
         }
     }
 
-    public static class Ean {
-        @XStreamAlias("IntlArticleNo")
-        private String intlArticleNo;
+    public class ArtHierNode {
 
-        public String getIntlArticleNo() {
-            return intlArticleNo;
+        @XStreamAlias("HierLevel")
+        private String hierLevel;
+
+        @XStreamAlias("HierNode")
+        private String hierNode;
+
+        @XStreamAlias("ParentNode")
+        private String parentNode;
+
+        //private String nodeDescription;
+
+        /*public ArtHierNode(final String nodeLevel, final String nodeValue, final String nodeDescription) {
+            this.nodeLevel = nodeLevel;
+            this.nodeValue = nodeValue;
+            this.nodeDescription = nodeDescription;
+        }*/
+
+
+        public void setHierNode(final String hierNode) {
+            this.hierNode = hierNode;
         }
 
-        public void setIntlArticleNo(final String intlArticleNo) {
-            this.intlArticleNo = intlArticleNo;
-        }
-    }
-
-    public static class Uom {
-
-        @XStreamAlias("EAN")
-        private Ean ean;
-
-        public Ean getEan() {
-            return ean;
+        public String getHierNode() {
+            return hierNode;
         }
 
-        public void setEan(final Ean ean) {
-            this.ean = ean;
-        }
-    }
-
-    public static class ArticleDescription {
-        @XStreamAlias("ArticleDesc")
-        private String articleDesc;
-
-        public String getArticleDesc() {
-            return articleDesc;
+        public void setHierLevel(final String nodeLevel) {
+            this.hierLevel = hierLevel;
         }
 
-        public void setArticleDesc(final String articleDesc) {
-            this.articleDesc = articleDesc;
-        }
+        public String getHierLevel() { return hierLevel; }
+
+
     }
 
     public Header getHeader() {

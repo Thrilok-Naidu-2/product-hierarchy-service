@@ -70,7 +70,7 @@ public class ProductUpdateEventAcceptanceTest {
 
     @Test
     public void processKafkaMessageForNewProductHierarchyShouldEmitEvents() throws Exception {
-        final String messageForProductHierarchyUpdate = ProductHierarchyFactory.getI0160Message_CompleteMessage();
+        //final String messageForProductHierarchyUpdate = ProductHierarchyFactory.getI0160Message_CompleteMessage();
         //when(productHierarchyRepository.findByArticleNo(mockedProductId)).thenReturn(product);
 
         putMessageOnKafka(topic, productHierarchyCompleteMessage);
