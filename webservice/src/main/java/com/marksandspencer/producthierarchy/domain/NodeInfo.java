@@ -2,10 +2,10 @@ package com.marksandspencer.producthierarchy.domain;
 
 public interface NodeInfo {
 
-    String getNodeValue();
+    String getValue();
 
-    String getNodeLevel();
+    String getLevel();
 
-    String getNodeDescription();
+    String getDescription();
 
 }

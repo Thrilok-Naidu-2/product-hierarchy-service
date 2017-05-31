@@ -8,54 +8,54 @@ import org.apache.commons.lang3.builder.HashCodeBuilder;
 
 @JsonInclude(JsonInclude.Include.NON_NULL)
 @JsonPropertyOrder({
-        "nodeValue",
-        "nodeLevel",
-        "nodeDescription"})
+        "value",
+        "level",
+        "description"})
 public class NodeData implements NodeInfo {
 
     @JsonProperty
-    private String nodeValue;
+    private String value;
 
     @JsonProperty
-    private String nodeLevel;
+    private String level;
 
     @JsonProperty
-    private String nodeDescription;
+    private String description;
 
     public NodeData() {
     }
 
     public NodeData(final NodeInfo nodeInfo) {
-        this.nodeValue = nodeInfo.getNodeValue();
-        this.nodeLevel = nodeInfo.getNodeLevel();
-        this.nodeDescription = nodeInfo.getNodeDescription();
+        this.value = nodeInfo.getValue();
+        this.level = nodeInfo.getLevel();
+        this.description = nodeInfo.getDescription();
     }
 
     @Override
-    public String getNodeValue() {
-        return nodeValue;
+    public String getValue() {
+        return value;
     }
 
-    public void setNodeValue(final String nodeValue) {
-        this.nodeValue = nodeValue;
-    }
-
-    @Override
-    public String getNodeLevel() {
-        return nodeLevel;
-    }
-
-    public void setNodeLevel(final String nodeLevel) {
-        this.nodeLevel = nodeLevel;
+    public void setValue(final String value) {
+        this.value = value;
     }
 
     @Override
-    public String getNodeDescription() {
-        return nodeDescription;
+    public String getLevel() {
+        return level;
     }
 
-    public void setNodeDescription(final String nodeDescription) {
-        this.nodeDescription = nodeDescription;
+    public void setLevel(final String level) {
+        this.level = level;
+    }
+
+    @Override
+    public String getDescription() {
+        return description;
+    }
+
+    public void setDescription(final String description) {
+        this.description = description;
     }
 
     @Override
@@ -67,29 +67,27 @@ public class NodeData implements NodeInfo {
         final NodeData nodeData = (NodeData) o;
 
         return new EqualsBuilder()
-                .append(nodeValue, nodeData.nodeValue)
-                .append(nodeLevel, nodeData.nodeLevel)
-                .append(nodeDescription, nodeData.nodeDescription)
+                .append(value, nodeData.value)
+                .append(level, nodeData.level)
+                .append(description, nodeData.description)
                 .isEquals();
     }
 
     @Override
     public int hashCode() {
         return new HashCodeBuilder(17, 37)
-                .append(nodeValue)
-                .append(nodeLevel)
-                .append(nodeDescription)
+                .append(value)
+                .append(level)
+                .append(description)
                 .toHashCode();
     }
 
     @Override
     public String toString() {
         return "NodeData{"
-                + "nodeValue='" + nodeValue + '\''
-                + ", nodeLevel='" + nodeLevel + '\''
-                + ", nodeDescription='" + nodeDescription + '\''
+                + "value='" + value + '\''
+                + ", level='" + level + '\''
+                + ", description='" + description + '\''
                 + '}';
     }
-
-
 }

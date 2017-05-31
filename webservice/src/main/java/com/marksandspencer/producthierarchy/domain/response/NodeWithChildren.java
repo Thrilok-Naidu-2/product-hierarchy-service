@@ -10,20 +10,20 @@ import java.util.List;
 
 @JsonInclude(JsonInclude.Include.NON_NULL)
 @JsonPropertyOrder({
-        "nodeValue",
-        "nodeLevel",
-        "nodeDescription",
+        "value",
+        "level",
+        "description",
         "children"})
 public class NodeWithChildren {
 
     @JsonProperty
-    private String nodeValue;
+    private String value;
 
     @JsonProperty
-    private String nodeLevel;
+    private String level;
 
     @JsonProperty
-    private String nodeDescription;
+    private String description;
 
     @JsonProperty
     private List<NodeData> children;
@@ -32,34 +32,34 @@ public class NodeWithChildren {
     }
 
     public NodeWithChildren(final NodeInfo nodeInfo, final List<NodeData> children) {
-        this.nodeValue = nodeInfo.getNodeValue();
-        this.nodeLevel = nodeInfo.getNodeLevel();
-        this.nodeDescription = nodeInfo.getNodeDescription();
+        this.value = nodeInfo.getValue();
+        this.level = nodeInfo.getLevel();
+        this.description = nodeInfo.getDescription();
         this.children = children;
     }
 
-    public String getNodeValue() {
-        return nodeValue;
+    public String getValue() {
+        return value;
     }
 
-    public void setNodeValue(final String nodeValue) {
-        this.nodeValue = nodeValue;
+    public void setValue(final String value) {
+        this.value = value;
     }
 
-    public String getNodeLevel() {
-        return nodeLevel;
+    public String getLevel() {
+        return level;
     }
 
-    public void setNodeLevel(final String nodeLevel) {
-        this.nodeLevel = nodeLevel;
+    public void setLevel(final String level) {
+        this.level = level;
     }
 
-    public String getNodeDescription() {
-        return nodeDescription;
+    public String getDescription() {
+        return description;
     }
 
-    public void setNodeDescription(final String nodeDescription) {
-        this.nodeDescription = nodeDescription;
+    public void setDescription(final String description) {
+        this.description = description;
     }
 
     public List<NodeData> getChildren() {
@@ -73,9 +73,9 @@ public class NodeWithChildren {
     @Override
     public String toString() {
         return "NodeWithChildren{"
-                + "nodeValue='" + nodeValue + '\''
-                + ", nodeLevel='" + nodeLevel + '\''
-                + ", nodeDescription='" + nodeDescription + '\''
+                + "value='" + value + '\''
+                + ", level='" + level + '\''
+                + ", description='" + description + '\''
                 + ", children=" + children
                 + '}';
     }

@@ -10,7 +10,7 @@ import java.util.List;
 @Repository
 public interface ProductHierarchyRepository extends MongoRepository<ProductHierarchyNode, String> {
 
-    ProductHierarchyNode findByNodeValueAndParentNodeLevel(String nodeValue, String parentNodeLevel);
+    ProductHierarchyNode findByValueAndParentsLevel(String nodeValue, String parentNodeLevel);
 
-    List<ProductHierarchyNode> findByNodeLevelAndParentNodeValue(String nodeLevel, String parentNodeValue);
+    List<ProductHierarchyNode> findByLevelAndParentsValue(String nodeLevel, String parentNodeValue);
 }

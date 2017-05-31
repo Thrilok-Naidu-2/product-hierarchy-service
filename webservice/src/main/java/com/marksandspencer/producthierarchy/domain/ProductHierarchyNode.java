@@ -8,61 +8,63 @@ import org.apache.commons.lang3.builder.HashCodeBuilder;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;
 
+import java.util.List;
+
 @JsonInclude(JsonInclude.Include.NON_NULL)
 @JsonPropertyOrder({
-        "nodeValue",
-        "nodeLevel",
-        "nodeDescription",
-        "parent"})
+        "value",
+        "level",
+        "description",
+        "parents"})
 @Document(collection = "ProductHierarchy")
 public class ProductHierarchyNode implements NodeInfo {
 
     @Id
     @JsonProperty
-    private String nodeValue;
+    private String value;
 
     @JsonProperty
-    private String nodeLevel;
+    private String level;
 
     @JsonProperty
-    private String nodeDescription;
+    private String description;
 
     @JsonProperty
-    private NodeData parent;
+    private List<NodeData> parents;
 
     @Override
-    public String getNodeValue() {
-        return nodeValue;
+    public String getValue() {
+        return value;
     }
 
-    public void setNodeValue(final String nodeValue) {
-        this.nodeValue = nodeValue;
-    }
-
-    @Override
-    public String getNodeLevel() {
-        return nodeLevel;
-    }
-
-    public void setNodeLevel(final String nodeLevel) {
-        this.nodeLevel = nodeLevel;
+    public void setValue(final String value) {
+        this.value = value;
     }
 
     @Override
-    public String getNodeDescription() {
-        return nodeDescription;
+    public String getLevel() {
+        return level;
     }
 
-    public void setNodeDescription(final String nodeDescription) {
-        this.nodeDescription = nodeDescription;
+    public void setLevel(final String level) {
+        this.level = level;
     }
 
-    public NodeData getParent() {
-        return parent;
+    @Override
+    public String getDescription() {
+        return description;
     }
 
-    public void setParent(final NodeData parent) {
-        this.parent = parent;
+    public void setDescription(final String description) {
+        this.description = description;
+    }
+
+    public List<NodeData> getParents() {
+        return parents;
+    }
+
+    public void setParents(final List<NodeData> parents) {
+        this.parents = parents;
     }
 
     @Override
@@ -74,30 +76,30 @@ public class ProductHierarchyNode implements NodeInfo {
         final ProductHierarchyNode node = (ProductHierarchyNode) o;
 
         return new EqualsBuilder()
-                .append(nodeValue, node.nodeValue)
-                .append(nodeLevel, node.nodeLevel)
-                .append(nodeDescription, node.nodeDescription)
-                .append(parent, node.parent)
+                .append(value, node.value)
+                .append(level, node.level)
+                .append(description, node.description)
+                .append(parents, node.parents)
                 .isEquals();
     }
 
     @Override
     public int hashCode() {
         return new HashCodeBuilder(17, 37)
-                .append(nodeValue)
-                .append(nodeLevel)
-                .append(nodeDescription)
-                .append(parent)
+                .append(value)
+                .append(level)
+                .append(description)
+                .append(parents)
                 .toHashCode();
     }
 
     @Override
     public String toString() {
         return "ProductHierarchyNode{"
-                + "nodeValue='" + nodeValue + '\''
-                + ", nodeLevel='" + nodeLevel + '\''
-                + ", nodeDescription='" + nodeDescription + '\''
-                + ", parent=" + parent
+                + "value='" + value + '\''
+                + ", level='" + level + '\''
+                + ", description='" + description + '\''
+                + ", parents=" + parents
                 + '}';
     }
 }
