@@ -23,11 +23,10 @@ public class ProductHierarchyServiceImpl implements ProductHierarchyService {
 
 	@Override
 	public NodeWithParent getNodeWithParentAtLevel(final String nodeValue, final String nodeLevel, final String parentLevel) {
-		//TODO: nodeLevel seems redundant. Remove it if it is true.
 
-		final ProductHierarchyNode node = findNodeWithParentAtLevel(nodeValue, parentLevel);
+		final ProductHierarchyNode node = findNodeWithParentAtLevel(nodeValue, nodeLevel, parentLevel);
 
-		//Parent has to be present at this point otherwise the previous query would have thrown an exception
+		//Parent has to be present otherwise the previous query would have thrown an exception
 		final NodeData parent = node.getParents().stream().filter(p -> parentLevel.equals(p.getLevel())).findFirst().get();
 
 		final NodeWithParent nodeWithParent = new NodeWithParent(node, parent);
@@ -37,11 +36,11 @@ public class ProductHierarchyServiceImpl implements ProductHierarchyService {
 
 	@Override
 	public NodeWithChildren getNodeWithChildrenAtLevel(final String nodeValue, final String nodeLevel, final String childrenLevel) {
-		//TODO: nodeLevel seems redundant. Remove it if it is true.
 
-		final ProductHierarchyNode node = findNode(nodeValue);
+		final List<ProductHierarchyNode> childNodes = findChildNodesAtLevel(nodeValue, nodeLevel, childrenLevel);
 
-		final List<ProductHierarchyNode> childNodes = productHierarchyRepository.findByLevelAndParentsValue(childrenLevel, nodeValue);
+		//Parent node has to be present in at least one of the results otherwise the previous query would have thrown an exception
+		final NodeData node = childNodes.get(0).getParents().stream().filter(p -> nodeLevel.equals(p.getLevel())).findFirst().get();
 
 		final List<NodeData> childrenData = childNodes.stream().map(NodeData::new).collect(Collectors.toList());
 
@@ -50,21 +49,20 @@ public class ProductHierarchyServiceImpl implements ProductHierarchyService {
 		return nodeWithChildren;
 	}
 
-	private ProductHierarchyNode findNode(final String nodeValue) {
-		final ProductHierarchyNode node = productHierarchyRepository.findOne(nodeValue);
+	private ProductHierarchyNode findNodeWithParentAtLevel(final String nodeValue, final String nodeLevel, final String parentNodeLevel) {
+		final ProductHierarchyNode node = productHierarchyRepository.findByValueAndLevelAndParentsLevel(nodeValue, nodeLevel, parentNodeLevel);
 		if (node == null) {
-			throw new NoNodeFoundException("Node '" + nodeValue + "' could not be found");
+			throw new NoNodeFoundException("No level '" + parentNodeLevel + "' parent could be found for node [value: '" + nodeValue + "', level: '" + nodeLevel + "']");
 		}
-
 		return node;
 	}
 
-	private ProductHierarchyNode findNodeWithParentAtLevel(final String nodeValue, final String parentNodeLevel) {
-		final ProductHierarchyNode node = productHierarchyRepository.findByValueAndParentsLevel(nodeValue, parentNodeLevel);
-		if (node == null) {
-			throw new NoNodeFoundException("Node '" + nodeValue + "' could not be found with any parent at level '" + parentNodeLevel + "'");
+	private List<ProductHierarchyNode> findChildNodesAtLevel(final String nodeValue, final String nodeLevel, final String childrenLevel) {
+		final List<ProductHierarchyNode> childNodes = productHierarchyRepository.findByLevelAndParentsValueAndParentsLevel(childrenLevel, nodeValue, nodeLevel);
+		if (childNodes.isEmpty()) {
+			throw new NoNodeFoundException("No level '" + childrenLevel + "' children could be found for node [value: '" + nodeValue + "', level: '" + nodeLevel + "']");
 		}
-		return node;
+		return childNodes;
 	}
 
 }
