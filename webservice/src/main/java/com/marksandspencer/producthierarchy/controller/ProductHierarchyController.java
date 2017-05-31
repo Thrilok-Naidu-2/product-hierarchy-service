@@ -24,9 +24,7 @@ public class ProductHierarchyController {
         this.productHierarchyService = productHierarchyService;
     }
 
-//    @RequestMapping(value = "/v1/nodes/levels/08/{nodeValue}/parents/levels/05", method = RequestMethod.GET)
-//    @RequestMapping(value = "/v1/nodes/{nodeValue}/parents/levels/05", method = RequestMethod.GET)
-    @RequestMapping(value = "/v1/childNodeLevels/{nodeLevel}/{nodeValue}/parentNodeLevels/{parentNodeLevel}", method = RequestMethod.GET)
+    @RequestMapping(value = "/v1/nodes/levels/{nodeLevel}/{nodeValue}/parents/levels/{parentNodeLevel}", method = RequestMethod.GET)
     public ResponseEntity<NodeWithParent> getParentAtLevelForNode(
             @PathVariable final String nodeValue,
             @PathVariable final String nodeLevel,
@@ -37,8 +35,7 @@ public class ProductHierarchyController {
         return new ResponseEntity(nodeWithParent, HttpStatus.OK);
     }
 
-//    @RequestMapping(value = "/v1/nodes/{nodeValue}/children/levels/08", method = RequestMethod.GET)
-    @RequestMapping(value = "/v1/parentNodeLevels/{nodeLevel}/{nodeValue}/childNodeLevels/{childNodeLevel}", method = RequestMethod.GET)
+    @RequestMapping(value = "/v1/nodes/levels/{nodeLevel}/{nodeValue}/children/levels/{childNodeLevel}", method = RequestMethod.GET)
     public ResponseEntity<NodeWithChildren> getChildrenAtLevelForNode(
             @PathVariable final String nodeValue,
             @PathVariable final String nodeLevel,
