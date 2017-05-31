@@ -1,13 +1,16 @@
 package com.marksandspencer.producthierarchy.repository;
 
-import com.marksandspencer.producthierarchy.domain.ProductHierarchy;
-import org.springframework.data.repository.PagingAndSortingRepository;
+import com.marksandspencer.producthierarchy.domain.ProductHierarchyNode;
+import org.springframework.data.mongodb.repository.MongoRepository;
 import org.springframework.stereotype.Repository;
+
+import java.util.List;
 
 
 @Repository
-public interface ProductHierarchyRepository extends PagingAndSortingRepository<ProductHierarchy, String> {
+public interface ProductHierarchyRepository extends MongoRepository<ProductHierarchyNode, String> {
 
-    //Just a Skeleton
+    ProductHierarchyNode findByNodeValueAndParentNodeLevel(String nodeValue, String parentNodeLevel);
 
+    List<ProductHierarchyNode> findByNodeLevelAndParentNodeValue(String nodeLevel, String parentNodeValue);
 }
