@@ -5,8 +5,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 import com.marksandspencer.producthierarchy.domain.NodeData;
 import com.marksandspencer.producthierarchy.domain.NodeInfo;
-
-import java.util.List;
+import org.springframework.data.domain.Page;
 
 @JsonInclude(JsonInclude.Include.NON_NULL)
 @JsonPropertyOrder({
@@ -26,12 +25,12 @@ public class NodeWithChildren {
     private String description;
 
     @JsonProperty
-    private List<NodeData> children;
+    private Page<NodeData> children;
 
     public NodeWithChildren() {
     }
 
-    public NodeWithChildren(final NodeInfo nodeInfo, final List<NodeData> children) {
+    public NodeWithChildren(final NodeInfo nodeInfo, final Page<NodeData> children) {
         this.value = nodeInfo.getValue();
         this.level = nodeInfo.getLevel();
         this.description = nodeInfo.getDescription();
@@ -62,11 +61,11 @@ public class NodeWithChildren {
         this.description = description;
     }
 
-    public List<NodeData> getChildren() {
+    public Page<NodeData> getChildren() {
         return children;
     }
 
-    public void setChildren(final List<NodeData> children) {
+    public void setChildren(final Page<NodeData> children) {
         this.children = children;
     }
 

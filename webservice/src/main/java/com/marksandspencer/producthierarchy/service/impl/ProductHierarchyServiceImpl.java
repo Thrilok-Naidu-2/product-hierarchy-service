@@ -7,10 +7,9 @@ import com.marksandspencer.producthierarchy.domain.response.NodeWithParent;
 import com.marksandspencer.producthierarchy.exception.NoNodeFoundException;
 import com.marksandspencer.producthierarchy.repository.ProductHierarchyRepository;
 import com.marksandspencer.producthierarchy.service.ProductHierarchyService;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
-
-import java.util.List;
-import java.util.stream.Collectors;
 
 @Service
 public class ProductHierarchyServiceImpl implements ProductHierarchyService {
@@ -35,16 +34,16 @@ public class ProductHierarchyServiceImpl implements ProductHierarchyService {
 	}
 
 	@Override
-	public NodeWithChildren getNodeWithChildrenAtLevel(final String nodeValue, final String nodeLevel, final String childrenLevel) {
+	public NodeWithChildren getNodeWithChildrenAtLevel(final String nodeValue, final String nodeLevel, final String childrenLevel, final Pageable pageable) {
 
-		final List<ProductHierarchyNode> childNodes = findChildNodesAtLevel(nodeValue, nodeLevel, childrenLevel);
+		final Page<ProductHierarchyNode> childNodesPage = findChildNodesAtLevel(nodeValue, nodeLevel, childrenLevel, pageable);
+
+		final Page<NodeData> childrenDataPage = childNodesPage.map(NodeData::new);
 
 		//Parent node has to be present in at least one of the results otherwise the previous query would have thrown an exception
-		final NodeData node = childNodes.get(0).getParents().stream().filter(p -> nodeLevel.equals(p.getLevel())).findFirst().get();
+		final NodeData node = childNodesPage.getContent().get(0).getParents().stream().filter(p -> nodeLevel.equals(p.getLevel())).findFirst().get();
 
-		final List<NodeData> childrenData = childNodes.stream().map(NodeData::new).collect(Collectors.toList());
-
-		final NodeWithChildren nodeWithChildren = new NodeWithChildren(node, childrenData);
+		final NodeWithChildren nodeWithChildren = new NodeWithChildren(node, childrenDataPage);
 
 		return nodeWithChildren;
 	}
@@ -57,12 +56,13 @@ public class ProductHierarchyServiceImpl implements ProductHierarchyService {
 		return node;
 	}
 
-	private List<ProductHierarchyNode> findChildNodesAtLevel(final String nodeValue, final String nodeLevel, final String childrenLevel) {
-		final List<ProductHierarchyNode> childNodes = productHierarchyRepository.findByLevelAndParentsValueAndParentsLevel(childrenLevel, nodeValue, nodeLevel);
-		if (childNodes.isEmpty()) {
+	private Page<ProductHierarchyNode> findChildNodesAtLevel(final String nodeValue, final String nodeLevel, final String childrenLevel, final Pageable pageable) {
+
+		final Page<ProductHierarchyNode> childNodesPage = productHierarchyRepository.findByLevelAndParentsValueAndParentsLevel(childrenLevel, nodeValue, nodeLevel, pageable);
+		if (childNodesPage.getContent().isEmpty()) {
 			throw new NoNodeFoundException("No level '" + childrenLevel + "' children could be found for node [value: '" + nodeValue + "', level: '" + nodeLevel + "']");
 		}
-		return childNodes;
+		return childNodesPage;
 	}
 
 }
