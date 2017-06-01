@@ -32,6 +32,16 @@ public class ProductHierarchyNode implements NodeInfo {
     @JsonProperty
     private List<NodeData> parents;
 
+    public ProductHierarchyNode() {
+    }
+
+    public ProductHierarchyNode(final String value, final String level, final String description, final List<NodeData> parents) {
+        this.value = value;
+        this.level = level;
+        this.description = description;
+        this.parents = parents;
+    }
+
     @Override
     public String getValue() {
         return value;
