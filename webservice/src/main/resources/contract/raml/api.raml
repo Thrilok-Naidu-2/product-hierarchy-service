@@ -26,38 +26,80 @@ resourceTypes:
   general-types: !include header-resourcetypes-trait.yaml
 traits: !include common-traits.yaml
 
-/parentNodes:
-  /{parentNodelevel}:
-    description:  getting parent node values
-    type: general-types
-    get:
-      description: This will retrieve the list of parent nodes for the given childNode
-      securedBy: basic
-      queryParameters:
-        childNodeLevel: string
-        childNodeValue: string
-      is: [with-common-error-responses-json]
-      responses:
-        200:
-          body:
-            application/json:
-              schema: !include get-parent-node-schema.json
-              example: !include get-parent-node-example.json
+/nodes/levels/{nodeLevel}/{nodeValue}/parents/levels/{parentNodeLevel}:
+  displayName: Get parent at level for child
+  description: Getting the parent node at a specified level for a given child node
+  type: general-types
+  uriParameters:
+    nodeLevel:
+      displayName: Node Level
+      description: The level of the child node
+      type: string
+      enum: ["01", "02", "03", "04", "05", "06", "07", "08", "09"]
+      required: true
+    nodeValue:
+      displayName: Node Value
+      description: The node value of the child node
+      example: "T3542V"
+      required: true
+    parentNodeLevel:
+      displayName: Parent Node Level
+      description: The level of the parent node
+      enum: ["01", "02", "03", "04", "05", "06", "07", "08", "09"]
+      required: true
+  get:
+    displayName: GET_parent_at_level_for_child
+    description: Get the parent node at a specified level for a given child node
+    securedBy: basic
+    is: [with-common-error-responses-json]
+    responses:
+      200:
+        body:
+          application/json:
+            schema: !include get-parent-node-schema.json
+            example: !include get-parent-node-example.json
 
-/childNodes:
-  /{childNodelevel}:
-   description: getting child node values
-   type: general-types
-   get:
-     description: This will retrieve the list of child nodes for the given parent node
-     securedBy: basic
-     queryParameters:
-       parentNodeLevel: string
-       parentNodeValue : string
-     is: [with-common-error-responses-json]
-     responses:
-           200:
-             body:
-               application/json:
-                 schema: !include get-child-nodes-schema.json
-                 example: !include get-child-nodes-example.json
+/nodes/levels/{nodeLevel}/{nodeValue}/children/levels/{childNodeLevel}:
+  displayName: Get children at level for parent
+  description: Getting the children nodes at a specified level for a given parent node
+  type: general-types
+  uriParameters:
+    nodeLevel:
+      displayName: Node Level
+      description: The level of the parent node
+      type: string
+      enum: ["01", "02", "03", "04", "05", "06", "07", "08", "09"]
+      required: true
+    nodeValue:
+      displayName: Node Value
+      description: The node value of the parent node
+      example: "T35"
+      required: true
+    childNodeLevel:
+      displayName: Child Node Level
+      description: The level of the child node
+      enum: ["01", "02", "03", "04", "05", "06", "07", "08", "09"]
+      required: true
+    page:
+      displayName: Page number
+      description: Page to be retrieved
+      type: number
+      example: 0
+      required: false
+    size:
+      displayName: Page size
+      description: Page size of page to be retrieved
+      type: number
+      example: 7
+      required: false
+  get:
+    displayName: GET_children_at_level_for_parent
+    description: Get the children nodes at a specified level for a given parent node
+    securedBy: basic
+    is: [with-common-error-responses-json]
+    responses:
+      200:
+        body:
+          application/json:
+            schema: !include get-child-nodes-schema.json
+            example: !include get-child-nodes-example.json
