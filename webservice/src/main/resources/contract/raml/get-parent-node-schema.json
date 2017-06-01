@@ -1,51 +1,25 @@
 {
- "$schema": "http://json-schema.org/draft-04/schema#",
- "properties": {
-  "nodedetails": {
-   "properties": {
-    "nodeDescription": {
-     "type": "string"
+  "$schema": "http://json-schema.org/draft-04/schema#",
+  "properties": {
+    "value": {
+      "type": "string"
     },
-    "nodeLevel": {
-     "type": "string"
+    "level": {
+      "type": "string"
     },
-    "nodeValue": {
-     "type": "string"
+    "description": {
+      "type": "string"
     },
-    "parentNode": {
-     "items": {
-      "properties": {
-       "nodeDescription": {
-        "type": "string"
-       },
-       "nodeLevel": {
-        "type": "string"
-       },
-       "nodeValue": {
-        "type": "string"
-       }
-      },
-      "required": [
-       "nodeDescription",
-       "nodeValue",
-       "nodeLevel"
-      ],
-      "type": "object"
-     },
-     "type": "array"
+    "parent": {
+      "type": "object",
+      "$ref": "node-data.schema.json"
     }
-   },
-   "required": [
-    "parentNode",
-    "nodeDescription",
-    "nodeValue",
-    "nodeLevel"
-   ],
-   "type": "object"
-  }
- },
- "required": [
-  "nodedetails"
- ],
- "type": "object"
+  },
+  "required": [
+    "value",
+    "level",
+    "description",
+    "parent"
+  ],
+  "type": "object"
 }
