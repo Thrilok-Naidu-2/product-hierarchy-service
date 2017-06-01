@@ -5,6 +5,8 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 import com.marksandspencer.producthierarchy.domain.NodeData;
 import com.marksandspencer.producthierarchy.domain.NodeInfo;
+import org.apache.commons.lang3.builder.EqualsBuilder;
+import org.apache.commons.lang3.builder.HashCodeBuilder;
 import org.springframework.data.domain.Page;
 
 @JsonInclude(JsonInclude.Include.NON_NULL)
@@ -67,6 +69,32 @@ public class NodeWithChildren {
 
     public void setChildren(final Page<NodeData> children) {
         this.children = children;
+    }
+
+    @Override
+    public boolean equals(final Object o) {
+        if (this == o) return true;
+
+        if (o == null || getClass() != o.getClass()) return false;
+
+        final NodeWithChildren that = (NodeWithChildren) o;
+
+        return new EqualsBuilder()
+                .append(value, that.value)
+                .append(level, that.level)
+                .append(description, that.description)
+                .append(children, that.children)
+                .isEquals();
+    }
+
+    @Override
+    public int hashCode() {
+        return new HashCodeBuilder(17, 37)
+                .append(value)
+                .append(level)
+                .append(description)
+                .append(children)
+                .toHashCode();
     }
 
     @Override

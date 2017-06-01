@@ -5,11 +5,13 @@ import com.marksandspencer.producthierarchy.domain.response.NodeWithChildren;
 import com.marksandspencer.producthierarchy.domain.response.NodeWithParent;
 import com.marksandspencer.producthierarchy.exception.NoNodeFoundException;
 import com.marksandspencer.producthierarchy.service.ProductHierarchyService;
-import com.marksandspencer.producthierarchy.service.impl.ProductHierarchyServiceImpl;
 import com.marksandspencer.producthierarchy.testutils.ProductHierarchyFactory;
 import io.restassured.module.mockmvc.RestAssuredMockMvc;
 import org.junit.Before;
 import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.mockito.Mock;
+import org.mockito.runners.MockitoJUnitRunner;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -22,10 +24,10 @@ import static io.restassured.module.mockmvc.RestAssuredMockMvc.given;
 import static org.hamcrest.Matchers.is;
 import static org.mockito.Matchers.any;
 import static org.mockito.Matchers.eq;
-import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 import static org.springframework.http.MediaType.APPLICATION_JSON_VALUE;
 
+@RunWith(MockitoJUnitRunner.class)
 public class ProductHierarchyControllerTest {
 
     private static final String PARAM_PAGE_NO = "page";
@@ -58,7 +60,8 @@ public class ProductHierarchyControllerTest {
 
     private static final int PAGE_SIZE = 2;
 
-    private final ProductHierarchyService productHierarchyService = mock(ProductHierarchyServiceImpl.class);
+    @Mock
+    private ProductHierarchyService productHierarchyService;
 
     private ProductHierarchyNode testNode;
 
