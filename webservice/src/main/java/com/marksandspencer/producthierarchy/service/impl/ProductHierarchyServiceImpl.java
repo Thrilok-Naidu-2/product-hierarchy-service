@@ -7,6 +7,7 @@ import com.marksandspencer.producthierarchy.domain.response.NodeWithParent;
 import com.marksandspencer.producthierarchy.exception.NoNodeFoundException;
 import com.marksandspencer.producthierarchy.repository.ProductHierarchyRepository;
 import com.marksandspencer.producthierarchy.service.ProductHierarchyService;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -16,6 +17,7 @@ public class ProductHierarchyServiceImpl implements ProductHierarchyService {
 
 	private final ProductHierarchyRepository productHierarchyRepository;
 
+	@Autowired
 	public ProductHierarchyServiceImpl(final ProductHierarchyRepository productHierarchyRepository) {
 		this.productHierarchyRepository = productHierarchyRepository;
 	}

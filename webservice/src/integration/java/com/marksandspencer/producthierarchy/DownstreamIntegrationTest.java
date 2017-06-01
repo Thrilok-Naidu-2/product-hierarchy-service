@@ -25,21 +25,21 @@ import static org.springframework.boot.test.context.SpringBootTest.WebEnvironmen
 @SpringBootTest(webEnvironment = RANDOM_PORT)
 public class DownstreamIntegrationTest {
 
-    private static final String PATH_PARAM_NODE_LEVEL = "nodeLevel";
+    private static final String PARAM_NODE_LEVEL = "nodeLevel";
 
-    private static final String PATH_PARAM_NODE_VALUE = "nodeValue";
+    private static final String PARAM_NODE_VALUE = "nodeValue";
 
-    private static final String PATH_PARAM_PARENT_NODE_LEVEL = "parentLevel";
+    private static final String PARAM_PARENT_NODE_LEVEL = "parentLevel";
 
-    private static final String PATH_PARAM_CHILDREN_NODE_LEVEL = "childrenNodeLevel";
+    private static final String PARAM_CHILDREN_NODE_LEVEL = "childrenNodeLevel";
 
-    private static final String GET_PARENT_AT_LEVEL_PATH = "/api/producthierarchy/v1/nodes/levels/{" + PATH_PARAM_NODE_LEVEL + "}/{" + PATH_PARAM_NODE_VALUE + "}/parents/levels/{" + PATH_PARAM_PARENT_NODE_LEVEL + "}";
+    private static final String GET_PARENT_AT_LEVEL_PATH = "/api/producthierarchy/v1/nodes/levels/{" + PARAM_NODE_LEVEL + "}/{" + PARAM_NODE_VALUE + "}/parents/levels/{" + PARAM_PARENT_NODE_LEVEL + "}";
 
-    private static final String GET_CHILDREN_AT_LEVEL_PATH = "/api/producthierarchy/v1/nodes/levels/{" + PATH_PARAM_NODE_LEVEL + "}/{" + PATH_PARAM_NODE_VALUE + "}/children/levels/{" + PATH_PARAM_CHILDREN_NODE_LEVEL + "}";
+    private static final String GET_CHILDREN_AT_LEVEL_PATH = "/api/producthierarchy/v1/nodes/levels/{" + PARAM_NODE_LEVEL + "}/{" + PARAM_NODE_VALUE + "}/children/levels/{" + PARAM_CHILDREN_NODE_LEVEL + "}";
 
-    public static final String GET_PARENT_NODE_SCHEMA_JSON = "contract/raml/get-parent-node-schema.json";
+    private static final String GET_PARENT_NODE_SCHEMA_JSON = "contract/raml/get-parent-node-schema.json";
 
-    public static final String GET_CHILD_NODES_SCHEMA_JSON = "contract/raml/get-child-nodes-schema.json";
+    private static final String GET_CHILD_NODES_SCHEMA_JSON = "contract/raml/get-child-nodes-schema.json";
 
     @Autowired
     private ProductHierarchyRepository productHierarchyRepository;
@@ -71,9 +71,9 @@ public class DownstreamIntegrationTest {
     @Test
     public void shouldGetParentAtLevelForNode() {
         given()
-                .pathParam(PATH_PARAM_NODE_VALUE, childValue())
-                .pathParam(PATH_PARAM_NODE_LEVEL, childLevel())
-                .pathParam(PATH_PARAM_PARENT_NODE_LEVEL, parentLevel())
+                .pathParam(PARAM_NODE_VALUE, childValue())
+                .pathParam(PARAM_NODE_LEVEL, childLevel())
+                .pathParam(PARAM_PARENT_NODE_LEVEL, parentLevel())
         .when()
                 .get(getParentAtLevelPath())
         .then()
@@ -90,9 +90,9 @@ public class DownstreamIntegrationTest {
     @Test
     public void shouldGetChildrenAtLevelForNode() {
         given()
-                .pathParam(PATH_PARAM_NODE_VALUE, parentValue())
-                .pathParam(PATH_PARAM_NODE_LEVEL, parentLevel())
-                .pathParam(PATH_PARAM_CHILDREN_NODE_LEVEL, childLevel())
+                .pathParam(PARAM_NODE_VALUE, parentValue())
+                .pathParam(PARAM_NODE_LEVEL, parentLevel())
+                .pathParam(PARAM_CHILDREN_NODE_LEVEL, childLevel())
         .when()
                 .get(getChildrenAtLevelPath())
         .then()

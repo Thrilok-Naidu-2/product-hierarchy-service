@@ -2,6 +2,10 @@ package com.marksandspencer.producthierarchy.testutils;
 
 import com.marksandspencer.producthierarchy.domain.NodeData;
 import com.marksandspencer.producthierarchy.domain.ProductHierarchyNode;
+import com.marksandspencer.producthierarchy.domain.response.NodeWithChildren;
+import com.marksandspencer.producthierarchy.domain.response.NodeWithParent;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -10,31 +14,31 @@ import static java.util.Arrays.asList;
 
 public class ProductHierarchyFactory {
 
-    public static final String DEPARTMENT_LEVEL = "05";
+    private static final String DEPARTMENT_LEVEL = "05";
 
-    public static final String ITEM_LEVEL = "08";
+    private static final String ITEM_LEVEL = "08";
 
-    public static final String ITEM_VALUE_DEFAULT = "T3542V";
+    private static final String ITEM_VALUE_DEFAULT = "T3542V";
 
-    public static final String ITEM_DESCTIPTION_DEFAULT = "2 Packet Bedset";
+    private static final String ITEM_DESCRIPTION_DEFAULT = "2 Packet Bedset";
 
-    public static final String DEPARTMENT_VALUE_DEFAULT = "T35";
+    private static final String DEPARTMENT_VALUE_DEFAULT = "T35";
 
-    public static final String DEPARTMENT_DESCRIPTION_DEFAULT = "Bedding";
+    private static final String DEPARTMENT_DESCRIPTION_DEFAULT = "Bedding";
 
-    public static final String ITEM_VALUE_TEST_BASE = "ItemValue";
+    private static final String ITEM_VALUE_TEST_BASE = "ItemValue";
 
-    public static final String ITEM_DESCTIPTION_TEST_BASE = "ItemDescription";
+    private static final String ITEM_DESCTIPTION_TEST_BASE = "ItemDescription";
 
-    public static final String DEPARTMENT_VALUE_TEST_BASE = "DepartmentValue";
+    private static final String DEPARTMENT_VALUE_TEST_BASE = "DepartmentValue";
 
-    public static final String DEPARTMENT_DESCRIPTION_TEST_BASE = "DepartmentDescription";
+    private static final String DEPARTMENT_DESCRIPTION_TEST_BASE = "DepartmentDescription";
 
     public static ProductHierarchyNode createDefaultItemWithDepartment() {
 
         final NodeData department = createDefaultDepartmentData();
 
-        return new ProductHierarchyNode(ITEM_VALUE_DEFAULT, ITEM_LEVEL, ITEM_DESCTIPTION_DEFAULT, asList(department));
+        return new ProductHierarchyNode(ITEM_VALUE_DEFAULT, ITEM_LEVEL, ITEM_DESCRIPTION_DEFAULT, asList(department));
     }
 
     public static NodeData createDefaultDepartmentData() {
@@ -43,30 +47,61 @@ public class ProductHierarchyFactory {
 
     public static ProductHierarchyNode createDefaultTestItemWithDepartment() {
 
-        return createTestItemWithDepartment(0);
+        return createTestItemWithDepartment(0, 0);
     }
 
-    public static List<ProductHierarchyNode> createNumberOfTestItemsWithDepartment(final int number) {
+    public static List<ProductHierarchyNode> createNumberOfTestItemsForSameDepartment(final int numberOfItems, final int departmentIndex) {
 
-        final List<ProductHierarchyNode> results = new ArrayList<>(number);
+        final List<ProductHierarchyNode> results = new ArrayList<>(numberOfItems);
 
-        for (int i = 0; i < number; i++) {
-            results.add(createTestItemWithDepartment(i));
+        for (int itemIndex = 0; itemIndex < numberOfItems; itemIndex++) {
+            results.add(createTestItemWithDepartment(itemIndex, departmentIndex));
         }
 
         return results;
     }
 
+    public static ProductHierarchyNode createTestItemWithDepartment(final int itemIndex, final int departmentIndex) {
 
-    public static ProductHierarchyNode createTestItemWithDepartment(final int index) {
+        final NodeData department = createTestDepartmentData(departmentIndex);
 
-        final NodeData department = createTestDepartmentData(index);
-
-        return new ProductHierarchyNode(ITEM_VALUE_TEST_BASE + index, ITEM_LEVEL, ITEM_DESCTIPTION_TEST_BASE + index, asList(department));
+        return new ProductHierarchyNode(
+                indexed(ITEM_VALUE_TEST_BASE, departmentIndex, itemIndex),
+                ITEM_LEVEL,
+                indexed(ITEM_DESCTIPTION_TEST_BASE, departmentIndex, itemIndex),
+                asList(department));
     }
 
     public static NodeData createTestDepartmentData(final int index) {
         return new NodeData(DEPARTMENT_VALUE_TEST_BASE + index, DEPARTMENT_LEVEL, DEPARTMENT_DESCRIPTION_TEST_BASE + index);
+    }
+
+    public static NodeWithParent createNodeWithParentFor(final ProductHierarchyNode node) {
+
+        if (node.getParents().size() != 1) {
+            throw new IllegalArgumentException("This operation can accept only nodes with a single parent atm.");
+        }
+
+        final NodeWithParent nodeWithParent = new NodeWithParent(node, node.getParents().get(0));
+
+        return nodeWithParent;
+    }
+
+    public static NodeWithChildren createNodeWithChildrenFor(final ProductHierarchyNode node) {
+
+        if (node.getParents().size() != 1) {
+            throw new IllegalArgumentException("This operation can accept only nodes with a single parent atm.");
+        }
+
+        final Page<NodeData> pagedChildren = new PageImpl<NodeData>(asList(new NodeData(node)));
+
+        final NodeWithChildren nodeWithParent = new NodeWithChildren(node.getParents().get(0), pagedChildren);
+
+        return nodeWithParent;
+    }
+
+    private static String indexed(final String value, final int parentIndex, final int selfIndex) {
+        return value + "_" + parentIndex + "_" + selfIndex;
     }
 
 

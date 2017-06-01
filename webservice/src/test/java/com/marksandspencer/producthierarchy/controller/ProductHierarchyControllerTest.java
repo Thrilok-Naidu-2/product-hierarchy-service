@@ -1,0 +1,321 @@
+package com.marksandspencer.producthierarchy.controller;
+
+import com.marksandspencer.producthierarchy.domain.ProductHierarchyNode;
+import com.marksandspencer.producthierarchy.domain.response.NodeWithChildren;
+import com.marksandspencer.producthierarchy.domain.response.NodeWithParent;
+import com.marksandspencer.producthierarchy.exception.NoNodeFoundException;
+import com.marksandspencer.producthierarchy.service.ProductHierarchyService;
+import com.marksandspencer.producthierarchy.service.impl.ProductHierarchyServiceImpl;
+import com.marksandspencer.producthierarchy.testutils.ProductHierarchyFactory;
+import io.restassured.module.mockmvc.RestAssuredMockMvc;
+import org.junit.Before;
+import org.junit.Test;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.web.PageableHandlerMethodArgumentResolver;
+import org.springframework.test.web.servlet.MockMvcBuilder;
+import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+
+import static io.restassured.module.jsv.JsonSchemaValidator.matchesJsonSchemaInClasspath;
+import static io.restassured.module.mockmvc.RestAssuredMockMvc.given;
+import static org.hamcrest.Matchers.is;
+import static org.mockito.Matchers.any;
+import static org.mockito.Matchers.eq;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
+import static org.springframework.http.MediaType.APPLICATION_JSON_VALUE;
+
+public class ProductHierarchyControllerTest {
+
+    private static final String PARAM_PAGE_NO = "page";
+
+    private static final String PARAM_PAGE_SIZE = "size";
+
+    private static final String PARAM_NODE_LEVEL = "nodeLevel";
+
+    private static final String PARAM_NODE_VALUE = "nodeValue";
+
+    private static final String PARAM_PARENT_NODE_LEVEL = "parentLevel";
+
+    private static final String PARAM_CHILDREN_NODE_LEVEL = "childrenNodeLevel";
+
+    private static final String GET_PARENT_AT_LEVEL_PATH = "/api/producthierarchy/v1/nodes/levels/{" + PARAM_NODE_LEVEL + "}/{" + PARAM_NODE_VALUE + "}/parents/levels/{" + PARAM_PARENT_NODE_LEVEL + "}";
+
+    private static final String GET_CHILDREN_AT_LEVEL_PATH = "/api/producthierarchy/v1/nodes/levels/{" + PARAM_NODE_LEVEL + "}/{" + PARAM_NODE_VALUE + "}/children/levels/{" + PARAM_CHILDREN_NODE_LEVEL + "}";
+
+    private static final String GET_PARENT_NODE_SCHEMA_JSON = "contract/raml/get-parent-node-schema.json";
+
+    private static final String GET_CHILD_NODES_SCHEMA_JSON = "contract/raml/get-child-nodes-schema.json";
+
+    private static final String ERROR_SCHEMA_JSON = "contract/raml/common-error-response.schema.json";
+
+    private static final String ERROR_MESSAGE_TEXT = "ErrorMessage";
+
+    private static final int DEFAULT_NUM_OF_CHILDREN = 1;
+
+    private static final int PAGE_NO = 0;
+
+    private static final int PAGE_SIZE = 2;
+
+    private final ProductHierarchyService productHierarchyService = mock(ProductHierarchyServiceImpl.class);
+
+    private ProductHierarchyNode testNode;
+
+    private NodeWithParent defaultNodeWithParent;
+
+    private NodeWithChildren defaultPagenatedNodeWithChildren;
+
+    private PageRequest defaultPageRequest;
+
+    @Before
+    public void setup() {
+        final MockMvcBuilder mocMvcBuilder = MockMvcBuilders.standaloneSetup(new ProductHierarchyController(productHierarchyService)).setCustomArgumentResolvers(new PageableHandlerMethodArgumentResolver());
+        RestAssuredMockMvc.standaloneSetup(mocMvcBuilder);
+
+        initTestData();
+    }
+
+    @Test
+    public void shouldGetParentForChild() {
+        when(productHierarchyService.getNodeWithParentAtLevel(childValue(), childLevel(), parentLevel())).thenReturn(defaultNodeWithParent);
+
+        given()
+                .accept(APPLICATION_JSON_VALUE)
+        .when()
+                .get(GET_PARENT_AT_LEVEL_PATH, childLevel(), childValue(), parentLevel())
+        .then()
+                .statusCode(200)
+                .body(matchesJsonSchemaInClasspath(GET_PARENT_NODE_SCHEMA_JSON))
+                .body("value", is(childValue()))
+                .body("level", is(childLevel()))
+                .body("description", is(childDescription()))
+                .body("parent.value", is(parentValue()))
+                .body("parent.level", is(parentLevel()))
+                .body("parent.description", is(parentDescription()));
+    }
+
+    @Test
+    public void shouldReturn404ErrorMessageIfParentNotFoundForChild() {
+        when(productHierarchyService.getNodeWithParentAtLevel(childValue(), childLevel(), parentLevel())).thenThrow(new NoNodeFoundException(ERROR_MESSAGE_TEXT));
+
+        given()
+                .accept(APPLICATION_JSON_VALUE)
+        .when()
+                .get(GET_PARENT_AT_LEVEL_PATH, childLevel(), childValue(), parentLevel())
+        .then()
+                .statusCode(404)
+                .body(matchesJsonSchemaInClasspath(ERROR_SCHEMA_JSON))
+                .body("message", is(ERROR_MESSAGE_TEXT));
+    }
+
+    @Test
+    public void shouldReturn404IfChildValueNotProvidedWhenGettingParent() {
+        final String childValue = "";
+
+        when(productHierarchyService.getNodeWithParentAtLevel(childValue, childLevel(), parentLevel())).thenReturn(defaultNodeWithParent);
+
+        given()
+                .accept(APPLICATION_JSON_VALUE)
+        .when()
+                .get(GET_PARENT_AT_LEVEL_PATH, childLevel(), childValue, parentLevel())
+        .then()
+                .statusCode(404);
+    }
+
+    @Test
+    public void shouldReturn404IfChildLevelNotProvidedWhenGettingParent() {
+        final String childLevel = "";
+
+        when(productHierarchyService.getNodeWithParentAtLevel(childValue(), childLevel, parentLevel())).thenReturn(defaultNodeWithParent);
+
+        given()
+                .accept(APPLICATION_JSON_VALUE)
+        .when()
+                .get(GET_PARENT_AT_LEVEL_PATH, childLevel, childValue(), parentLevel())
+        .then()
+                .statusCode(404);
+    }
+
+    @Test
+    public void shouldReturn404IfParentLevelNotProvidedWhenGettingParent() {
+        final String parentLevel = "";
+
+        when(productHierarchyService.getNodeWithParentAtLevel(childValue(), childLevel(), parentLevel)).thenReturn(defaultNodeWithParent);
+
+        given()
+                .accept(APPLICATION_JSON_VALUE)
+        .when()
+                .get(GET_PARENT_AT_LEVEL_PATH, childLevel(), childValue(), parentLevel)
+        .then()
+                .statusCode(404);
+    }
+
+    @Test
+    public void shouldReturn500ErrorMessageForOtherExceptionsWhenGettingParent() {
+        when(productHierarchyService.getNodeWithParentAtLevel(childValue(), childLevel(), parentLevel())).thenThrow(new NullPointerException(ERROR_MESSAGE_TEXT));
+
+        given()
+                .accept(APPLICATION_JSON_VALUE)
+        .when()
+                .get(GET_PARENT_AT_LEVEL_PATH, childLevel(), childValue(), parentLevel())
+        .then()
+                .statusCode(500)
+                .body(matchesJsonSchemaInClasspath(ERROR_SCHEMA_JSON))
+                .body("message", is(ERROR_MESSAGE_TEXT));
+    }
+
+    @Test
+    public void shouldGetChildrenForParent() {
+        when(productHierarchyService.getNodeWithChildrenAtLevel(eq(parentValue()), eq(parentLevel()), eq(childLevel()), any(Pageable.class))).thenReturn(defaultPagenatedNodeWithChildren);
+
+        given()
+                .accept(APPLICATION_JSON_VALUE)
+        .when()
+                .get(GET_CHILDREN_AT_LEVEL_PATH, parentLevel(), parentValue(), childLevel())
+        .then()
+                .statusCode(200)
+                .body(matchesJsonSchemaInClasspath(GET_CHILD_NODES_SCHEMA_JSON))
+                .body("value", is(parentValue()))
+                .body("level", is(parentLevel()))
+                .body("description", is(parentDescription()))
+                .root("children.content")
+                .body("size()", is(DEFAULT_NUM_OF_CHILDREN))
+                .body("[0].value", is(childValue()))
+                .body("[0].level", is(childLevel()))
+                .body("[0].description", is(childDescription()));
+    }
+
+    @Test
+    public void shouldGetPagenatedListOfChildrenForParent() {
+
+        when(productHierarchyService.getNodeWithChildrenAtLevel(eq(parentValue()), eq(parentLevel()), eq(childLevel()), eq(defaultPageRequest))).thenReturn(defaultPagenatedNodeWithChildren);
+
+        given()
+                .accept(APPLICATION_JSON_VALUE)
+                .queryParam(PARAM_PAGE_NO, PAGE_NO)
+                .queryParam(PARAM_PAGE_SIZE, PAGE_SIZE)
+        .when()
+                .get(GET_CHILDREN_AT_LEVEL_PATH, parentLevel(), parentValue(), childLevel())
+        .then()
+                .statusCode(200)
+                .root("children")
+                .body("content.size()", is(DEFAULT_NUM_OF_CHILDREN))
+                .body("totalElements", is(DEFAULT_NUM_OF_CHILDREN))
+                .body("number", is(PAGE_NO))
+                .body("size", is(PAGE_SIZE))
+                .body("totalPages", is(roundUp(DEFAULT_NUM_OF_CHILDREN, PAGE_SIZE)))
+                .body("numberOfElements", is(DEFAULT_NUM_OF_CHILDREN))
+                .body("first", is(PAGE_NO == 0))
+                .body("last", is(PAGE_SIZE > DEFAULT_NUM_OF_CHILDREN));
+    }
+
+    @Test
+    public void shouldReturn404ErrorMessageIfNoChildrenFoundForParent() {
+        when(productHierarchyService.getNodeWithChildrenAtLevel(eq(parentValue()), eq(parentLevel()), eq(childLevel()), any(Pageable.class))).thenThrow(new NoNodeFoundException(ERROR_MESSAGE_TEXT));
+
+        given()
+                .accept(APPLICATION_JSON_VALUE)
+        .when()
+                .get(GET_CHILDREN_AT_LEVEL_PATH, parentLevel(), parentValue(), childLevel())
+        .then()
+                .statusCode(404)
+                .body(matchesJsonSchemaInClasspath(ERROR_SCHEMA_JSON));
+    }
+
+    @Test
+    public void shouldReturn404IfParentValueNotProvidedWhenGettingChildren() {
+        final String parentValue = "";
+
+        when(productHierarchyService.getNodeWithChildrenAtLevel(eq(parentValue), eq(parentLevel()), eq(childLevel()), any(Pageable.class))).thenReturn(defaultPagenatedNodeWithChildren);
+
+        given()
+                .accept(APPLICATION_JSON_VALUE)
+        .when()
+                .get(GET_CHILDREN_AT_LEVEL_PATH, parentLevel(), parentValue, childLevel())
+        .then()
+                .statusCode(404);
+    }
+
+    @Test
+    public void shouldReturn404IfParentLevelNotProvidedWhenGettingChildren() {
+        final String parentLevel = "";
+
+        when(productHierarchyService.getNodeWithChildrenAtLevel(eq(parentValue()), eq(parentLevel), eq(childLevel()), any(Pageable.class))).thenReturn(defaultPagenatedNodeWithChildren);
+
+        given()
+                .accept(APPLICATION_JSON_VALUE)
+        .when()
+                .get(GET_CHILDREN_AT_LEVEL_PATH, parentLevel, parentValue(), childLevel())
+        .then()
+                .statusCode(404);
+    }
+
+    @Test
+    public void shouldReturn404IfChildrenLevelNotProvidedWhenGettingChildren() {
+        final String childrenLevel = "";
+
+        when(productHierarchyService.getNodeWithChildrenAtLevel(eq(parentValue()), eq(parentLevel()), eq(childrenLevel), any(Pageable.class))).thenReturn(defaultPagenatedNodeWithChildren);
+
+        given()
+                .accept(APPLICATION_JSON_VALUE)
+        .when()
+                .get(GET_CHILDREN_AT_LEVEL_PATH, parentLevel(), parentValue(), childrenLevel)
+        .then()
+                .statusCode(404);
+    }
+
+    @Test
+    public void shouldReturn500ForOtherExceptionsWhenGettingChildren() {
+        when(productHierarchyService.getNodeWithChildrenAtLevel(eq(parentValue()), eq(parentLevel()), eq(childLevel()), any(Pageable.class))).thenThrow(new IllegalArgumentException(ERROR_MESSAGE_TEXT));
+
+        given()
+                .accept(APPLICATION_JSON_VALUE)
+        .when()
+                .get(GET_CHILDREN_AT_LEVEL_PATH, parentLevel(), parentValue(), childLevel())
+        .then()
+                .statusCode(500)
+                .body(matchesJsonSchemaInClasspath(ERROR_SCHEMA_JSON));
+    }
+
+    private void initTestData() {
+        testNode = ProductHierarchyFactory.createDefaultItemWithDepartment();
+
+        defaultNodeWithParent = ProductHierarchyFactory.createNodeWithParentFor(testNode);
+
+        defaultPagenatedNodeWithChildren = ProductHierarchyFactory.createNodeWithChildrenFor(testNode);
+
+        defaultPageRequest = new PageRequest(PAGE_NO, PAGE_SIZE);
+        final PageImpl page = new PageImpl(defaultPagenatedNodeWithChildren.getChildren().getContent(), defaultPageRequest, DEFAULT_NUM_OF_CHILDREN);
+        defaultPagenatedNodeWithChildren.setChildren(page);
+    }
+
+    private String childValue() {
+        return testNode.getValue();
+    }
+
+    private String childLevel() {
+        return testNode.getLevel();
+    }
+
+    private String childDescription() {
+        return testNode.getDescription();
+    }
+
+    private String parentValue() {
+        return testNode.getParents().get(0).getValue();
+    }
+
+    private String parentLevel() {
+        return testNode.getParents().get(0).getLevel();
+    }
+
+    private String parentDescription() {
+        return testNode.getParents().get(0).getDescription();
+    }
+
+    private int roundUp(final int num, final int divisor) {
+        return (num + divisor - 1) / divisor;
+    }
+
+}

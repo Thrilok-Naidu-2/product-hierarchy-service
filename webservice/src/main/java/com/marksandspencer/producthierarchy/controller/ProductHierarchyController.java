@@ -8,6 +8,7 @@ import com.marksandspencer.producthierarchy.exception.NoNodeFoundException;
 import com.marksandspencer.producthierarchy.service.ProductHierarchyService;
 import io.swagger.annotations.ApiImplicitParam;
 import io.swagger.annotations.ApiImplicitParams;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -23,6 +24,7 @@ public class ProductHierarchyController {
 
     private final ProductHierarchyService productHierarchyService;
 
+    @Autowired
     public ProductHierarchyController(final ProductHierarchyService productHierarchyService) {
         this.productHierarchyService = productHierarchyService;
     }
@@ -62,6 +64,11 @@ public class ProductHierarchyController {
     @ExceptionHandler(NoNodeFoundException.class)
     public ResponseEntity<MessageResponse> noProductFoundExceptionHandler(final NoNodeFoundException ex) {
         return new ResponseEntity<>(new MessageResponse(ex.getMessage()), HttpStatus.NOT_FOUND);
+    }
+
+    @ExceptionHandler(Exception.class)
+    public ResponseEntity<MessageResponse> genericExceptionHandler(final Exception ex) {
+        return new ResponseEntity<>(new MessageResponse(ex.getMessage()), HttpStatus.INTERNAL_SERVER_ERROR);
     }
 
 }
