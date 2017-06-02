@@ -1,10 +1,12 @@
 package com.marksandspencer.producthierarchy.controller;
 
 
+import com.marksandspencer.producthierarchy.domain.HierarchyLevel;
 import com.marksandspencer.producthierarchy.domain.response.MessageResponse;
 import com.marksandspencer.producthierarchy.domain.response.NodeWithChildren;
 import com.marksandspencer.producthierarchy.domain.response.NodeWithParent;
 import com.marksandspencer.producthierarchy.exception.NoNodeFoundException;
+import com.marksandspencer.producthierarchy.exception.ValidationException;
 import com.marksandspencer.producthierarchy.service.ProductHierarchyService;
 import io.swagger.annotations.ApiImplicitParam;
 import io.swagger.annotations.ApiImplicitParams;
@@ -35,6 +37,9 @@ public class ProductHierarchyController {
             @PathVariable final String nodeLevel,
             @PathVariable final String parentNodeLevel) {
 
+        validateLevel(nodeLevel);
+        validateLevel(parentNodeLevel);
+
         final NodeWithParent nodeWithParent = productHierarchyService.getNodeWithParentAtLevel(nodeValue, nodeLevel, parentNodeLevel);
 
         return new ResponseEntity(nodeWithParent, HttpStatus.OK);
@@ -56,9 +61,18 @@ public class ProductHierarchyController {
             @PathVariable final String nodeLevel,
             @PathVariable final String childNodeLevel) {
 
+        validateLevel(nodeLevel);
+        validateLevel(childNodeLevel);
+
         final NodeWithChildren nodeWithChildren = productHierarchyService.getNodeWithChildrenAtLevel(nodeValue, nodeLevel, childNodeLevel, pageable);
 
         return new ResponseEntity(nodeWithChildren, HttpStatus.OK);
+    }
+
+    private void validateLevel(final String level) {
+        if (!HierarchyLevel.isValid(level)) {
+            throw new ValidationException("Level '" + level + "' is not a valid value");
+        }
     }
 
     @ExceptionHandler(NoNodeFoundException.class)
@@ -66,9 +80,14 @@ public class ProductHierarchyController {
         return new ResponseEntity<>(new MessageResponse(ex.getMessage()), HttpStatus.NOT_FOUND);
     }
 
-    @ExceptionHandler(Exception.class)
-    public ResponseEntity<MessageResponse> genericExceptionHandler(final Exception ex) {
-        return new ResponseEntity<>(new MessageResponse(ex.getMessage()), HttpStatus.INTERNAL_SERVER_ERROR);
+    @ExceptionHandler(ValidationException.class)
+    public ResponseEntity<MessageResponse> noProductFoundExceptionHandler(final ValidationException ex) {
+        return new ResponseEntity<>(new MessageResponse(ex.getMessage()), HttpStatus.BAD_REQUEST);
+    }
+
+    @ExceptionHandler(Throwable.class)
+    public ResponseEntity<MessageResponse> genericExceptionHandler(final Throwable throwable) {
+        return new ResponseEntity<>(new MessageResponse(throwable.getMessage()), HttpStatus.INTERNAL_SERVER_ERROR);
     }
 
 }

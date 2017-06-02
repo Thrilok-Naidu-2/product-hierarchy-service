@@ -24,6 +24,8 @@ import static io.restassured.module.mockmvc.RestAssuredMockMvc.given;
 import static org.hamcrest.Matchers.is;
 import static org.mockito.Matchers.any;
 import static org.mockito.Matchers.eq;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.http.MediaType.APPLICATION_JSON_VALUE;
 
@@ -59,6 +61,8 @@ public class ProductHierarchyControllerTest {
     private static final int PAGE_NO = 0;
 
     private static final int PAGE_SIZE = 2;
+
+    private static final String INVALID_LEVEL = "09";
 
     @Mock
     private ProductHierarchyService productHierarchyService;
@@ -116,21 +120,19 @@ public class ProductHierarchyControllerTest {
     public void shouldReturn404IfChildValueNotProvidedWhenGettingParent() {
         final String childValue = "";
 
-        when(productHierarchyService.getNodeWithParentAtLevel(childValue, childLevel(), parentLevel())).thenReturn(defaultNodeWithParent);
-
         given()
                 .accept(APPLICATION_JSON_VALUE)
         .when()
                 .get(GET_PARENT_AT_LEVEL_PATH, childLevel(), childValue, parentLevel())
         .then()
                 .statusCode(404);
+
+        verify(productHierarchyService, never()).getNodeWithParentAtLevel(any(), any(), any());
     }
 
     @Test
     public void shouldReturn404IfChildLevelNotProvidedWhenGettingParent() {
         final String childLevel = "";
-
-        when(productHierarchyService.getNodeWithParentAtLevel(childValue(), childLevel, parentLevel())).thenReturn(defaultNodeWithParent);
 
         given()
                 .accept(APPLICATION_JSON_VALUE)
@@ -138,13 +140,13 @@ public class ProductHierarchyControllerTest {
                 .get(GET_PARENT_AT_LEVEL_PATH, childLevel, childValue(), parentLevel())
         .then()
                 .statusCode(404);
+
+        verify(productHierarchyService, never()).getNodeWithParentAtLevel(any(), any(), any());
     }
 
     @Test
     public void shouldReturn404IfParentLevelNotProvidedWhenGettingParent() {
         final String parentLevel = "";
-
-        when(productHierarchyService.getNodeWithParentAtLevel(childValue(), childLevel(), parentLevel)).thenReturn(defaultNodeWithParent);
 
         given()
                 .accept(APPLICATION_JSON_VALUE)
@@ -152,6 +154,38 @@ public class ProductHierarchyControllerTest {
                 .get(GET_PARENT_AT_LEVEL_PATH, childLevel(), childValue(), parentLevel)
         .then()
                 .statusCode(404);
+
+        verify(productHierarchyService, never()).getNodeWithParentAtLevel(any(), any(), any());
+    }
+
+    @Test
+    public void shouldReturn400IfChildLevelInvalidWhenGettingParent() {
+        final String childLevel = INVALID_LEVEL;
+
+        given()
+                .accept(APPLICATION_JSON_VALUE)
+        .when()
+                .get(GET_PARENT_AT_LEVEL_PATH, childLevel, childValue(), parentLevel())
+        .then()
+                .statusCode(400)
+                .body(matchesJsonSchemaInClasspath(ERROR_SCHEMA_JSON));
+
+        verify(productHierarchyService, never()).getNodeWithParentAtLevel(any(), any(), any());
+    }
+
+    @Test
+    public void shouldReturn400MessageIfParentLevelInvalidWhenGettingParent() {
+        final String parentLevel = INVALID_LEVEL;
+
+        given()
+                .accept(APPLICATION_JSON_VALUE)
+        .when()
+                .get(GET_PARENT_AT_LEVEL_PATH, childLevel(), childValue(), parentLevel)
+        .then()
+                .statusCode(400)
+                .body(matchesJsonSchemaInClasspath(ERROR_SCHEMA_JSON));
+
+        verify(productHierarchyService, never()).getNodeWithParentAtLevel(any(), any(), any());
     }
 
     @Test
@@ -230,21 +264,19 @@ public class ProductHierarchyControllerTest {
     public void shouldReturn404IfParentValueNotProvidedWhenGettingChildren() {
         final String parentValue = "";
 
-        when(productHierarchyService.getNodeWithChildrenAtLevel(eq(parentValue), eq(parentLevel()), eq(childLevel()), any(Pageable.class))).thenReturn(defaultPagenatedNodeWithChildren);
-
         given()
                 .accept(APPLICATION_JSON_VALUE)
         .when()
                 .get(GET_CHILDREN_AT_LEVEL_PATH, parentLevel(), parentValue, childLevel())
         .then()
                 .statusCode(404);
+
+        verify(productHierarchyService, never()).getNodeWithChildrenAtLevel(any(), any(), any(), any());
     }
 
     @Test
     public void shouldReturn404IfParentLevelNotProvidedWhenGettingChildren() {
         final String parentLevel = "";
-
-        when(productHierarchyService.getNodeWithChildrenAtLevel(eq(parentValue()), eq(parentLevel), eq(childLevel()), any(Pageable.class))).thenReturn(defaultPagenatedNodeWithChildren);
 
         given()
                 .accept(APPLICATION_JSON_VALUE)
@@ -252,13 +284,13 @@ public class ProductHierarchyControllerTest {
                 .get(GET_CHILDREN_AT_LEVEL_PATH, parentLevel, parentValue(), childLevel())
         .then()
                 .statusCode(404);
+
+        verify(productHierarchyService, never()).getNodeWithChildrenAtLevel(any(), any(), any(), any());
     }
 
     @Test
     public void shouldReturn404IfChildrenLevelNotProvidedWhenGettingChildren() {
         final String childrenLevel = "";
-
-        when(productHierarchyService.getNodeWithChildrenAtLevel(eq(parentValue()), eq(parentLevel()), eq(childrenLevel), any(Pageable.class))).thenReturn(defaultPagenatedNodeWithChildren);
 
         given()
                 .accept(APPLICATION_JSON_VALUE)
@@ -266,6 +298,38 @@ public class ProductHierarchyControllerTest {
                 .get(GET_CHILDREN_AT_LEVEL_PATH, parentLevel(), parentValue(), childrenLevel)
         .then()
                 .statusCode(404);
+
+        verify(productHierarchyService, never()).getNodeWithChildrenAtLevel(any(), any(), any(), any());
+    }
+
+    @Test
+    public void shouldReturn400IfParentLeveInvalidWhenGettingChildren() {
+        final String parentLevel = INVALID_LEVEL;
+
+        given()
+                .accept(APPLICATION_JSON_VALUE)
+        .when()
+                .get(GET_CHILDREN_AT_LEVEL_PATH, parentLevel, parentValue(), childLevel())
+        .then()
+                .statusCode(400)
+                .body(matchesJsonSchemaInClasspath(ERROR_SCHEMA_JSON));
+
+        verify(productHierarchyService, never()).getNodeWithChildrenAtLevel(any(), any(), any(), any());
+    }
+
+    @Test
+    public void shouldReturn400IfChildrenLevelInvalidWhenGettingChildren() {
+        final String childrenLevel = INVALID_LEVEL;
+
+        given()
+                .accept(APPLICATION_JSON_VALUE)
+        .when()
+                .get(GET_CHILDREN_AT_LEVEL_PATH, parentLevel(), parentValue(), childrenLevel)
+        .then()
+                .statusCode(400)
+                .body(matchesJsonSchemaInClasspath(ERROR_SCHEMA_JSON));
+
+        verify(productHierarchyService, never()).getNodeWithChildrenAtLevel(any(), any(), any(), any());
     }
 
     @Test

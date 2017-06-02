@@ -2,7 +2,6 @@ package com.marksandspencer.producthierarchy.domain;
 
 import static java.util.Arrays.stream;
 
-//TODO either use or remove this enum
 public enum HierarchyLevel {
 
     ORGANISATION("01"),
@@ -25,7 +24,11 @@ public enum HierarchyLevel {
     }
 
     public static HierarchyLevel fromCode(final String code) {
-        return stream(HierarchyLevel.values()).filter(value -> code.equals(value.getCode())).findFirst().orElse(null);
+        return stream(HierarchyLevel.values()).filter(value -> value.getCode().equals(code)).findFirst().orElse(null);
+    }
+
+    public static boolean isValid(final String code) {
+        return fromCode(code) != null;
     }
 
 }
