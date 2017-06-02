@@ -8,13 +8,13 @@ import java.util.HashMap;
 import java.util.Map;
 
 @JsonPropertyOrder(value =
-                {"productId",
+                {"childHierNode",
                 "changedAttributes",
                 "eventMessage"})
 @JsonClassDescription(value = "eventMetaData")
 public class EventMetaData {
     @JsonProperty
-    private String productId;
+    private String childHierNode;
 
     @JsonProperty
     private String eventMessage;
@@ -22,15 +22,6 @@ public class EventMetaData {
     @JsonProperty
     private Map changedAttributes = new HashMap();
 
-
-
-    public String getProductId() {
-        return productId;
-    }
-
-    public void setProductId(final String productId) {
-        this.productId = productId;
-    }
 
     public String getEventMessage() {
         return eventMessage;
@@ -46,6 +37,14 @@ public class EventMetaData {
 
     public void setChangedAttributes(final Map changedAttributes) {
         this.changedAttributes = changedAttributes;
+    }
+
+    public String getChildHierNode() {
+        return childHierNode;
+    }
+
+    public void setChildHierNode(final String childHierNode) {
+        this.childHierNode = childHierNode;
     }
 }
 

@@ -10,7 +10,6 @@ import org.junit.After;
 import org.junit.AfterClass;
 import org.junit.BeforeClass;
 import org.junit.ClassRule;
-import org.junit.Ignore;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -58,8 +57,6 @@ public class KafkaIntegrationTest {
     @Value("${kafka.timeout}")
     private int kafkaTimeout;
 
-    //private final String mockedArticleNo = ProductHierarchyFactory.getProduct_001().getArticleNo();
-
     private final String productHierarchyMessage = ProductHierarchyFactory.getI0016Message_SingleArticle_001();
 
 
@@ -71,7 +68,6 @@ public class KafkaIntegrationTest {
         template = new KafkaTemplate<>(pf);
     }
 
-    @Ignore
     @Test
     public void addKafkaMessageSuccess() throws Exception {
         putMessageOnKafka(topic, productHierarchyMessage);

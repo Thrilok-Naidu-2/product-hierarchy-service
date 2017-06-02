@@ -38,16 +38,8 @@ public class Listener {
     public void listen(final ConsumerRecord<?, ?> record) {
         final I0160Message i0160Message = (I0160Message) FileUtils.convertXmlStringToObject((String) record.value(), I0160Message.class);
         final List<ProductHierarchy> productHierarchyList = i0160Parser.parse(i0160Message);
-        for (ProductHierarchy productHierarchy : productHierarchyList) {
-            //TODO - this logic is not correct for Product Hierarchy as we are repopulating the complete database for every feed
-            /*final ProductHierarchy existingProduct = repository.findByArticleNo(productHierarchy.getArticleNo());
-            if (existingProduct != null) {
-                productHierarchyUpdateHandler.processMessage(product, existingProduct);
-            } else {
-                repository.save(product);
-            }
-*/
-        }
+        productHierarchyList.forEach(productHierarchy -> productHierarchyUpdateHandler.processMessage(productHierarchy));
+
         latch.countDown();
     }
 

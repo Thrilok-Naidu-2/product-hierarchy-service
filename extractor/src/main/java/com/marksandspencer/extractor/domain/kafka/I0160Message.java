@@ -80,14 +80,8 @@ public class I0160Message {
         @XStreamAlias("ParentNode")
         private String parentNode;
 
-        //private String nodeDescription;
-
-        /*public ArtHierNode(final String nodeLevel, final String nodeValue, final String nodeDescription) {
-            this.nodeLevel = nodeLevel;
-            this.nodeValue = nodeValue;
-            this.nodeDescription = nodeDescription;
-        }*/
-
+        @XStreamAlias("ArtHierNodeText")
+        private ArtHierNodeText artHierNodeText;
 
         public void setHierNode(final String hierNode) {
             this.hierNode = hierNode;
@@ -105,7 +99,57 @@ public class I0160Message {
             return hierLevel;
         }
 
+        public void setParentNode(final String parentNode) {
+            this.parentNode = getParentNode();
+        }
 
+        public String getParentNode() {
+            return parentNode;
+        }
+
+
+        public ArtHierNodeText getArtHierNodeText() {
+            return artHierNodeText;
+        }
+
+        public void setArtHierNodeText(final ArtHierNodeText artHierNodeText) {
+            this.artHierNodeText = artHierNodeText;
+        }
+    }
+
+    public class ArtHierNodeText {
+        @XStreamAlias("LongText")
+        private String longText;
+
+        @XStreamAlias("LangKey")
+        private String langKey;
+
+        @XStreamAlias("LangKeyIso")
+        private String langKeyIso;
+
+        public String getLongText() {
+            return longText;
+        }
+
+        public void setLongText(String longText) {
+            this.longText = longText;
+        }
+
+        public String getLangKey() {
+            return langKey;
+        }
+
+        public void setLangKey(String langKey) {
+            this.langKey = langKey;
+        }
+
+        public String getLangKeyIso() {
+            return langKeyIso;
+        }
+
+        public void setLangKeyIso(String langKeyIso) {
+            this.langKeyIso = langKeyIso;
+        }
     }
 
     public Header getHeader() {

@@ -1,13 +1,13 @@
 package com.marksandspencer.extractor.domain.persistence;
 
-public class Node {
+public class NodeData {
 	private String nodeValue;
 
 	private String nodeLevel;
 
 	private String nodeDescription;
 
-	public Node(final String nodeLevel, final String nodeValue, final String nodeDescription) {
+	public NodeData(final String nodeLevel, final String nodeValue, final String nodeDescription) {
 		this.nodeLevel = nodeLevel;
 		this.nodeValue = nodeValue;
 		this.nodeDescription = nodeDescription;
