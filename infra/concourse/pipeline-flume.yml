@@ -121,8 +121,8 @@ jobs:
             args:
               - git-repo-prepared/infra/helm/helm_deploy.sh
               - -i version/number
-              - -r product-jmsbridge
-              - -c product-jmsbridge
+              - -r producthierarchy-jmsbridge
+              - -c producthierarchy-jmsbridge
               - -v values_dev.yaml
               - -e dev
         timeout: 5m
