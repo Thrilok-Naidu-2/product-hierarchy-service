@@ -2,7 +2,7 @@ dockerImage: registry.pulp.devops.mnscorp.net/services/producthierarchy-service-
 replicas: 0
 ingress:
   name: producthierarchy-service
-  domain: k8s.mnsdigital.io
+  domain: test.platform.mnscorp.net
   ssl: true
 namespace: mf-services-test
 pullsecret: servicesimagepullsecret
