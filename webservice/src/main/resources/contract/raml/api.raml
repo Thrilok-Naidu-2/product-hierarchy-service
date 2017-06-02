@@ -1,9 +1,7 @@
 #%RAML 1.0
 title: producthierarchy-service
 version: v1
-#baseUri: http://api.marksandspencer.com/api/producthierarchy/{apiversion}
 baseUri: https://mocksvc.mulesoft.com/mocks/65d25d27-e2be-4af7-90c7-66d92165018a/api/producthierarchy/{apiversion}
-#baseUri: https://mocksvc.mulesoft.com/mocks/1719cf19-7993-4c48-b949-bf7b24995cfb/product/{apiversion}
 description: This is the parent resource for all enterprise services on the producthierarchy
 baseUriParameters:
  apiversion:
@@ -35,7 +33,7 @@ traits: !include common-traits.yaml
       displayName: Node Level
       description: The level of the child node
       type: string
-      enum: ["01", "02", "03", "04", "05", "06", "07", "08", "09"]
+      enum: ["01", "02", "03", "04", "05", "06", "07", "08"]
       required: true
     nodeValue:
       displayName: Node Value
@@ -45,7 +43,7 @@ traits: !include common-traits.yaml
     parentNodeLevel:
       displayName: Parent Node Level
       description: The level of the parent node
-      enum: ["01", "02", "03", "04", "05", "06", "07", "08", "09"]
+      enum: ["01", "02", "03", "04", "05", "06", "07", "08"]
       required: true
   get:
     displayName: GET_parent_at_level_for_child
@@ -68,7 +66,7 @@ traits: !include common-traits.yaml
       displayName: Node Level
       description: The level of the parent node
       type: string
-      enum: ["01", "02", "03", "04", "05", "06", "07", "08", "09"]
+      enum: ["01", "02", "03", "04", "05", "06", "07", "08"]
       required: true
     nodeValue:
       displayName: Node Value
@@ -78,7 +76,7 @@ traits: !include common-traits.yaml
     childNodeLevel:
       displayName: Child Node Level
       description: The level of the child node
-      enum: ["01", "02", "03", "04", "05", "06", "07", "08", "09"]
+      enum: ["01", "02", "03", "04", "05", "06", "07", "08"]
       required: true
   get:
     displayName: GET_children_at_level_for_parent
