@@ -45,11 +45,6 @@ public class ProductHierarchyUpdateHandler {
         productHierarchyRepository.save(productHierarchy);
         final ProductHierarchyUpdateEvent event = buildUpdateEvent(productHierarchy);
         emitUpdateEvent(event);
-        /*if (event.getEventMetaData() != null
-                && event.getEventMetaData().getChangedAttributes() != null
-                && event.getEventMetaData().getChangedAttributes().size() > 0) {
-            emitUpdateEvent(event);
-        }*/
 
     }
 
@@ -64,25 +59,14 @@ public class ProductHierarchyUpdateHandler {
         event.setEventTime(generateEventTime());
         event.setEventType(UPDATE_EVENT_TYPE);
 
-        //TODO - add logic for productHierarchy
         final EventMetaData eventMetaData = new EventMetaData();
-        //eventMetaData.setEventMessage(UPDATE_EVENT_MESSAGE);
-        //eventMetaData.setChildHierNode(productHierarchy.getValue());
+        eventMetaData.setEventMessage(UPDATE_EVENT_MESSAGE);
+        eventMetaData.setChildHierNode(productHierarchy.getValue());
         final Map changedAttributes = new HashMap();
 
-        /*
-        final Diff diff = findDelta(product, existingProductHierarchy);
-        for (Change change : diff.getChanges()) {
-            if (change instanceof ValueChange) {
-                final ValueChange valueChange = (ValueChange) change;
-                changedAttributes.put(valueChange.getPropertyName(), valueChange.getRight());
-            }
-        }*/
 
-        //eventMetaData.setChangedAttributes(changedAttributes);
         event.setUrl(generateUri(productHierarchy));
         event.setEventHash(generateEventHash(changedAttributes));
-        //event.setEventMetaData(eventMetaData);
         return event;
 
     }

@@ -28,9 +28,6 @@ public class ProductHierarchyUpdateEvent {
     @JsonProperty
     private String url;
 
-    //@JsonProperty
-    //private EventMetaData eventMetaData;
-
     public String getEventType() {
         return eventType;
     }
@@ -54,16 +51,6 @@ public class ProductHierarchyUpdateEvent {
     public void setEventHash(final String eventHash) {
         this.eventHash = eventHash;
     }
-
-
-/*    public EventMetaData getEventMetaData() {
-        return eventMetaData;
-    }
-
-    public void setEventMetaData(final EventMetaData eventMetaData) {
-        this.eventMetaData = eventMetaData;
-    }*/
-
 
     public String getUrl() {
         return url;
