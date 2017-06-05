@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.fasterxml.jackson.databind.node.POJONode;
 
+import com.marksandspencer.extractor.domain.event.EventMetaData;
 import com.marksandspencer.extractor.domain.event.ProductHierarchyUpdateEvent;
 import com.marksandspencer.extractor.domain.persistence.ProductHierarchy;
 import com.marksandspencer.extractor.repository.ProductHierarchyRepository;
@@ -16,16 +17,13 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
+import java.util.HashMap;
 import java.util.Map;
-
-/**
- * Created by c2072347 on 18/04/2017.
- */
 
 @Component
 public class ProductHierarchyUpdateHandler {
 
-    private static final String UPDATE_EVENT_TYPE = "Product update";
+    private static final String UPDATE_EVENT_TYPE = "ProductHierarchy update";
 
     private static final String UPDATE_EVENT_MESSAGE = "changed attributes";
 
@@ -43,14 +41,10 @@ public class ProductHierarchyUpdateHandler {
 
     public static final String version = "v1/";
 
-    public void processMessage(final ProductHierarchy productHierarchy, final ProductHierarchy existingProductHierarchy) {
+    public void processMessage(final ProductHierarchy productHierarchy) {
         productHierarchyRepository.save(productHierarchy);
-        final ProductHierarchyUpdateEvent event = buildUpdateEvent(productHierarchy, existingProductHierarchy);
-        if (event.getEventMetaData() != null
-                && event.getEventMetaData().getChangedAttributes() != null
-                && event.getEventMetaData().getChangedAttributes().size() > 0) {
-            emitUpdateEvent(event);
-        }
+        final ProductHierarchyUpdateEvent event = buildUpdateEvent(productHierarchy);
+        emitUpdateEvent(event);
 
     }
 
@@ -60,29 +54,19 @@ public class ProductHierarchyUpdateHandler {
         return diff;
     }
 
-    public ProductHierarchyUpdateEvent buildUpdateEvent(final ProductHierarchy productHierarchy , final ProductHierarchy existingProductHierarchy) {
+    public ProductHierarchyUpdateEvent buildUpdateEvent(final ProductHierarchy productHierarchy) {
         final ProductHierarchyUpdateEvent event = new ProductHierarchyUpdateEvent();
         event.setEventTime(generateEventTime());
         event.setEventType(UPDATE_EVENT_TYPE);
 
-        //TODO - add logic for productHierarchy
-        /*final EventMetaData eventMetaData = new EventMetaData();
+        final EventMetaData eventMetaData = new EventMetaData();
         eventMetaData.setEventMessage(UPDATE_EVENT_MESSAGE);
-        eventMetaData.setProductId(product.getArticleNo());
+        eventMetaData.setChildHierNode(productHierarchy.getValue());
         final Map changedAttributes = new HashMap();
 
-        final Diff diff = findDelta(product, existingProductHierarchy);
-        for (Change change : diff.getChanges()) {
-            if (change instanceof ValueChange) {
-                final ValueChange valueChange = (ValueChange) change;
-                changedAttributes.put(valueChange.getPropertyName(), valueChange.getRight());
-            }
-        }
 
-        eventMetaData.setChangedAttributes(changedAttributes);
-        event.setUrl(generateUri(product));
+        event.setUrl(generateUri(productHierarchy));
         event.setEventHash(generateEventHash(changedAttributes));
-        event.setEventMetaData(eventMetaData);*/
         return event;
 
     }
@@ -116,7 +100,7 @@ public class ProductHierarchyUpdateHandler {
     }
 
     private String generateUri(final ProductHierarchy productHierarchy) {
-        final String apiKey = baseUrl + pathToResource + version + productHierarchy.getChildNode().getNodeValue();
+        final String apiKey = baseUrl + pathToResource + version + productHierarchy.getValue();
         return apiKey;
     }
 
