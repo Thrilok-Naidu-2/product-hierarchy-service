@@ -1,25 +1,27 @@
 {
-  "nodedetails":
-{
-  "nodeValue": "T68",
-  "nodeLevel": "05",
-  "nodeDescription": "Department",
-  "childNode": [
-    {
-      "nodeValue": "G8-T9723A",
-      "nodeLevel": "08",
-      "nodeDescription": "Item"
-    },
-    {
-      "nodeValue": "G8-T9723C",
-      "nodeLevel": "08",
-      "nodeDescription": "Item"
-    },
-    {
-      "nodeValue": "G8-T9723B",
-      "nodeLevel": "08",
-      "nodeDescription": "Item"
-    }
-  ]
-}
+  "value": "T35",
+  "level": "05",
+  "description": "Bedding",
+  "children": {
+    "content": [
+      {
+        "value": "T3542V",
+        "level": "08",
+        "description": "2 Packet Bedset"
+      },
+      {
+        "value": "T3543V",
+        "level": "08",
+        "description": "4 Packet Bedset"
+      }
+    ],
+    "totalElements": 2,
+    "totalPages": 1,
+    "last": true,
+    "size": 7,
+    "number": 0,
+    "sort": null,
+    "first": true,
+    "numberOfElements": 2
+  }
 }

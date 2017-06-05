@@ -1,14 +1,10 @@
 {
-  "nodedetails": {
-    "nodeValue": "G88975",
-    "nodeLevel": "08",
-    "nodeDescription": "Item",
-    "parentNode": [
-      {
-        "nodeValue": "T68",
-        "nodeLevel": "05",
-        "nodeDescription": "Department"
-      }
-    ]
+  "value": "T3542V",
+  "level": "08",
+  "description": "2 Packet Bedset",
+  "parent": {
+    "value": "T35",
+    "level": "05",
+    "description": "Bedding"
   }
 }

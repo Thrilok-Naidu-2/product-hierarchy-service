@@ -1,13 +1,19 @@
 package com.marksandspencer.producthierarchy.repository;
 
-import com.marksandspencer.producthierarchy.domain.ProductHierarchy;
-import org.springframework.data.repository.PagingAndSortingRepository;
+import com.marksandspencer.producthierarchy.domain.ProductHierarchyNode;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.mongodb.repository.MongoRepository;
+import org.springframework.data.mongodb.repository.Query;
 import org.springframework.stereotype.Repository;
 
 
 @Repository
-public interface ProductHierarchyRepository extends PagingAndSortingRepository<ProductHierarchy, String> {
+public interface ProductHierarchyRepository extends MongoRepository<ProductHierarchyNode, String> {
 
-    //Just a Skeleton
+    @Query(value = "{_id : ?0, level: ?1, parents : {$elemMatch : {level : ?2}}}")
+    ProductHierarchyNode findByValueAndLevelAndParentsLevel(String value, String level, String parentLevel);
 
+    @Query(value = "{'level': ?0, parents : {$elemMatch : {'value' : ?1, 'level' : ?2}}}")
+    Page<ProductHierarchyNode> findByLevelAndParentsValueAndParentsLevel(String nodeLevel, String parentNodeValue, String parentNodeLevel, Pageable pageable);
 }
