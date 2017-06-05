@@ -1,0 +1,150 @@
+package com.marksandspencer.producthierarchy;
+
+import com.marksandspencer.producthierarchy.configuration.ProductHierarchyConfig;
+import com.marksandspencer.producthierarchy.configuration.SecurityConfig;
+import com.marksandspencer.producthierarchy.domain.ProductHierarchyNode;
+import com.marksandspencer.producthierarchy.repository.ProductHierarchyRepository;
+import com.marksandspencer.producthierarchy.testutils.ProductHierarchyFactory;
+import io.restassured.RestAssured;
+import org.junit.After;
+import org.junit.Before;
+import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.context.embedded.LocalServerPort;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.test.context.junit4.SpringRunner;
+
+import static io.restassured.RestAssured.basic;
+import static io.restassured.RestAssured.given;
+import static io.restassured.module.jsv.JsonSchemaValidator.matchesJsonSchemaInClasspath;
+import static org.hamcrest.Matchers.is;
+import static org.springframework.boot.test.context.SpringBootTest.WebEnvironment.RANDOM_PORT;
+
+@RunWith(SpringRunner.class)
+@SpringBootTest(webEnvironment = RANDOM_PORT)
+public class DownstreamIntegrationTest {
+
+    private static final String PARAM_NODE_LEVEL = "nodeLevel";
+
+    private static final String PARAM_NODE_VALUE = "nodeValue";
+
+    private static final String PARAM_PARENT_NODE_LEVEL = "parentLevel";
+
+    private static final String PARAM_CHILDREN_NODE_LEVEL = "childrenNodeLevel";
+
+    private static final String GET_PARENT_AT_LEVEL_PATH = "/api/producthierarchy/v1/nodes/levels/{" + PARAM_NODE_LEVEL + "}/{" + PARAM_NODE_VALUE + "}/parents/levels/{" + PARAM_PARENT_NODE_LEVEL + "}";
+
+    private static final String GET_CHILDREN_AT_LEVEL_PATH = "/api/producthierarchy/v1/nodes/levels/{" + PARAM_NODE_LEVEL + "}/{" + PARAM_NODE_VALUE + "}/children/levels/{" + PARAM_CHILDREN_NODE_LEVEL + "}";
+
+    private static final String GET_PARENT_NODE_SCHEMA_JSON = "contract/raml/get-parent-node-schema.json";
+
+    private static final String GET_CHILD_NODES_SCHEMA_JSON = "contract/raml/get-child-nodes-schema.json";
+
+    @Autowired
+    private ProductHierarchyRepository productHierarchyRepository;
+
+    @Autowired
+    private ProductHierarchyConfig productHierarchyConfig;
+
+    @Autowired
+    private SecurityConfig securityConfig;
+
+    @LocalServerPort
+    private int port;
+
+    private ProductHierarchyNode testNode;
+
+    @Before
+    public void setup() {
+        final SecurityConfig.User user = securityConfig.getUser();
+        RestAssured.authentication = basic(user.getName(), user.getPassword());
+
+        buildTestFixture();
+    }
+
+    @After
+    public void tearDown() {
+        deleteTestFixture();
+    }
+
+    @Test
+    public void shouldGetParentAtLevelForNode() {
+        given()
+                .pathParam(PARAM_NODE_VALUE, childValue())
+                .pathParam(PARAM_NODE_LEVEL, childLevel())
+                .pathParam(PARAM_PARENT_NODE_LEVEL, parentLevel())
+        .when()
+                .get(getParentAtLevelPath())
+        .then()
+                .statusCode(200)
+                .body(matchesJsonSchemaInClasspath(GET_PARENT_NODE_SCHEMA_JSON))
+                .body("value", is(childValue()))
+                .body("level", is(childLevel()))
+                .body("description", is(childDescription()))
+                .body("parent.value", is(parentValue()))
+                .body("parent.level", is(parentLevel()))
+                .body("parent.description", is(parentDescription()));
+    }
+
+    @Test
+    public void shouldGetChildrenAtLevelForNode() {
+        given()
+                .pathParam(PARAM_NODE_VALUE, parentValue())
+                .pathParam(PARAM_NODE_LEVEL, parentLevel())
+                .pathParam(PARAM_CHILDREN_NODE_LEVEL, childLevel())
+        .when()
+                .get(getChildrenAtLevelPath())
+        .then()
+                .statusCode(200)
+                .body(matchesJsonSchemaInClasspath(GET_CHILD_NODES_SCHEMA_JSON))
+                .body("value", is(parentValue()))
+                .body("level", is(parentLevel()))
+                .body("description", is(parentDescription()))
+                .body("children.content[0].value", is(childValue()))
+                .body("children.content[0].level", is(childLevel()))
+                .body("children.content[0].description", is(childDescription()));
+    }
+
+    private void buildTestFixture() {
+        testNode = ProductHierarchyFactory.createDefaultTestItemWithDepartment();
+        productHierarchyRepository.save(testNode);
+    }
+
+    private void deleteTestFixture() {
+        productHierarchyRepository.delete(testNode);
+    }
+
+    private String childValue() {
+        return testNode.getValue();
+    }
+
+    private String childLevel() {
+        return testNode.getLevel();
+    }
+
+    private String childDescription() {
+        return testNode.getDescription();
+    }
+
+    private String parentValue() {
+        return testNode.getParents().get(0).getValue();
+    }
+
+    private String parentLevel() {
+        return testNode.getParents().get(0).getLevel();
+    }
+
+    private String parentDescription() {
+        return testNode.getParents().get(0).getDescription();
+    }
+
+    private String getParentAtLevelPath() {
+        return productHierarchyConfig.getEndpoint() + ":" + port + GET_PARENT_AT_LEVEL_PATH;
+    }
+
+    private String getChildrenAtLevelPath() {
+        return productHierarchyConfig.getEndpoint() + ":" + port + GET_CHILDREN_AT_LEVEL_PATH;
+    }
+
+}

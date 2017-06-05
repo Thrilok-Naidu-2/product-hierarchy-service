@@ -1,51 +1,70 @@
 {
   "$schema": "http://json-schema.org/draft-04/schema#",
   "properties": {
-    "nodedetails": {
+    "value": {
+      "type": "string"
+    },
+    "level": {
+      "type": "string"
+    },
+    "description": {
+      "type": "string"
+    },
+    "children": {
+      "type": "object",
       "properties": {
-        "childNode": {
+        "content": {
+          "type": "array",
           "items": {
-            "properties": {
-              "nodeDescription": {
-                "type": "string"
-              },
-              "nodeLevel": {
-                "type": "string"
-              },
-              "nodeValue": {
-                "type": "string"
-              }
-            },
-            "required": [
-              "nodeDescription",
-              "nodeValue",
-              "nodeLevel"
-            ],
-            "type": "object"
-          },
-          "type": "array"
+            "$ref": "node-data.schema.json"
+          }
         },
-        "nodeDescription": {
-          "type": "string"
+        "totalElements": {
+          "type": "integer"
         },
-        "nodeLevel": {
-          "type": "string"
+        "totalPages": {
+          "type": "integer"
         },
-        "nodeValue": {
-          "type": "string"
+        "last": {
+          "type": "boolean"
+        },
+        "sort": {
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "first": {
+          "type": "boolean"
+        },
+        "numberOfElements": {
+          "type": "integer"
+        },
+        "size": {
+          "type": "integer"
+        },
+        "number": {
+          "type": "integer"
         }
       },
       "required": [
-        "childNode",
-        "nodeDescription",
-        "nodeValue",
-        "nodeLevel"
-      ],
-      "type": "object"
+        "content",
+        "totalElements",
+        "totalPages",
+        "last",
+        "sort",
+        "first",
+        "numberOfElements",
+        "size",
+        "number"
+      ]
     }
   },
   "required": [
-    "nodedetails"
+    "value",
+    "level",
+    "description",
+    "children"
   ],
   "type": "object"
 }
