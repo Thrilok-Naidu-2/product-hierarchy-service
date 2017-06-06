@@ -1,39 +1,39 @@
 package com.marksandspencer.extractor.domain.persistence;
 
 public class NodeData {
-	private String nodeValue;
+	private String value;
 
-	private String nodeLevel;
+	private String level;
 
-	private String nodeDescription;
+	private String description;
 
-	public NodeData(final String nodeLevel, final String nodeValue, final String nodeDescription) {
-		this.nodeLevel = nodeLevel;
-		this.nodeValue = nodeValue;
-		this.nodeDescription = nodeDescription;
+	public NodeData(final String value, final String level, final String description) {
+		this.level = level;
+		this.value = value;
+		this.description = description;
 	}
 
-	public String getNodeValue() {
-		return nodeValue;
+	public String getValue() {
+		return value;
 	}
 
-	public void setNodeValue(final String nodeValue) {
-		this.nodeValue = nodeValue;
+	public void setValue(final String nodeValue) {
+		this.value = nodeValue;
 	}
 
-	public String getNodeLevel() {
-		return nodeLevel;
+	public String getLevel() {
+		return level;
 	}
 
-	public void setNodeLevel(final String nodeLevel) {
-		this.nodeLevel = nodeLevel;
+	public void setLevel(final String nodeLevel) {
+		this.level = nodeLevel;
 	}
 
-	public String getNodeDescription() {
-		return nodeDescription;
+	public String getDescription() {
+		return description;
 	}
 
-	public void setNodeDescription(final String nodeDescription) {
-		this.nodeDescription = nodeDescription;
+	public void setDescription(final String nodeDescription) {
+		this.description = description;
 	}
 }
