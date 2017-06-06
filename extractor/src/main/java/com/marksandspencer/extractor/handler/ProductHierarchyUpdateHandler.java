@@ -10,9 +10,6 @@ import com.marksandspencer.extractor.domain.persistence.ProductHierarchy;
 import com.marksandspencer.extractor.repository.ProductHierarchyRepository;
 import com.marksandspencer.location.service.EventHubService;
 
-import org.javers.core.Javers;
-import org.javers.core.JaversBuilder;
-import org.javers.core.diff.Diff;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
@@ -46,12 +43,6 @@ public class ProductHierarchyUpdateHandler {
         final ProductHierarchyUpdateEvent event = buildUpdateEvent(productHierarchy);
         emitUpdateEvent(event);
 
-    }
-
-    private Diff findDelta(final ProductHierarchy productHierarchy, final ProductHierarchy existingProductHierarchy) {
-        final Javers javers = JaversBuilder.javers().build();
-        final Diff diff = javers.compare(existingProductHierarchy, productHierarchy);
-        return diff;
     }
 
     public ProductHierarchyUpdateEvent buildUpdateEvent(final ProductHierarchy productHierarchy) {
