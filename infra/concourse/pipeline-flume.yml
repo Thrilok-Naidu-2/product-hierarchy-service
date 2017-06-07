@@ -78,7 +78,7 @@ jobs:
           tag: version/version
         on_failure:
           do:
-          - put: slack-pipeline-alertlert
+          - put: slack-pipeline-alert
             params:
               silent: true
               text: building image for failed - $BUILD_PIPELINE_NAME on $BUILD_JOB_NAME job. <$ATC_EXTERNAL_URL/teams/mainframe-services/pipelines/$BUILD_PIPELINE_NAME/jobs/$BUILD_JOB_NAME/builds/$BUILD_NAME|Click here> for details!
@@ -128,7 +128,7 @@ jobs:
         timeout: 5m
         on_failure:
           do:
-          - put: slack-pipeline-alertlert
+          - put: slack-pipeline-alert
             params:
               silent: true
               text: Deployment to the Kubernetes DEV Cluster Failed - $BUILD_PIPELINE_NAME on $BUILD_JOB_NAME job. <$ATC_EXTERNAL_URL/teams/mainframe-services/pipelines/$BUILD_PIPELINE_NAME/jobs/$BUILD_JOB_NAME/builds/$BUILD_NAME|Click here> for details!
