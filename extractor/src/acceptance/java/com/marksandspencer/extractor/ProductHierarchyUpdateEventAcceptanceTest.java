@@ -68,7 +68,7 @@ public class ProductHierarchyUpdateEventAcceptanceTest {
     public void processKafkaMessageForNewProductHierarchyShouldEmitEvents() throws Exception {
         putMessageOnKafka(topic, productHierarchyCompleteMessage);
         listener.getLatch().await(kafkaTimeout, TimeUnit.MILLISECONDS);
-        Thread.sleep(500);
+        Thread.sleep(2000);
         verify(eventHubService).sendEvent(anyString());
     }
 
