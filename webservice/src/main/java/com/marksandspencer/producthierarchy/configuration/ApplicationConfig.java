@@ -1,7 +1,6 @@
 package com.marksandspencer.producthierarchy.configuration;
 
 import ch.qos.logback.access.tomcat.LogbackValve;
-
 import com.marksandspencer.producthierarchy.repository.ProductHierarchyRepository;
 import com.marksandspencer.producthierarchy.service.ProductHierarchyService;
 import com.marksandspencer.producthierarchy.service.impl.ProductHierarchyServiceImpl;
@@ -12,7 +11,6 @@ import org.springframework.boot.context.embedded.tomcat.TomcatEmbeddedServletCon
 import org.springframework.cache.annotation.EnableCaching;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.context.annotation.Profile;
 import org.springframework.context.annotation.PropertySource;
 import org.springframework.core.annotation.Order;
 import org.springframework.data.domain.PageRequest;
@@ -35,7 +33,7 @@ import java.util.List;
 @EnableSpringDataWebSupport
 @PropertySource(value = "classpath:/producthierarchy.properties", ignoreResourceNotFound = true)
 @Order(0)
-public class  ApplicationConfig extends WebMvcConfigurerAdapter {
+public class ApplicationConfig extends WebMvcConfigurerAdapter {
 
 	@Override
 	public void addResourceHandlers(final ResourceHandlerRegistry registry) {
@@ -53,11 +51,13 @@ public class  ApplicationConfig extends WebMvcConfigurerAdapter {
 		argumentResolvers.add(resolver);
 	}
 
-
 	@Bean
-	@Profile( {"prod"})
-	public MongoClientOptions mongoClientOptions() {
-		return MongoClientOptions.builder().sslEnabled(true).build();
+	public MongoClientOptions mongoClientOptions(final SecurityConfig securityConfig) {
+		if (securityConfig.getAzureConn()) {
+			return MongoClientOptions.builder().sslEnabled(true).build();
+		} else {
+			return MongoClientOptions.builder().sslEnabled(false).build();
+		}
 	}
 
 	/**
