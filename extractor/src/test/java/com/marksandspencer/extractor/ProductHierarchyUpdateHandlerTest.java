@@ -32,11 +32,11 @@ public class ProductHierarchyUpdateHandlerTest {
         productHierarchyUpdateHandler.setEventHubService(eventHubService);
         productHierarchyUpdateHandler.setProductHierarchyRepository(productHierarchyRepository);
 
-        final ProductHierarchy newProduct = new ProductHierarchy();
+        final ProductHierarchy newProductHierarchy = new ProductHierarchy();
         ReflectionTestUtils.setField(productHierarchyUpdateHandler , BASE_URL , URL);
-        productHierarchyUpdateHandler.processMessage(newProduct);
+        productHierarchyUpdateHandler.processMessage(newProductHierarchy);
 
-        verify(productHierarchyRepository , times(1)).save(newProduct);
+        verify(productHierarchyRepository , times(1)).save(newProductHierarchy);
         verify(eventHubService , times(1)).sendEvent(anyString());
 
     }

@@ -13,24 +13,30 @@ import java.util.stream.Collectors;
 
 @Component
 public class I0160Parser {
+    public static final int MAX_NODE_LEVEL = 8;
+
+    public static final int MIN_NODE_LEVEL = 1;
+
 
     public List<ProductHierarchy> parse(final I0160Message i0160Message) {
+        String childNodeLevel = "0" + String.valueOf(MAX_NODE_LEVEL);
         final List<ProductHierarchy> productHierarchyList;
         final List<I0160Message.ArtHierNode> completeList = i0160Message.getPayload().getArtHierId().getArtHierNode();
-        //TODO - externalise the parent and child hierarchy levels - starting position in hierarchy is 8
-        final List<I0160Message.ArtHierNode> filteredList = i0160Message.getPayload().getArtHierId().getArtHierNode().stream().filter(ph -> ph.getHierLevel().equalsIgnoreCase("08")).collect(Collectors.toList());
+        final List<I0160Message.ArtHierNode> childNodeList = i0160Message.getPayload().getArtHierId().getArtHierNode().stream().filter(ph -> ph.getHierLevel().equalsIgnoreCase(childNodeLevel)).collect(Collectors.toList());
 
-        productHierarchyList = filteredList.stream().map(x -> createProductHierarchy(x, completeList)).collect(Collectors.toList());
+        productHierarchyList = childNodeList.stream().map(x -> createProductHierarchyForChild(x, completeList)).collect(Collectors.toList());
         //TODO - get a list of all nodes from database then figure out ones to be deleted
         return productHierarchyList;
     }
 
-    ProductHierarchy createProductHierarchy(final I0160Message.ArtHierNode node, final List<I0160Message.ArtHierNode> completeList) {
+    ProductHierarchy createProductHierarchyForChild(final I0160Message.ArtHierNode node, final List<I0160Message.ArtHierNode> completeList) {
 
         final ArrayList<NodeData> parentNodes = new ArrayList<>();
         I0160Message.ArtHierNode parentNode = node;
+        int lowestParentNodeLevel = MIN_NODE_LEVEL - 1 ;
+        int highestParentNodeLevel = MAX_NODE_LEVEL - 2 ;
 
-        for (int i = 0; i <= 2; i++) {
+        for (int i = lowestParentNodeLevel ; i <= highestParentNodeLevel; i++) {
             parentNode = getParent(completeList,  parentNode.getParentNode());
             parentNodes.add(new NodeData(parentNode.getHierNode(), parentNode.getHierLevel(), parentNode.getArtHierNodeText().getLongText()));
         }
