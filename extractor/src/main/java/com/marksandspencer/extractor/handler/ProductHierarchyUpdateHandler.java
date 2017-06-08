@@ -45,6 +45,7 @@ public class ProductHierarchyUpdateHandler {
 
     }
 
+
     public ProductHierarchyUpdateEvent buildUpdateEvent(final ProductHierarchy productHierarchy) {
         final ProductHierarchyUpdateEvent event = new ProductHierarchyUpdateEvent();
         event.setEventTime(generateEventTime());
@@ -115,6 +116,10 @@ public class ProductHierarchyUpdateHandler {
     }
 
 
-
+    public void deleteOldProductHierachy(final ProductHierarchy productHierarchy) {
+        productHierarchyRepository.delete(productHierarchy);
+        final ProductHierarchyUpdateEvent event = buildUpdateEvent(productHierarchy);
+        emitUpdateEvent(event);
+    }
 }
 

@@ -21,6 +21,7 @@ public class I0160Parser {
         final List<I0160Message.ArtHierNode> filteredList = i0160Message.getPayload().getArtHierId().getArtHierNode().stream().filter(ph -> ph.getHierLevel().equalsIgnoreCase("08")).collect(Collectors.toList());
 
         productHierarchyList = filteredList.stream().map(x -> createProductHierarchy(x, completeList)).collect(Collectors.toList());
+        //TODO - get a list of all nodes from database then figure out ones to be deleted
         return productHierarchyList;
     }
 

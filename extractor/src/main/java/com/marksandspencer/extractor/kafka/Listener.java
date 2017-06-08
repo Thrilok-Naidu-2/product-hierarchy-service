@@ -13,6 +13,7 @@ import org.springframework.kafka.annotation.KafkaListener;
 
 import java.util.List;
 import java.util.concurrent.CountDownLatch;
+import java.util.stream.Collectors;
 
 public class Listener {
     @Autowired
@@ -37,7 +38,12 @@ public class Listener {
     @KafkaListener(topics = "${kafka.topic}")
     public void listen(final ConsumerRecord<?, ?> record) {
         final I0160Message i0160Message = (I0160Message) FileUtils.convertXmlStringToObject((String) record.value(), I0160Message.class);
+        //TODO - get existing list of all productHierarchy keys (child level 8 node ids) then find out ones to be deleted
         final List<ProductHierarchy> productHierarchyList = i0160Parser.parse(i0160Message);
+
+        // delete all the ProductHierarchy documents that are currently in the database but are not in the new extract
+        repository.findAll().stream().filter(ph -> !productHierarchyList.contains(ph)).collect(Collectors.toList()).forEach(ph -> productHierarchyUpdateHandler.deleteOldProductHierachy(ph));
+
         productHierarchyList.forEach(productHierarchy -> productHierarchyUpdateHandler.processMessage(productHierarchy));
 
         latch.countDown();
