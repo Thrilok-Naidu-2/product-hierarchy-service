@@ -1,0 +1,30 @@
+{
+  "$schema": "http://json-schema.org/draft-04/schema#",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "properties": {
+      "value": {
+        "type": "string"
+      },
+      "level": {
+        "type": "string"
+      },
+      "description": {
+        "type": "string"
+      },
+      "parents": {
+        "type": "array",
+        "items": {
+          "$ref": "node-data.schema.json"
+        }
+      }
+    },
+    "required": [
+      "value",
+      "level",
+      "description",
+      "parents"
+    ]
+  }
+}
