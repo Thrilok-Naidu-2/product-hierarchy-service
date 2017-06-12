@@ -7,7 +7,6 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.cache.annotation.EnableCaching;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.context.annotation.Profile;
 import org.springframework.web.servlet.config.annotation.EnableWebMvc;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurerAdapter;
 
@@ -28,16 +27,19 @@ public class ApplicationConfig  extends WebMvcConfigurerAdapter {
         return new EventHubService(sasKey, sasKeyName, storageAccountName, storageAccountKey, nameSpaceName, eventHubName);
     }
 
+	@Bean
+	public MongoClientOptions mongoClientOptions(final SecurityConfig securityConfig) {
+		if (securityConfig.getAzureConn()) {
+			return MongoClientOptions.builder().sslEnabled(true).build();
+		} else {
+			return MongoClientOptions.builder().sslEnabled(false).build();
+		}
+	}
+
     @Bean
     I0160Parser parser(@Value("${producthierarchy.hierarchyMaxLevel}") final String hierarchyMaxLevel,
                         @Value("${producthierarchy.hierarchyMinLevel}" ) final String hierarchyMinLevel) {
         return new I0160Parser(Integer.parseInt(hierarchyMinLevel), Integer.parseInt(hierarchyMaxLevel));
-    }
-
-    @Bean
-    @Profile( {"prod"})
-    public MongoClientOptions mongoClientOptions() {
-        return MongoClientOptions.builder().sslEnabled(true).build();
     }
 
 

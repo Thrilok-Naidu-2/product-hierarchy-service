@@ -1,0 +1,86 @@
+[
+  {
+    "value": "F8-F0113",
+    "level": "08",
+    "description": "Whole Chickens",
+    "parents": [
+      {
+        "value": "F7-F011193",
+        "level": "07",
+        "description": "Whole Birds"
+      },
+      {
+        "value": "F6-F01C",
+        "level": "06",
+        "description": "Poultry"
+      },
+      {
+        "value": "F5-F01",
+        "level": "05",
+        "description": "Poultry"
+      },
+      {
+        "value": "F4-MM01",
+        "level": "04",
+        "description": "Protein"
+      },
+      {
+        "value": "F3-EX01",
+        "level": "03",
+        "description": "Meat Fish & Deli"
+      },
+      {
+        "value": "F2-FD",
+        "level": "02",
+        "description": "Food"
+      },
+      {
+        "value": "MS",
+        "level": "01",
+        "description": "Marks and Spencer"
+      }
+    ]
+  },
+  {
+    "value": "F8-F01141",
+    "level": "08",
+    "description": "Garnishes",
+    "parents": [
+      {
+        "value": "F7-F011001",
+        "level": "07",
+        "description": "Accompaniments"
+      },
+      {
+        "value": "F6-F01C",
+        "level": "06",
+        "description": "Poultry"
+      },
+      {
+        "value": "F5-F01",
+        "level": "05",
+        "description": "Poultry"
+      },
+      {
+        "value": "F4-MM01",
+        "level": "04",
+        "description": "Protein"
+      },
+      {
+        "value": "F3-EX01",
+        "level": "03",
+        "description": "Meat Fish & Deli"
+      },
+      {
+        "value": "F2-FD",
+        "level": "02",
+        "description": "Food"
+      },
+      {
+        "value": "MS",
+        "level": "01",
+        "description": "Marks and Spencer"
+      }
+    ]
+  }
+]
