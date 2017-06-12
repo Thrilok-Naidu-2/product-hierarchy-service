@@ -13,6 +13,7 @@ import org.springframework.kafka.annotation.KafkaListener;
 
 import java.util.List;
 import java.util.concurrent.CountDownLatch;
+import java.util.stream.Collectors;
 
 public class Listener {
     @Autowired
@@ -37,26 +38,17 @@ public class Listener {
     @KafkaListener(topics = "${kafka.topic}")
     public void listen(final ConsumerRecord<?, ?> record) {
         final I0160Message i0160Message = (I0160Message) FileUtils.convertXmlStringToObject((String) record.value(), I0160Message.class);
+
         final List<ProductHierarchy> productHierarchyList = i0160Parser.parse(i0160Message);
+
+        // delete all the ProductHierarchy documents that are currently in the database but are not in the new extract
+        repository.findAll().stream().filter(ph -> !productHierarchyList.contains(ph)).collect(Collectors.toList()).forEach(ph -> productHierarchyUpdateHandler.deleteOldProductHierachy(ph));
+
+        // insert/update the existing product hierarchies
         productHierarchyList.forEach(productHierarchy -> productHierarchyUpdateHandler.processMessage(productHierarchy));
 
         latch.countDown();
     }
 
-    public ProductHierarchyRepository getRepository() {
-        return repository;
-    }
-
-    public void setRepository(final ProductHierarchyRepository repository) {
-        this.repository = repository;
-    }
-
-    public ProductHierarchyUpdateHandler getProductHierarchyUpdateHandler() {
-        return productHierarchyUpdateHandler;
-    }
-
-    public void setProductUpdateHandler(final ProductHierarchyUpdateHandler productUpdateHandler) {
-        this.productHierarchyUpdateHandler = productHierarchyUpdateHandler;
-    }
 
 }
