@@ -54,8 +54,8 @@ traits: !include common-traits.yaml
       200:
         body:
           application/json:
-            schema: !include get-parent-node-schema.json
-            example: !include get-parent-node-example.json
+            schema: !include get-parent-node.schema.json
+            example: !include get-parent-node.example.json
 
 /nodes/levels/{nodeLevel}/{nodeValue}/children/levels/{childNodeLevel}:
   displayName: Get children at level for parent
@@ -100,5 +100,5 @@ traits: !include common-traits.yaml
       200:
         body:
           application/json:
-            schema: !include get-child-nodes-schema.json
-            example: !include get-child-nodes-example.json
+            schema: !include get-child-nodes.schema.json
+            example: !include get-child-nodes.example.json
