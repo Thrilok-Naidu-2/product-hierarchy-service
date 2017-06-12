@@ -27,14 +27,14 @@ public class ApplicationConfig  extends WebMvcConfigurerAdapter {
         return new EventHubService(sasKey, sasKeyName, storageAccountName, storageAccountKey, nameSpaceName, eventHubName);
     }
 
-	@Bean
-	public MongoClientOptions mongoClientOptions(final SecurityConfig securityConfig) {
-		if (securityConfig.getAzureConn()) {
-			return MongoClientOptions.builder().sslEnabled(true).build();
-		} else {
-			return MongoClientOptions.builder().sslEnabled(false).build();
-		}
-	}
+    @Bean
+    public MongoClientOptions mongoClientOptions(final SecurityConfig securityConfig) {
+        if (securityConfig.getAzureConn()) {
+            return MongoClientOptions.builder().sslEnabled(true).build();
+        } else {
+            return MongoClientOptions.builder().sslEnabled(false).build();
+        }
+    }
 
     @Bean
     I0160Parser parser(@Value("${producthierarchy.hierarchyMaxLevel}") final String hierarchyMaxLevel,
