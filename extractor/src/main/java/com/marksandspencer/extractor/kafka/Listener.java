@@ -41,11 +41,11 @@ public class Listener {
 
         final List<ProductHierarchy> productHierarchyList = i0160Parser.parse(i0160Message);
 
-        // insert/update the existing product hierarchies
-        productHierarchyList.forEach(productHierarchy -> productHierarchyUpdateHandler.processMessage(productHierarchy));
-
         // delete all the ProductHierarchy documents that are currently in the database but are not in the new extract
         repository.findAll().stream().filter(ph -> !productHierarchyList.contains(ph)).collect(Collectors.toList()).forEach(ph -> productHierarchyUpdateHandler.deleteOldProductHierachy(ph));
+
+        // insert/update the existing product hierarchies
+        productHierarchyList.forEach(productHierarchy -> productHierarchyUpdateHandler.processMessage(productHierarchy));
 
         latch.countDown();
     }

@@ -3,7 +3,6 @@ package com.marksandspencer.extractor.parser;
 import com.marksandspencer.extractor.domain.kafka.I0160Message;
 import com.marksandspencer.extractor.domain.persistence.NodeData;
 import com.marksandspencer.extractor.domain.persistence.ProductHierarchy;
-import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -11,11 +10,19 @@ import java.util.Optional;
 import java.util.stream.Collectors;
 
 
-@Component
-public class I0160Parser {
-    public static final int MAX_NODE_LEVEL = 8;
 
-    public static final int MIN_NODE_LEVEL = 1;
+
+public class I0160Parser {
+
+
+    public static int MAX_NODE_LEVEL;
+
+    public static int MIN_NODE_LEVEL;
+
+    public I0160Parser(int minNodeLevel, int maxNodeLevel) {
+        MIN_NODE_LEVEL = minNodeLevel;
+        MAX_NODE_LEVEL = maxNodeLevel;
+    }
 
 
     public List<ProductHierarchy> parse(final I0160Message i0160Message) {
@@ -23,9 +30,7 @@ public class I0160Parser {
         final List<ProductHierarchy> productHierarchyList;
         final List<I0160Message.ArtHierNode> completeList = i0160Message.getPayload().getArtHierId().getArtHierNode();
         final List<I0160Message.ArtHierNode> childNodeList = i0160Message.getPayload().getArtHierId().getArtHierNode().stream().filter(ph -> ph.getHierLevel().equalsIgnoreCase(childNodeLevel)).collect(Collectors.toList());
-
         productHierarchyList = childNodeList.stream().map(x -> createProductHierarchyForChild(x, completeList)).collect(Collectors.toList());
-        //TODO - get a list of all nodes from database then figure out ones to be deleted
         return productHierarchyList;
     }
 
@@ -38,6 +43,9 @@ public class I0160Parser {
 
         for (int i = lowestParentNodeLevel ; i <= highestParentNodeLevel; i++) {
             parentNode = getParent(completeList,  parentNode.getParentNode());
+            if (parentNode == null) {
+                break;  // no parent found so hierarchy cannot complete
+            }
             parentNodes.add(new NodeData(parentNode.getHierNode(), parentNode.getHierLevel(), parentNode.getArtHierNodeText().getLongText()));
         }
         final ProductHierarchy productHierarchy = new ProductHierarchy();

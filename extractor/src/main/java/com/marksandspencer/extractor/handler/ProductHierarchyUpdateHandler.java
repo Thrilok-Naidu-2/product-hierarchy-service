@@ -119,7 +119,7 @@ public class ProductHierarchyUpdateHandler {
     public void deleteOldProductHierachy(final ProductHierarchy productHierarchy) {
         productHierarchyRepository.delete(productHierarchy);
         final ProductHierarchyUpdateEvent event = buildUpdateEvent(productHierarchy);
-        emitUpdateEvent(event);
+        // emitUpdateEvent(event);  TODO - reinstate this
     }
 }
 

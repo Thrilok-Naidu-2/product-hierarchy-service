@@ -1,5 +1,6 @@
 package com.marksandspencer.extractor.configuration;
 
+import com.marksandspencer.extractor.parser.I0160Parser;
 import com.marksandspencer.location.service.EventHubService;
 import com.mongodb.MongoClientOptions;
 import org.springframework.beans.factory.annotation.Value;
@@ -25,6 +26,12 @@ public class ApplicationConfig  extends WebMvcConfigurerAdapter {
                                            @Value("${eventhub.nameSpaceName}") final String nameSpaceName,
                                            @Value("${eventhub.eventHubName}") final String eventHubName) {
         return new EventHubService(sasKey, sasKeyName, storageAccountName, storageAccountKey, nameSpaceName, eventHubName);
+    }
+
+    @Bean
+    I0160Parser parser(@Value("${producthierarchy.hierarchyMaxLevel}") final String hierarchyMaxLevel,
+                        @Value("${producthierarchy.hierarchyMinLevel}" ) final String hierarchyMinLevel) {
+        return new I0160Parser(Integer.parseInt(hierarchyMinLevel), Integer.parseInt(hierarchyMaxLevel));
     }
 
     @Bean
