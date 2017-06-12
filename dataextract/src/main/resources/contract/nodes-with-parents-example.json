@@ -1,6 +1,6 @@
 [
   {
-    "_id": "F8-F0113",
+    "value": "F8-F0113",
     "level": "08",
     "description": "Whole Chickens",
     "parents": [
@@ -42,7 +42,7 @@
     ]
   },
   {
-    "_id": "F8-F01141",
+    "value": "F8-F01141",
     "level": "08",
     "description": "Garnishes",
     "parents": [
