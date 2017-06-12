@@ -100,8 +100,7 @@ public class ProductHierarchyUpdateHandler {
     public ProductHierarchyRepository getProductHierarchyRepository() {
         return productHierarchyRepository;
     }
-
-    //TODO - do injection throiugh constructor
+    
     public void setProductHierarchyRepository(final ProductHierarchyRepository productHierarchyRepository) {
         this.productHierarchyRepository = productHierarchyRepository;
     }
@@ -110,7 +109,6 @@ public class ProductHierarchyUpdateHandler {
         return eventHubService;
     }
 
-    //TODO - do injection throiugh constructor
     public void setEventHubService(final EventHubService eventHubService) {
         this.eventHubService = eventHubService;
     }
