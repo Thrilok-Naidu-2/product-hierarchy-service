@@ -40,6 +40,7 @@ public class ProductHierarchyUpdateHandler {
 
     public void processMessage(final ProductHierarchy productHierarchy) {
         productHierarchyRepository.save(productHierarchy);
+        System.out.println("content of repo is ************ " + productHierarchyRepository.findAll().toString());
         final ProductHierarchyUpdateEvent event = buildUpdateEvent(productHierarchy);
         emitUpdateEvent(event);
 

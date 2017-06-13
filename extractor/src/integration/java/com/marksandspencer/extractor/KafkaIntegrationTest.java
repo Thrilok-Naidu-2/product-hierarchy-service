@@ -73,6 +73,7 @@ public class KafkaIntegrationTest {
         putMessageOnKafka(topic, productHierarchyMessage);
         listener.getLatch().await(kafkaTimeout, TimeUnit.MILLISECONDS);
         Thread.sleep(1000);
+        System.out.println("***** content of repo is ***** " + productHierarchyRepository.findAll());
         assertThat(productHierarchyRepository.count() > 1);
     }
 
@@ -86,7 +87,7 @@ public class KafkaIntegrationTest {
     public void tearDown() {
         listener.resetLatch();
         //TODO - fix this - when it runs on the dev database all our test data gets wiped! will be fixed shortly when we put embedded mongo into tests
-        //productHierarchyRepository.delete(productHierarchyRepository.findAll());
+        productHierarchyRepository.delete(productHierarchyRepository.findAll());
     }
 
     private void putMessageOnKafka(final String topic, final String message) throws Exception {
