@@ -45,6 +45,7 @@ public class ProductHierarchyUpdateHandler {
 
     }
 
+
     public ProductHierarchyUpdateEvent buildUpdateEvent(final ProductHierarchy productHierarchy) {
         final ProductHierarchyUpdateEvent event = new ProductHierarchyUpdateEvent();
         event.setEventTime(generateEventTime());
@@ -99,8 +100,7 @@ public class ProductHierarchyUpdateHandler {
     public ProductHierarchyRepository getProductHierarchyRepository() {
         return productHierarchyRepository;
     }
-
-    //TODO - do injection throiugh constructor
+    
     public void setProductHierarchyRepository(final ProductHierarchyRepository productHierarchyRepository) {
         this.productHierarchyRepository = productHierarchyRepository;
     }
@@ -109,12 +109,15 @@ public class ProductHierarchyUpdateHandler {
         return eventHubService;
     }
 
-    //TODO - do injection throiugh constructor
     public void setEventHubService(final EventHubService eventHubService) {
         this.eventHubService = eventHubService;
     }
 
 
-
+    public void deleteOldProductHierachy(final ProductHierarchy productHierarchy) {
+        productHierarchyRepository.delete(productHierarchy);
+        final ProductHierarchyUpdateEvent event = buildUpdateEvent(productHierarchy);
+        // emitUpdateEvent(event);  TODO - reinstate this
+    }
 }
 

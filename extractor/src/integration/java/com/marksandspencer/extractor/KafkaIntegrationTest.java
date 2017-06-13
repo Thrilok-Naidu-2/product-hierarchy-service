@@ -57,7 +57,7 @@ public class KafkaIntegrationTest {
     @Value("${kafka.timeout}")
     private int kafkaTimeout;
 
-    private final String productHierarchyMessage = ProductHierarchyFactory.getI0016Message_SingleArticle_001();
+    private final String productHierarchyMessage = ProductHierarchyFactory.getI0160Message_CompleteMessage();
 
 
     @BeforeClass
@@ -85,7 +85,8 @@ public class KafkaIntegrationTest {
     @After
     public void tearDown() {
         listener.resetLatch();
-        productHierarchyRepository.delete(productHierarchyRepository.findAll());
+        //TODO - fix this - when it runs on the dev database all our test data gets wiped! will be fixed shortly when we put embedded mongo into tests
+        //productHierarchyRepository.delete(productHierarchyRepository.findAll());
     }
 
     private void putMessageOnKafka(final String topic, final String message) throws Exception {
