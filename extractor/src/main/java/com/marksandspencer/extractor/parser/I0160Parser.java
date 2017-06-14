@@ -15,9 +15,9 @@ import java.util.stream.Collectors;
 public class I0160Parser {
 
 
-    public static int MAX_NODE_LEVEL;
+    private static int MAX_NODE_LEVEL;
 
-    public static int MIN_NODE_LEVEL;
+    private static int MIN_NODE_LEVEL;
 
     public I0160Parser(int minNodeLevel, int maxNodeLevel) {
         MIN_NODE_LEVEL = minNodeLevel;
@@ -34,7 +34,7 @@ public class I0160Parser {
         return productHierarchyList;
     }
 
-    ProductHierarchy createProductHierarchyForChild(final I0160Message.ArtHierNode node, final List<I0160Message.ArtHierNode> completeList) {
+    private ProductHierarchy createProductHierarchyForChild(final I0160Message.ArtHierNode node, final List<I0160Message.ArtHierNode> completeList) {
 
         final ArrayList<NodeData> parentNodes = new ArrayList<>();
         I0160Message.ArtHierNode parentNode = node;
@@ -56,14 +56,10 @@ public class I0160Parser {
         return productHierarchy;
     }
 
-    I0160Message.ArtHierNode getParent(final List<I0160Message.ArtHierNode> completeList,  final String parentId) {
+    private I0160Message.ArtHierNode getParent(final List<I0160Message.ArtHierNode> completeList,  final String parentId) {
         final Optional<I0160Message.ArtHierNode> parentNode = completeList.stream().filter(n -> n.getHierNode().equalsIgnoreCase(parentId)).findFirst();
-
         I0160Message.ArtHierNode newNode = null;
-        if (parentNode.isPresent()) {
-            newNode = parentNode.get();
-        }
-        return newNode;
+        return parentNode.orElse(null);
     }
 
 }
