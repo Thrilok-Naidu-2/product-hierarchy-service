@@ -9,6 +9,7 @@ import com.marksandspencer.dataextract.helper.ExtractUtility;
 import com.marksandspencer.dataextract.repository.DataExtractStatusRepository;
 import com.marksandspencer.dataextract.repository.ProductHierarchyRepository;
 import com.marksandspencer.dataextract.service.DataExtractService;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.scheduling.annotation.AsyncResult;
@@ -27,25 +28,20 @@ public class DataExtractServiceImpl implements DataExtractService {
 
     private DataExtractStatusRepository dataExtractStatusRepository;
 
+    private CloudBlobService cloudBlobService;
+
     @Value("${blob.extractInterval}")
     private int extractInterval;
 
-    private CloudBlobService cloudBlobService;
-
-    public DataExtractServiceImpl(final ProductHierarchyRepository productHierarchyRepository, final DataExtractStatusRepository dataExtractStatusRepository,
-                                  final CloudBlobService cloudBlobService) {
+    @Autowired
+    public DataExtractServiceImpl(final ProductHierarchyRepository productHierarchyRepository, final DataExtractStatusRepository dataExtractStatusRepository, final CloudBlobService cloudBlobService) {
         this.productHierarchyRepository = productHierarchyRepository;
         this.dataExtractStatusRepository = dataExtractStatusRepository;
         this.cloudBlobService = cloudBlobService;
     }
 
-
-    public List<ProductHierarchyNode> getProductHierarchyNodes() {
-        final List<ProductHierarchyNode> productHierarchyNodes = productHierarchyRepository.findAll();
-        return productHierarchyNodes;
-    }
-
     @Async
+    @Override
     public Future<String> extractData() {
         try {
             setExtractionStatus(Constant.STARTED);
@@ -60,6 +56,12 @@ public class DataExtractServiceImpl implements DataExtractService {
         return new AsyncResult<>("");
     }
 
+    private List<ProductHierarchyNode> getProductHierarchyNodes() {
+        final List<ProductHierarchyNode> productHierarchyNodes = productHierarchyRepository.findAll();
+        return productHierarchyNodes;
+    }
+
+    @Override
     public boolean isDataExtractionRunning() {
         final DataExtractStatus dataExtractStatus = getDataExtractStatus();
         if (dataExtractStatus != null && dataExtractStatus.getExtractStatus().equalsIgnoreCase(Constant.STARTED)) {
@@ -72,7 +74,6 @@ public class DataExtractServiceImpl implements DataExtractService {
     private DataExtractStatus getDataExtractStatus() {
         return dataExtractStatusRepository.findByExtractName(Constant.EXTRACT_NAME);
     }
-
 
     private void setExtractionStatus(final String status) {
         if (status.equalsIgnoreCase(Constant.STARTED)) {
@@ -93,14 +94,15 @@ public class DataExtractServiceImpl implements DataExtractService {
         }
     }
 
-    public boolean getLatestExtract() {
+    @Override
+    public boolean needNewExtract() {
         boolean status = true;
         final DataExtractStatus dataExtractStatus = getDataExtractStatus();
         if (dataExtractStatus != null) {
             final Instant lastExtractDateTime = dataExtractStatus.getExtractTime();
             final Instant currentDate = Instant.now();
 
-            if (ChronoUnit.HOURS.between(lastExtractDateTime, currentDate) < 8) {
+            if (ChronoUnit.HOURS.between(lastExtractDateTime, currentDate) < Constant.EXTRACT_INTERVAL) {
                 status = false;
             }
         }
