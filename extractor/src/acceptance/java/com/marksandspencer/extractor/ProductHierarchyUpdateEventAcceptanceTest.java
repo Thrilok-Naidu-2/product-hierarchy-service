@@ -12,6 +12,7 @@ import org.junit.runner.RunWith;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.kafka.core.DefaultKafkaProducerFactory;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.kafka.test.rule.KafkaEmbedded;
@@ -21,6 +22,8 @@ import org.springframework.test.context.junit4.SpringRunner;
 import java.util.Map;
 import java.util.concurrent.TimeUnit;
 
+import static org.mockito.Matchers.anyString;
+import static org.mockito.Mockito.verify;
 import static org.springframework.boot.test.context.SpringBootTest.WebEnvironment.RANDOM_PORT;
 
 
@@ -31,12 +34,10 @@ public class ProductHierarchyUpdateEventAcceptanceTest {
     @Autowired
     private Listener listener;
 
-    //@MockBean(name = "eventHubService")
-    @Autowired
+    @MockBean(name = "eventHubService")
     EventHubService eventHubService;
 
-    //@MockBean(name = "productHierarchyRepository")
-    @Autowired
+    @MockBean(name = "productHierarchyRepository")
     ProductHierarchyRepository productHierarchyRepository;
 
     private static KafkaTemplate<ProductHierarchy, String> template;
@@ -66,9 +67,8 @@ public class ProductHierarchyUpdateEventAcceptanceTest {
         putMessageOnKafka(topic, productHierarchyCompleteMessage);
         listener.getLatch().await(kafkaTimeout, TimeUnit.MILLISECONDS);
         Thread.sleep(2000);
-        //verify(eventHubService).sendEvent(anyString());
+        verify(eventHubService).sendEvent(anyString());
     }
-
 
     private void putMessageOnKafka(final String topic, final String message) throws Exception {
         Thread.sleep(10000);
