@@ -41,10 +41,10 @@ public class Listener {
 
         final List<ProductHierarchy> productHierarchyList = i0160Parser.parse(i0160Message);
 
-        // delete all the ProductHierarchy documents that are currently in the database but are not in the new extract
-        repository.findAll().stream().filter(ph -> !productHierarchyList.contains(ph)).collect(Collectors.toList()).forEach(ph -> productHierarchyUpdateHandler.deleteOldProductHierachy(ph));
+        // get a list of IDs. Doing this as the list.contains code will not work using List<ProductHierarchy> in the scenario where one of the parents has changed due to compared objects not being equal
+        final List<String> productHierarchyIdList = productHierarchyList.stream().map(ph -> ph.getValue()).collect(Collectors.toList());
+        repository.findAll().stream().map(ph -> ph.getValue()).filter(nodeValue -> productHierarchyIdList.contains(nodeValue)).forEach(id -> productHierarchyUpdateHandler.deleteOldProductHierachy(id));
 
-        // insert/update the existing product hierarchies
         productHierarchyList.forEach(productHierarchy -> productHierarchyUpdateHandler.processMessage(productHierarchy));
 
         latch.countDown();

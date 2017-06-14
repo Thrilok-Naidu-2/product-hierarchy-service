@@ -16,9 +16,6 @@ import org.springframework.kafka.listener.ConcurrentMessageListenerContainer;
 import java.util.HashMap;
 import java.util.Map;
 
-/**
- * Created by b8966378 on 16/03/2017.
- */
 @Configuration
 @EnableKafka
 public class KafkaConfig {

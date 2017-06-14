@@ -4,7 +4,6 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.fasterxml.jackson.databind.node.POJONode;
 
-import com.marksandspencer.extractor.domain.event.EventMetaData;
 import com.marksandspencer.extractor.domain.event.ProductHierarchyUpdateEvent;
 import com.marksandspencer.extractor.domain.persistence.ProductHierarchy;
 import com.marksandspencer.extractor.repository.ProductHierarchyRepository;
@@ -14,15 +13,11 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
-import java.util.HashMap;
-import java.util.Map;
 
 @Component
 public class ProductHierarchyUpdateHandler {
 
     private static final String UPDATE_EVENT_TYPE = "ProductHierarchy update";
-
-    private static final String UPDATE_EVENT_MESSAGE = "changed attributes";
 
     @Autowired
     private ProductHierarchyRepository productHierarchyRepository;
@@ -34,9 +29,11 @@ public class ProductHierarchyUpdateHandler {
     @Value("${kafka.handler.baseProductUrl}")
     private String baseUrl;
 
-    public static final String pathToResource = "/api/products/";
+    public static final String pathToResource = "/api/producthierarchy/";
 
     public static final String version = "v1/";
+
+    public static final String nodes = "nodes/";
 
     public void processMessage(final ProductHierarchy productHierarchy) {
         productHierarchyRepository.save(productHierarchy);
@@ -51,15 +48,16 @@ public class ProductHierarchyUpdateHandler {
         final ProductHierarchyUpdateEvent event = new ProductHierarchyUpdateEvent();
         event.setEventTime(generateEventTime());
         event.setEventType(UPDATE_EVENT_TYPE);
+        event.setUrl(generateUri(productHierarchy.getValue()));
+        return event;
 
-        final EventMetaData eventMetaData = new EventMetaData();
-        eventMetaData.setEventMessage(UPDATE_EVENT_MESSAGE);
-        eventMetaData.setChildHierNode(productHierarchy.getValue());
-        final Map changedAttributes = new HashMap();
+    }
 
-
-        event.setUrl(generateUri(productHierarchy));
-        event.setEventHash(generateEventHash(changedAttributes));
+    public ProductHierarchyUpdateEvent buildUpdateEvent(final String productHierarchyValue) {
+        final ProductHierarchyUpdateEvent event = new ProductHierarchyUpdateEvent();
+        event.setEventTime(generateEventTime());
+        event.setEventType(UPDATE_EVENT_TYPE);
+        event.setUrl(generateUri(productHierarchyValue));
         return event;
 
     }
@@ -69,10 +67,6 @@ public class ProductHierarchyUpdateHandler {
         return Long.toString(timeinMillis);
     }
 
-    private String generateEventHash(final Map changedAttributes) {
-        return Integer.toHexString(changedAttributes.hashCode() % Integer.MAX_VALUE);
-
-    }
 
     public void emitUpdateEvent(final ProductHierarchyUpdateEvent event) {
 
@@ -92,8 +86,8 @@ public class ProductHierarchyUpdateHandler {
 
     }
 
-    private String generateUri(final ProductHierarchy productHierarchy) {
-        final String apiKey = baseUrl + pathToResource + version + productHierarchy.getValue();
+    private String generateUri(final String productHierarchyValue) {
+        final String apiKey = baseUrl + pathToResource + version + nodes + productHierarchyValue;
         return apiKey;
     }
 
@@ -114,11 +108,10 @@ public class ProductHierarchyUpdateHandler {
         this.eventHubService = eventHubService;
     }
 
-
-    public void deleteOldProductHierachy(final ProductHierarchy productHierarchy) {
-        productHierarchyRepository.delete(productHierarchy);
-        final ProductHierarchyUpdateEvent event = buildUpdateEvent(productHierarchy);
-        // emitUpdateEvent(event);  TODO - reinstate this
+    public void deleteOldProductHierachy(final String productHierarchyId) {
+        productHierarchyRepository.delete(productHierarchyId);
+        final ProductHierarchyUpdateEvent event = buildUpdateEvent(productHierarchyId);
+        emitUpdateEvent(event);
     }
 }
 

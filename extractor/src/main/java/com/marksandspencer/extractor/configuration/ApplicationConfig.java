@@ -37,9 +37,9 @@ public class ApplicationConfig  extends WebMvcConfigurerAdapter {
     }
 
     @Bean
-    I0160Parser parser(@Value("${producthierarchy.hierarchyMaxLevel}") final String hierarchyMaxLevel,
-                        @Value("${producthierarchy.hierarchyMinLevel}" ) final String hierarchyMinLevel) {
-        return new I0160Parser(Integer.parseInt(hierarchyMinLevel), Integer.parseInt(hierarchyMaxLevel));
+    I0160Parser parser(@Value("${producthierarchy.hierarchyMaxLevel}") final Integer hierarchyMaxLevel,
+                        @Value("${producthierarchy.hierarchyMinLevel}" ) final Integer hierarchyMinLevel) {
+        return new I0160Parser(hierarchyMinLevel, hierarchyMaxLevel);
     }
 
 
