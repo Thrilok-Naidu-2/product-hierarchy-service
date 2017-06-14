@@ -76,6 +76,7 @@ public class ProductHierarchy {
                 .append(value, productHierarchy.value)
                 .append(level, productHierarchy.level)
                 .append(description, productHierarchy.description)
+                .append(parents, productHierarchy.parents)
                 .isEquals();
     }
 
@@ -85,6 +86,7 @@ public class ProductHierarchy {
                 .append(value)
                 .append(level)
                 .append(description)
+                .append(parents)
                 .toHashCode();
     }
 

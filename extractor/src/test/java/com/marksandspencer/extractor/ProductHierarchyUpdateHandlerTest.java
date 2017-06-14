@@ -16,10 +16,6 @@ import static org.mockito.Mockito.verify;
 
 public class ProductHierarchyUpdateHandlerTest {
 
-    private static final String UPDATE_EVENT_TYPE = "ProductHierarchy update";
-
-    private static final String UPDATE_EVENT_MESSAGE = "changed attributes";
-
     private static final String BASE_URL = "baseUrl";
 
     private static final String URL = "location-service.devk8s.mnsdigital.io";
