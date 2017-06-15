@@ -12,6 +12,4 @@ public class Constant {
 
     public static final String EXTRACT_NAME = "producthierarchy";
 
-    public static final int  EXTRACT_INTERVAL = 8;
-
 }

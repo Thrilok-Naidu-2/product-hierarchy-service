@@ -102,7 +102,7 @@ public class DataExtractServiceImpl implements DataExtractService {
             final Instant lastExtractDateTime = dataExtractStatus.getExtractTime();
             final Instant currentDate = Instant.now();
 
-            if (ChronoUnit.HOURS.between(lastExtractDateTime, currentDate) < Constant.EXTRACT_INTERVAL) {
+            if (ChronoUnit.HOURS.between(lastExtractDateTime, currentDate) < extractInterval) {
                 status = false;
             }
         }

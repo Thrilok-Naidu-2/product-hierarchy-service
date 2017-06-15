@@ -1,12 +1,12 @@
 package com.marksandspencer.dataextract.service;
 
 import com.marksandspencer.blob.service.CloudBlobService;
-import com.marksandspencer.dataextract.configuration.Constant;
 import com.marksandspencer.dataextract.domain.DataExtractStatus;
 import com.marksandspencer.dataextract.domain.ProductHierarchyNode;
 import com.marksandspencer.dataextract.repository.DataExtractStatusRepository;
 import com.marksandspencer.dataextract.repository.ProductHierarchyRepository;
 import com.marksandspencer.dataextract.service.impl.DataExtractServiceImpl;
+import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.mockito.InjectMocks;
@@ -28,9 +28,12 @@ import static org.mockito.Matchers.anyString;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+import static org.springframework.test.util.ReflectionTestUtils.setField;
 
 @RunWith(MockitoJUnitRunner.class)
 public class DataExtractServiceTest {
+
+    private static final int  EXTRACT_INTERVAL = 8;
 
     @Mock
     private DataExtractStatusRepository dataExtractStatusRepository;
@@ -48,6 +51,11 @@ public class DataExtractServiceTest {
     private DataExtractServiceImpl dataExtractService;
 
     private List<ProductHierarchyNode> productHierarchyList = new ArrayList<>();
+
+    @Before
+    public void setup() {
+        setField(dataExtractService, "extractInterval", EXTRACT_INTERVAL);
+    }
 
     @Test //TODO: this method requires more and more detailed tests
     public void extractData() throws IOException {
@@ -121,11 +129,11 @@ public class DataExtractServiceTest {
     }
 
     private Instant getTimeOutsideInterval() {
-        return Instant.now().minus(Constant.EXTRACT_INTERVAL + 1, ChronoUnit.HOURS);
+        return Instant.now().minus(EXTRACT_INTERVAL + 1, ChronoUnit.HOURS);
     }
 
     private Instant getTimeWithinInterval() {
-        return Instant.now().minus(Constant.EXTRACT_INTERVAL - 1, ChronoUnit.HOURS);
+        return Instant.now().minus(EXTRACT_INTERVAL - 1, ChronoUnit.HOURS);
     }
 
 }
