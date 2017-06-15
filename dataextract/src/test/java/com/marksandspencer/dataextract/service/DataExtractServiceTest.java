@@ -32,10 +32,6 @@ import static org.mockito.Mockito.when;
 @RunWith(MockitoJUnitRunner.class)
 public class DataExtractServiceTest {
 
-    private static final Instant EXTRACT_TIME_OUTSIDE_INTERVAL = Instant.now().minus(Constant.EXTRACT_INTERVAL + 1, ChronoUnit.HOURS);
-
-    private static final Instant EXTRACT_TIME_WITHIN_INTERVAL = Instant.now().minus(Constant.EXTRACT_INTERVAL - 1, ChronoUnit.HOURS);
-
     @Mock
     private DataExtractStatusRepository dataExtractStatusRepository;
 
@@ -68,7 +64,7 @@ public class DataExtractServiceTest {
 
     @Test
     public void shouldFlagAsRunningWhenExtractStarted() {
-        final DataExtractStatus dataExtractStatus = new DataExtractStatus(EXTRACT_NAME, EXTRACT_TIME_OUTSIDE_INTERVAL, STARTED);
+        final DataExtractStatus dataExtractStatus = new DataExtractStatus(EXTRACT_NAME, getTimeOutsideInterval(), STARTED);
         when(dataExtractStatusRepository.findByExtractName(EXTRACT_NAME)).thenReturn(dataExtractStatus);
 
         final boolean flag = dataExtractService.isDataExtractionRunning();
@@ -78,7 +74,7 @@ public class DataExtractServiceTest {
 
     @Test
     public void shouldNotFlagAsRunningWhenExtractCompleted() {
-        final DataExtractStatus dataExtractStatus = new DataExtractStatus(EXTRACT_NAME, EXTRACT_TIME_OUTSIDE_INTERVAL, COMPLETED);
+        final DataExtractStatus dataExtractStatus = new DataExtractStatus(EXTRACT_NAME, getTimeOutsideInterval(), COMPLETED);
         when(dataExtractStatusRepository.findByExtractName(EXTRACT_NAME)).thenReturn(dataExtractStatus);
 
         final boolean flag = dataExtractService.isDataExtractionRunning();
@@ -106,7 +102,7 @@ public class DataExtractServiceTest {
 
     @Test
     public void shouldNeedNewExtractWhenLastGeneratedOutsideIntervall() {
-        final DataExtractStatus dataExtractStatus = new DataExtractStatus(EXTRACT_NAME, EXTRACT_TIME_OUTSIDE_INTERVAL, COMPLETED);
+        final DataExtractStatus dataExtractStatus = new DataExtractStatus(EXTRACT_NAME, getTimeOutsideInterval(), COMPLETED);
         when(dataExtractStatusRepository.findByExtractName(EXTRACT_NAME)).thenReturn(dataExtractStatus);
 
         final boolean flag = dataExtractService.needNewExtract();
@@ -116,12 +112,20 @@ public class DataExtractServiceTest {
 
     @Test
     public void shouldNotNeedNewExtractWhenLastGeneratedWithinIntervall() {
-        final DataExtractStatus dataExtractStatus = new DataExtractStatus(EXTRACT_NAME, EXTRACT_TIME_WITHIN_INTERVAL, COMPLETED);
+        final DataExtractStatus dataExtractStatus = new DataExtractStatus(EXTRACT_NAME, getTimeWithinInterval(), COMPLETED);
         when(dataExtractStatusRepository.findByExtractName(EXTRACT_NAME)).thenReturn(dataExtractStatus);
 
         final boolean flag = dataExtractService.needNewExtract();
 
         assertFalse("Previous extract should have not expired", flag);
+    }
+
+    private Instant getTimeOutsideInterval() {
+        return Instant.now().minus(Constant.EXTRACT_INTERVAL + 1, ChronoUnit.HOURS);
+    }
+
+    private Instant getTimeWithinInterval() {
+        return Instant.now().minus(Constant.EXTRACT_INTERVAL - 1, ChronoUnit.HOURS);
     }
 
 }

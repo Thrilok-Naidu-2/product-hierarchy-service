@@ -11,7 +11,7 @@ import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
-@RequestMapping(value = "/api/producthierarchy/v1", produces = {"application/json"})
+@RequestMapping(value = "/api/producthierarchy/v1")
 public class DataExtractController {
 
     private final DataExtractService dataExtractService;
