@@ -129,8 +129,8 @@ public class DataExtractIntegrationTest {
     }
 
     @Test
-    public void shouldStartExtractionWhenStatusEmpty() {
-        givenStatusEmpty();
+    public void shouldStartExtractionWhenFristExtract() {
+        givenFirstExtract();
 
         when()
                 .get(getPath())
@@ -140,8 +140,8 @@ public class DataExtractIntegrationTest {
     }
 
     @Test
-    public void shouldStartExtractionWhenStatusExpired() {
-        givenStatusExpired();
+    public void shouldStartExtractionWhenExtractExpired() {
+        givenExtractExpired();
 
         when()
                 .get(getPath())
@@ -151,8 +151,8 @@ public class DataExtractIntegrationTest {
     }
 
     @Test
-    public void shouldNotifyAboutOngoingExtractionWhenStatusStarted() {
-        givenStatusStarted();
+    public void shouldNotifyAboutOngoingExtractionWhenExtractStarted() {
+        givenExtractStarted();
 
         when()
                 .get(getPath())
@@ -162,8 +162,8 @@ public class DataExtractIntegrationTest {
     }
 
     @Test
-    public void shouldProvideBlobUrlWhenExtractionCompleted() throws UnsupportedEncodingException, InterruptedException {
-        givenStatusEmpty();
+    public void shouldProvideBlobUrlWhenExtractionCompletedAndNotExpired() {
+        givenFirstExtract();
 
         startExtraction();
 
@@ -234,18 +234,18 @@ public class DataExtractIntegrationTest {
         return when().get(path).then().statusCode(HTTP_CODE_OK).extract().response().asString();
     }
 
-    private void givenStatusEmpty() {
+    private void givenFirstExtract() {
         ensureStatusEmpty();
     }
 
-    private void givenStatusExpired() {
+    private void givenExtractExpired() {
         ensureStatusEmpty();
 
         final DataExtractStatus dataExtractStatus  = new DataExtractStatus(EXTRACT_NAME, getTimeOutsideInterval(), COMPLETED);
         dataExtractStatusRepository.save(dataExtractStatus);
     }
 
-    private void givenStatusStarted() {
+    private void givenExtractStarted() {
         ensureStatusEmpty();
 
         final DataExtractStatus dataExtractStatus  = new DataExtractStatus(EXTRACT_NAME, getCurrentTime(), STARTED);
