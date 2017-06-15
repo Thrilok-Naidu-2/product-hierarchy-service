@@ -109,7 +109,7 @@ public class DataExtractServiceTest {
     }
 
     @Test
-    public void shouldNeedNewExtractWhenLastGeneratedOutsideIntervall() {
+    public void shouldNeedNewExtractWhenLastGeneratedExtractIsOutsideIntervall() {
         final DataExtractStatus dataExtractStatus = new DataExtractStatus(EXTRACT_NAME, getTimeOutsideInterval(), COMPLETED);
         when(dataExtractStatusRepository.findByExtractName(EXTRACT_NAME)).thenReturn(dataExtractStatus);
 
@@ -119,7 +119,7 @@ public class DataExtractServiceTest {
     }
 
     @Test
-    public void shouldNotNeedNewExtractWhenLastGeneratedWithinIntervall() {
+    public void shouldNotNeedNewExtractWhenLastGeneratedExtractIsWithinIntervall() {
         final DataExtractStatus dataExtractStatus = new DataExtractStatus(EXTRACT_NAME, getTimeWithinInterval(), COMPLETED);
         when(dataExtractStatusRepository.findByExtractName(EXTRACT_NAME)).thenReturn(dataExtractStatus);
 
