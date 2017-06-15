@@ -27,20 +27,24 @@ public class DataExtractController {
     @RequestMapping(value = "/dataextract", method = RequestMethod.GET)
     public ResponseEntity<String> extractData()  {
         String message;
+        HttpStatus statusCode;
 
         if (dataExtractService.isDataExtractionRunning()) {
             message = Constant.DATA_EXTRACTION_NOT_COMPLETED_MESSAGE;
+            statusCode = HttpStatus.ACCEPTED;
         } else {
             if (dataExtractService.needNewExtract()) {
                 dataExtractService.extractData();
                 message = Constant.DATA_EXTRACTION_HAS_STARTED_MESSAGE;
+                statusCode = HttpStatus.ACCEPTED;
             } else {
                 final String sasUri = cloudBlobService.getSharedAccessSignatureUriWithPolicy();
                 message = sasUri;
+                statusCode = HttpStatus.CREATED;
             }
         }
 
-        return new ResponseEntity<>(message, HttpStatus.CREATED); //TODO: Should we return this response code in all cases?
+        return new ResponseEntity<>(message, statusCode);
     }
 
 }

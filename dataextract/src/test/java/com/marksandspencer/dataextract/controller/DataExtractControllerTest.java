@@ -9,7 +9,6 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.runners.MockitoJUnitRunner;
 import org.springframework.test.web.servlet.MockMvc;
-import org.springframework.test.web.servlet.result.MockMvcResultMatchers;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 import static com.marksandspencer.dataextract.configuration.Constant.DATA_EXTRACTION_HAS_STARTED_MESSAGE;
@@ -19,10 +18,15 @@ import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @RunWith(MockitoJUnitRunner.class)
 public class DataExtractControllerTest {
+
+    private static final int HTTP_CODE_CREATED = 201;
+
+    private static final int HTTP_CODE_ACCEPTED = 202;
 
     private static final String PRODUCT_HIERARCHY_DATAEXTRACT_PATH = "/api/producthierarchy/v1/dataextract";
 
@@ -51,8 +55,8 @@ public class DataExtractControllerTest {
 
         mockMvc
                 .perform(get(PRODUCT_HIERARCHY_DATAEXTRACT_PATH))
-                .andExpect(status().is2xxSuccessful())
-                .andExpect(MockMvcResultMatchers.content().string(DATA_EXTRACTION_HAS_STARTED_MESSAGE));
+                .andExpect(status().is(HTTP_CODE_ACCEPTED))
+                .andExpect(content().string(DATA_EXTRACTION_HAS_STARTED_MESSAGE));
 
         verify(mockDataExtractService, times(1)).extractData();
     }
@@ -64,8 +68,8 @@ public class DataExtractControllerTest {
 
         mockMvc
                 .perform(get(PRODUCT_HIERARCHY_DATAEXTRACT_PATH))
-                .andExpect(status().is2xxSuccessful())
-                .andExpect(MockMvcResultMatchers.content().string(DATA_EXTRACTION_NOT_COMPLETED_MESSAGE));
+                .andExpect(status().is(HTTP_CODE_ACCEPTED))
+                .andExpect(content().string(DATA_EXTRACTION_NOT_COMPLETED_MESSAGE));
 
         verify(mockDataExtractService, never()).extractData();
     }
@@ -77,8 +81,8 @@ public class DataExtractControllerTest {
 
         mockMvc
                 .perform(get(PRODUCT_HIERARCHY_DATAEXTRACT_PATH))
-                .andExpect(status().is2xxSuccessful())
-                .andExpect(MockMvcResultMatchers.content().string(DATA_EXTRACTION_NOT_COMPLETED_MESSAGE));
+                .andExpect(status().is(HTTP_CODE_ACCEPTED))
+                .andExpect(content().string(DATA_EXTRACTION_NOT_COMPLETED_MESSAGE));
 
         verify(mockDataExtractService, never()).extractData();
     }
@@ -91,8 +95,8 @@ public class DataExtractControllerTest {
 
         mockMvc
                 .perform(get(PRODUCT_HIERARCHY_DATAEXTRACT_PATH))
-                .andExpect(status().is2xxSuccessful())
-                .andExpect(MockMvcResultMatchers.content().string(SHARED_ACCESS_SIGNATURE));
+                .andExpect(status().is(HTTP_CODE_CREATED))
+                .andExpect(content().string(SHARED_ACCESS_SIGNATURE));
 
         verify(mockDataExtractService, never()).extractData();
     }
