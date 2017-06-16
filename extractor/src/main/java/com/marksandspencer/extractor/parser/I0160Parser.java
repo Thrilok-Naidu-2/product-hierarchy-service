@@ -58,7 +58,6 @@ public class I0160Parser {
 
     private I0160Message.ArtHierNode getParent(final List<I0160Message.ArtHierNode> completeList,  final String parentId) {
         final Optional<I0160Message.ArtHierNode> parentNode = completeList.stream().filter(n -> n.getHierNode().equalsIgnoreCase(parentId)).findFirst();
-        I0160Message.ArtHierNode newNode = null;
         return parentNode.orElse(null);
     }
 

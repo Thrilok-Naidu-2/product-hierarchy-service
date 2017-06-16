@@ -7,7 +7,6 @@ import com.marksandspencer.location.service.EventHubService;
 import org.junit.Test;
 import org.springframework.test.util.ReflectionTestUtils;
 
-import static org.mockito.Matchers.anyString;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
@@ -33,7 +32,6 @@ public class ProductHierarchyUpdateHandlerTest {
         productHierarchyUpdateHandler.processMessage(newProductHierarchy);
 
         verify(productHierarchyRepository , times(1)).save(newProductHierarchy);
-        verify(eventHubService , times(1)).sendEvent(anyString());
 
     }
 

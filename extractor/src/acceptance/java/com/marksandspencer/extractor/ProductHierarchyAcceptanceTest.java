@@ -1,10 +1,11 @@
 package com.marksandspencer.extractor;
 
+import com.marksandspencer.extractor.domain.persistence.NodeData;
 import com.marksandspencer.extractor.domain.persistence.ProductHierarchy;
 import com.marksandspencer.extractor.factory.ProductHierarchyFactory;
 import com.marksandspencer.extractor.kafka.Listener;
 import com.marksandspencer.extractor.repository.ProductHierarchyRepository;
-import com.marksandspencer.location.service.EventHubService;
+import org.junit.After;
 import org.junit.BeforeClass;
 import org.junit.ClassRule;
 import org.junit.Test;
@@ -12,32 +13,33 @@ import org.junit.runner.RunWith;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.kafka.core.DefaultKafkaProducerFactory;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.kafka.test.rule.KafkaEmbedded;
 import org.springframework.kafka.test.utils.KafkaTestUtils;
+import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.junit4.SpringRunner;
 
+import javax.annotation.Resource;
 import java.util.Map;
 import java.util.concurrent.TimeUnit;
 
-import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertTrue;
 import static org.springframework.boot.test.context.SpringBootTest.WebEnvironment.RANDOM_PORT;
 
 
 @RunWith(SpringRunner.class)
 @SpringBootTest(webEnvironment = RANDOM_PORT)
+@ActiveProfiles("test")
 public class ProductHierarchyAcceptanceTest {
 
     @Autowired
     private Listener listener;
 
-    @MockBean(name = "eventHubService")
-    EventHubService eventHubService;
-
-    @Autowired
-    ProductHierarchyRepository productHierarchyRepository;
+    @Resource
+    private ProductHierarchyRepository productHierarchyRepository;
 
     private static KafkaTemplate<ProductHierarchy, String> template;
 
@@ -65,41 +67,55 @@ public class ProductHierarchyAcceptanceTest {
         template = new KafkaTemplate<>(pf);
     }
 
-    /*@Test
-    public void processKafkaMessageForNewProductHierarchyShouldEmitEvents() throws Exception {
+    @Test
+    public void runTestsInSpecificOrder() throws Exception {
+        insertNewHierarchies();
+        deleteThreeOldHierarchyLevel8Children();
+        updateExistingHierarchyParentChanged();
+    }
+
+
+    public void insertNewHierarchies() throws Exception {
+        assertEquals(0, productHierarchyRepository.count());
         putMessageOnKafka(topic, productHierarchyCompleteMessage);
         listener.getLatch().await(kafkaTimeout, TimeUnit.MILLISECONDS);
         Thread.sleep(2000);
-        verify(eventHubService).sendEvent(anyString());
-    }*/
 
+        assertEquals(783, productHierarchyRepository.count());
 
-    //TODO - add an insert db test
-    @Test
-    public void insertNewHierarchy() throws Exception {
-        putMessageOnKafka(topic, productHierarchyCompleteMessage);
+        //check parent for product that will be updated in later test
+        ProductHierarchy productHierarchy = productHierarchyRepository.findOne("F8-F011088");
+        assertTrue(productHierarchy.getParents().contains(new NodeData("F7-F011103", "07" , "Eggs" )));
+    }
+
+    public void deleteThreeOldHierarchyLevel8Children() throws Exception {
+        putMessageOnKafka(topic, productHierarchyDeleteMessage);
         listener.getLatch().await(kafkaTimeout, TimeUnit.MILLISECONDS);
         Thread.sleep(2000);
-        assertThat(productHierarchyRepository.count() == 222);
 
+        assertEquals(780, productHierarchyRepository.count());
+        assertNull(productHierarchyRepository.findOne("F8-F135697"));  // this one was in the upload from the first test file but is now deleted
+        assertNull(productHierarchyRepository.findOne("F8-F138038"));  // this one was in the upload from the first test file but is now deleted
+        assertNull(productHierarchyRepository.findOne("F8-F138056"));  // this one was in the upload from the first test file but is now deleted
     }
 
-    //TODO - add an update test
-    @Test
-    public void updateExistingHierarchy() throws Exception {
+    public void updateExistingHierarchyParentChanged() throws Exception {
+        putMessageOnKafka(topic, productHierarchyUpdateMessage);
+        listener.getLatch().await(kafkaTimeout, TimeUnit.MILLISECONDS);
+        Thread.sleep(2000);
 
+        // check that new parent has been updated
+        ProductHierarchy updatedProductHierarchy = productHierarchyRepository.findOne("F8-F011088");
+        assertTrue(updatedProductHierarchy.getParents().contains(new NodeData("G7-T35319", "07" , "Design Bedsets" )));
+
+        // The update file only has one child node of level 8, as we do a complete refresh there should only be one doc in mongo
+        assertEquals(1, productHierarchyRepository.count());
     }
 
-    //TODO add a hierarchy change test
-    @Test
-    public void deleteOldHierarchy() throws Exception {
-
+    @After
+    public void tearDown() throws Exception {
+        productHierarchyRepository.delete(productHierarchyRepository.findAll());
     }
-
-
-
-
-
 
 
     private void putMessageOnKafka(final String topic, final String message) throws Exception {

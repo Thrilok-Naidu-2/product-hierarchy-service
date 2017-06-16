@@ -7,13 +7,14 @@ import org.springframework.stereotype.Component;
 
 @Component
 public class ProductHierarchyFactory {
-    private static final String i0160Message_insertMessage = "sample-product.xml";
+    private static final String i0160Message_insertMessage = "partial_extract.xml";
 
     private static final String i0160Message_updateMessage = "sample-producthierarchy.xml";
 
-    private static final String i0160Message_deleteMessage = "sample-producthierarchy.xml";
+    private static final String i0160Message_deleteMessage = "partial_extract_delete.xml";
 
     public static String getI0160Message_CompleteMessage() {
+
         return  FileUtils.readFile(i0160Message_insertMessage);
 
     }
@@ -23,6 +24,6 @@ public class ProductHierarchyFactory {
     }
 
     public static String getI0160Message_deleteMessage() {
-        return i0160Message_deleteMessage;
+        return FileUtils.readFile(i0160Message_deleteMessage);
     }
 }

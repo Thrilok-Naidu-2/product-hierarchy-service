@@ -37,30 +37,8 @@ public class ProductHierarchyUpdateHandler {
 
     public void processMessage(final ProductHierarchy productHierarchy) {
         productHierarchyRepository.save(productHierarchy);
-        System.out.println("content of repo is ************ " + productHierarchyRepository.findAll().toString());
-        final ProductHierarchyUpdateEvent event = buildUpdateEvent(productHierarchy);
-        emitUpdateEvent(event);
-
     }
 
-
-    public ProductHierarchyUpdateEvent buildUpdateEvent(final ProductHierarchy productHierarchy) {
-        final ProductHierarchyUpdateEvent event = new ProductHierarchyUpdateEvent();
-        event.setEventTime(generateEventTime());
-        event.setEventType(UPDATE_EVENT_TYPE);
-        event.setUrl(generateUri(productHierarchy.getValue()));
-        return event;
-
-    }
-
-    public ProductHierarchyUpdateEvent buildUpdateEvent(final String productHierarchyValue) {
-        final ProductHierarchyUpdateEvent event = new ProductHierarchyUpdateEvent();
-        event.setEventTime(generateEventTime());
-        event.setEventType(UPDATE_EVENT_TYPE);
-        event.setUrl(generateUri(productHierarchyValue));
-        return event;
-
-    }
 
     private String generateEventTime() {
         final long timeinMillis = System.currentTimeMillis();
@@ -86,10 +64,6 @@ public class ProductHierarchyUpdateHandler {
 
     }
 
-    private String generateUri(final String productHierarchyValue) {
-        final String apiKey = baseUrl + pathToResource + version + nodes + productHierarchyValue;
-        return apiKey;
-    }
 
 
     public ProductHierarchyRepository getProductHierarchyRepository() {
@@ -110,8 +84,6 @@ public class ProductHierarchyUpdateHandler {
 
     public void deleteOldProductHierachy(final String productHierarchyId) {
         productHierarchyRepository.delete(productHierarchyId);
-        final ProductHierarchyUpdateEvent event = buildUpdateEvent(productHierarchyId);
-        emitUpdateEvent(event);
     }
 }
 
