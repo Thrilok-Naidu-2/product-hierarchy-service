@@ -24,7 +24,6 @@ public class ProductHierarchyUpdateHandlerTest {
         final ProductHierarchyRepository productHierarchyRepository = mock(ProductHierarchyRepository.class);
         final EventHubService eventHubService = mock(EventHubService.class);
         final ProductHierarchyUpdateHandler productHierarchyUpdateHandler = new ProductHierarchyUpdateHandler();
-        productHierarchyUpdateHandler.setEventHubService(eventHubService);
         productHierarchyUpdateHandler.setProductHierarchyRepository(productHierarchyRepository);
 
         final ProductHierarchy newProductHierarchy = new ProductHierarchy();
