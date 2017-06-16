@@ -24,20 +24,27 @@ import java.util.concurrent.Future;
 @Service
 public class DataExtractServiceImpl implements DataExtractService {
 
-    private ProductHierarchyRepository productHierarchyRepository;
+    private final ProductHierarchyRepository productHierarchyRepository;
 
-    private DataExtractStatusRepository dataExtractStatusRepository;
+    private final DataExtractStatusRepository dataExtractStatusRepository;
 
-    private CloudBlobService cloudBlobService;
+    private final CloudBlobService cloudBlobService;
+
+    private final ExtractUtility extractUtility;
 
     @Value("${blob.extractInterval}")
     private int extractInterval;
 
     @Autowired
-    public DataExtractServiceImpl(final ProductHierarchyRepository productHierarchyRepository, final DataExtractStatusRepository dataExtractStatusRepository, final CloudBlobService cloudBlobService) {
+    public DataExtractServiceImpl(
+            final ProductHierarchyRepository productHierarchyRepository,
+            final DataExtractStatusRepository dataExtractStatusRepository,
+            final CloudBlobService cloudBlobService,
+            final ExtractUtility extractUtility) {
         this.productHierarchyRepository = productHierarchyRepository;
         this.dataExtractStatusRepository = dataExtractStatusRepository;
         this.cloudBlobService = cloudBlobService;
+        this.extractUtility = extractUtility;
     }
 
     @Async
@@ -46,7 +53,7 @@ public class DataExtractServiceImpl implements DataExtractService {
         try {
             setExtractionStatus(Constant.STARTED);
             final List<ProductHierarchyNode> productHierarchyNodes = getProductHierarchyNodes();
-            final String jsonExtract = ExtractUtility.createJsonFile(productHierarchyNodes);
+            final String jsonExtract = extractUtility.createJsonFile(productHierarchyNodes);
             setExtractionStatus(Constant.COMPLETED);
             cloudBlobService.uploadDataExtract(jsonExtract);
 

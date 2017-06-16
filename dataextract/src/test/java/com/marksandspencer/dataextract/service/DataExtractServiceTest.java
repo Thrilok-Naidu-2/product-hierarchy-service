@@ -3,9 +3,11 @@ package com.marksandspencer.dataextract.service;
 import com.marksandspencer.blob.service.CloudBlobService;
 import com.marksandspencer.dataextract.domain.DataExtractStatus;
 import com.marksandspencer.dataextract.domain.ProductHierarchyNode;
+import com.marksandspencer.dataextract.helper.ExtractUtility;
 import com.marksandspencer.dataextract.repository.DataExtractStatusRepository;
 import com.marksandspencer.dataextract.repository.ProductHierarchyRepository;
 import com.marksandspencer.dataextract.service.impl.DataExtractServiceImpl;
+import com.marksandspencer.dataextract.testutils.ProductHierarchyFactory;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -16,12 +18,12 @@ import org.mockito.runners.MockitoJUnitRunner;
 import java.io.IOException;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
-import java.util.ArrayList;
 import java.util.List;
 
 import static com.marksandspencer.dataextract.configuration.Constant.COMPLETED;
 import static com.marksandspencer.dataextract.configuration.Constant.EXTRACT_NAME;
 import static com.marksandspencer.dataextract.configuration.Constant.STARTED;
+import static java.util.Arrays.asList;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 import static org.mockito.Matchers.anyString;
@@ -47,14 +49,19 @@ public class DataExtractServiceTest {
     @Mock
     private CloudBlobService cloudBlobService;
 
+    @Mock
+    private ExtractUtility extractUtility;
+
     @InjectMocks
     private DataExtractServiceImpl dataExtractService;
 
-    private List<ProductHierarchyNode> productHierarchyList = new ArrayList<>();
+    private List<ProductHierarchyNode> productHierarchyList;
 
     @Before
     public void setup() {
         setField(dataExtractService, "extractInterval", EXTRACT_INTERVAL);
+
+        productHierarchyList = asList(ProductHierarchyFactory.createDefaultTestNode());
     }
 
     @Test //TODO: this method requires more and more detailed tests
