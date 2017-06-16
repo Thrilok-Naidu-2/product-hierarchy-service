@@ -1,14 +1,17 @@
 package com.marksandspencer.dataextract.service;
 
 import com.marksandspencer.blob.service.CloudBlobService;
-import com.marksandspencer.dataextract.configuration.Constant;
 import com.marksandspencer.dataextract.domain.DataExtractStatus;
 import com.marksandspencer.dataextract.domain.ProductHierarchyNode;
+import com.marksandspencer.dataextract.helper.ExtractUtility;
 import com.marksandspencer.dataextract.repository.DataExtractStatusRepository;
 import com.marksandspencer.dataextract.repository.ProductHierarchyRepository;
 import com.marksandspencer.dataextract.service.impl.DataExtractServiceImpl;
+import com.marksandspencer.dataextract.testutils.ProductHierarchyFactory;
+import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
+import org.mockito.InOrder;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.runners.MockitoJUnitRunner;
@@ -16,21 +19,26 @@ import org.mockito.runners.MockitoJUnitRunner;
 import java.io.IOException;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
-import java.util.ArrayList;
 import java.util.List;
 
 import static com.marksandspencer.dataextract.configuration.Constant.COMPLETED;
 import static com.marksandspencer.dataextract.configuration.Constant.EXTRACT_NAME;
 import static com.marksandspencer.dataextract.configuration.Constant.STARTED;
+import static java.util.Arrays.asList;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
-import static org.mockito.Matchers.anyString;
+import static org.mockito.Matchers.any;
+import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.times;
-import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+import static org.springframework.test.util.ReflectionTestUtils.setField;
 
 @RunWith(MockitoJUnitRunner.class)
 public class DataExtractServiceTest {
+
+    private static final int  EXTRACT_INTERVAL = 8;
+
+    private static final String JSON_FILE_PATH = "jsonFilePath";
 
     @Mock
     private DataExtractStatusRepository dataExtractStatusRepository;
@@ -44,22 +52,38 @@ public class DataExtractServiceTest {
     @Mock
     private CloudBlobService cloudBlobService;
 
+    @Mock
+    private ExtractUtility extractUtility;
+
     @InjectMocks
     private DataExtractServiceImpl dataExtractService;
 
-    private List<ProductHierarchyNode> productHierarchyList = new ArrayList<>();
+    private List<ProductHierarchyNode> productHierarchyList;
 
-    @Test //TODO: this method requires more and more detailed tests
+    @Before
+    public void setup() {
+        setField(dataExtractService, "extractInterval", EXTRACT_INTERVAL);
+
+        productHierarchyList = asList(ProductHierarchyFactory.createDefaultTestNode());
+    }
+
+    @Test
     public void extractData() throws IOException {
         when(dataExtractStatusRepository.findByExtractName(EXTRACT_NAME)).thenReturn(dataExtractStatus);
         when(productHierarchyRepository.findAll()).thenReturn(productHierarchyList);
+        when(extractUtility.createJsonFile(productHierarchyList)).thenReturn(JSON_FILE_PATH);
 
         dataExtractService.extractData();
 
-        verify(dataExtractStatus, times(1)).setExtractStatus(STARTED);
-        verify(dataExtractStatus, times(1)).setExtractStatus(COMPLETED);
-        verify(dataExtractStatusRepository, times(2)).save(dataExtractStatus);
-        verify(cloudBlobService, times(1)).uploadDataExtract(anyString());
+        InOrder inOrder = inOrder(dataExtractStatus, dataExtractStatusRepository, cloudBlobService);
+
+        inOrder.verify(dataExtractStatus, times(1)).setExtractStatus(STARTED);
+        inOrder.verify(dataExtractStatus, times(1)).setExtractTime(any(Instant.class));
+        inOrder.verify(dataExtractStatusRepository, times(1)).save(dataExtractStatus);
+        inOrder.verify(cloudBlobService, times(1)).uploadDataExtract(JSON_FILE_PATH);
+        inOrder.verify(dataExtractStatus, times(1)).setExtractStatus(COMPLETED);
+        inOrder.verify(dataExtractStatus, times(1)).setExtractTime(any(Instant.class));
+        inOrder.verify(dataExtractStatusRepository, times(1)).save(dataExtractStatus);
     }
 
     @Test
@@ -101,7 +125,7 @@ public class DataExtractServiceTest {
     }
 
     @Test
-    public void shouldNeedNewExtractWhenLastGeneratedOutsideIntervall() {
+    public void shouldNeedNewExtractWhenLastGeneratedExtractIsOutsideIntervall() {
         final DataExtractStatus dataExtractStatus = new DataExtractStatus(EXTRACT_NAME, getTimeOutsideInterval(), COMPLETED);
         when(dataExtractStatusRepository.findByExtractName(EXTRACT_NAME)).thenReturn(dataExtractStatus);
 
@@ -111,7 +135,7 @@ public class DataExtractServiceTest {
     }
 
     @Test
-    public void shouldNotNeedNewExtractWhenLastGeneratedWithinIntervall() {
+    public void shouldNotNeedNewExtractWhenLastGeneratedExtractIsWithinIntervall() {
         final DataExtractStatus dataExtractStatus = new DataExtractStatus(EXTRACT_NAME, getTimeWithinInterval(), COMPLETED);
         when(dataExtractStatusRepository.findByExtractName(EXTRACT_NAME)).thenReturn(dataExtractStatus);
 
@@ -121,11 +145,11 @@ public class DataExtractServiceTest {
     }
 
     private Instant getTimeOutsideInterval() {
-        return Instant.now().minus(Constant.EXTRACT_INTERVAL + 1, ChronoUnit.HOURS);
+        return Instant.now().minus(EXTRACT_INTERVAL + 1, ChronoUnit.HOURS);
     }
 
     private Instant getTimeWithinInterval() {
-        return Instant.now().minus(Constant.EXTRACT_INTERVAL - 1, ChronoUnit.HOURS);
+        return Instant.now().minus(EXTRACT_INTERVAL - 1, ChronoUnit.HOURS);
     }
 
 }

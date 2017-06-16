@@ -24,20 +24,27 @@ import java.util.concurrent.Future;
 @Service
 public class DataExtractServiceImpl implements DataExtractService {
 
-    private ProductHierarchyRepository productHierarchyRepository;
+    private final ProductHierarchyRepository productHierarchyRepository;
 
-    private DataExtractStatusRepository dataExtractStatusRepository;
+    private final DataExtractStatusRepository dataExtractStatusRepository;
 
-    private CloudBlobService cloudBlobService;
+    private final CloudBlobService cloudBlobService;
+
+    private final ExtractUtility extractUtility;
 
     @Value("${blob.extractInterval}")
     private int extractInterval;
 
     @Autowired
-    public DataExtractServiceImpl(final ProductHierarchyRepository productHierarchyRepository, final DataExtractStatusRepository dataExtractStatusRepository, final CloudBlobService cloudBlobService) {
+    public DataExtractServiceImpl(
+            final ProductHierarchyRepository productHierarchyRepository,
+            final DataExtractStatusRepository dataExtractStatusRepository,
+            final CloudBlobService cloudBlobService,
+            final ExtractUtility extractUtility) {
         this.productHierarchyRepository = productHierarchyRepository;
         this.dataExtractStatusRepository = dataExtractStatusRepository;
         this.cloudBlobService = cloudBlobService;
+        this.extractUtility = extractUtility;
     }
 
     @Async
@@ -46,19 +53,14 @@ public class DataExtractServiceImpl implements DataExtractService {
         try {
             setExtractionStatus(Constant.STARTED);
             final List<ProductHierarchyNode> productHierarchyNodes = getProductHierarchyNodes();
-            final String jsonExtract = ExtractUtility.createJsonFile(productHierarchyNodes);
-            setExtractionStatus(Constant.COMPLETED);
+            final String jsonExtract = extractUtility.createJsonFile(productHierarchyNodes);
             cloudBlobService.uploadDataExtract(jsonExtract);
+            setExtractionStatus(Constant.COMPLETED);
 
         } catch (IOException e) {
             throw new NoExtractCreatedException(e.getMessage());
         }
         return new AsyncResult<>("");
-    }
-
-    private List<ProductHierarchyNode> getProductHierarchyNodes() {
-        final List<ProductHierarchyNode> productHierarchyNodes = productHierarchyRepository.findAll();
-        return productHierarchyNodes;
     }
 
     @Override
@@ -70,6 +72,27 @@ public class DataExtractServiceImpl implements DataExtractService {
             return false;
         }
     }
+
+    @Override
+    public boolean needNewExtract() {
+        boolean status = true;
+        final DataExtractStatus dataExtractStatus = getDataExtractStatus();
+        if (dataExtractStatus != null) {
+            final Instant lastExtractDateTime = dataExtractStatus.getExtractTime();
+            final Instant currentDate = Instant.now();
+
+            if (ChronoUnit.HOURS.between(lastExtractDateTime, currentDate) < extractInterval) {
+                status = false;
+            }
+        }
+        return status;
+    }
+
+    private List<ProductHierarchyNode> getProductHierarchyNodes() {
+        final List<ProductHierarchyNode> productHierarchyNodes = productHierarchyRepository.findAll();
+        return productHierarchyNodes;
+    }
+
 
     private DataExtractStatus getDataExtractStatus() {
         return dataExtractStatusRepository.findByExtractName(Constant.EXTRACT_NAME);
@@ -92,20 +115,5 @@ public class DataExtractServiceImpl implements DataExtractService {
             extractStatus.setExtractTime(Instant.now());
             dataExtractStatusRepository.save(extractStatus);
         }
-    }
-
-    @Override
-    public boolean needNewExtract() {
-        boolean status = true;
-        final DataExtractStatus dataExtractStatus = getDataExtractStatus();
-        if (dataExtractStatus != null) {
-            final Instant lastExtractDateTime = dataExtractStatus.getExtractTime();
-            final Instant currentDate = Instant.now();
-
-            if (ChronoUnit.HOURS.between(lastExtractDateTime, currentDate) < Constant.EXTRACT_INTERVAL) {
-                status = false;
-            }
-        }
-        return status;
     }
 }

@@ -1,5 +1,7 @@
 package com.marksandspencer.dataextract.domain;
 
+import org.apache.commons.lang3.builder.EqualsBuilder;
+import org.apache.commons.lang3.builder.HashCodeBuilder;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;
 
@@ -53,5 +55,41 @@ public class DataExtractStatus {
 
     public void setExtractStatus(final String extractStatus) {
         this.extractStatus = extractStatus;
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+
+        if (o == null || getClass() != o.getClass()) return false;
+
+        DataExtractStatus that = (DataExtractStatus) o;
+
+        return new EqualsBuilder()
+                .append(id, that.id)
+                .append(extractName, that.extractName)
+                .append(extractTime, that.extractTime)
+                .append(extractStatus, that.extractStatus)
+                .isEquals();
+    }
+
+    @Override
+    public int hashCode() {
+        return new HashCodeBuilder(17, 37)
+                .append(id)
+                .append(extractName)
+                .append(extractTime)
+                .append(extractStatus)
+                .toHashCode();
+    }
+
+    @Override
+    public String toString() {
+        return "DataExtractStatus{"
+                + "id='" + id + '\''
+                + ", extractName='" + extractName + '\''
+                + ", extractTime=" + extractTime
+                + ", extractStatus='" + extractStatus + '\''
+                + '}';
     }
 }

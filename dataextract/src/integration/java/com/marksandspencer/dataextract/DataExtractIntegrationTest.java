@@ -1,6 +1,5 @@
 package com.marksandspencer.dataextract;
 
-import com.marksandspencer.dataextract.configuration.Constant;
 import com.marksandspencer.dataextract.configuration.ProductHierarchyConfig;
 import com.marksandspencer.dataextract.domain.DataExtractStatus;
 import com.marksandspencer.dataextract.domain.NodeData;
@@ -12,6 +11,7 @@ import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.context.embedded.LocalServerPort;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.ActiveProfiles;
@@ -25,8 +25,16 @@ import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.List;
 
+import static com.marksandspencer.dataextract.configuration.Constant.COMPLETED;
+import static com.marksandspencer.dataextract.configuration.Constant.DATA_EXTRACTION_HAS_STARTED_MESSAGE;
+import static com.marksandspencer.dataextract.configuration.Constant.DATA_EXTRACTION_NOT_COMPLETED_MESSAGE;
+import static com.marksandspencer.dataextract.configuration.Constant.EXTRACT_NAME;
+import static com.marksandspencer.dataextract.configuration.Constant.STARTED;
 import static io.restassured.RestAssured.when;
+import static java.time.temporal.ChronoUnit.HOURS;
 import static org.hamcrest.CoreMatchers.containsString;
+import static org.hamcrest.CoreMatchers.is;
+import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
 import static org.springframework.boot.test.context.SpringBootTest.WebEnvironment.RANDOM_PORT;
@@ -36,6 +44,12 @@ import static org.springframework.boot.test.context.SpringBootTest.WebEnvironmen
 @TestPropertySource(properties = {"security.basic.enabled = false"})
 @ActiveProfiles("dev")
 public class DataExtractIntegrationTest {
+
+    private static final int HTTP_CODE_OK = 200;
+
+    private static final int HTTP_CODE_CREATED = 201;
+
+    private static final int HTTP_CODE_ACCEPTED = 202;
 
     private static final String LEVEL_ORGANISATION = "01";
 
@@ -99,6 +113,9 @@ public class DataExtractIntegrationTest {
     @Autowired
     private ProductHierarchyRepository productHierarchyRepository;
 
+    @Value("${blob.extractInterval}")
+    private int extractInterval;
+
     private ProductHierarchyNode testItemNode;
 
     @Before
@@ -112,52 +129,51 @@ public class DataExtractIntegrationTest {
     }
 
     @Test
-    public void shouldStartExtractionWhenStatusEmpty() {
-        givenStatusEmpty();
+    public void shouldStartExtractionWhenFristExtract() {
+        givenFirstExtract();
 
         when()
                 .get(getPath())
         .then()
-                .statusCode(201)
-                .body(containsString(Constant.DATA_EXTRACTION_HAS_STARTED_MESSAGE));
+                .statusCode(HTTP_CODE_ACCEPTED)
+                .body(is(DATA_EXTRACTION_HAS_STARTED_MESSAGE));
     }
 
     @Test
-    public void shouldStartExtractionWhenStatusExpired() {
-        givenStatusExpired();
+    public void shouldStartExtractionWhenExtractExpired() {
+        givenExtractExpired();
 
         when()
                 .get(getPath())
         .then()
-                .statusCode(201)
-                .body(containsString(Constant.DATA_EXTRACTION_HAS_STARTED_MESSAGE));
+                .statusCode(HTTP_CODE_ACCEPTED)
+                .body(is(DATA_EXTRACTION_HAS_STARTED_MESSAGE));
     }
 
     @Test
-    public void shouldNotifyAboutOngoingExtractionWhenStatusStarted() {
-        givenStatusStarted();
+    public void shouldNotifyAboutOngoingExtractionWhenExtractStarted() {
+        givenExtractStarted();
 
         when()
                 .get(getPath())
         .then()
-                .statusCode(201)
-                .body(containsString(Constant.DATA_EXTRACTION_NOT_COMPLETED_MESSAGE));
+                .statusCode(HTTP_CODE_ACCEPTED)
+                .body(is(DATA_EXTRACTION_NOT_COMPLETED_MESSAGE));
     }
 
     @Test
-    public void shouldProvideBlobUrlWhenExtractionCompleted() throws UnsupportedEncodingException, InterruptedException {
-        givenStatusEmpty();
+    public void shouldProvideBlobUrlWhenExtractionCompletedAndNotExpired() {
+        givenFirstExtract();
 
         startExtraction();
 
         waitForCompletion();
 
-        final String sasUri = sendGetRequestAndReturnContent(getPath());
-        final String decodedSasUri = URLDecoder.decode(sasUri, "UTF-8");
+        final String sasUri = getSasUri();
 
-        final String blobContent = sendGetRequestAndReturnContent(decodedSasUri);
+        final String blobContent = getBlobContent(sasUri);
 
-        assertTrue(blobContent.contains(testItemNode.getValue()));
+        assertTrue(blobContent.contains(testItemNode.getValue())); //TODO: full schema check + some value check
     }
 
     private void buildTestFixture() {
@@ -198,37 +214,53 @@ public class DataExtractIntegrationTest {
         return productHierarchyConfig.getEndpoint() + ":" + port + dataExtractPath;
     }
 
-    private String sendGetRequestAndReturnContent(String path) {
-        return when().get(path).then().extract().response().asString();
+    private String getSasUri() {
+        final String sasUri = when().get(getPath()).then().statusCode(HTTP_CODE_CREATED).extract().response().asString();;
+
+        String decodedSasUri = null;
+        try {
+            decodedSasUri = URLDecoder.decode(sasUri, "UTF-8");
+        } catch (UnsupportedEncodingException e) {
+            e.printStackTrace();
+            fail("SAS URI could not be encoded: " + sasUri) ;
+        }
+
+        assertNotNull(decodedSasUri); //TODO: instead of the simple null check assert that the URI is in the right format.
+
+        return decodedSasUri;
     }
 
-    private void givenStatusEmpty() {
+    private String getBlobContent(String path) {
+        return when().get(path).then().statusCode(HTTP_CODE_OK).extract().response().asString();
+    }
+
+    private void givenFirstExtract() {
         ensureStatusEmpty();
     }
 
-    private void givenStatusExpired() {
+    private void givenExtractExpired() {
         ensureStatusEmpty();
 
-        final DataExtractStatus dataExtractStatus  = new DataExtractStatus(Constant.EXTRACT_NAME, getTimeOutsideInterval(), Constant.COMPLETED);
+        final DataExtractStatus dataExtractStatus  = new DataExtractStatus(EXTRACT_NAME, getTimeOutsideInterval(), COMPLETED);
         dataExtractStatusRepository.save(dataExtractStatus);
     }
 
-    private void givenStatusStarted() {
+    private void givenExtractStarted() {
         ensureStatusEmpty();
 
-        final DataExtractStatus dataExtractStatus  = new DataExtractStatus(Constant.EXTRACT_NAME, getCurrentTime(), Constant.STARTED);
+        final DataExtractStatus dataExtractStatus  = new DataExtractStatus(EXTRACT_NAME, getCurrentTime(), STARTED);
         dataExtractStatusRepository.save(dataExtractStatus);
     }
 
     private void ensureStatusEmpty() {
-        final DataExtractStatus dataExtractStatus  = dataExtractStatusRepository.findByExtractName(Constant.EXTRACT_NAME);
+        final DataExtractStatus dataExtractStatus  = dataExtractStatusRepository.findByExtractName(EXTRACT_NAME);
         if (dataExtractStatus != null) {
             dataExtractStatusRepository.delete(dataExtractStatus.getId());
         }
     }
 
     private Instant getTimeOutsideInterval() {
-        return Instant.now().minus(Constant.EXTRACT_INTERVAL + 1, ChronoUnit.HOURS);
+        return Instant.now().minus(extractInterval + 1, HOURS);
     }
 
     private Instant getCurrentTime() {
@@ -238,9 +270,9 @@ public class DataExtractIntegrationTest {
     private void startExtraction() {
         when()
                 .get(getPath())
-                .then()
-                .statusCode(201)
-                .body(containsString(Constant.DATA_EXTRACTION_HAS_STARTED_MESSAGE));
+        .then()
+                .statusCode(HTTP_CODE_ACCEPTED)
+                .body(containsString(DATA_EXTRACTION_HAS_STARTED_MESSAGE));
     }
 
     private void waitForCompletion() {
@@ -248,13 +280,14 @@ public class DataExtractIntegrationTest {
         Instant expired = start.plus(5, ChronoUnit.SECONDS);
 
         while (expired.isAfter(getCurrentTime())) {
-            final DataExtractStatus dataExtractStatus  = dataExtractStatusRepository.findByExtractName(Constant.EXTRACT_NAME);
-            if (dataExtractStatus.getExtractStatus().equals(Constant.COMPLETED)) {
+            final DataExtractStatus dataExtractStatus  = dataExtractStatusRepository.findByExtractName(EXTRACT_NAME);
+            if (dataExtractStatus.getExtractStatus().equals(COMPLETED)) {
                 return;
             }
             try {
                 Thread.sleep(100);
             } catch (InterruptedException e) {
+                e.printStackTrace();
                 fail("Waiting for extraction completion has been interrupted unexpectedly.");
             }
         }
