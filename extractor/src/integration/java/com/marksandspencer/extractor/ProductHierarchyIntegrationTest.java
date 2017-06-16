@@ -73,12 +73,9 @@ public class ProductHierarchyIntegrationTest {
 
     @Test
     public void addKafkaMessageSuccess() throws Exception {
-        System.out.println("\n\n-----***** content of repo in integration test is BEFORE ***** " + productHierarchyRepository.findAll());
         putMessageOnKafka(topic, productHierarchyMessage);
         listener.getLatch().await(kafkaTimeout, TimeUnit.MILLISECONDS);
         Thread.sleep(1000);
-        System.out.println("\n\n---***** content of repo in integration test is AFTER ***** " + productHierarchyRepository.findAll());
-        System.out.println("******* repository count is ********" + productHierarchyRepository.count());
         assertEquals(1, productHierarchyRepository.count());
         assertTrue(productHierarchyRepository.exists("G8-T3542T"));
     }
