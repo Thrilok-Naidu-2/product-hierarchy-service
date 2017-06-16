@@ -5,7 +5,6 @@ import com.marksandspencer.extractor.handler.ProductHierarchyUpdateHandler;
 import com.marksandspencer.extractor.repository.ProductHierarchyRepository;
 import com.marksandspencer.location.service.EventHubService;
 import org.junit.Test;
-import org.springframework.test.util.ReflectionTestUtils;
 
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.times;
@@ -15,9 +14,6 @@ import static org.mockito.Mockito.verify;
 
 public class ProductHierarchyUpdateHandlerTest {
 
-    private static final String BASE_URL = "baseUrl";
-
-    private static final String URL = "location-service.devk8s.mnsdigital.io";
 
     @Test
     public void testHandlerIfProductHierarchyIsUpdatedInDbAndEventIsEmitted() throws Exception {
@@ -27,7 +23,6 @@ public class ProductHierarchyUpdateHandlerTest {
         productHierarchyUpdateHandler.setProductHierarchyRepository(productHierarchyRepository);
 
         final ProductHierarchy newProductHierarchy = new ProductHierarchy();
-        ReflectionTestUtils.setField(productHierarchyUpdateHandler , BASE_URL , URL);
         productHierarchyUpdateHandler.processMessage(newProductHierarchy);
 
         verify(productHierarchyRepository , times(1)).save(newProductHierarchy);
