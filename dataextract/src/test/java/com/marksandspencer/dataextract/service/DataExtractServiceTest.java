@@ -11,6 +11,7 @@ import com.marksandspencer.dataextract.testutils.ProductHierarchyFactory;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
+import org.mockito.InOrder;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.runners.MockitoJUnitRunner;
@@ -26,9 +27,9 @@ import static com.marksandspencer.dataextract.configuration.Constant.STARTED;
 import static java.util.Arrays.asList;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
-import static org.mockito.Matchers.anyString;
+import static org.mockito.Matchers.any;
+import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.times;
-import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.util.ReflectionTestUtils.setField;
 
@@ -36,6 +37,8 @@ import static org.springframework.test.util.ReflectionTestUtils.setField;
 public class DataExtractServiceTest {
 
     private static final int  EXTRACT_INTERVAL = 8;
+
+    private static final String JSON_FILE_PATH = "jsonFilePath";
 
     @Mock
     private DataExtractStatusRepository dataExtractStatusRepository;
@@ -64,17 +67,23 @@ public class DataExtractServiceTest {
         productHierarchyList = asList(ProductHierarchyFactory.createDefaultTestNode());
     }
 
-    @Test //TODO: this method requires more and more detailed tests
+    @Test
     public void extractData() throws IOException {
         when(dataExtractStatusRepository.findByExtractName(EXTRACT_NAME)).thenReturn(dataExtractStatus);
         when(productHierarchyRepository.findAll()).thenReturn(productHierarchyList);
+        when(extractUtility.createJsonFile(productHierarchyList)).thenReturn(JSON_FILE_PATH);
 
         dataExtractService.extractData();
 
-        verify(dataExtractStatus, times(1)).setExtractStatus(STARTED);
-        verify(dataExtractStatus, times(1)).setExtractStatus(COMPLETED);
-        verify(dataExtractStatusRepository, times(2)).save(dataExtractStatus);
-        verify(cloudBlobService, times(1)).uploadDataExtract(anyString());
+        InOrder inOrder = inOrder(dataExtractStatus, dataExtractStatusRepository, cloudBlobService);
+
+        inOrder.verify(dataExtractStatus, times(1)).setExtractStatus(STARTED);
+        inOrder.verify(dataExtractStatus, times(1)).setExtractTime(any(Instant.class));
+        inOrder.verify(dataExtractStatusRepository, times(1)).save(dataExtractStatus);
+        inOrder.verify(cloudBlobService, times(1)).uploadDataExtract(JSON_FILE_PATH);
+        inOrder.verify(dataExtractStatus, times(1)).setExtractStatus(COMPLETED);
+        inOrder.verify(dataExtractStatus, times(1)).setExtractTime(any(Instant.class));
+        inOrder.verify(dataExtractStatusRepository, times(1)).save(dataExtractStatus);
     }
 
     @Test
