@@ -4,8 +4,10 @@ import com.marksandspencer.dataextract.configuration.ProductHierarchyConfig;
 import com.marksandspencer.dataextract.domain.DataExtractStatus;
 import com.marksandspencer.dataextract.domain.NodeData;
 import com.marksandspencer.dataextract.domain.ProductHierarchyNode;
+import com.marksandspencer.dataextract.domain.reponse.ResponseStatus;
 import com.marksandspencer.dataextract.repository.DataExtractStatusRepository;
 import com.marksandspencer.dataextract.repository.ProductHierarchyRepository;
+import io.restassured.response.ValidatableResponse;
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
@@ -34,7 +36,8 @@ import static io.restassured.RestAssured.when;
 import static java.time.temporal.ChronoUnit.HOURS;
 import static org.hamcrest.CoreMatchers.containsString;
 import static org.hamcrest.CoreMatchers.is;
-import static org.junit.Assert.assertNotNull;
+import static org.hamcrest.Matchers.startsWith;
+import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
 import static org.springframework.boot.test.context.SpringBootTest.WebEnvironment.RANDOM_PORT;
@@ -99,7 +102,23 @@ public class DataExtractIntegrationTest {
 
     private static final String ITEM_DESCRIPTION_1 = "testItemDescription1";
 
-    private static final String dataExtractPath = "/api/producthierarchy/v1/dataextract";
+    private static final String DATA_EXTRACT_PATH = "/api/producthierarchy/v1/dataextract";
+
+    private static final String RESOURCE_URL_HEAD = "https://devdataextractblob.blob.core.windows.net/producthierarchyextractcontainer/producthierarchy.json";
+
+    private static final String STATUS_FIELD = "status";
+
+    private static final String MESSAGE_FIELD = "message";
+
+    private static final String RESOURCE_URL_FIELD = "resourceUrl";
+
+    private static final String STARTED_TIME_FIELD = "started";
+
+    private static final String EXPECTED_TIME_FIELD = "expected";
+
+    private static final String CREATED_TIME_FIELD = "created";
+
+    private static final String EXPIRY_TIME_FIELD = "expires";
 
     @LocalServerPort
     private int port;
@@ -132,44 +151,86 @@ public class DataExtractIntegrationTest {
     public void shouldStartExtractionWhenFristExtract() {
         givenFirstExtract();
 
-        when()
-                .get(getPath())
-        .then()
-                .statusCode(HTTP_CODE_ACCEPTED)
-                .body(is(DATA_EXTRACTION_HAS_STARTED_MESSAGE));
+        ValidatableResponse body =
+                when()
+                    .get(getPath())
+                .then()
+                    .statusCode(HTTP_CODE_ACCEPTED)
+                    .body(STATUS_FIELD, is(ResponseStatus.STARTED.name()))
+                    .body(MESSAGE_FIELD, is(DATA_EXTRACTION_HAS_STARTED_MESSAGE))
+                    .body(RESOURCE_URL_FIELD, startsWith(RESOURCE_URL_HEAD));
+
+        assertStartAndExpectedTime(body);
     }
 
     @Test
     public void shouldStartExtractionWhenExtractExpired() {
         givenExtractExpired();
 
-        when()
-                .get(getPath())
-        .then()
-                .statusCode(HTTP_CODE_ACCEPTED)
-                .body(is(DATA_EXTRACTION_HAS_STARTED_MESSAGE));
+        ValidatableResponse body =
+                when()
+                        .get(getPath())
+                .then()
+                        .statusCode(HTTP_CODE_ACCEPTED)
+                        .body(STATUS_FIELD, is(ResponseStatus.STARTED.name()))
+                        .body(MESSAGE_FIELD, is(DATA_EXTRACTION_HAS_STARTED_MESSAGE))
+                        .body(RESOURCE_URL_FIELD, startsWith(RESOURCE_URL_HEAD));
+
+        assertStartAndExpectedTime(body);
     }
 
     @Test
     public void shouldNotifyAboutOngoingExtractionWhenExtractStarted() {
         givenExtractStarted();
 
-        when()
-                .get(getPath())
-        .then()
-                .statusCode(HTTP_CODE_ACCEPTED)
-                .body(is(DATA_EXTRACTION_NOT_COMPLETED_MESSAGE));
+        ValidatableResponse body =
+                when()
+                        .get(getPath())
+                .then()
+                        .statusCode(HTTP_CODE_ACCEPTED)
+                        .body(STATUS_FIELD, is(ResponseStatus.IN_PROGRESS.name()))
+                        .body(MESSAGE_FIELD, is(DATA_EXTRACTION_NOT_COMPLETED_MESSAGE))
+                        .body(RESOURCE_URL_FIELD, startsWith(RESOURCE_URL_HEAD));
+
+        assertStartAndExpectedTime(body);
     }
 
     @Test
-    public void shouldProvideBlobUrlWhenExtractionCompletedAndNotExpired() {
+    public void shouldProvideCompletedMessageWhenExtractionCompletedAndNotExpired() {
         givenFirstExtract();
 
         startExtraction();
 
         waitForCompletion();
 
-        final String sasUri = getSasUri();
+        ValidatableResponse body =
+                when()
+                        .get(getPath())
+                .then()
+                        .statusCode(HTTP_CODE_CREATED)
+                        .body(STATUS_FIELD, is(ResponseStatus.COMPLETED.name()))
+                        .body(RESOURCE_URL_FIELD, startsWith(RESOURCE_URL_HEAD));
+
+        assertCreatedAndExpiryTime(body);
+
+    }
+
+    @Test
+    public void shouldProvideValidBlobUrlInCompletedMessage() throws UnsupportedEncodingException {
+        givenFirstExtract();
+
+        startExtraction();
+
+        waitForCompletion();
+
+        ValidatableResponse body =
+                when()
+                        .get(getPath())
+                .then()
+                        .statusCode(HTTP_CODE_CREATED)
+                        .body(STATUS_FIELD, is(ResponseStatus.COMPLETED.name()));
+
+        final String sasUri = getSasUri(body);
 
         final String blobContent = getBlobContent(sasUri);
 
@@ -211,21 +272,13 @@ public class DataExtractIntegrationTest {
     }
 
     private String getPath() {
-        return productHierarchyConfig.getEndpoint() + ":" + port + dataExtractPath;
+        return productHierarchyConfig.getEndpoint() + ":" + port + DATA_EXTRACT_PATH;
     }
 
-    private String getSasUri() {
-        final String sasUri = when().get(getPath()).then().statusCode(HTTP_CODE_CREATED).extract().response().asString();;
+    private String getSasUri(ValidatableResponse body) throws UnsupportedEncodingException {
+        final String sasUri = body.extract().path("resourceUrl");
 
-        String decodedSasUri = null;
-        try {
-            decodedSasUri = URLDecoder.decode(sasUri, "UTF-8");
-        } catch (UnsupportedEncodingException e) {
-            e.printStackTrace();
-            fail("SAS URI could not be encoded: " + sasUri) ;
-        }
-
-        assertNotNull(decodedSasUri); //TODO: instead of the simple null check assert that the URI is in the right format.
+        String decodedSasUri = URLDecoder.decode(sasUri, "UTF-8");
 
         return decodedSasUri;
     }
@@ -294,5 +347,27 @@ public class DataExtractIntegrationTest {
 
         fail("Extraction has not completed within the expected time frame.");
     }
+
+    private void assertStartAndExpectedTime(ValidatableResponse body) {
+        String started = body.extract().path(STARTED_TIME_FIELD);
+        String expected = body.extract().path(EXPECTED_TIME_FIELD);
+
+        Instant startedAt = Instant.parse(started);
+        Instant expectedAt = Instant.parse(expected);
+
+        assertEquals(productHierarchyConfig.getEstimatedTimeToCreateInSec(), ChronoUnit.SECONDS.between(startedAt, expectedAt));
+    }
+
+    private void assertCreatedAndExpiryTime(ValidatableResponse body) {
+        String created = body.extract().path(CREATED_TIME_FIELD);
+        String expires = body.extract().path(EXPIRY_TIME_FIELD);
+
+        Instant createdAt = Instant.parse(created);
+        Instant expiresAt = Instant.parse(expires);
+
+        assertEquals(extractInterval, ChronoUnit.HOURS.between(createdAt, expiresAt));
+    }
+
+
 
 }

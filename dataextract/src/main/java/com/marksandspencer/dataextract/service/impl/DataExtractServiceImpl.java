@@ -93,8 +93,8 @@ public class DataExtractServiceImpl implements DataExtractService {
         return productHierarchyNodes;
     }
 
-
-    private DataExtractStatus getDataExtractStatus() {
+    @Override
+    public DataExtractStatus getDataExtractStatus() {
         return dataExtractStatusRepository.findByExtractName(Constant.EXTRACT_NAME);
     }
 
