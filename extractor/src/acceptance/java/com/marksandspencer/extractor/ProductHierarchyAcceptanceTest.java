@@ -69,19 +69,24 @@ public class ProductHierarchyAcceptanceTest {
 
     @Test
     public void runTestsInSpecificOrder() throws Exception {
+        Thread.sleep(10000);
         insertNewHierarchies();
+        listener.resetLatch();
+        Thread.sleep(10000);
         deleteThreeOldHierarchyLevel8Children();
+        listener.resetLatch();
+        Thread.sleep(10000);
         updateExistingHierarchyParentChanged();
     }
 
 
     public void insertNewHierarchies() throws Exception {
         assertEquals(0, productHierarchyRepository.count());
+        //Thread.sleep(18000);
         putMessageOnKafka(topic, productHierarchyCompleteMessage);
         listener.getLatch().await(kafkaTimeout, TimeUnit.MILLISECONDS);
-        Thread.sleep(2000);
 
-        assertEquals(783, productHierarchyRepository.count());
+        assertEquals(41, productHierarchyRepository.count());
 
         //check parent for product that will be updated in later test
         ProductHierarchy productHierarchy = productHierarchyRepository.findOne("F8-F011088");
@@ -90,10 +95,10 @@ public class ProductHierarchyAcceptanceTest {
 
     public void deleteThreeOldHierarchyLevel8Children() throws Exception {
         putMessageOnKafka(topic, productHierarchyDeleteMessage);
-        listener.getLatch().await(kafkaTimeout, TimeUnit.MILLISECONDS);
-        Thread.sleep(2000);
 
-        assertEquals(780, productHierarchyRepository.count());
+        listener.getLatch().await(kafkaTimeout, TimeUnit.MILLISECONDS);
+
+        assertEquals(38, productHierarchyRepository.count());
         assertNull(productHierarchyRepository.findOne("F8-F135697"));  // this one was in the upload from the first test file but is now deleted
         assertNull(productHierarchyRepository.findOne("F8-F138038"));  // this one was in the upload from the first test file but is now deleted
         assertNull(productHierarchyRepository.findOne("F8-F138056"));  // this one was in the upload from the first test file but is now deleted
@@ -102,7 +107,6 @@ public class ProductHierarchyAcceptanceTest {
     public void updateExistingHierarchyParentChanged() throws Exception {
         putMessageOnKafka(topic, productHierarchyUpdateMessage);
         listener.getLatch().await(kafkaTimeout, TimeUnit.MILLISECONDS);
-        Thread.sleep(2000);
 
         // check that new parent has been updated
         ProductHierarchy updatedProductHierarchy = productHierarchyRepository.findOne("F8-F011088");
@@ -119,7 +123,6 @@ public class ProductHierarchyAcceptanceTest {
 
 
     private void putMessageOnKafka(final String topic, final String message) throws Exception {
-        Thread.sleep(10000);
         template.send(topic, message);
     }
 
