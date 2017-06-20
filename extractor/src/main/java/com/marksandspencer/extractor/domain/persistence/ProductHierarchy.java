@@ -70,13 +70,13 @@ public class ProductHierarchy {
 
         if (o == null || getClass() != o.getClass()) return false;
 
-        final ProductHierarchy node = (ProductHierarchy) o;
+        final ProductHierarchy productHierarchy = (ProductHierarchy) o;
 
         return new EqualsBuilder()
-                .append(value, node.value)
-                .append(level, node.level)
-                .append(description, node.description)
-                .append(parents, node.parents)
+                .append(value, productHierarchy.value)
+                .append(level, productHierarchy.level)
+                .append(description, productHierarchy.description)
+                .append(parents, productHierarchy.parents)
                 .isEquals();
     }
 

@@ -48,9 +48,9 @@ public class ItemsWithDepartmentQueriesAcceptanceTest {
 
     private static final String GET_CHILDREN_AT_LEVEL_PATH = "/api/producthierarchy/v1/nodes/levels/{" + PARAM_NODE_LEVEL + "}/{" + PARAM_NODE_VALUE + "}/children/levels/{" + PARAM_CHILDREN_NODE_LEVEL + "}";
 
-    private static final String GET_PARENT_NODE_SCHEMA_JSON = "contract/raml/get-parent-node-schema.json";
+    private static final String GET_PARENT_NODE_SCHEMA_JSON = "contract/raml/get-parent-node.schema.json";
 
-    private static final String GET_CHILD_NODES_SCHEMA_JSON = "contract/raml/get-child-nodes-schema.json";
+    private static final String GET_CHILD_NODES_SCHEMA_JSON = "contract/raml/get-child-nodes.schema.json";
 
     private static final String ERROR_SCHEMA_JSON = "contract/raml/common-error-response.schema.json";
 

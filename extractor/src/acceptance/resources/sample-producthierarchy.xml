@@ -350,7 +350,7 @@
 			</ArtHierNode>
 			<ArtHierNode>
 				<ChangeType>CRE_KNT</ChangeType>
-				<HierNode>G8-T3542T</HierNode>
+				<HierNode>F8-F011088</HierNode>
 				<ParentNode>G7-T35319</ParentNode>
 				<HierLevel>08</HierLevel>
 				<ArtHierNodeText>
@@ -405,6 +405,49 @@
                 <ArtHierNodeText>
                     <LangKey>E</LangKey>
                     <LongText>BEDDING</LongText>
+                    <LangKeyISO>EN</LangKeyISO>
+                </ArtHierNodeText>
+            </ArtHierNode>
+			<ArtHierNode>
+				<ChangeType>CRE_KNT</ChangeType>
+				<HierNode>G4-28</HierNode>
+				<ParentNode>G3-05</ParentNode>
+				<HierLevel>04</HierLevel>
+				<ArtHierNodeText>
+					<LangKey>E</LangKey>
+					<LongText>Core Home</LongText>
+					<LangKeyISO>EN</LangKeyISO>
+				</ArtHierNodeText>
+			</ArtHierNode>
+			<ArtHierNode>
+				<ChangeType>CRE_KNT</ChangeType>
+				<HierNode>G3-05</HierNode>
+				<ParentNode>G2-GM</ParentNode>
+				<HierLevel>03</HierLevel>
+				<ArtHierNodeText>
+					<LangKey>E</LangKey>
+					<LongText>HOME FURNISHINGS</LongText>
+					<LangKeyISO>EN</LangKeyISO>
+				</ArtHierNodeText>
+			</ArtHierNode>
+            <ArtHierNode>
+                <ChangeType>CRE_KNT</ChangeType>
+                <HierNode>G2-GM</HierNode>
+                <ParentNode>MS</ParentNode>
+                <HierLevel>02</HierLevel>
+                <ArtHierNodeText>
+                    <LangKey>E</LangKey>
+                    <LongText>GM</LongText>
+                    <LangKeyISO>EN</LangKeyISO>
+                </ArtHierNodeText>
+            </ArtHierNode>
+            <ArtHierNode>
+                <ChangeType>CRE_KNT</ChangeType>
+                <HierNode>MS</HierNode>
+                <HierLevel>01</HierLevel>
+                <ArtHierNodeText>
+                    <LangKey>E</LangKey>
+                    <LongText>Marks and Spencer</LongText>
                     <LangKeyISO>EN</LangKeyISO>
                 </ArtHierNodeText>
             </ArtHierNode>

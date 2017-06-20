@@ -13,6 +13,7 @@ import org.springframework.kafka.annotation.KafkaListener;
 
 import java.util.List;
 import java.util.concurrent.CountDownLatch;
+import java.util.stream.Collectors;
 
 public class Listener {
     @Autowired
@@ -37,26 +38,18 @@ public class Listener {
     @KafkaListener(topics = "${kafka.topic}")
     public void listen(final ConsumerRecord<?, ?> record) {
         final I0160Message i0160Message = (I0160Message) FileUtils.convertXmlStringToObject((String) record.value(), I0160Message.class);
+
         final List<ProductHierarchy> productHierarchyList = i0160Parser.parse(i0160Message);
+
+        // get a list of IDs. Doing this as the list.contains code will not work using List<ProductHierarchy> in the scenario where one of the parents has changed due to compared objects not being equal
+        final List<String> productHierarchyIdList = productHierarchyList.stream().map(ph -> ph.getValue()).collect(Collectors.toList());
+
+        repository.findAll().stream().map(ph -> ph.getValue()).filter(nodeValue -> !productHierarchyIdList.contains(nodeValue)).forEach(id -> productHierarchyUpdateHandler.deleteOldProductHierachy(id));
+
         productHierarchyList.forEach(productHierarchy -> productHierarchyUpdateHandler.processMessage(productHierarchy));
 
         latch.countDown();
     }
 
-    public ProductHierarchyRepository getRepository() {
-        return repository;
-    }
-
-    public void setRepository(final ProductHierarchyRepository repository) {
-        this.repository = repository;
-    }
-
-    public ProductHierarchyUpdateHandler getProductHierarchyUpdateHandler() {
-        return productHierarchyUpdateHandler;
-    }
-
-    public void setProductUpdateHandler(final ProductHierarchyUpdateHandler productUpdateHandler) {
-        this.productHierarchyUpdateHandler = productHierarchyUpdateHandler;
-    }
 
 }

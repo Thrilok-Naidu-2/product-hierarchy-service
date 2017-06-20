@@ -39,3 +39,5 @@ application.yml
 /dataextract/build/*
 /stackTest/src/stackTest/resources/application.yml
 /stackTest/build/
+/dataextract/gradle.properties
+/dataextract/src/main/resources/application.yml

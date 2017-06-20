@@ -1,6 +1,6 @@
 package com.marksandspencer.extractor.configuration;
 
-import com.marksandspencer.location.service.EventHubService;
+import com.marksandspencer.extractor.parser.I0160Parser;
 import com.mongodb.MongoClientOptions;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.cache.annotation.EnableCaching;
@@ -12,25 +12,23 @@ import org.springframework.web.servlet.config.annotation.WebMvcConfigurerAdapter
 @EnableWebMvc
 @EnableCaching
 @Configuration
-public class ApplicationConfig extends WebMvcConfigurerAdapter {
+public class ApplicationConfig  extends WebMvcConfigurerAdapter {
 
 
-	@Bean
-	public EventHubService eventHubService(@Value("${eventhub.sasKey}") final String sasKey,
-	                                       @Value("${eventhub.sasKeyName}") final String sasKeyName,
-	                                       @Value("${eventhub.storageAccountName}") final String storageAccountName,
-	                                       @Value("${eventhub.storageAccountKey}") final String storageAccountKey,
-	                                       @Value("${eventhub.nameSpaceName}") final String nameSpaceName,
-	                                       @Value("${eventhub.eventHubName}") final String eventHubName) {
-		return new EventHubService(sasKey, sasKeyName, storageAccountName, storageAccountKey, nameSpaceName, eventHubName);
-	}
+    @Bean
+    public MongoClientOptions mongoClientOptions(final SecurityConfig securityConfig) {
+        if (securityConfig.getAzureConn()) {
+            return MongoClientOptions.builder().sslEnabled(true).build();
+        } else {
+            return MongoClientOptions.builder().sslEnabled(false).build();
+        }
+    }
 
-	@Bean
-	public MongoClientOptions mongoClientOptions(final SecurityConfig securityConfig) {
-		if (securityConfig.getAzureConn()) {
-			return MongoClientOptions.builder().sslEnabled(true).build();
-		} else {
-			return MongoClientOptions.builder().sslEnabled(false).build();
-		}
-	}
+    @Bean
+    I0160Parser parser(@Value("${producthierarchy.hierarchyMaxLevel}") final Integer hierarchyMaxLevel,
+                        @Value("${producthierarchy.hierarchyMinLevel}" ) final Integer hierarchyMinLevel) {
+        return new I0160Parser(hierarchyMinLevel, hierarchyMaxLevel);
+    }
+
+
 }

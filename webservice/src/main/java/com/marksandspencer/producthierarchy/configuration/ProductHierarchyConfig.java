@@ -31,4 +31,5 @@ public class ProductHierarchyConfig {
     public String getApiKey() {
         return apiKey;
     }
+
 }

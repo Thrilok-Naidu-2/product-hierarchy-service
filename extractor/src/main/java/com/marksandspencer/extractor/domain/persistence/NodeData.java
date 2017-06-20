@@ -1,5 +1,8 @@
 package com.marksandspencer.extractor.domain.persistence;
 
+import org.apache.commons.lang3.builder.EqualsBuilder;
+import org.apache.commons.lang3.builder.HashCodeBuilder;
+
 public class NodeData {
 	private String value;
 
@@ -36,4 +39,38 @@ public class NodeData {
 	public void setDescription(final String nodeDescription) {
 		this.description = description;
 	}
+
+	@Override
+	public boolean equals(final Object o) {
+		if (this == o) return true;
+
+		if (o == null || getClass() != o.getClass()) return false;
+
+		final NodeData nodeData = (NodeData) o;
+
+		return new EqualsBuilder()
+				.append(value, nodeData.value)
+				.append(level, nodeData.level)
+				.append(description, nodeData.description)
+				.isEquals();
+	}
+
+	@Override
+	public int hashCode() {
+		return new HashCodeBuilder(17, 37)
+				.append(value)
+				.append(level)
+				.append(description)
+				.toHashCode();
+	}
+
+	@Override
+	public String toString() {
+		return "Node{"
+				+ "value='" + value + '\''
+				+ ", level='" + level + '\''
+				+ ", description='" + description + '\''
+				+ '}';
+	}
+
 }
