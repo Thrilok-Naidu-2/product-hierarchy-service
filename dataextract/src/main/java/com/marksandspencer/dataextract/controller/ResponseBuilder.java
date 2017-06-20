@@ -76,7 +76,7 @@ public class ResponseBuilder {
     }
 
     public ErrorResponse createErrorReponse(final Throwable throwable) {
-        return new ErrorResponse(ResponseStatus.ERROR, throwable.getMessage());
+        return new ErrorResponse(throwable.getMessage());
     }
 
     private String getSasUrl() {

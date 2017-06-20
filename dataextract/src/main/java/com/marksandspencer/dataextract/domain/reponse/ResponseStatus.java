@@ -4,6 +4,5 @@ public enum ResponseStatus {
     STARTED,
     IN_PROGRESS,
     COMPLETED,
-    FAILED,
-    ERROR
+    FAILED
 }

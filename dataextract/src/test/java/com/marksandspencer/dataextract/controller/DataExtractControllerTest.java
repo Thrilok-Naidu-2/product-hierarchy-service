@@ -20,7 +20,6 @@ import java.time.Instant;
 
 import static com.marksandspencer.dataextract.configuration.Constant.DATA_EXTRACTION_HAS_STARTED_MESSAGE;
 import static com.marksandspencer.dataextract.domain.reponse.ResponseStatus.COMPLETED;
-import static com.marksandspencer.dataextract.domain.reponse.ResponseStatus.ERROR;
 import static com.marksandspencer.dataextract.domain.reponse.ResponseStatus.STARTED;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
@@ -59,7 +58,7 @@ public class DataExtractControllerTest {
 
     private static final CompletedResponse COMPLETED_RESPONSE = new CompletedResponse(COMPLETED, SAS_TEST_URL, CREATED_AT, EXPIRES_AT);
 
-    private static final ErrorResponse ERROR_RESPONSE = new ErrorResponse(ERROR, TEST_EXCEPTION_MESSAGE);
+    private static final ErrorResponse ERROR_RESPONSE = new ErrorResponse(TEST_EXCEPTION_MESSAGE);
 
     private MockMvc mockMvc;
 
