@@ -15,9 +15,9 @@ import org.mockito.runners.MockitoJUnitRunner;
 
 import java.time.Instant;
 
-import static com.marksandspencer.dataextract.domain.reponse.ResponseStatus.COMPLETED;
-import static com.marksandspencer.dataextract.domain.reponse.ResponseStatus.IN_PROGRESS;
-import static com.marksandspencer.dataextract.domain.reponse.ResponseStatus.STARTED;
+import static com.marksandspencer.dataextract.domain.ExtractStatus.COMPLETED;
+import static com.marksandspencer.dataextract.domain.ExtractStatus.IN_PROGRESS;
+import static com.marksandspencer.dataextract.domain.ExtractStatus.STARTED;
 import static org.junit.Assert.assertEquals;
 import static org.mockito.Mockito.when;
 

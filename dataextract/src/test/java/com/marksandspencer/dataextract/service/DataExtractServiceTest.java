@@ -21,9 +21,9 @@ import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
 
-import static com.marksandspencer.dataextract.configuration.Constant.COMPLETED;
 import static com.marksandspencer.dataextract.configuration.Constant.EXTRACT_NAME;
-import static com.marksandspencer.dataextract.configuration.Constant.STARTED;
+import static com.marksandspencer.dataextract.domain.ExtractStatus.COMPLETED;
+import static com.marksandspencer.dataextract.domain.ExtractStatus.STARTED;
 import static java.util.Arrays.asList;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;

@@ -3,6 +3,7 @@ package com.marksandspencer.dataextract.service.impl;
 import com.marksandspencer.blob.service.CloudBlobService;
 import com.marksandspencer.dataextract.configuration.Constant;
 import com.marksandspencer.dataextract.domain.DataExtractStatus;
+import com.marksandspencer.dataextract.domain.ExtractStatus;
 import com.marksandspencer.dataextract.domain.ProductHierarchyNode;
 import com.marksandspencer.dataextract.exception.NoExtractCreatedException;
 import com.marksandspencer.dataextract.helper.ExtractUtility;
@@ -20,6 +21,9 @@ import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.concurrent.Future;
+
+import static com.marksandspencer.dataextract.domain.ExtractStatus.COMPLETED;
+import static com.marksandspencer.dataextract.domain.ExtractStatus.STARTED;
 
 @Service
 public class DataExtractServiceImpl implements DataExtractService {
@@ -51,11 +55,11 @@ public class DataExtractServiceImpl implements DataExtractService {
     @Override
     public Future<String> extractData() {
         try {
-            setExtractionStatus(Constant.STARTED);
+            setExtractionStatus(STARTED);
             final List<ProductHierarchyNode> productHierarchyNodes = getProductHierarchyNodes();
             final String jsonExtract = extractUtility.createJsonFile(productHierarchyNodes);
             cloudBlobService.uploadDataExtract(jsonExtract);
-            setExtractionStatus(Constant.COMPLETED);
+            setExtractionStatus(COMPLETED);
 
         } catch (IOException e) {
             throw new NoExtractCreatedException(e.getMessage());
@@ -66,7 +70,7 @@ public class DataExtractServiceImpl implements DataExtractService {
     @Override
     public boolean isDataExtractionRunning() {
         final DataExtractStatus dataExtractStatus = getDataExtractStatus();
-        if (dataExtractStatus != null && dataExtractStatus.getExtractStatus().equalsIgnoreCase(Constant.STARTED)) {
+        if (dataExtractStatus != null && dataExtractStatus.getExtractStatus().equals(STARTED)) {
             return true;
         } else {
             return false;
@@ -98,8 +102,8 @@ public class DataExtractServiceImpl implements DataExtractService {
         return dataExtractStatusRepository.findByExtractName(Constant.EXTRACT_NAME);
     }
 
-    private void setExtractionStatus(final String status) {
-        if (status.equalsIgnoreCase(Constant.STARTED)) {
+    private void setExtractionStatus(final ExtractStatus status) {
+        if (status.equals(STARTED)) {
             DataExtractStatus dataExtractStatus = getDataExtractStatus();
             if (dataExtractStatus != null) {
                 dataExtractStatus.setExtractStatus(status);
@@ -109,7 +113,7 @@ public class DataExtractServiceImpl implements DataExtractService {
                 dataExtractStatus = new DataExtractStatus(Constant.EXTRACT_NAME, Instant.now(), status);
                 dataExtractStatusRepository.save(dataExtractStatus);
             }
-        } else if (status.equalsIgnoreCase(Constant.COMPLETED)) {
+        } else if (status.equals(COMPLETED)) {
             final DataExtractStatus extractStatus = getDataExtractStatus();
             extractStatus.setExtractStatus(status);
             extractStatus.setExtractTime(Instant.now());

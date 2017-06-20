@@ -18,9 +18,9 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 import java.time.Instant;
 
-import static com.marksandspencer.dataextract.domain.reponse.ResponseStatus.COMPLETED;
-import static com.marksandspencer.dataextract.domain.reponse.ResponseStatus.IN_PROGRESS;
-import static com.marksandspencer.dataextract.domain.reponse.ResponseStatus.STARTED;
+import static com.marksandspencer.dataextract.domain.ExtractStatus.COMPLETED;
+import static com.marksandspencer.dataextract.domain.ExtractStatus.IN_PROGRESS;
+import static com.marksandspencer.dataextract.domain.ExtractStatus.STARTED;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
