@@ -30,14 +30,11 @@ import java.util.ArrayList;
 import java.util.List;
 
 import static com.marksandspencer.dataextract.configuration.Constant.COMPLETED;
-import static com.marksandspencer.dataextract.configuration.Constant.DATA_EXTRACTION_HAS_STARTED_MESSAGE;
-import static com.marksandspencer.dataextract.configuration.Constant.DATA_EXTRACTION_NOT_COMPLETED_MESSAGE;
 import static com.marksandspencer.dataextract.configuration.Constant.EXTRACT_NAME;
 import static com.marksandspencer.dataextract.configuration.Constant.STARTED;
 import static io.restassured.RestAssured.when;
 import static java.time.temporal.ChronoUnit.HOURS;
 import static java.util.Arrays.asList;
-import static org.hamcrest.CoreMatchers.containsString;
 import static org.hamcrest.CoreMatchers.is;
 import static org.hamcrest.Matchers.greaterThanOrEqualTo;
 import static org.hamcrest.Matchers.startsWith;
@@ -180,7 +177,6 @@ public class DataExtractIntegrationTest {
                         .statusCode(HTTP_CODE_ACCEPTED)
                         .body(JsonSchemaValidator.matchesJsonSchemaInClasspath(IN_PROGRESS_RESPONSE_SCHEMA_JSON))
                         .body(STATUS_FIELD, is(ResponseStatus.STARTED.name()))
-                        .body(MESSAGE_FIELD, is(DATA_EXTRACTION_HAS_STARTED_MESSAGE))
                         .body(RESOURCE_URL_FIELD, startsWith(RESOURCE_URL_HEAD));
 
         assertStartAndExpectedTime(body);
@@ -201,7 +197,6 @@ public class DataExtractIntegrationTest {
                         .statusCode(HTTP_CODE_ACCEPTED)
                         .body(JsonSchemaValidator.matchesJsonSchemaInClasspath(IN_PROGRESS_RESPONSE_SCHEMA_JSON))
                         .body(STATUS_FIELD, is(ResponseStatus.IN_PROGRESS.name()))
-                        .body(MESSAGE_FIELD, is(DATA_EXTRACTION_NOT_COMPLETED_MESSAGE))
                         .body(RESOURCE_URL_FIELD, startsWith(RESOURCE_URL_HEAD));
 
         assertStartAndExpectedTime(body);
@@ -341,11 +336,7 @@ public class DataExtractIntegrationTest {
     }
 
     private void startExtraction() {
-        when()
-                .get(getPath())
-        .then()
-                .statusCode(HTTP_CODE_ACCEPTED)
-                .body(containsString(DATA_EXTRACTION_HAS_STARTED_MESSAGE));
+        sendExtractRequestAndAssertStartedResponse();
     }
 
     private void waitForCompletion() {

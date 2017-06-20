@@ -18,8 +18,8 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 import java.time.Instant;
 
-import static com.marksandspencer.dataextract.configuration.Constant.DATA_EXTRACTION_HAS_STARTED_MESSAGE;
 import static com.marksandspencer.dataextract.domain.reponse.ResponseStatus.COMPLETED;
+import static com.marksandspencer.dataextract.domain.reponse.ResponseStatus.IN_PROGRESS;
 import static com.marksandspencer.dataextract.domain.reponse.ResponseStatus.STARTED;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
@@ -52,9 +52,9 @@ public class DataExtractControllerTest {
 
     private static final String TEST_EXCEPTION_MESSAGE = "TestException";
 
-    private static final InProgressResponse STARTED_RESPONSE = new InProgressResponse(STARTED, SAS_TEST_URL, DATA_EXTRACTION_HAS_STARTED_MESSAGE, CURRENT_TIME, EXPECTED_AT);
+    private static final InProgressResponse STARTED_RESPONSE = new InProgressResponse(STARTED, SAS_TEST_URL, CURRENT_TIME, EXPECTED_AT);
 
-    private static final InProgressResponse IN_PROGRESS_RESPONSE = new InProgressResponse(STARTED, SAS_TEST_URL, DATA_EXTRACTION_HAS_STARTED_MESSAGE, CURRENT_TIME, EXPECTED_AT);
+    private static final InProgressResponse IN_PROGRESS_RESPONSE = new InProgressResponse(IN_PROGRESS, SAS_TEST_URL, CURRENT_TIME, EXPECTED_AT);
 
     private static final CompletedResponse COMPLETED_RESPONSE = new CompletedResponse(COMPLETED, SAS_TEST_URL, CREATED_AT, EXPIRES_AT);
 

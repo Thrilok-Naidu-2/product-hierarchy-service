@@ -15,8 +15,6 @@ import org.mockito.runners.MockitoJUnitRunner;
 
 import java.time.Instant;
 
-import static com.marksandspencer.dataextract.configuration.Constant.DATA_EXTRACTION_HAS_STARTED_MESSAGE;
-import static com.marksandspencer.dataextract.configuration.Constant.DATA_EXTRACTION_NOT_COMPLETED_MESSAGE;
 import static com.marksandspencer.dataextract.domain.reponse.ResponseStatus.COMPLETED;
 import static com.marksandspencer.dataextract.domain.reponse.ResponseStatus.IN_PROGRESS;
 import static com.marksandspencer.dataextract.domain.reponse.ResponseStatus.STARTED;
@@ -61,7 +59,7 @@ public class ResponseBuilderTest {
 
         InProgressResponse startedReponse = responseBuilder.createStartedReponse();
 
-        InProgressResponse expectedResponse = new InProgressResponse(STARTED, SAS_TEST_URL, DATA_EXTRACTION_HAS_STARTED_MESSAGE, CURRENT_TIME, EXPECTED_AT);
+        InProgressResponse expectedResponse = new InProgressResponse(STARTED, SAS_TEST_URL, CURRENT_TIME, EXPECTED_AT);
         assertEquals(expectedResponse, startedReponse);
     }
 
@@ -74,7 +72,7 @@ public class ResponseBuilderTest {
 
         InProgressResponse inProgressReponse = responseBuilder.createInProgressReponse();
 
-        InProgressResponse expectedResponse = new InProgressResponse(IN_PROGRESS, SAS_TEST_URL, DATA_EXTRACTION_NOT_COMPLETED_MESSAGE, CURRENT_TIME, EXPECTED_AT);
+        InProgressResponse expectedResponse = new InProgressResponse(IN_PROGRESS, SAS_TEST_URL, CURRENT_TIME, EXPECTED_AT);
         assertEquals(expectedResponse, inProgressReponse);
     }
 
