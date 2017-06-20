@@ -76,6 +76,7 @@ dependencies {
 
     testCompile "junit:junit:4.12"
     testCompile "io.rest-assured:spring-mock-mvc:3.0.2"
+    testCompile "io.rest-assured:json-schema-validator:3.0.2"
     testCompile "org.springframework.boot:spring-boot-starter-test"
 }
 

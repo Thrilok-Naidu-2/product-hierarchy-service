@@ -16,6 +16,9 @@ public class ProductHierarchyConfig {
     @NotBlank
     private String apiKey;
 
+    @NotNull
+    private int estimatedTimeToCreateInSec;
+
     public void setEndpoint(final String endpoint) {
         this.endpoint = endpoint;
     }
@@ -32,4 +35,11 @@ public class ProductHierarchyConfig {
         return apiKey;
     }
 
+    public int getEstimatedTimeToCreateInSec() {
+        return estimatedTimeToCreateInSec;
+    }
+
+    public void setEstimatedTimeToCreateInSec(int estimatedTimeToCreateInSec) {
+        this.estimatedTimeToCreateInSec = estimatedTimeToCreateInSec;
+    }
 }
