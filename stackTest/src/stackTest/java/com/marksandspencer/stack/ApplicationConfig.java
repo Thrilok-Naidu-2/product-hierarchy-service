@@ -21,8 +21,7 @@ public class ApplicationConfig {
 
 	private static final String DEFAULT_BROKER_URL = "51.140.103.40";
 
-	// TODO Change the queue name here!
-	private static final String MQ_QUEUE = "MS_AZ.ARTICLE_DISTR_CDF_I0016.ERQ";
+	private static final String MQ_QUEUE = "MS_AZ.PRODHIER_CDF_I160.ERQ";
 
 	private static final String MQ_QUEUE_MGR = "AZMQGW01";
 
