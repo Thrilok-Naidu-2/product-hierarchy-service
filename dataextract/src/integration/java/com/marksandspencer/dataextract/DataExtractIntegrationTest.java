@@ -125,7 +125,11 @@ public class DataExtractIntegrationTest {
 
     private static final String EXPIRY_TIME_FIELD = "expires";
 
-    private static final String EXTRACT_CONTENT_SCHEMA_JSON = "contract/nodes-with-parents.schema.json";
+    private static final String EXTRACT_CONTENT_SCHEMA_JSON = "contract/blob/nodes-with-parents.schema.json";
+
+    private static final String IN_PROGRESS_RESPONSE_SCHEMA_JSON = "contract/raml/get-dataextract-inprogress-response.schema.json";
+
+    private static final String COMPLETED_RESPONSE_SCHEMA_JSON = "contract/raml/get-dataextract-completed-response.schema.json";
 
     @LocalServerPort
     private int port;
@@ -158,27 +162,23 @@ public class DataExtractIntegrationTest {
     public void shouldStartExtractionWhenFristExtract() {
         givenFirstExtract();
 
-        ValidatableResponse body =
-                when()
-                    .get(getPath())
-                .then()
-                    .statusCode(HTTP_CODE_ACCEPTED)
-                    .body(STATUS_FIELD, is(ResponseStatus.STARTED.name()))
-                    .body(MESSAGE_FIELD, is(DATA_EXTRACTION_HAS_STARTED_MESSAGE))
-                    .body(RESOURCE_URL_FIELD, startsWith(RESOURCE_URL_HEAD));
-
-        assertStartAndExpectedTime(body);
+        sendExtractRequestAndAssertStartedResponse();
     }
 
     @Test
     public void shouldStartExtractionWhenExtractExpired() {
         givenExtractExpired();
 
+        sendExtractRequestAndAssertStartedResponse();
+    }
+
+    private void sendExtractRequestAndAssertStartedResponse() {
         ValidatableResponse body =
                 when()
                         .get(getPath())
                 .then()
                         .statusCode(HTTP_CODE_ACCEPTED)
+                        .body(JsonSchemaValidator.matchesJsonSchemaInClasspath(IN_PROGRESS_RESPONSE_SCHEMA_JSON))
                         .body(STATUS_FIELD, is(ResponseStatus.STARTED.name()))
                         .body(MESSAGE_FIELD, is(DATA_EXTRACTION_HAS_STARTED_MESSAGE))
                         .body(RESOURCE_URL_FIELD, startsWith(RESOURCE_URL_HEAD));
@@ -190,11 +190,16 @@ public class DataExtractIntegrationTest {
     public void shouldNotifyAboutOngoingExtractionWhenExtractStarted() {
         givenExtractStarted();
 
+        sendExtractRequestAndAssertInProgressResponse();
+    }
+
+    private void sendExtractRequestAndAssertInProgressResponse() {
         ValidatableResponse body =
                 when()
                         .get(getPath())
                 .then()
                         .statusCode(HTTP_CODE_ACCEPTED)
+                        .body(JsonSchemaValidator.matchesJsonSchemaInClasspath(IN_PROGRESS_RESPONSE_SCHEMA_JSON))
                         .body(STATUS_FIELD, is(ResponseStatus.IN_PROGRESS.name()))
                         .body(MESSAGE_FIELD, is(DATA_EXTRACTION_NOT_COMPLETED_MESSAGE))
                         .body(RESOURCE_URL_FIELD, startsWith(RESOURCE_URL_HEAD));
@@ -210,15 +215,7 @@ public class DataExtractIntegrationTest {
 
         waitForCompletion();
 
-        ValidatableResponse completedMessage =
-                when()
-                        .get(getPath())
-                .then()
-                        .statusCode(HTTP_CODE_CREATED)
-                        .body(STATUS_FIELD, is(ResponseStatus.COMPLETED.name()))
-                        .body(RESOURCE_URL_FIELD, startsWith(RESOURCE_URL_HEAD));
-
-        assertCreatedAndExpiryTime(completedMessage);
+        sendExtractRequestAndAssertCompletedResponse();
     }
 
     @Test
@@ -229,12 +226,7 @@ public class DataExtractIntegrationTest {
 
         waitForCompletion();
 
-        ValidatableResponse completedMessage =
-                when()
-                        .get(getPath())
-                .then()
-                        .statusCode(HTTP_CODE_CREATED)
-                        .body(STATUS_FIELD, is(ResponseStatus.COMPLETED.name()));
+        ValidatableResponse completedMessage = sendExtractRequestAndAssertCompletedResponse();
 
         final String sasUri = getSasUri(completedMessage);
 
@@ -252,6 +244,21 @@ public class DataExtractIntegrationTest {
 
         assertThat(nodes.length, greaterThanOrEqualTo(1));
         assertTrue((asList(nodes).contains(testItemNode)));
+    }
+
+    private ValidatableResponse sendExtractRequestAndAssertCompletedResponse() {
+        ValidatableResponse completedMessage =
+                when()
+                        .get(getPath())
+                .then()
+                        .statusCode(HTTP_CODE_CREATED)
+                        .body(JsonSchemaValidator.matchesJsonSchemaInClasspath(COMPLETED_RESPONSE_SCHEMA_JSON))
+                        .body(STATUS_FIELD, is(ResponseStatus.COMPLETED.name()))
+                        .body(RESOURCE_URL_FIELD, startsWith(RESOURCE_URL_HEAD));
+
+        assertCreatedAndExpiryTime(completedMessage);
+
+        return completedMessage;
     }
 
     private void buildTestFixture() {
