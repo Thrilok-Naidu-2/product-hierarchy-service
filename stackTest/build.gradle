@@ -38,7 +38,6 @@ dependencies {
     stackTestCompile "com.ibm:com.ibm.mq"
     stackTestCompile "com.ibm:com.ibm.mq.jmqi"
     stackTestCompile "com.ibm:com.ibm.mq.headers"
-    stackTestCompile "org.springframework.boot:spring-boot-starter-activemq"
 }
 
 task stackTest(type: Test) {

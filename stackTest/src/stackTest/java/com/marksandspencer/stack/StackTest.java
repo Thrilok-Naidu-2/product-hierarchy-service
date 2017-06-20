@@ -73,7 +73,7 @@ public class StackTest {
 		baseApiPath = applicationConfig.getEndpoint() + "/api/producthierarchy/v1/";
 		final SecurityConfig.User user = securityConfig.getUser();
 		RestAssured.authentication = basic(user.getName(), user.getPassword());
-		sampleResourceUri = StackTest.class.getClassLoader().getResource("partial_extract.xml");
+		sampleResourceUri = StackTest.class.getClassLoader().getResource("partial-extract.xml");
 		sampleNodeIdValue = "TEST_NODE_ID";
 		dynamicAttributeValue = DateTime.now(DateTimeZone.UTC).toString();
 	}
@@ -108,8 +108,7 @@ public class StackTest {
 			final DocumentBuilderFactory dbf = DocumentBuilderFactory.newInstance();
 			final DocumentBuilder db = dbf.newDocumentBuilder();
 			final Document doc = db.parse(sampleResourceUri.getPath());
-			//sampleNodeIdValue = doc.getElementsByTagName("ArticleNo").item(0).getTextContent();
-			// "MnSDocument.Payload.ArtHierId.ArtHierNode[6].ArtHierNodeText.LongText
+			// If this line below fails due to a null pointer then doc did not parse the xml properly. Try replacing & and line breaks.
 			final Node nodeLongtext = doc.getElementsByTagName("ArtHierNode").item(6).getLastChild().getFirstChild().getNextSibling();
 			nodeLongtext.setTextContent(dynamicAttributeValue);
 			final StringWriter writer = new StringWriter();
