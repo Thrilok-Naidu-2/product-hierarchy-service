@@ -7,6 +7,8 @@ import com.marksandspencer.dataextract.domain.ProductHierarchyNode;
 import com.marksandspencer.dataextract.domain.reponse.ResponseStatus;
 import com.marksandspencer.dataextract.repository.DataExtractStatusRepository;
 import com.marksandspencer.dataextract.repository.ProductHierarchyRepository;
+import io.restassured.module.jsv.JsonSchemaValidator;
+import io.restassured.parsing.Parser;
 import io.restassured.response.ValidatableResponse;
 import org.junit.After;
 import org.junit.Before;
@@ -34,10 +36,13 @@ import static com.marksandspencer.dataextract.configuration.Constant.EXTRACT_NAM
 import static com.marksandspencer.dataextract.configuration.Constant.STARTED;
 import static io.restassured.RestAssured.when;
 import static java.time.temporal.ChronoUnit.HOURS;
+import static java.util.Arrays.asList;
 import static org.hamcrest.CoreMatchers.containsString;
 import static org.hamcrest.CoreMatchers.is;
+import static org.hamcrest.Matchers.greaterThanOrEqualTo;
 import static org.hamcrest.Matchers.startsWith;
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertThat;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
 import static org.springframework.boot.test.context.SpringBootTest.WebEnvironment.RANDOM_PORT;
@@ -119,6 +124,8 @@ public class DataExtractIntegrationTest {
     private static final String CREATED_TIME_FIELD = "created";
 
     private static final String EXPIRY_TIME_FIELD = "expires";
+
+    private static final String EXTRACT_CONTENT_SCHEMA_JSON = "contract/nodes-with-parents.schema.json";
 
     @LocalServerPort
     private int port;
@@ -203,7 +210,7 @@ public class DataExtractIntegrationTest {
 
         waitForCompletion();
 
-        ValidatableResponse body =
+        ValidatableResponse completedMessage =
                 when()
                         .get(getPath())
                 .then()
@@ -211,8 +218,7 @@ public class DataExtractIntegrationTest {
                         .body(STATUS_FIELD, is(ResponseStatus.COMPLETED.name()))
                         .body(RESOURCE_URL_FIELD, startsWith(RESOURCE_URL_HEAD));
 
-        assertCreatedAndExpiryTime(body);
-
+        assertCreatedAndExpiryTime(completedMessage);
     }
 
     @Test
@@ -223,18 +229,29 @@ public class DataExtractIntegrationTest {
 
         waitForCompletion();
 
-        ValidatableResponse body =
+        ValidatableResponse completedMessage =
                 when()
                         .get(getPath())
                 .then()
                         .statusCode(HTTP_CODE_CREATED)
                         .body(STATUS_FIELD, is(ResponseStatus.COMPLETED.name()));
 
-        final String sasUri = getSasUri(body);
+        final String sasUri = getSasUri(completedMessage);
 
-        final String blobContent = getBlobContent(sasUri);
+        ValidatableResponse blobContent =
+                when()
+                        .get(sasUri)
+                .then()
+                        .statusCode(HTTP_CODE_OK)
+                        .body(JsonSchemaValidator.matchesJsonSchemaInClasspath(EXTRACT_CONTENT_SCHEMA_JSON));
 
-        assertTrue(blobContent.contains(testItemNode.getValue())); //TODO: full schema check + some value check
+        ProductHierarchyNode[] nodes =
+                blobContent
+                        .defaultParser(Parser.JSON) //need to specify the parser explicitly because the response comes back as application/octet-stream
+                        .extract().as(ProductHierarchyNode[].class);
+
+        assertThat(nodes.length, greaterThanOrEqualTo(1));
+        assertTrue((asList(nodes).contains(testItemNode)));
     }
 
     private void buildTestFixture() {
@@ -276,15 +293,11 @@ public class DataExtractIntegrationTest {
     }
 
     private String getSasUri(ValidatableResponse body) throws UnsupportedEncodingException {
-        final String sasUri = body.extract().path("resourceUrl");
+        final String sasUri = body.extract().path(RESOURCE_URL_FIELD);
 
         String decodedSasUri = URLDecoder.decode(sasUri, "UTF-8");
 
         return decodedSasUri;
-    }
-
-    private String getBlobContent(String path) {
-        return when().get(path).then().statusCode(HTTP_CODE_OK).extract().response().asString();
     }
 
     private void givenFirstExtract() {
