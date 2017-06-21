@@ -38,4 +38,11 @@ public class ErrorResponse implements DataExtractResponse {
                 .append(message)
                 .toHashCode();
     }
+
+    @Override
+    public String toString() {
+        return "ErrorResponse{"
+                + "message='" + message + '\''
+                + '}';
+    }
 }

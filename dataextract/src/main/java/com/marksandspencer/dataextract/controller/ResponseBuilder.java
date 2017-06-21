@@ -2,13 +2,15 @@ package com.marksandspencer.dataextract.controller;
 
 import com.marksandspencer.blob.service.CloudBlobService;
 import com.marksandspencer.dataextract.domain.DataExtractStatus;
-import com.marksandspencer.dataextract.domain.reponse.CompletedResponse;
-import com.marksandspencer.dataextract.domain.reponse.ErrorResponse;
-import com.marksandspencer.dataextract.domain.reponse.InProgressResponse;
 import com.marksandspencer.dataextract.domain.ExtractStatus;
+import com.marksandspencer.dataextract.domain.reponse.CompletedResponse;
+import com.marksandspencer.dataextract.domain.reponse.DataExtractResponse;
+import com.marksandspencer.dataextract.domain.reponse.ErrorResponse;
+import com.marksandspencer.dataextract.domain.reponse.OngoingResponse;
 import com.marksandspencer.dataextract.helper.ExtractUtility;
-import com.marksandspencer.dataextract.service.DataExtractService;
+import org.apache.commons.lang3.NotImplementedException;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Component;
 
 import java.time.Instant;
@@ -18,52 +20,89 @@ public class ResponseBuilder {
 
     private final ExtractUtility extractUtility;
 
-    private final DataExtractService dataExtractService;
-
     private final CloudBlobService cloudBlobService;
 
     @Autowired
-    public ResponseBuilder(ExtractUtility extractUtility, DataExtractService dataExtractService, CloudBlobService cloudBlobService) {
+    public ResponseBuilder(ExtractUtility extractUtility, CloudBlobService cloudBlobService) {
         this.extractUtility = extractUtility;
-        this.dataExtractService = dataExtractService;
         this.cloudBlobService = cloudBlobService;
     }
 
-    public InProgressResponse createStartedReponse() {
+    public DataExtractResponse createResponse(final DataExtractStatus dataExtractStatus) {
 
-        Instant startedAt = extractUtility.getCurrentTime(); //TODO: this is not the same that is in the persisted status document (impleneted this way only for MVP). It can cause minor confusion. Consider if needs to be improved.
+        final ExtractStatus extractStatus = dataExtractStatus.getExtractStatus();
 
-        Instant expectedAt = extractUtility.getExpectedTime(startedAt);
+        switch (extractStatus) {
+            case STARTED: {
+                return createStartedReponse(dataExtractStatus);
+            }
+            case IN_PROGRESS: {
+                return createInProgressReponse(dataExtractStatus);
+            }
 
-        InProgressResponse response = new InProgressResponse(ExtractStatus.STARTED, getSasUrl(), startedAt, expectedAt);
+            case COMPLETED: {
+                return createCompletedReponse(dataExtractStatus);
+            }
 
-        return response;
-    }
+            case FAILED: {
+                throw new NotImplementedException("There is no use case where we return response with FAILED status.");
+            }
 
-    public InProgressResponse createInProgressReponse() {
-
-        //TODO: there can be race condition here if the extraction is completed by the time when retrieved here. Only MPV imlplementation, needs to be improved later.
-        DataExtractStatus dataExtractStatus = dataExtractService.getDataExtractStatus();
-
-        if (dataExtractStatus == null) {
-            throw new IllegalStateException("Data extract status could not be retrieved while in progress.");
+            default: {
+                throw new IllegalArgumentException("Unexpected extract status: " + extractStatus);
+            }
         }
 
+    }
+
+    public HttpStatus selectStatusCode(final DataExtractStatus dataExtractStatus) {
+
+        final ExtractStatus extractStatus = dataExtractStatus.getExtractStatus();
+
+        switch (extractStatus) {
+            case STARTED: {
+                return HttpStatus.ACCEPTED;
+            }
+            case IN_PROGRESS: {
+                return HttpStatus.ACCEPTED;
+            }
+
+            case COMPLETED: {
+                return HttpStatus.CREATED;
+            }
+
+            case FAILED: {
+                throw new NotImplementedException("There is no use case where we return response with FAILED status.");
+            }
+
+            default: {
+                throw new IllegalArgumentException("Unexpected extract status: " + extractStatus);
+            }
+        }
+
+    }
+
+    private OngoingResponse createStartedReponse(final DataExtractStatus dataExtractStatus) {
+
+        return createOngoingReponse(dataExtractStatus, ExtractStatus.STARTED);
+    }
+
+    private OngoingResponse createInProgressReponse(final DataExtractStatus dataExtractStatus) {
+
+        return createOngoingReponse(dataExtractStatus, ExtractStatus.IN_PROGRESS);
+    }
+
+    private OngoingResponse createOngoingReponse(final DataExtractStatus dataExtractStatus, final ExtractStatus extractStatus) {
         Instant startedAt = dataExtractStatus.getExtractTime();
 
         Instant expectedAt = extractUtility.getExpectedTime(startedAt);
 
-        InProgressResponse response = new InProgressResponse(ExtractStatus.IN_PROGRESS, getSasUrl(), startedAt, expectedAt);
+        OngoingResponse response = new OngoingResponse(extractStatus, getSasUrl(), startedAt, expectedAt);
 
         return response;
     }
 
-    public CompletedResponse createCompletedReponse() {
-        DataExtractStatus dataExtractStatus = dataExtractService.getDataExtractStatus();
-
-        if (dataExtractStatus == null) {
-            throw new IllegalStateException("Data extract status could not be retrieved.");
-        }
+    private CompletedResponse createCompletedReponse(final DataExtractStatus dataExtractStatus) {
 
         Instant createdAt = dataExtractStatus.getExtractTime();
 

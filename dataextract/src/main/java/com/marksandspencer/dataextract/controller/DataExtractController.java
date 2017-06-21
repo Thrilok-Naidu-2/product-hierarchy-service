@@ -1,5 +1,6 @@
 package com.marksandspencer.dataextract.controller;
 
+import com.marksandspencer.dataextract.domain.DataExtractStatus;
 import com.marksandspencer.dataextract.domain.reponse.DataExtractResponse;
 import com.marksandspencer.dataextract.service.DataExtractService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -25,25 +26,14 @@ public class DataExtractController {
     }
 
     @RequestMapping(value = "/dataextract", method = RequestMethod.GET)
-    public ResponseEntity<DataExtractResponse> extractData()  {
-        DataExtractResponse dataExtractResponse;
-        HttpStatus statusCode;
+    public ResponseEntity<DataExtractResponse> getDataExtract()  {
 
-        if (dataExtractService.isDataExtractionRunning()) {
-            dataExtractResponse = responseBuilder.createInProgressReponse();
-            statusCode = HttpStatus.ACCEPTED;
-        } else {
-            if (dataExtractService.needNewExtract()) {
-                dataExtractService.extractData();
-                dataExtractResponse = responseBuilder.createStartedReponse();
-                statusCode = HttpStatus.ACCEPTED;
-            } else {
-                dataExtractResponse = responseBuilder.createCompletedReponse();
-                statusCode = HttpStatus.CREATED;
-            }
-        }
+        DataExtractStatus dataExtractStatus = dataExtractService.extractData();
 
-        return new ResponseEntity<>(dataExtractResponse, statusCode);
+        DataExtractResponse response = responseBuilder.createResponse(dataExtractStatus);
+        HttpStatus statusCode = responseBuilder.selectStatusCode(dataExtractStatus);
+
+        return new ResponseEntity<>(response, statusCode);
     }
 
     @ExceptionHandler(Throwable.class)

@@ -81,4 +81,14 @@ public class CompletedResponse implements DataExtractResponse {
                 .append(expires)
                 .toHashCode();
     }
+
+    @Override
+    public String toString() {
+        return "CompletedResponse{"
+                + "status=" + status
+                + ", resourceUrl='" + resourceUrl + '\''
+                + ", created=" + created
+                + ", expires=" + expires
+                + '}';
+    }
 }

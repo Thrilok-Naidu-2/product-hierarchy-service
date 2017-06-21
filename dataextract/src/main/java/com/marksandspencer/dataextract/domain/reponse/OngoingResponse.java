@@ -17,7 +17,7 @@ import java.time.Instant;
         "resourceUrl",
         "started",
         "expected"})
-public class InProgressResponse implements DataExtractResponse {
+public class OngoingResponse implements DataExtractResponse {
 
     @JsonProperty
     private final ExtractStatus status;
@@ -33,7 +33,7 @@ public class InProgressResponse implements DataExtractResponse {
     @JsonProperty
     private final Instant expected;
 
-    public InProgressResponse(ExtractStatus status, String resourceUrl, Instant started, Instant expected) {
+    public OngoingResponse(ExtractStatus status, String resourceUrl, Instant started, Instant expected) {
         this.status = status;
         this.resourceUrl = resourceUrl;
         this.started = started;
@@ -62,7 +62,7 @@ public class InProgressResponse implements DataExtractResponse {
 
         if (o == null || getClass() != o.getClass()) return false;
 
-        InProgressResponse that = (InProgressResponse) o;
+        OngoingResponse that = (OngoingResponse) o;
 
         return new EqualsBuilder()
                 .append(status, that.status)
@@ -82,4 +82,13 @@ public class InProgressResponse implements DataExtractResponse {
                 .toHashCode();
     }
 
+    @Override
+    public String toString() {
+        return "OngoingResponse{"
+                + "status=" + status
+                + ", resourceUrl='" + resourceUrl + '\''
+                + ", started=" + started
+                + ", expected=" + expected
+                + '}';
+    }
 }

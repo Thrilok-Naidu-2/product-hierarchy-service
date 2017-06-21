@@ -41,11 +41,19 @@ public class ExtractUtility {
         return Instant.now();
     }
 
-    public Instant getExpectedTime(Instant startedAt) {
+    public Instant getExpectedTime(final Instant startedAt) {
+        if (startedAt == null) {
+            return null;
+        }
+
         return startedAt.plus(productHierarchyConfig.getEstimatedTimeToCreateInSec(), ChronoUnit.SECONDS);
     }
 
-    public Instant getExpiryTime(Instant createdAt) {
+    public Instant getExpiryTime(final Instant createdAt) {
+        if (createdAt == null) {
+            return null;
+        }
+
         return createdAt.plus(extractInterval, ChronoUnit.HOURS);
     }
 
