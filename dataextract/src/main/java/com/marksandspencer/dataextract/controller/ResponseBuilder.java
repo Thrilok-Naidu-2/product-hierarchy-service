@@ -1,12 +1,11 @@
 package com.marksandspencer.dataextract.controller;
 
 import com.marksandspencer.blob.service.CloudBlobService;
-import com.marksandspencer.dataextract.configuration.Constant;
 import com.marksandspencer.dataextract.domain.DataExtractStatus;
 import com.marksandspencer.dataextract.domain.reponse.CompletedResponse;
 import com.marksandspencer.dataextract.domain.reponse.ErrorResponse;
 import com.marksandspencer.dataextract.domain.reponse.InProgressResponse;
-import com.marksandspencer.dataextract.domain.reponse.ResponseStatus;
+import com.marksandspencer.dataextract.domain.ExtractStatus;
 import com.marksandspencer.dataextract.helper.ExtractUtility;
 import com.marksandspencer.dataextract.service.DataExtractService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -36,7 +35,7 @@ public class ResponseBuilder {
 
         Instant expectedAt = extractUtility.getExpectedTime(startedAt);
 
-        InProgressResponse response = new InProgressResponse(ResponseStatus.STARTED, getSasUrl(), Constant.DATA_EXTRACTION_HAS_STARTED_MESSAGE, startedAt, expectedAt);
+        InProgressResponse response = new InProgressResponse(ExtractStatus.STARTED, getSasUrl(), startedAt, expectedAt);
 
         return response;
     }
@@ -54,7 +53,7 @@ public class ResponseBuilder {
 
         Instant expectedAt = extractUtility.getExpectedTime(startedAt);
 
-        InProgressResponse response = new InProgressResponse(ResponseStatus.IN_PROGRESS, getSasUrl(), Constant.DATA_EXTRACTION_NOT_COMPLETED_MESSAGE, startedAt, expectedAt);
+        InProgressResponse response = new InProgressResponse(ExtractStatus.IN_PROGRESS, getSasUrl(), startedAt, expectedAt);
 
         return response;
     }
@@ -70,13 +69,13 @@ public class ResponseBuilder {
 
         Instant expiresAt = extractUtility.getExpiryTime(createdAt);
 
-        CompletedResponse response = new CompletedResponse(ResponseStatus.COMPLETED, getSasUrl(), createdAt, expiresAt);
+        CompletedResponse response = new CompletedResponse(ExtractStatus.COMPLETED, getSasUrl(), createdAt, expiresAt);
 
         return response;
     }
 
     public ErrorResponse createErrorReponse(final Throwable throwable) {
-        return new ErrorResponse(ResponseStatus.ERROR, throwable.getMessage());
+        return new ErrorResponse(throwable.getMessage());
     }
 
     private String getSasUrl() {

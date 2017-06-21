@@ -3,11 +3,13 @@ package com.marksandspencer.dataextract.service;
 import com.marksandspencer.blob.service.CloudBlobService;
 import com.marksandspencer.dataextract.domain.DataExtractStatus;
 import com.marksandspencer.dataextract.domain.ProductHierarchyNode;
+import com.marksandspencer.dataextract.exception.NoExtractCreatedException;
 import com.marksandspencer.dataextract.helper.ExtractUtility;
 import com.marksandspencer.dataextract.repository.DataExtractStatusRepository;
 import com.marksandspencer.dataextract.repository.ProductHierarchyRepository;
 import com.marksandspencer.dataextract.service.impl.DataExtractServiceImpl;
 import com.marksandspencer.dataextract.testutils.ProductHierarchyFactory;
+import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -21,9 +23,10 @@ import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
 
-import static com.marksandspencer.dataextract.configuration.Constant.COMPLETED;
 import static com.marksandspencer.dataextract.configuration.Constant.EXTRACT_NAME;
-import static com.marksandspencer.dataextract.configuration.Constant.STARTED;
+import static com.marksandspencer.dataextract.domain.ExtractStatus.COMPLETED;
+import static com.marksandspencer.dataextract.domain.ExtractStatus.FAILED;
+import static com.marksandspencer.dataextract.domain.ExtractStatus.STARTED;
 import static java.util.Arrays.asList;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
@@ -65,6 +68,8 @@ public class DataExtractServiceTest {
         setField(dataExtractService, "extractInterval", EXTRACT_INTERVAL);
 
         productHierarchyList = asList(ProductHierarchyFactory.createDefaultTestNode());
+
+        when(extractUtility.getCurrentTime()).thenReturn(Instant.now());
     }
 
     @Test
@@ -87,68 +92,110 @@ public class DataExtractServiceTest {
     }
 
     @Test
+    public void shouldSetStatusFailedIfThereIsException() throws IOException {
+        when(dataExtractStatusRepository.findByExtractName(EXTRACT_NAME)).thenReturn(dataExtractStatus);
+        when(productHierarchyRepository.findAll()).thenThrow(new IllegalArgumentException("Test exception"));
+
+        try {
+            dataExtractService.extractData();
+            Assert.fail("Should receive exception.");
+        } catch (NoExtractCreatedException e) {
+            //nop
+        }
+
+        InOrder inOrder = inOrder(dataExtractStatus, dataExtractStatusRepository);
+
+        inOrder.verify(dataExtractStatus, times(1)).setExtractStatus(STARTED);
+        inOrder.verify(dataExtractStatus, times(1)).setExtractTime(any(Instant.class));
+        inOrder.verify(dataExtractStatusRepository, times(1)).save(dataExtractStatus);
+        inOrder.verify(dataExtractStatus, times(1)).setExtractStatus(FAILED);
+        inOrder.verify(dataExtractStatus, times(1)).setExtractTime(any(Instant.class));
+        inOrder.verify(dataExtractStatusRepository, times(1)).save(dataExtractStatus);
+    }
+
+    @Test
     public void shouldFlagAsRunningWhenExtractStarted() {
-        final DataExtractStatus dataExtractStatus = new DataExtractStatus(EXTRACT_NAME, getTimeOutsideInterval(), STARTED);
+        final DataExtractStatus dataExtractStatus = new DataExtractStatus(EXTRACT_NAME, getExpiredTime(), STARTED);
         when(dataExtractStatusRepository.findByExtractName(EXTRACT_NAME)).thenReturn(dataExtractStatus);
 
-        final boolean flag = dataExtractService.isDataExtractionRunning();
+        final boolean isRunning = dataExtractService.isDataExtractionRunning();
 
-        assertTrue(flag);
+        assertTrue(isRunning);
     }
 
     @Test
     public void shouldNotFlagAsRunningWhenExtractCompleted() {
-        final DataExtractStatus dataExtractStatus = new DataExtractStatus(EXTRACT_NAME, getTimeOutsideInterval(), COMPLETED);
+        final DataExtractStatus dataExtractStatus = new DataExtractStatus(EXTRACT_NAME, getExpiredTime(), COMPLETED);
         when(dataExtractStatusRepository.findByExtractName(EXTRACT_NAME)).thenReturn(dataExtractStatus);
 
-        final boolean flag = dataExtractService.isDataExtractionRunning();
+        final boolean isRunning = dataExtractService.isDataExtractionRunning();
 
-        assertFalse(flag);
+        assertFalse(isRunning);
     }
 
     @Test
     public void shouldNotFlagAsRunningBeforeFirstExtract() {
         when(dataExtractStatusRepository.findByExtractName(EXTRACT_NAME)).thenReturn(null);
 
-        final boolean flag = dataExtractService.isDataExtractionRunning();
+        final boolean isRunning = dataExtractService.isDataExtractionRunning();
 
-        assertFalse(flag);
+        assertFalse(isRunning);
     }
 
     @Test
     public void shouldNeedNewExtractAtFirstTime() {
         when(dataExtractStatusRepository.findByExtractName(EXTRACT_NAME)).thenReturn(null);
 
-        final boolean flag = dataExtractService.needNewExtract();
+        final boolean needNewExtract = dataExtractService.needNewExtract();
 
-        assertTrue("Previous extract should have expired", flag);
+        assertTrue(needNewExtract);
     }
 
     @Test
-    public void shouldNeedNewExtractWhenLastGeneratedExtractIsOutsideIntervall() {
-        final DataExtractStatus dataExtractStatus = new DataExtractStatus(EXTRACT_NAME, getTimeOutsideInterval(), COMPLETED);
+    public void shouldNeedNewExtractWhenLastGeneratedExtractFailed() {
+        final DataExtractStatus dataExtractStatus = new DataExtractStatus(EXTRACT_NAME, getNotExpiredTime(), FAILED);
         when(dataExtractStatusRepository.findByExtractName(EXTRACT_NAME)).thenReturn(dataExtractStatus);
 
-        final boolean flag = dataExtractService.needNewExtract();
+        final boolean needNewExtract = dataExtractService.needNewExtract();
 
-        assertTrue("Previous extract should have expired", flag);
+        assertTrue(needNewExtract);
     }
 
     @Test
-    public void shouldNotNeedNewExtractWhenLastGeneratedExtractIsWithinIntervall() {
-        final DataExtractStatus dataExtractStatus = new DataExtractStatus(EXTRACT_NAME, getTimeWithinInterval(), COMPLETED);
+    public void shouldNeedNewExtractWhenLastGeneratedExtractHasExpired() {
+        final DataExtractStatus dataExtractStatus = new DataExtractStatus(EXTRACT_NAME, getExpiredTime(), COMPLETED);
         when(dataExtractStatusRepository.findByExtractName(EXTRACT_NAME)).thenReturn(dataExtractStatus);
 
-        final boolean flag = dataExtractService.needNewExtract();
+        final boolean needNewExtract = dataExtractService.needNewExtract();
 
-        assertFalse("Previous extract should have not expired", flag);
+        assertTrue(needNewExtract);
     }
 
-    private Instant getTimeOutsideInterval() {
+    @Test
+    public void shouldNotNeedNewExtractWhenLastGeneratedExtractHasNotExpired() {
+        final DataExtractStatus dataExtractStatus = new DataExtractStatus(EXTRACT_NAME, getNotExpiredTime(), COMPLETED);
+        when(dataExtractStatusRepository.findByExtractName(EXTRACT_NAME)).thenReturn(dataExtractStatus);
+
+        final boolean needNewExtract = dataExtractService.needNewExtract();
+
+        assertFalse(needNewExtract);
+    }
+
+    @Test
+    public void shouldNotNeedNewExtractIfJustStarted() {
+        final DataExtractStatus dataExtractStatus = new DataExtractStatus(EXTRACT_NAME, getNotExpiredTime(), STARTED);
+        when(dataExtractStatusRepository.findByExtractName(EXTRACT_NAME)).thenReturn(dataExtractStatus);
+
+        final boolean needNewExtract = dataExtractService.needNewExtract();
+
+        assertFalse(needNewExtract);
+    }
+
+    private Instant getExpiredTime() {
         return Instant.now().minus(EXTRACT_INTERVAL + 1, ChronoUnit.HOURS);
     }
 
-    private Instant getTimeWithinInterval() {
+    private Instant getNotExpiredTime() {
         return Instant.now().minus(EXTRACT_INTERVAL - 1, ChronoUnit.HOURS);
     }
 

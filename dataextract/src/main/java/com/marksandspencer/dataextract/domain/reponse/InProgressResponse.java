@@ -4,6 +4,7 @@ import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
+import com.marksandspencer.dataextract.domain.ExtractStatus;
 import com.marksandspencer.dataextract.helper.CustomInstantSerializer;
 import org.apache.commons.lang3.builder.EqualsBuilder;
 import org.apache.commons.lang3.builder.HashCodeBuilder;
@@ -14,19 +15,15 @@ import java.time.Instant;
 @JsonPropertyOrder({
         "status",
         "resourceUrl",
-        "message",
         "started",
         "expected"})
 public class InProgressResponse implements DataExtractResponse {
 
     @JsonProperty
-    private final ResponseStatus status;
+    private final ExtractStatus status;
 
     @JsonProperty
     private final String resourceUrl;
-
-    @JsonProperty
-    private final String message; //TODO: do we need this?
 
     @JsonSerialize(using = CustomInstantSerializer.class)
     @JsonProperty
@@ -36,24 +33,19 @@ public class InProgressResponse implements DataExtractResponse {
     @JsonProperty
     private final Instant expected;
 
-    public InProgressResponse(ResponseStatus status, String resourceUrl, String message, Instant started, Instant expected) {
+    public InProgressResponse(ExtractStatus status, String resourceUrl, Instant started, Instant expected) {
         this.status = status;
         this.resourceUrl = resourceUrl;
-        this.message = message;
         this.started = started;
         this.expected = expected;
     }
 
-    public ResponseStatus getStatus() {
+    public ExtractStatus getStatus() {
         return status;
     }
 
     public String getResourceUrl() {
         return resourceUrl;
-    }
-
-    public String getMessage() {
-        return message;
     }
 
     public Instant getStarted() {
@@ -75,7 +67,6 @@ public class InProgressResponse implements DataExtractResponse {
         return new EqualsBuilder()
                 .append(status, that.status)
                 .append(resourceUrl, that.resourceUrl)
-                .append(message, that.message)
                 .append(started, that.started)
                 .append(expected, that.expected)
                 .isEquals();
@@ -86,7 +77,6 @@ public class InProgressResponse implements DataExtractResponse {
         return new HashCodeBuilder(17, 37)
                 .append(status)
                 .append(resourceUrl)
-                .append(message)
                 .append(started)
                 .append(expected)
                 .toHashCode();

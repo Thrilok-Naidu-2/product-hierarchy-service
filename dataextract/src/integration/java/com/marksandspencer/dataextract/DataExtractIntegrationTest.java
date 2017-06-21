@@ -2,9 +2,9 @@ package com.marksandspencer.dataextract;
 
 import com.marksandspencer.dataextract.configuration.ProductHierarchyConfig;
 import com.marksandspencer.dataextract.domain.DataExtractStatus;
+import com.marksandspencer.dataextract.domain.ExtractStatus;
 import com.marksandspencer.dataextract.domain.NodeData;
 import com.marksandspencer.dataextract.domain.ProductHierarchyNode;
-import com.marksandspencer.dataextract.domain.reponse.ResponseStatus;
 import com.marksandspencer.dataextract.repository.DataExtractStatusRepository;
 import com.marksandspencer.dataextract.repository.ProductHierarchyRepository;
 import io.restassured.module.jsv.JsonSchemaValidator;
@@ -29,15 +29,12 @@ import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.List;
 
-import static com.marksandspencer.dataextract.configuration.Constant.COMPLETED;
-import static com.marksandspencer.dataextract.configuration.Constant.DATA_EXTRACTION_HAS_STARTED_MESSAGE;
-import static com.marksandspencer.dataextract.configuration.Constant.DATA_EXTRACTION_NOT_COMPLETED_MESSAGE;
 import static com.marksandspencer.dataextract.configuration.Constant.EXTRACT_NAME;
-import static com.marksandspencer.dataextract.configuration.Constant.STARTED;
+import static com.marksandspencer.dataextract.domain.ExtractStatus.COMPLETED;
+import static com.marksandspencer.dataextract.domain.ExtractStatus.STARTED;
 import static io.restassured.RestAssured.when;
 import static java.time.temporal.ChronoUnit.HOURS;
 import static java.util.Arrays.asList;
-import static org.hamcrest.CoreMatchers.containsString;
 import static org.hamcrest.CoreMatchers.is;
 import static org.hamcrest.Matchers.greaterThanOrEqualTo;
 import static org.hamcrest.Matchers.startsWith;
@@ -179,8 +176,7 @@ public class DataExtractIntegrationTest {
                 .then()
                         .statusCode(HTTP_CODE_ACCEPTED)
                         .body(JsonSchemaValidator.matchesJsonSchemaInClasspath(IN_PROGRESS_RESPONSE_SCHEMA_JSON))
-                        .body(STATUS_FIELD, is(ResponseStatus.STARTED.name()))
-                        .body(MESSAGE_FIELD, is(DATA_EXTRACTION_HAS_STARTED_MESSAGE))
+                        .body(STATUS_FIELD, is(STARTED.name()))
                         .body(RESOURCE_URL_FIELD, startsWith(RESOURCE_URL_HEAD));
 
         assertStartAndExpectedTime(body);
@@ -200,8 +196,7 @@ public class DataExtractIntegrationTest {
                 .then()
                         .statusCode(HTTP_CODE_ACCEPTED)
                         .body(JsonSchemaValidator.matchesJsonSchemaInClasspath(IN_PROGRESS_RESPONSE_SCHEMA_JSON))
-                        .body(STATUS_FIELD, is(ResponseStatus.IN_PROGRESS.name()))
-                        .body(MESSAGE_FIELD, is(DATA_EXTRACTION_NOT_COMPLETED_MESSAGE))
+                        .body(STATUS_FIELD, is(ExtractStatus.IN_PROGRESS.name()))
                         .body(RESOURCE_URL_FIELD, startsWith(RESOURCE_URL_HEAD));
 
         assertStartAndExpectedTime(body);
@@ -253,7 +248,7 @@ public class DataExtractIntegrationTest {
                 .then()
                         .statusCode(HTTP_CODE_CREATED)
                         .body(JsonSchemaValidator.matchesJsonSchemaInClasspath(COMPLETED_RESPONSE_SCHEMA_JSON))
-                        .body(STATUS_FIELD, is(ResponseStatus.COMPLETED.name()))
+                        .body(STATUS_FIELD, is(COMPLETED.name()))
                         .body(RESOURCE_URL_FIELD, startsWith(RESOURCE_URL_HEAD));
 
         assertCreatedAndExpiryTime(completedMessage);
@@ -341,11 +336,7 @@ public class DataExtractIntegrationTest {
     }
 
     private void startExtraction() {
-        when()
-                .get(getPath())
-        .then()
-                .statusCode(HTTP_CODE_ACCEPTED)
-                .body(containsString(DATA_EXTRACTION_HAS_STARTED_MESSAGE));
+        sendExtractRequestAndAssertStartedResponse();
     }
 
     private void waitForCompletion() {
@@ -387,7 +378,5 @@ public class DataExtractIntegrationTest {
 
         assertEquals(extractInterval, ChronoUnit.HOURS.between(createdAt, expiresAt));
     }
-
-
 
 }

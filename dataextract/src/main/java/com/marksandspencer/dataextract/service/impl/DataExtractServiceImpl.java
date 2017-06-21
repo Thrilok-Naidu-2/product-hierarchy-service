@@ -3,6 +3,7 @@ package com.marksandspencer.dataextract.service.impl;
 import com.marksandspencer.blob.service.CloudBlobService;
 import com.marksandspencer.dataextract.configuration.Constant;
 import com.marksandspencer.dataextract.domain.DataExtractStatus;
+import com.marksandspencer.dataextract.domain.ExtractStatus;
 import com.marksandspencer.dataextract.domain.ProductHierarchyNode;
 import com.marksandspencer.dataextract.exception.NoExtractCreatedException;
 import com.marksandspencer.dataextract.helper.ExtractUtility;
@@ -15,11 +16,14 @@ import org.springframework.scheduling.annotation.Async;
 import org.springframework.scheduling.annotation.AsyncResult;
 import org.springframework.stereotype.Service;
 
-import java.io.IOException;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.concurrent.Future;
+
+import static com.marksandspencer.dataextract.domain.ExtractStatus.COMPLETED;
+import static com.marksandspencer.dataextract.domain.ExtractStatus.FAILED;
+import static com.marksandspencer.dataextract.domain.ExtractStatus.STARTED;
 
 @Service
 public class DataExtractServiceImpl implements DataExtractService {
@@ -51,14 +55,15 @@ public class DataExtractServiceImpl implements DataExtractService {
     @Override
     public Future<String> extractData() {
         try {
-            setExtractionStatus(Constant.STARTED);
+            setExtractionStatus(STARTED);
             final List<ProductHierarchyNode> productHierarchyNodes = getProductHierarchyNodes();
             final String jsonExtract = extractUtility.createJsonFile(productHierarchyNodes);
             cloudBlobService.uploadDataExtract(jsonExtract);
-            setExtractionStatus(Constant.COMPLETED);
+            setExtractionStatus(COMPLETED);
 
-        } catch (IOException e) {
-            throw new NoExtractCreatedException(e.getMessage());
+        } catch (Throwable throwable) {
+            setExtractionStatusIgnoreError(FAILED);
+            throw new NoExtractCreatedException(throwable.getMessage());
         }
         return new AsyncResult<>("");
     }
@@ -66,26 +71,39 @@ public class DataExtractServiceImpl implements DataExtractService {
     @Override
     public boolean isDataExtractionRunning() {
         final DataExtractStatus dataExtractStatus = getDataExtractStatus();
-        if (dataExtractStatus != null && dataExtractStatus.getExtractStatus().equalsIgnoreCase(Constant.STARTED)) {
-            return true;
-        } else {
-            return false;
-        }
+
+        return dataExtractStatus != null && STARTED == dataExtractStatus.getExtractStatus();
     }
 
     @Override
     public boolean needNewExtract() {
-        boolean status = true;
         final DataExtractStatus dataExtractStatus = getDataExtractStatus();
-        if (dataExtractStatus != null) {
-            final Instant lastExtractDateTime = dataExtractStatus.getExtractTime();
-            final Instant currentDate = Instant.now();
 
-            if (ChronoUnit.HOURS.between(lastExtractDateTime, currentDate) < extractInterval) {
-                status = false;
+        if (dataExtractStatus == null) {
+            return true;
+        }
+
+        final ExtractStatus extractStatus = dataExtractStatus.getExtractStatus();
+
+        switch (extractStatus) {
+            case STARTED: {
+                return false;
+            }
+            case COMPLETED: {
+                return hasExpired(dataExtractStatus);
+            }
+            case FAILED:
+            default: {
+                return true;
             }
         }
-        return status;
+    }
+
+    private boolean hasExpired(DataExtractStatus dataExtractStatus) {
+        final Instant lastExtractDateTime = dataExtractStatus.getExtractTime();
+        final Instant currentDate = extractUtility.getCurrentTime();
+
+        return ChronoUnit.HOURS.between(lastExtractDateTime, currentDate) >= extractInterval;
     }
 
     private List<ProductHierarchyNode> getProductHierarchyNodes() {
@@ -98,22 +116,27 @@ public class DataExtractServiceImpl implements DataExtractService {
         return dataExtractStatusRepository.findByExtractName(Constant.EXTRACT_NAME);
     }
 
-    private void setExtractionStatus(final String status) {
-        if (status.equalsIgnoreCase(Constant.STARTED)) {
-            DataExtractStatus dataExtractStatus = getDataExtractStatus();
-            if (dataExtractStatus != null) {
-                dataExtractStatus.setExtractStatus(status);
-                dataExtractStatus.setExtractTime(Instant.now());
-                dataExtractStatusRepository.save(dataExtractStatus);
-            } else {
-                dataExtractStatus = new DataExtractStatus(Constant.EXTRACT_NAME, Instant.now(), status);
-                dataExtractStatusRepository.save(dataExtractStatus);
-            }
-        } else if (status.equalsIgnoreCase(Constant.COMPLETED)) {
-            final DataExtractStatus extractStatus = getDataExtractStatus();
-            extractStatus.setExtractStatus(status);
-            extractStatus.setExtractTime(Instant.now());
-            dataExtractStatusRepository.save(extractStatus);
+    /**
+     * Attempts to save the status but ignores any kind of exception in case of failure.
+     * Should be used only when trying to save the state for a previous error
+     * and therefore enough to report the original error.
+     */
+    private void setExtractionStatusIgnoreError(final ExtractStatus status) {
+        try {
+            setExtractionStatus(status);
+        } catch (Throwable throwable) {
+            //TODO: logging could be useful (once we agree on a logging policy), but exception should not bubble up from this method
         }
+    }
+
+    private void setExtractionStatus(final ExtractStatus status) {
+        DataExtractStatus dataExtractStatus = getDataExtractStatus();
+        if (dataExtractStatus == null) {
+            dataExtractStatus = new DataExtractStatus(Constant.EXTRACT_NAME, null, null);
+        }
+        dataExtractStatus.setExtractStatus(status);
+        dataExtractStatus.setExtractTime(extractUtility.getCurrentTime());
+
+        dataExtractStatusRepository.save(dataExtractStatus);
     }
 }

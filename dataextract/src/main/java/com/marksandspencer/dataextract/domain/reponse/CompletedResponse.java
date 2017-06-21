@@ -4,6 +4,7 @@ import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
+import com.marksandspencer.dataextract.domain.ExtractStatus;
 import com.marksandspencer.dataextract.helper.CustomInstantSerializer;
 import org.apache.commons.lang3.builder.EqualsBuilder;
 import org.apache.commons.lang3.builder.HashCodeBuilder;
@@ -19,7 +20,7 @@ import java.time.Instant;
 public class CompletedResponse implements DataExtractResponse {
 
     @JsonProperty
-    private final ResponseStatus status;
+    private final ExtractStatus status;
 
     @JsonProperty
     private final String resourceUrl;
@@ -32,14 +33,14 @@ public class CompletedResponse implements DataExtractResponse {
     @JsonProperty
     private final Instant expires;
 
-    public CompletedResponse(ResponseStatus status, String resourceUrl, Instant created, Instant expires) {
+    public CompletedResponse(ExtractStatus status, String resourceUrl, Instant created, Instant expires) {
         this.status = status;
         this.resourceUrl = resourceUrl;
         this.created = created;
         this.expires = expires;
     }
 
-    public ResponseStatus getStatus() {
+    public ExtractStatus getStatus() {
         return status;
     }
 

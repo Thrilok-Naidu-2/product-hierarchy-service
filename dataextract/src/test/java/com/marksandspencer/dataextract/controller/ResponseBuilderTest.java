@@ -3,6 +3,7 @@ package com.marksandspencer.dataextract.controller;
 import com.marksandspencer.blob.service.CloudBlobService;
 import com.marksandspencer.dataextract.domain.DataExtractStatus;
 import com.marksandspencer.dataextract.domain.reponse.CompletedResponse;
+import com.marksandspencer.dataextract.domain.reponse.ErrorResponse;
 import com.marksandspencer.dataextract.domain.reponse.InProgressResponse;
 import com.marksandspencer.dataextract.helper.ExtractUtility;
 import com.marksandspencer.dataextract.service.DataExtractService;
@@ -14,11 +15,9 @@ import org.mockito.runners.MockitoJUnitRunner;
 
 import java.time.Instant;
 
-import static com.marksandspencer.dataextract.configuration.Constant.DATA_EXTRACTION_HAS_STARTED_MESSAGE;
-import static com.marksandspencer.dataextract.configuration.Constant.DATA_EXTRACTION_NOT_COMPLETED_MESSAGE;
-import static com.marksandspencer.dataextract.domain.reponse.ResponseStatus.COMPLETED;
-import static com.marksandspencer.dataextract.domain.reponse.ResponseStatus.IN_PROGRESS;
-import static com.marksandspencer.dataextract.domain.reponse.ResponseStatus.STARTED;
+import static com.marksandspencer.dataextract.domain.ExtractStatus.COMPLETED;
+import static com.marksandspencer.dataextract.domain.ExtractStatus.IN_PROGRESS;
+import static com.marksandspencer.dataextract.domain.ExtractStatus.STARTED;
 import static org.junit.Assert.assertEquals;
 import static org.mockito.Mockito.when;
 
@@ -34,6 +33,8 @@ public class ResponseBuilderTest {
     private static final Instant EXPIRES_AT = Instant.parse("2017-06-19T13:20:30.456Z");
 
     private static final String SAS_TEST_URL = "https://sastesturl";
+
+    private static final String TEST_EXCEPTION_MESSAGE = "TestException";
 
     @Mock
     private ExtractUtility extractUtility;
@@ -58,7 +59,7 @@ public class ResponseBuilderTest {
 
         InProgressResponse startedReponse = responseBuilder.createStartedReponse();
 
-        InProgressResponse expectedResponse = new InProgressResponse(STARTED, SAS_TEST_URL, DATA_EXTRACTION_HAS_STARTED_MESSAGE, CURRENT_TIME, EXPECTED_AT);
+        InProgressResponse expectedResponse = new InProgressResponse(STARTED, SAS_TEST_URL, CURRENT_TIME, EXPECTED_AT);
         assertEquals(expectedResponse, startedReponse);
     }
 
@@ -71,7 +72,7 @@ public class ResponseBuilderTest {
 
         InProgressResponse inProgressReponse = responseBuilder.createInProgressReponse();
 
-        InProgressResponse expectedResponse = new InProgressResponse(IN_PROGRESS, SAS_TEST_URL, DATA_EXTRACTION_NOT_COMPLETED_MESSAGE, CURRENT_TIME, EXPECTED_AT);
+        InProgressResponse expectedResponse = new InProgressResponse(IN_PROGRESS, SAS_TEST_URL, CURRENT_TIME, EXPECTED_AT);
         assertEquals(expectedResponse, inProgressReponse);
     }
 
@@ -99,4 +100,15 @@ public class ResponseBuilderTest {
         when(dataExtractService.getDataExtractStatus()).thenReturn(null);
         responseBuilder.createCompletedReponse();
     }
+
+    @Test
+    public void createErrorReponse() {
+        Throwable throwable = new IllegalArgumentException(TEST_EXCEPTION_MESSAGE);
+
+        ErrorResponse completedReponse = responseBuilder.createErrorReponse(throwable);
+
+        ErrorResponse expectedResponse = new ErrorResponse(TEST_EXCEPTION_MESSAGE);
+        assertEquals(expectedResponse, completedReponse);
+    }
+
 }
