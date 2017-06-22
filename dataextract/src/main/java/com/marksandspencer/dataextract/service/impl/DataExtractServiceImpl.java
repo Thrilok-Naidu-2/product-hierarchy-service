@@ -44,7 +44,7 @@ public class DataExtractServiceImpl implements DataExtractService {
     }
 
     private DataExtractStatus startDataExtract() {
-        DataExtractStatus dataExtractStatus = statusHelper.setExtractionStatus(STARTED);
+        final DataExtractStatus dataExtractStatus = statusHelper.setExtractionStatus(STARTED);
 
         asyncExtractor.startDataExtractAsync();
 

@@ -17,7 +17,7 @@ public class ExtractTimeUtils {
     private final ProductHierarchyConfig productHierarchyConfig;
 
     @Autowired
-    public ExtractTimeUtils(ProductHierarchyConfig productHierarchyConfig) {
+    public ExtractTimeUtils(final ProductHierarchyConfig productHierarchyConfig) {
         this.productHierarchyConfig = productHierarchyConfig;
     }
 

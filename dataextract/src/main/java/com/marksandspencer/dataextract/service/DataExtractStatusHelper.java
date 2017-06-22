@@ -26,7 +26,7 @@ public class DataExtractStatusHelper {
     private final ExtractTimeUtils extractTimeUtils;
 
     @Autowired
-    public DataExtractStatusHelper(DataExtractStatusRepository dataExtractStatusRepository, ExtractTimeUtils extractTimeUtils) {
+    public DataExtractStatusHelper(final DataExtractStatusRepository dataExtractStatusRepository, final ExtractTimeUtils extractTimeUtils) {
         this.dataExtractStatusRepository = dataExtractStatusRepository;
         this.extractTimeUtils = extractTimeUtils;
     }
@@ -76,7 +76,7 @@ public class DataExtractStatusHelper {
         }
     }
 
-    private boolean hasExpired(DataExtractStatus dataExtractStatus) {
+    private boolean hasExpired(final DataExtractStatus dataExtractStatus) {
         final Instant lastExtractDateTime = dataExtractStatus.getExtractTime();
         final Instant currentDate = extractTimeUtils.getCurrentTime();
 

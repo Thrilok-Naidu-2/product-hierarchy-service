@@ -33,7 +33,7 @@ public class OngoingResponse implements DataExtractResponse {
     @JsonProperty
     private final Instant expected;
 
-    public OngoingResponse(ExtractStatus status, String resourceUrl, Instant started, Instant expected) {
+    public OngoingResponse(final ExtractStatus status, final String resourceUrl, final Instant started, final Instant expected) {
         this.status = status;
         this.resourceUrl = resourceUrl;
         this.started = started;
@@ -57,12 +57,12 @@ public class OngoingResponse implements DataExtractResponse {
     }
 
     @Override
-    public boolean equals(Object o) {
+    public boolean equals(final Object o) {
         if (this == o) return true;
 
         if (o == null || getClass() != o.getClass()) return false;
 
-        OngoingResponse that = (OngoingResponse) o;
+        final OngoingResponse that = (OngoingResponse) o;
 
         return new EqualsBuilder()
                 .append(status, that.status)

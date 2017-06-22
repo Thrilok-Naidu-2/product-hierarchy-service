@@ -33,7 +33,7 @@ public class CompletedResponse implements DataExtractResponse {
     @JsonProperty
     private final Instant expires;
 
-    public CompletedResponse(ExtractStatus status, String resourceUrl, Instant created, Instant expires) {
+    public CompletedResponse(final ExtractStatus status, final String resourceUrl, final Instant created, final Instant expires) {
         this.status = status;
         this.resourceUrl = resourceUrl;
         this.created = created;
@@ -57,12 +57,12 @@ public class CompletedResponse implements DataExtractResponse {
     }
 
     @Override
-    public boolean equals(Object o) {
+    public boolean equals(final Object o) {
         if (this == o) return true;
 
         if (o == null || getClass() != o.getClass()) return false;
 
-        CompletedResponse that = (CompletedResponse) o;
+        final CompletedResponse that = (CompletedResponse) o;
 
         return new EqualsBuilder()
                 .append(status, that.status)

@@ -23,7 +23,7 @@ public class ResponseBuilder {
     private final CloudBlobService cloudBlobService;
 
     @Autowired
-    public ResponseBuilder(ExtractTimeUtils extractTimeUtils, CloudBlobService cloudBlobService) {
+    public ResponseBuilder(final ExtractTimeUtils extractTimeUtils, final CloudBlobService cloudBlobService) {
         this.extractTimeUtils = extractTimeUtils;
         this.cloudBlobService = cloudBlobService;
     }
@@ -93,22 +93,22 @@ public class ResponseBuilder {
     }
 
     private OngoingResponse createOngoingReponse(final DataExtractStatus dataExtractStatus, final ExtractStatus extractStatus) {
-        Instant startedAt = dataExtractStatus.getExtractTime();
+        final Instant startedAt = dataExtractStatus.getExtractTime();
 
-        Instant expectedAt = extractTimeUtils.getExpectedTime(startedAt);
+        final Instant expectedAt = extractTimeUtils.getExpectedTime(startedAt);
 
-        OngoingResponse response = new OngoingResponse(extractStatus, getSasUrl(), startedAt, expectedAt);
+        final OngoingResponse response = new OngoingResponse(extractStatus, getSasUrl(), startedAt, expectedAt);
 
         return response;
     }
 
     private CompletedResponse createCompletedReponse(final DataExtractStatus dataExtractStatus) {
 
-        Instant createdAt = dataExtractStatus.getExtractTime();
+        final Instant createdAt = dataExtractStatus.getExtractTime();
 
-        Instant expiresAt = extractTimeUtils.getExpiryTime(createdAt);
+        final Instant expiresAt = extractTimeUtils.getExpiryTime(createdAt);
 
-        CompletedResponse response = new CompletedResponse(ExtractStatus.COMPLETED, getSasUrl(), createdAt, expiresAt);
+        final CompletedResponse response = new CompletedResponse(ExtractStatus.COMPLETED, getSasUrl(), createdAt, expiresAt);
 
         return response;
     }

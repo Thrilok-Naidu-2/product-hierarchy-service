@@ -28,17 +28,17 @@ public class DataExtractController {
     @RequestMapping(value = "/dataextract", method = RequestMethod.GET)
     public ResponseEntity<DataExtractResponse> getDataExtract()  {
 
-        DataExtractStatus dataExtractStatus = dataExtractService.extractData();
+        final DataExtractStatus dataExtractStatus = dataExtractService.extractData();
 
-        DataExtractResponse response = responseBuilder.createResponse(dataExtractStatus);
-        HttpStatus statusCode = responseBuilder.selectStatusCode(dataExtractStatus);
+        final DataExtractResponse response = responseBuilder.createResponse(dataExtractStatus);
+        final HttpStatus statusCode = responseBuilder.selectStatusCode(dataExtractStatus);
 
         return new ResponseEntity<>(response, statusCode);
     }
 
     @ExceptionHandler(Throwable.class)
     public ResponseEntity<DataExtractResponse> genericExceptionHandler(final Throwable throwable) {
-        DataExtractResponse dataExtractResponse = responseBuilder.createErrorReponse(throwable);
+        final DataExtractResponse dataExtractResponse = responseBuilder.createErrorReponse(throwable);
         return new ResponseEntity<>(dataExtractResponse, HttpStatus.INTERNAL_SERVER_ERROR);
     }
 
