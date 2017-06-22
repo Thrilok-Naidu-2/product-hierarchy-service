@@ -1,4 +1,4 @@
-package com.marksandspencer.dataextract.domain.reponse;
+package com.marksandspencer.dataextract.domain.response;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
@@ -15,9 +15,9 @@ import java.time.Instant;
 @JsonPropertyOrder({
         "status",
         "resourceUrl",
-        "started",
-        "expected"})
-public class OngoingResponse implements DataExtractResponse {
+        "created",
+        "expires"})
+public class CompletedResponse implements DataExtractResponse {
 
     @JsonProperty
     private final ExtractStatus status;
@@ -27,17 +27,17 @@ public class OngoingResponse implements DataExtractResponse {
 
     @JsonSerialize(using = CustomInstantSerializer.class)
     @JsonProperty
-    private final Instant started;
+    private final Instant created;
 
     @JsonSerialize(using = CustomInstantSerializer.class)
     @JsonProperty
-    private final Instant expected;
+    private final Instant expires;
 
-    public OngoingResponse(final ExtractStatus status, final String resourceUrl, final Instant started, final Instant expected) {
+    public CompletedResponse(final ExtractStatus status, final String resourceUrl, final Instant created, final Instant expires) {
         this.status = status;
         this.resourceUrl = resourceUrl;
-        this.started = started;
-        this.expected = expected;
+        this.created = created;
+        this.expires = expires;
     }
 
     public ExtractStatus getStatus() {
@@ -48,12 +48,12 @@ public class OngoingResponse implements DataExtractResponse {
         return resourceUrl;
     }
 
-    public Instant getStarted() {
-        return started;
+    public Instant getCreated() {
+        return created;
     }
 
-    public Instant getExpected() {
-        return expected;
+    public Instant getExpires() {
+        return expires;
     }
 
     @Override
@@ -62,13 +62,13 @@ public class OngoingResponse implements DataExtractResponse {
 
         if (o == null || getClass() != o.getClass()) return false;
 
-        final OngoingResponse that = (OngoingResponse) o;
+        final CompletedResponse that = (CompletedResponse) o;
 
         return new EqualsBuilder()
                 .append(status, that.status)
                 .append(resourceUrl, that.resourceUrl)
-                .append(started, that.started)
-                .append(expected, that.expected)
+                .append(created, that.created)
+                .append(expires, that.expires)
                 .isEquals();
     }
 
@@ -77,18 +77,18 @@ public class OngoingResponse implements DataExtractResponse {
         return new HashCodeBuilder(17, 37)
                 .append(status)
                 .append(resourceUrl)
-                .append(started)
-                .append(expected)
+                .append(created)
+                .append(expires)
                 .toHashCode();
     }
 
     @Override
     public String toString() {
-        return "OngoingResponse{"
+        return "CompletedResponse{"
                 + "status=" + status
                 + ", resourceUrl='" + resourceUrl + '\''
-                + ", started=" + started
-                + ", expected=" + expected
+                + ", created=" + created
+                + ", expires=" + expires
                 + '}';
     }
 }
