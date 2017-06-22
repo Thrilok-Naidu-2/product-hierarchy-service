@@ -1,17 +1,7 @@
 package com.marksandspencer.dataextract.service;
 
-import com.marksandspencer.blob.service.CloudBlobService;
 import com.marksandspencer.dataextract.domain.DataExtractStatus;
-import com.marksandspencer.dataextract.domain.ProductHierarchyNode;
-import com.marksandspencer.dataextract.exception.NoExtractCreatedException;
-import com.marksandspencer.dataextract.helper.ExtractUtility;
-import com.marksandspencer.dataextract.helper.StatusChecker;
-import com.marksandspencer.dataextract.repository.DataExtractStatusRepository;
-import com.marksandspencer.dataextract.repository.ProductHierarchyRepository;
 import com.marksandspencer.dataextract.service.impl.DataExtractServiceImpl;
-import com.marksandspencer.dataextract.testutils.ProductHierarchyFactory;
-import org.junit.Assert;
-import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.mockito.InOrder;
@@ -21,88 +11,87 @@ import org.mockito.runners.MockitoJUnitRunner;
 
 import java.io.IOException;
 import java.time.Instant;
-import java.util.List;
 
-import static com.marksandspencer.dataextract.configuration.Constant.EXTRACT_NAME;
 import static com.marksandspencer.dataextract.domain.ExtractStatus.COMPLETED;
-import static com.marksandspencer.dataextract.domain.ExtractStatus.FAILED;
+import static com.marksandspencer.dataextract.domain.ExtractStatus.IN_PROGRESS;
 import static com.marksandspencer.dataextract.domain.ExtractStatus.STARTED;
-import static java.util.Arrays.asList;
-import static org.mockito.Matchers.any;
+import static org.junit.Assert.assertEquals;
 import static org.mockito.Mockito.inOrder;
-import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 @RunWith(MockitoJUnitRunner.class)
 public class DataExtractServiceTest {
 
-    private static final String JSON_FILE_PATH = "jsonFilePath";
-
-    @Mock
-    private DataExtractStatusRepository dataExtractStatusRepository;
-
     @Mock
     private DataExtractStatus dataExtractStatus;
 
     @Mock
-    private ProductHierarchyRepository productHierarchyRepository;
+    private DataExtractStatus newDataExtractStatus;
 
     @Mock
-    private CloudBlobService cloudBlobService;
+    private DataExtractStatusHelper statusHelper;
 
     @Mock
-    private ExtractUtility extractUtility;
-
-    @Mock
-    private StatusChecker statusChecker;
+    private AsyncExtractor asyncExtractor;
 
     @InjectMocks
     private DataExtractServiceImpl dataExtractService;
 
-    private List<ProductHierarchyNode> productHierarchyList;
+    @Test
+    public void shouldStartNewExtractIfNeedNewExtract() throws IOException {
+        when(statusHelper.getDataExtractStatus()).thenReturn(dataExtractStatus);
+        when(statusHelper.needNewExtract(dataExtractStatus)).thenReturn(true);
+        when(statusHelper.setExtractionStatus(STARTED)).thenReturn(newDataExtractStatus);
 
-    @Before
-    public void setup() {
-        productHierarchyList = asList(ProductHierarchyFactory.createDefaultTestNode());
+        DataExtractStatus returnedStatus = dataExtractService.extractData();
 
-        when(extractUtility.getCurrentTime()).thenReturn(Instant.now());
+        InOrder inOrder = inOrder(statusHelper, asyncExtractor);
+        inOrder.verify(statusHelper).setExtractionStatus(STARTED);
+        inOrder.verify(asyncExtractor).startDataExtractAsync();
+
+        assertEquals(newDataExtractStatus, returnedStatus);
     }
 
     @Test
-    public void startDataExtract() throws IOException {
-        when(dataExtractStatusRepository.findByExtractName(EXTRACT_NAME)).thenReturn(dataExtractStatus);
-        when(productHierarchyRepository.findAll()).thenReturn(productHierarchyList);
-        when(extractUtility.createJsonFile(productHierarchyList)).thenReturn(JSON_FILE_PATH);
+    public void shouldNotStartNewExtractIfDoesNotNeedNewExtract() throws IOException {
+        final DataExtractStatus status = new DataExtractStatus("extractName", Instant.now(), COMPLETED);
+        final DataExtractStatus expectedStatus = cloneStatus(status);
 
-        dataExtractService.startDataExtract();
+        when(statusHelper.getDataExtractStatus()).thenReturn(status);
+        when(statusHelper.needNewExtract(status)).thenReturn(false);
+        when(statusHelper.isDataExtractionRunning(status)).thenReturn(false);
 
-        InOrder inOrder = inOrder(dataExtractStatus, dataExtractStatusRepository, cloudBlobService);
+        DataExtractStatus returnedStatus = dataExtractService.extractData();
 
-        inOrder.verify(dataExtractStatus, times(1)).setExtractStatus(STARTED);
-        inOrder.verify(dataExtractStatus, times(1)).setExtractTime(any(Instant.class));
-        inOrder.verify(dataExtractStatusRepository, times(1)).save(dataExtractStatus);
-        inOrder.verify(cloudBlobService, times(1)).uploadDataExtract(JSON_FILE_PATH);
-        inOrder.verify(dataExtractStatus, times(1)).setExtractStatus(COMPLETED);
-        inOrder.verify(dataExtractStatus, times(1)).setExtractTime(any(Instant.class));
-        inOrder.verify(dataExtractStatusRepository, times(1)).save(dataExtractStatus);
+        assertEquals(expectedStatus, returnedStatus);
+
+        verify(statusHelper, never()).setExtractionStatus(STARTED);
+        verify(asyncExtractor, never()).startDataExtractAsync();
     }
 
     @Test
-    public void shouldSetStatusFailedIfThereIsExceptionWhenExtractingData() throws IOException {
-        when(dataExtractStatusRepository.findByExtractName(EXTRACT_NAME)).thenReturn(dataExtractStatus);
-        when(productHierarchyRepository.findAll()).thenThrow(new IllegalArgumentException("Test exception"));
+    public void shouldSetStatusToInProgressIfExtractAlreadyRunning() throws IOException {
+        final DataExtractStatus status = new DataExtractStatus("extractName", Instant.now(), STARTED);
+        final DataExtractStatus expectedStatus = cloneStatus(status);
+        expectedStatus.setExtractStatus(IN_PROGRESS);
 
-        try {
-            dataExtractService.startDataExtractAsync();
-            Assert.fail("Should receive exception.");
-        } catch (NoExtractCreatedException e) {
-            //nop
-        }
+        when(statusHelper.getDataExtractStatus()).thenReturn(status);
+        when(statusHelper.needNewExtract(status)).thenReturn(false);
+        when(statusHelper.isDataExtractionRunning(status)).thenReturn(true);
 
-        verify(dataExtractStatus, times(1)).setExtractStatus(FAILED);
-        verify(dataExtractStatus, times(1)).setExtractTime(any(Instant.class));
-        verify(dataExtractStatusRepository, times(1)).save(dataExtractStatus);
+        DataExtractStatus returnedStatus = dataExtractService.extractData();
+
+        assertEquals(expectedStatus, returnedStatus);
+
+        verify(statusHelper, never()).setExtractionStatus(STARTED);
+        verify(asyncExtractor, never()).startDataExtractAsync();
+
+    }
+
+    private DataExtractStatus cloneStatus(DataExtractStatus status) {
+        return new DataExtractStatus(status.getExtractName(), status.getExtractTime(), status.getExtractStatus());
     }
 
 }

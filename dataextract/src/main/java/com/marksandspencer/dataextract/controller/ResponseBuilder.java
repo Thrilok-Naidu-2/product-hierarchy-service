@@ -7,7 +7,7 @@ import com.marksandspencer.dataextract.domain.reponse.CompletedResponse;
 import com.marksandspencer.dataextract.domain.reponse.DataExtractResponse;
 import com.marksandspencer.dataextract.domain.reponse.ErrorResponse;
 import com.marksandspencer.dataextract.domain.reponse.OngoingResponse;
-import com.marksandspencer.dataextract.helper.ExtractUtility;
+import com.marksandspencer.dataextract.helper.ExtractTimeUtils;
 import org.apache.commons.lang3.NotImplementedException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -18,13 +18,13 @@ import java.time.Instant;
 @Component
 public class ResponseBuilder {
 
-    private final ExtractUtility extractUtility;
+    private final ExtractTimeUtils extractTimeUtils;
 
     private final CloudBlobService cloudBlobService;
 
     @Autowired
-    public ResponseBuilder(ExtractUtility extractUtility, CloudBlobService cloudBlobService) {
-        this.extractUtility = extractUtility;
+    public ResponseBuilder(ExtractTimeUtils extractTimeUtils, CloudBlobService cloudBlobService) {
+        this.extractTimeUtils = extractTimeUtils;
         this.cloudBlobService = cloudBlobService;
     }
 
@@ -95,7 +95,7 @@ public class ResponseBuilder {
     private OngoingResponse createOngoingReponse(final DataExtractStatus dataExtractStatus, final ExtractStatus extractStatus) {
         Instant startedAt = dataExtractStatus.getExtractTime();
 
-        Instant expectedAt = extractUtility.getExpectedTime(startedAt);
+        Instant expectedAt = extractTimeUtils.getExpectedTime(startedAt);
 
         OngoingResponse response = new OngoingResponse(extractStatus, getSasUrl(), startedAt, expectedAt);
 
@@ -106,7 +106,7 @@ public class ResponseBuilder {
 
         Instant createdAt = dataExtractStatus.getExtractTime();
 
-        Instant expiresAt = extractUtility.getExpiryTime(createdAt);
+        Instant expiresAt = extractTimeUtils.getExpiryTime(createdAt);
 
         CompletedResponse response = new CompletedResponse(ExtractStatus.COMPLETED, getSasUrl(), createdAt, expiresAt);
 

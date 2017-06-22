@@ -7,7 +7,7 @@ import com.marksandspencer.dataextract.domain.reponse.CompletedResponse;
 import com.marksandspencer.dataextract.domain.reponse.DataExtractResponse;
 import com.marksandspencer.dataextract.domain.reponse.ErrorResponse;
 import com.marksandspencer.dataextract.domain.reponse.OngoingResponse;
-import com.marksandspencer.dataextract.helper.ExtractUtility;
+import com.marksandspencer.dataextract.helper.ExtractTimeUtils;
 import org.apache.commons.lang3.NotImplementedException;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -49,7 +49,7 @@ public class ResponseBuilderTest {
     DataExtractStatus dataExtractStatus;
 
     @Mock
-    private ExtractUtility extractUtility;
+    private ExtractTimeUtils extractTimeUtils;
 
     @Mock
     private CloudBlobService cloudBlobService;
@@ -70,7 +70,7 @@ public class ResponseBuilderTest {
     private void testOngoingResponseCreation(ExtractStatus extractStatus) {
         DataExtractStatus  dataExtractStatus = new DataExtractStatus(EXTRACT_NAME, CURRENT_TIME, extractStatus);
 
-        when(extractUtility.getExpectedTime(CURRENT_TIME)).thenReturn(EXPECTED_AT);
+        when(extractTimeUtils.getExpectedTime(CURRENT_TIME)).thenReturn(EXPECTED_AT);
         when(cloudBlobService.getSharedAccessSignatureUriWithPolicy()).thenReturn(SAS_TEST_URL);
 
         DataExtractResponse result = responseBuilder.createResponse(dataExtractStatus);
@@ -83,7 +83,7 @@ public class ResponseBuilderTest {
     public void createCompletedReponse() {
         DataExtractStatus  dataExtractStatus = new DataExtractStatus(EXTRACT_NAME, CREATED_AT, COMPLETED);
 
-        when(extractUtility.getExpiryTime(CREATED_AT)).thenReturn(EXPIRES_AT);
+        when(extractTimeUtils.getExpiryTime(CREATED_AT)).thenReturn(EXPIRES_AT);
         when(cloudBlobService.getSharedAccessSignatureUriWithPolicy()).thenReturn(SAS_TEST_URL);
 
         DataExtractResponse result = responseBuilder.createResponse(dataExtractStatus);

@@ -1,7 +1,10 @@
-package com.marksandspencer.dataextract.helper;
+package com.marksandspencer.dataextract.service;
 
+import com.marksandspencer.dataextract.configuration.Constant;
 import com.marksandspencer.dataextract.domain.DataExtractStatus;
 import com.marksandspencer.dataextract.domain.ExtractStatus;
+import com.marksandspencer.dataextract.helper.ExtractTimeUtils;
+import com.marksandspencer.dataextract.repository.DataExtractStatusRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
@@ -13,16 +16,36 @@ import static com.marksandspencer.dataextract.domain.ExtractStatus.IN_PROGRESS;
 import static com.marksandspencer.dataextract.domain.ExtractStatus.STARTED;
 
 @Component
-public class StatusChecker {
+public class DataExtractStatusHelper {
 
     @Value("${blob.extractInterval}")
     private int extractInterval;
 
-    private final ExtractUtility extractUtility;
+    private final DataExtractStatusRepository dataExtractStatusRepository;
+
+    private final ExtractTimeUtils extractTimeUtils;
 
     @Autowired
-    public StatusChecker(ExtractUtility extractUtility) {
-        this.extractUtility = extractUtility;
+    public DataExtractStatusHelper(DataExtractStatusRepository dataExtractStatusRepository, ExtractTimeUtils extractTimeUtils) {
+        this.dataExtractStatusRepository = dataExtractStatusRepository;
+        this.extractTimeUtils = extractTimeUtils;
+    }
+
+    public DataExtractStatus getDataExtractStatus() {
+        return dataExtractStatusRepository.findByExtractName(Constant.EXTRACT_NAME);
+    }
+
+    public DataExtractStatus setExtractionStatus(final ExtractStatus status) {
+        DataExtractStatus dataExtractStatus = getDataExtractStatus();
+        if (dataExtractStatus == null) {
+            dataExtractStatus = new DataExtractStatus(Constant.EXTRACT_NAME, null, null);
+        }
+        dataExtractStatus.setExtractStatus(status);
+        dataExtractStatus.setExtractTime(extractTimeUtils.getCurrentTime());
+
+        dataExtractStatusRepository.save(dataExtractStatus);
+
+        return dataExtractStatus;
     }
 
     public boolean isDataExtractionRunning(final DataExtractStatus dataExtractStatus) {
@@ -55,7 +78,7 @@ public class StatusChecker {
 
     private boolean hasExpired(DataExtractStatus dataExtractStatus) {
         final Instant lastExtractDateTime = dataExtractStatus.getExtractTime();
-        final Instant currentDate = extractUtility.getCurrentTime();
+        final Instant currentDate = extractTimeUtils.getCurrentTime();
 
         return ChronoUnit.HOURS.between(lastExtractDateTime, currentDate) >= extractInterval;
     }
