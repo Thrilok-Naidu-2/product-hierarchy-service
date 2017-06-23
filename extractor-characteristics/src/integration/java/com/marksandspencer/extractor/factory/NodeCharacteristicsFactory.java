@@ -1,0 +1,14 @@
+package com.marksandspencer.extractor.factory;
+
+import com.marksandspencer.helper.FileUtils;
+import org.springframework.stereotype.Component;
+
+@Component
+public class NodeCharacteristicsFactory {
+    private static final String productFileName = "sample-producthierarchy.xml";
+
+    public static String getI0160Message_CompleteMessage() {
+        return FileUtils.readFile(productFileName);
+    }
+
+}
