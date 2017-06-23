@@ -1,4 +1,4 @@
-package com.marksandspencer.dataextract.domain.reponse;
+package com.marksandspencer.dataextract.domain.response;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
@@ -11,7 +11,7 @@ public class ErrorResponse implements DataExtractResponse {
     @JsonProperty
     private final String message;
 
-    public ErrorResponse(String message) {
+    public ErrorResponse(final String message) {
         this.message = message;
     }
 
@@ -20,12 +20,12 @@ public class ErrorResponse implements DataExtractResponse {
     }
 
     @Override
-    public boolean equals(Object o) {
+    public boolean equals(final Object o) {
         if (this == o) return true;
 
         if (o == null || getClass() != o.getClass()) return false;
 
-        ErrorResponse that = (ErrorResponse) o;
+        final ErrorResponse that = (ErrorResponse) o;
 
         return new EqualsBuilder()
                 .append(message, that.message)
@@ -37,5 +37,12 @@ public class ErrorResponse implements DataExtractResponse {
         return new HashCodeBuilder(17, 37)
                 .append(message)
                 .toHashCode();
+    }
+
+    @Override
+    public String toString() {
+        return "ErrorResponse{"
+                + "message='" + message + '\''
+                + '}';
     }
 }
