@@ -8,6 +8,7 @@ import com.marksandspencer.extractor.repository.ProductHierarchyRepository;
 import org.junit.After;
 import org.junit.BeforeClass;
 import org.junit.ClassRule;
+import org.junit.Ignore;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -68,6 +69,7 @@ public class ProductHierarchyAcceptanceTest {
     }
 
     @Test
+    @Ignore //TODO - re-write these tests using embedded mq as we are nolonger using kafka
     public void runTestsInSpecificOrder() throws Exception {
         Thread.sleep(10000);
         insertNewHierarchies();
