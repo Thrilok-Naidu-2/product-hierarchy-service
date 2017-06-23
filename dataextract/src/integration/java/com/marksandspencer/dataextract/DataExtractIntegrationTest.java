@@ -110,8 +110,6 @@ public class DataExtractIntegrationTest {
 
     private static final String STATUS_FIELD = "status";
 
-    private static final String MESSAGE_FIELD = "message";
-
     private static final String RESOURCE_URL_FIELD = "resourceUrl";
 
     private static final String STARTED_TIME_FIELD = "started";
@@ -124,9 +122,9 @@ public class DataExtractIntegrationTest {
 
     private static final String EXTRACT_CONTENT_SCHEMA_JSON = "contract/blob/nodes-with-parents.schema.json";
 
-    private static final String IN_PROGRESS_RESPONSE_SCHEMA_JSON = "contract/raml/get-dataextract-inprogress-response.schema.json";
+    private static final String IN_PROGRESS_RESPONSE_SCHEMA_JSON = "contract/raml/responses/get-dataextract-inprogress-response.schema.json";
 
-    private static final String COMPLETED_RESPONSE_SCHEMA_JSON = "contract/raml/get-dataextract-completed-response.schema.json";
+    private static final String COMPLETED_RESPONSE_SCHEMA_JSON = "contract/raml/responses/get-dataextract-completed-response.schema.json";
 
     @LocalServerPort
     private int port;

@@ -1,6 +1,7 @@
 package com.marksandspencer.dataextract.controller;
 
-import com.marksandspencer.dataextract.domain.reponse.DataExtractResponse;
+import com.marksandspencer.dataextract.domain.DataExtractStatus;
+import com.marksandspencer.dataextract.domain.response.DataExtractResponse;
 import com.marksandspencer.dataextract.service.DataExtractService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -25,30 +26,19 @@ public class DataExtractController {
     }
 
     @RequestMapping(value = "/dataextract", method = RequestMethod.GET)
-    public ResponseEntity<DataExtractResponse> extractData()  {
-        DataExtractResponse dataExtractResponse;
-        HttpStatus statusCode;
+    public ResponseEntity<DataExtractResponse> getDataExtract()  {
 
-        if (dataExtractService.isDataExtractionRunning()) {
-            dataExtractResponse = responseBuilder.createInProgressReponse();
-            statusCode = HttpStatus.ACCEPTED;
-        } else {
-            if (dataExtractService.needNewExtract()) {
-                dataExtractService.extractData();
-                dataExtractResponse = responseBuilder.createStartedReponse();
-                statusCode = HttpStatus.ACCEPTED;
-            } else {
-                dataExtractResponse = responseBuilder.createCompletedReponse();
-                statusCode = HttpStatus.CREATED;
-            }
-        }
+        final DataExtractStatus dataExtractStatus = dataExtractService.extractData();
 
-        return new ResponseEntity<>(dataExtractResponse, statusCode);
+        final DataExtractResponse response = responseBuilder.createResponse(dataExtractStatus);
+        final HttpStatus statusCode = responseBuilder.selectStatusCode(dataExtractStatus);
+
+        return new ResponseEntity<>(response, statusCode);
     }
 
     @ExceptionHandler(Throwable.class)
     public ResponseEntity<DataExtractResponse> genericExceptionHandler(final Throwable throwable) {
-        DataExtractResponse dataExtractResponse = responseBuilder.createErrorReponse(throwable);
+        final DataExtractResponse dataExtractResponse = responseBuilder.createErrorReponse(throwable);
         return new ResponseEntity<>(dataExtractResponse, HttpStatus.INTERNAL_SERVER_ERROR);
     }
 

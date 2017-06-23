@@ -2,10 +2,10 @@ package com.marksandspencer.dataextract.controller;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.marksandspencer.dataextract.domain.reponse.CompletedResponse;
-import com.marksandspencer.dataextract.domain.reponse.DataExtractResponse;
-import com.marksandspencer.dataextract.domain.reponse.ErrorResponse;
-import com.marksandspencer.dataextract.domain.reponse.InProgressResponse;
+import com.marksandspencer.dataextract.domain.DataExtractStatus;
+import com.marksandspencer.dataextract.domain.response.DataExtractResponse;
+import com.marksandspencer.dataextract.domain.response.ErrorResponse;
+import com.marksandspencer.dataextract.domain.response.OngoingResponse;
 import com.marksandspencer.dataextract.service.DataExtractService;
 import org.junit.Before;
 import org.junit.Test;
@@ -13,17 +13,13 @@ import org.junit.runner.RunWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.runners.MockitoJUnitRunner;
+import org.springframework.http.HttpStatus;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 import java.time.Instant;
 
-import static com.marksandspencer.dataextract.domain.ExtractStatus.COMPLETED;
-import static com.marksandspencer.dataextract.domain.ExtractStatus.IN_PROGRESS;
 import static com.marksandspencer.dataextract.domain.ExtractStatus.STARTED;
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.times;
-import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
@@ -36,15 +32,9 @@ public class DataExtractControllerTest {
 
     private static final Instant EXPECTED_AT = Instant.parse("2017-06-19T11:20:30.456Z");
 
-    private static final Instant CREATED_AT = Instant.parse("2017-06-19T12:20:30.456Z");
-
-    private static final Instant EXPIRES_AT = Instant.parse("2017-06-19T13:20:30.456Z");
-
     private static final String SAS_TEST_URL = "https://sastesturl";
 
-    private static final int HTTP_CODE_CREATED = 201;
-
-    private static final int HTTP_CODE_ACCEPTED = 202;
+    private static final HttpStatus ANY_STATUS_CODE = HttpStatus.ACCEPTED;
 
     private static final int HTTP_CODE_INTERNAL_SERVER_ERROR = 500;
 
@@ -52,89 +42,45 @@ public class DataExtractControllerTest {
 
     private static final String TEST_EXCEPTION_MESSAGE = "TestException";
 
-    private static final InProgressResponse STARTED_RESPONSE = new InProgressResponse(STARTED, SAS_TEST_URL, CURRENT_TIME, EXPECTED_AT);
-
-    private static final InProgressResponse IN_PROGRESS_RESPONSE = new InProgressResponse(IN_PROGRESS, SAS_TEST_URL, CURRENT_TIME, EXPECTED_AT);
-
-    private static final CompletedResponse COMPLETED_RESPONSE = new CompletedResponse(COMPLETED, SAS_TEST_URL, CREATED_AT, EXPIRES_AT);
+    private static final OngoingResponse DUMMY_RESPONSE = new OngoingResponse(STARTED, SAS_TEST_URL, CURRENT_TIME, EXPECTED_AT);
 
     private static final ErrorResponse ERROR_RESPONSE = new ErrorResponse(TEST_EXCEPTION_MESSAGE);
 
     private MockMvc mockMvc;
 
-    @InjectMocks
-    private DataExtractController mockDataExtractController;
-
     @Mock
-    private DataExtractService mockDataExtractService;
+    private DataExtractService dataExtractService;
 
     @Mock
     private ResponseBuilder responseBuilder;
 
+    @Mock
+    private DataExtractStatus dataExtractStatus;
+
+    @InjectMocks
+    private DataExtractController dataExtractController;
+
     @Before
     public void setup() {
-        mockMvc = MockMvcBuilders.standaloneSetup(mockDataExtractController).build();
+        mockMvc = MockMvcBuilders.standaloneSetup(dataExtractController).build();
     }
 
     @Test
-    public void shouldStartNewExtractionWhenExtractionNotRunningAndNeedForNewExtract() throws Exception {
-        when(mockDataExtractService.isDataExtractionRunning()).thenReturn(false);
-        when(mockDataExtractService.needNewExtract()).thenReturn(true);
-        when(responseBuilder.createStartedReponse()).thenReturn(STARTED_RESPONSE);
+    public void shouldReturnResponseBasedOnStatus() throws Exception {
+        when(dataExtractService.extractData()).thenReturn(dataExtractStatus);
+        when(responseBuilder.createResponse(dataExtractStatus)).thenReturn(DUMMY_RESPONSE);
+        when(responseBuilder.selectStatusCode(dataExtractStatus)).thenReturn(ANY_STATUS_CODE);
 
         mockMvc
                 .perform(get(PRODUCT_HIERARCHY_DATAEXTRACT_PATH))
-                .andExpect(status().is(HTTP_CODE_ACCEPTED))
-                .andExpect(content().json(asJson(STARTED_RESPONSE)));
-
-        verify(mockDataExtractService, times(1)).extractData();
-    }
-
-    @Test
-    public void shouldOnlyNotifyAboutOngoingExtractionWhenExtractionIsRunningAndNeedNewExtract() throws Exception {
-        when(mockDataExtractService.isDataExtractionRunning()).thenReturn(true);
-        when(mockDataExtractService.needNewExtract()).thenReturn(true);
-
-        runAndAssertInProgressResponse();
-    }
-
-    @Test
-    public void shouldOnlyNotifyAboutOngoingExtractionWhenExtractionIsRunningAndNoNeedForNewExtract() throws Exception {
-        when(mockDataExtractService.isDataExtractionRunning()).thenReturn(true);
-        when(mockDataExtractService.needNewExtract()).thenReturn(false);
-
-        runAndAssertInProgressResponse();
-    }
-
-    private void runAndAssertInProgressResponse() throws Exception {
-        when(responseBuilder.createInProgressReponse()).thenReturn(IN_PROGRESS_RESPONSE);
-
-        mockMvc
-                .perform(get(PRODUCT_HIERARCHY_DATAEXTRACT_PATH))
-                .andExpect(status().is(HTTP_CODE_ACCEPTED))
-                .andExpect(content().json(asJson(IN_PROGRESS_RESPONSE)));
-
-        verify(mockDataExtractService, never()).extractData();
-    }
-
-    @Test
-    public void shouldReturnCompletedResponseWhenNoExtractionIsRunningAndNoNeedForNewExtract() throws Exception {
-        when(mockDataExtractService.isDataExtractionRunning()).thenReturn(false);
-        when(mockDataExtractService.needNewExtract()).thenReturn(false);
-        when(responseBuilder.createCompletedReponse()).thenReturn(COMPLETED_RESPONSE);
-
-        mockMvc
-                .perform(get(PRODUCT_HIERARCHY_DATAEXTRACT_PATH))
-                .andExpect(status().is(HTTP_CODE_CREATED))
-                .andExpect(content().json(asJson(COMPLETED_RESPONSE)));
-
-        verify(mockDataExtractService, never()).extractData();
+                .andExpect(status().is(ANY_STATUS_CODE.value()))
+                .andExpect(content().json(asJson(DUMMY_RESPONSE)));
     }
 
     @Test
     public void shouldReturnErrorMessageForException() throws Exception {
         Throwable throwable = new NullPointerException(TEST_EXCEPTION_MESSAGE);
-        when(mockDataExtractService.isDataExtractionRunning()).thenThrow(throwable);
+        when(dataExtractService.extractData()).thenThrow(throwable);
         when(responseBuilder.createErrorReponse(throwable)).thenReturn(ERROR_RESPONSE);
 
         mockMvc
