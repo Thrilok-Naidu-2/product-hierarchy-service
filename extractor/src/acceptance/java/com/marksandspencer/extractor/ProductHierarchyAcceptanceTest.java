@@ -8,6 +8,7 @@ import com.marksandspencer.extractor.repository.ProductHierarchyRepository;
 import org.junit.After;
 import org.junit.BeforeClass;
 import org.junit.ClassRule;
+import org.junit.Ignore;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -68,6 +69,7 @@ public class ProductHierarchyAcceptanceTest {
     }
 
     @Test
+    @Ignore //TODO - re-write these tests using embedded mq as we are nolonger using kafka
     public void runTestsInSpecificOrder() throws Exception {
         Thread.sleep(10000);
         insertNewHierarchies();
@@ -79,7 +81,7 @@ public class ProductHierarchyAcceptanceTest {
         updateExistingHierarchyParentChanged();
     }
 
-
+    @Ignore //TODO - re-write these tests using embedded mq as we are nolonger using kafka
     public void insertNewHierarchies() throws Exception {
         assertEquals(0, productHierarchyRepository.count());
         //Thread.sleep(18000);
@@ -93,6 +95,7 @@ public class ProductHierarchyAcceptanceTest {
         assertTrue(productHierarchy.getParents().contains(new NodeData("F7-F011103", "07" , "Eggs" )));
     }
 
+    @Ignore //TODO - re-write these tests using embedded mq as we are nolonger using kafka
     public void deleteThreeOldHierarchyLevel8Children() throws Exception {
         putMessageOnKafka(topic, productHierarchyDeleteMessage);
 
@@ -104,6 +107,7 @@ public class ProductHierarchyAcceptanceTest {
         assertNull(productHierarchyRepository.findOne("F8-F138056"));  // this one was in the upload from the first test file but is now deleted
     }
 
+    @Ignore //TODO - re-write these tests using embedded mq as we are nolonger using kafka
     public void updateExistingHierarchyParentChanged() throws Exception {
         putMessageOnKafka(topic, productHierarchyUpdateMessage);
         listener.getLatch().await(kafkaTimeout, TimeUnit.MILLISECONDS);
