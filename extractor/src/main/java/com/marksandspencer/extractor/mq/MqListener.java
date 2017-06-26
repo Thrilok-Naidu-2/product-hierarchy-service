@@ -43,13 +43,8 @@ public class MqListener {
 
 	@JmsListener(destination = "${mq.queue}", containerFactory = "defaultJmsListenerContainerFactory")
 	public void receiveMessage(TextMessage message) throws JMSException {
-
-		try {
-			System.out.println("message from queue is :  " + message.getText());
-			messageConsumer.accept(message.getText());
-		} catch (JMSException e) {
-			System.out.println("in error block, error is:  " + e.toString());
-		}
+		System.out.println("message from queue is :  " + message.getText());   //TODO - remove this - only here for debug purposes
+		messageConsumer.accept(message.getText());
 
 		final I0160Message i0160Message = (I0160Message) FileUtils.convertXmlStringToObject((String) message.getText(), I0160Message.class);
 

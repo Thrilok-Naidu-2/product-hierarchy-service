@@ -66,18 +66,14 @@ public class JmsConfig {
 	}
 
 	@Bean
-	public MQQueueConnectionFactory mqQueueConnectionFactory() {
+	public MQQueueConnectionFactory mqQueueConnectionFactory() throws JMSException {
 		MQQueueConnectionFactory mqQueueConnectionFactory = new MQQueueConnectionFactory();
 		mqQueueConnectionFactory.setHostName(host);
-		try {
-			mqQueueConnectionFactory.setTransportType(WMQConstants.WMQ_CM_CLIENT);
-			mqQueueConnectionFactory.setCCSID(1208);
-			mqQueueConnectionFactory.setChannel(channel);
-			mqQueueConnectionFactory.setPort(port);
-			mqQueueConnectionFactory.setQueueManager(queueManager);
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
+		mqQueueConnectionFactory.setTransportType(WMQConstants.WMQ_CM_CLIENT);
+		mqQueueConnectionFactory.setCCSID(1208);
+		mqQueueConnectionFactory.setChannel(channel);
+		mqQueueConnectionFactory.setPort(port);
+		mqQueueConnectionFactory.setQueueManager(queueManager);
 		return mqQueueConnectionFactory;
 	}
 
