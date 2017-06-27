@@ -11,13 +11,16 @@ import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.jms.core.JmsTemplate;
 import org.springframework.jms.core.MessageCreator;
 import org.springframework.test.context.junit4.SpringRunner;
 import org.w3c.dom.Document;
+
 import org.w3c.dom.Node;
+import org.w3c.dom.NodeList;
 import org.xml.sax.SAXException;
 
 import javax.jms.JMSException;
@@ -85,14 +88,10 @@ public class StackTest {
 		simpleSend(editedMessage);
 		// ensure message has fed through by waiting
 		timeWait();
-		// call API "GET /api/producthierarchy/v1/nodes/levels/{nodeLevel}/{nodeValue}/children/levels/{childNodeLevel}"
-		given().config(relaxedValidationConfig).accept(MediaType.APPLICATION_JSON_VALUE).get(baseApiPath + "nodes/levels/02/" + sampleNodeIdValue + "/children/levels/08")
-				// product should exist
+		// verify that database inserted/updated by checking the level 3 parent node has the description updated with the correct timestamp
+		given().config(relaxedValidationConfig).accept(MediaType.APPLICATION_JSON_VALUE).get(baseApiPath + "nodes/levels/08/" + sampleNodeIdValue + "/parents/levels/03")
 				.then().statusCode(HttpStatus.OK.value())
-				.and().body("value", equalTo(sampleNodeIdValue))
-				// product should have correct description
-				// needs to be contains
-				.and().body("children.content.description", equalTo(dynamicAttributeValue));
+				.and().body("parent.description", equalTo(dynamicAttributeValue));
 	}
 
 	private void simpleSend(final String editedMessage) {
@@ -108,9 +107,21 @@ public class StackTest {
 			final DocumentBuilderFactory dbf = DocumentBuilderFactory.newInstance();
 			final DocumentBuilder db = dbf.newDocumentBuilder();
 			final Document doc = db.parse(sampleResourceUri.getPath());
+
+			NodeList nodes = doc.getElementsByTagName("ArtHierNode");
+
 			// If this line below fails due to a null pointer then doc did not parse the xml properly. Try replacing & and line breaks.
-			final Node nodeLongtext = doc.getElementsByTagName("ArtHierNode").item(6).getLastChild().getFirstChild().getNextSibling();
-			nodeLongtext.setTextContent(dynamicAttributeValue);
+			//providing we can find the LongText then replace it with a timestamp in order to perform assertion that data inserted correctly
+
+			Node nodeLongtext = null;
+			try {
+				nodeLongtext  = doc.getElementsByTagName("ArtHierNode").item(1).getLastChild().getFirstChild().getNextSibling();
+				nodeLongtext.setTextContent(dynamicAttributeValue);
+			} catch ( NullPointerException npe ) {
+				npe.printStackTrace();
+				// do not set longText if it doesn't exist
+			}
+
 			final StringWriter writer = new StringWriter();
 			TransformerFactory.newInstance().newTransformer().transform(new DOMSource(doc), new StreamResult(writer));
 			return writer.getBuffer().toString();

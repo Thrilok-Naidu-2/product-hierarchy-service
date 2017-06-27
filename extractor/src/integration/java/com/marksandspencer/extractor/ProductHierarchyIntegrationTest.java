@@ -10,6 +10,7 @@ import org.junit.After;
 import org.junit.AfterClass;
 import org.junit.BeforeClass;
 import org.junit.ClassRule;
+import org.junit.Ignore;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -72,6 +73,7 @@ public class ProductHierarchyIntegrationTest {
     }
 
     @Test
+    @Ignore //TODO - re-write these tests using embedded mq as we are nolonger using kafka
     public void addKafkaMessageSuccess() throws Exception {
         putMessageOnKafka(topic, productHierarchyMessage);
         listener.getLatch().await(kafkaTimeout, TimeUnit.MILLISECONDS);
