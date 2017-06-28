@@ -68,13 +68,10 @@ public class ProductHierarchyMqAcceptanceTest {
 
     @Test
     public void runTestsInSpecificOrder() throws Exception {
-        Thread.sleep(10000);
         insertNewHierarchies();
 
-        //Thread.sleep(10000);
         deleteThreeOldHierarchyLevel8Children();
 
-        //Thread.sleep(10000);
         updateExistingHierarchyParentChanged();
     }
 
@@ -83,10 +80,8 @@ public class ProductHierarchyMqAcceptanceTest {
 
         jmsTemplate.convertAndSend(queue, productHierarchyCompleteMessage);
 
-        await().atMost(5, TimeUnit.SECONDS)
-                .until(testConfig::hasReceivedMessages);
+        waitForCompletion(5000, 5000);
 
-        Thread.sleep(5000);  //additional wait for messages to be processed and database populated
         assertEquals(41, productHierarchyRepository.count());
 
         //check parent for product that will be updated in later test
@@ -99,10 +94,7 @@ public class ProductHierarchyMqAcceptanceTest {
     public void deleteThreeOldHierarchyLevel8Children() throws Exception {
         jmsTemplate.convertAndSend(queue, productHierarchyDeleteMessage);
 
-        await().atMost(5, TimeUnit.SECONDS)
-                .until(testConfig::hasReceivedMessages);
-
-        Thread.sleep(5000);  //additional wait for messages to be processed and database populated
+        waitForCompletion(5000, 5000);
 
         assertEquals(38, productHierarchyRepository.count());
         assertNull(productHierarchyRepository.findOne("F8-F135697"));  // this one was in the upload from the first test file but is now deleted
@@ -115,10 +107,7 @@ public class ProductHierarchyMqAcceptanceTest {
 
         jmsTemplate.convertAndSend(queue, productHierarchyUpdateMessage);
 
-        await().atMost(5, TimeUnit.SECONDS)
-                .until(testConfig::hasReceivedMessages);
-
-        Thread.sleep(5000);  //additional wait for messages to be processed and database populated
+        waitForCompletion(5000, 5000);
 
         // check that new parent has been updated
         ProductHierarchy updatedProductHierarchy = productHierarchyRepository.findOne("F8-F011088");
@@ -131,6 +120,12 @@ public class ProductHierarchyMqAcceptanceTest {
     @After
     public void tearDown() throws Exception {
         productHierarchyRepository.delete(productHierarchyRepository.findAll());
+    }
+
+    private void waitForCompletion(int sendMessageDelay, int receiveMessageDelay ) throws InterruptedException {
+        await().atMost(sendMessageDelay, TimeUnit.MILLISECONDS)
+                .until(testConfig::hasReceivedMessages);
+        Thread.sleep(receiveMessageDelay);  //additional wait for messages to be processed and database populated
     }
 
 
