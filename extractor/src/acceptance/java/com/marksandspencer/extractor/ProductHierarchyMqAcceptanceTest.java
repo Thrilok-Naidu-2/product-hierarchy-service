@@ -1,0 +1,136 @@
+package com.marksandspencer.extractor;
+
+
+import com.marksandspencer.extractor.configuration.ApplicationConfig;
+import com.marksandspencer.extractor.configuration.TestMqConfig;
+import com.marksandspencer.extractor.configuration.SecurityConfig;
+import com.marksandspencer.extractor.domain.persistence.NodeData;
+import com.marksandspencer.extractor.domain.persistence.ProductHierarchy;
+import com.marksandspencer.extractor.factory.ProductHierarchyFactory;
+import com.marksandspencer.extractor.handler.ProductHierarchyUpdateHandler;
+import com.marksandspencer.extractor.mq.MqListener;
+import com.marksandspencer.extractor.repository.ProductHierarchyRepository;
+import org.junit.After;
+import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.autoconfigure.EnableAutoConfiguration;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.jms.annotation.EnableJms;
+import org.springframework.jms.core.JmsTemplate;
+
+import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.junit4.SpringRunner;
+
+import javax.annotation.Resource;
+import javax.inject.Inject;
+
+import java.util.concurrent.TimeUnit;
+
+
+import static junit.framework.TestCase.assertNull;
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertTrue;
+import static org.springframework.boot.test.context.SpringBootTest.WebEnvironment.RANDOM_PORT;
+import static org.awaitility.Awaitility.await;
+
+
+@RunWith(SpringRunner.class)
+@SpringBootTest (webEnvironment = RANDOM_PORT, classes = { TestMqConfig.class, ApplicationConfig.class, SecurityConfig.class, MqListener.class, ProductHierarchyUpdateHandler.class}, properties = {"spring.artemis.mode=embedded"} )
+@EnableAutoConfiguration
+@ActiveProfiles("test")
+@EnableJms
+public class ProductHierarchyMqAcceptanceTest {
+
+    @Autowired
+    private MqListener listener;
+
+    @Resource
+    private ProductHierarchyRepository productHierarchyRepository;
+
+    @Inject
+    private static JmsTemplate jmsTemplate;
+
+    @Inject
+    private TestMqConfig testConfig;
+
+    static String queue = "LQ1";
+
+
+    private static final String productHierarchyCompleteMessage = ProductHierarchyFactory.getI0160Message_CompleteMessage();
+
+    private final String productHierarchyUpdateMessage = ProductHierarchyFactory.getI0160Message_updateMessage();
+
+    private final String productHierarchyDeleteMessage = ProductHierarchyFactory.getI0160Message_deleteMessage();
+
+
+    @Test
+    public void runTestsInSpecificOrder() throws Exception {
+        Thread.sleep(10000);
+        insertNewHierarchies();
+
+        //Thread.sleep(10000);
+        deleteThreeOldHierarchyLevel8Children();
+
+        //Thread.sleep(10000);
+        updateExistingHierarchyParentChanged();
+    }
+
+    public void insertNewHierarchies() throws Exception {
+        assertEquals(0, productHierarchyRepository.count());
+
+        listener.send(queue, productHierarchyCompleteMessage);
+
+        await().atMost(5, TimeUnit.SECONDS)
+                .until(testConfig::hasReceivedMessages);
+
+        Thread.sleep(5000);  //additional wait for messages to be processed and database populated
+        assertEquals(41, productHierarchyRepository.count());
+
+        //check parent for product that will be updated in later test
+        ProductHierarchy productHierarchy = productHierarchyRepository.findOne("F8-F011088");
+        assertTrue(productHierarchy.getParents().contains(new NodeData("F7-F011103", "07" , "Eggs" )));
+    }
+
+
+
+    public void deleteThreeOldHierarchyLevel8Children() throws Exception {
+        listener.send(queue, productHierarchyDeleteMessage);
+
+        await().atMost(5, TimeUnit.SECONDS)
+                .until(testConfig::hasReceivedMessages);
+
+        Thread.sleep(5000);  //additional wait for messages to be processed and database populated
+
+        assertEquals(38, productHierarchyRepository.count());
+        assertNull(productHierarchyRepository.findOne("F8-F135697"));  // this one was in the upload from the first test file but is now deleted
+        assertNull(productHierarchyRepository.findOne("F8-F138038"));  // this one was in the upload from the first test file but is now deleted
+        assertNull(productHierarchyRepository.findOne("F8-F138056"));  // this one was in the upload from the first test file but is now deleted
+    }
+
+
+    public void updateExistingHierarchyParentChanged() throws Exception {
+
+        listener.send(queue, productHierarchyUpdateMessage);
+
+        await().atMost(5, TimeUnit.SECONDS)
+                .until(testConfig::hasReceivedMessages);
+
+        Thread.sleep(5000);  //additional wait for messages to be processed and database populated
+
+        // check that new parent has been updated
+        ProductHierarchy updatedProductHierarchy = productHierarchyRepository.findOne("F8-F011088");
+        assertTrue(updatedProductHierarchy.getParents().contains(new NodeData("G7-T35319", "07" , "Design Bedsets" )));
+
+        // The update file only has one child node of level 8, as we do a complete refresh there should only be one doc in mongo
+        assertEquals(1, productHierarchyRepository.count());
+    }
+
+    @After
+    public void tearDown() throws Exception {
+        productHierarchyRepository.delete(productHierarchyRepository.findAll());
+    }
+
+
+}
+
