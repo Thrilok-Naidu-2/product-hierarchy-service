@@ -106,7 +106,7 @@ public class DataExtractIntegrationTest {
 
     private static final String DATA_EXTRACT_PATH = "/api/producthierarchy/v1/dataextract";
 
-    private static final String RESOURCE_URL_HEAD = "https://devdataextractblob.blob.core.windows.net/producthierarchyextractcontainer/producthierarchy.json";
+    private static final String RESOURCE_URL_HEAD = "https://devdataextractblob.blob.core.windows.net/producthierarchyextracts/productHierarchy.json";
 
     private static final String STATUS_FIELD = "status";
 
