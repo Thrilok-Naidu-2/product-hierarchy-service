@@ -49,8 +49,8 @@ public class ProductHierarchyMqAcceptanceTest {
     @Resource
     private ProductHierarchyRepository productHierarchyRepository;
 
-    @Inject
-    private static JmsTemplate jmsTemplate;
+    @Autowired
+    private JmsTemplate jmsTemplate;
 
     @Inject
     private TestMqConfig testConfig;
@@ -81,7 +81,7 @@ public class ProductHierarchyMqAcceptanceTest {
     public void insertNewHierarchies() throws Exception {
         assertEquals(0, productHierarchyRepository.count());
 
-        listener.send(queue, productHierarchyCompleteMessage);
+        jmsTemplate.convertAndSend(queue, productHierarchyCompleteMessage);
 
         await().atMost(5, TimeUnit.SECONDS)
                 .until(testConfig::hasReceivedMessages);
@@ -97,7 +97,7 @@ public class ProductHierarchyMqAcceptanceTest {
 
 
     public void deleteThreeOldHierarchyLevel8Children() throws Exception {
-        listener.send(queue, productHierarchyDeleteMessage);
+        jmsTemplate.convertAndSend(queue, productHierarchyDeleteMessage);
 
         await().atMost(5, TimeUnit.SECONDS)
                 .until(testConfig::hasReceivedMessages);
@@ -113,7 +113,7 @@ public class ProductHierarchyMqAcceptanceTest {
 
     public void updateExistingHierarchyParentChanged() throws Exception {
 
-        listener.send(queue, productHierarchyUpdateMessage);
+        jmsTemplate.convertAndSend(queue, productHierarchyUpdateMessage);
 
         await().atMost(5, TimeUnit.SECONDS)
                 .until(testConfig::hasReceivedMessages);
