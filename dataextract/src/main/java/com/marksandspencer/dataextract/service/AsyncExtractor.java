@@ -1,12 +1,13 @@
 package com.marksandspencer.dataextract.service;
 
-import com.marksandspencer.blob.service.CloudBlobService;
+import com.marksandspencer.blob.service.BlobManager;
 import com.marksandspencer.dataextract.domain.ExtractStatus;
 import com.marksandspencer.dataextract.domain.ProductHierarchyNode;
 import com.marksandspencer.dataextract.exception.NoExtractCreatedException;
 import com.marksandspencer.dataextract.helper.ExtractUtility;
 import com.marksandspencer.dataextract.repository.ProductHierarchyRepository;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.scheduling.annotation.AsyncResult;
 import org.springframework.stereotype.Service;
@@ -22,7 +23,7 @@ public class AsyncExtractor {
 
     private final ProductHierarchyRepository productHierarchyRepository;
 
-    private final CloudBlobService cloudBlobService;
+    private final BlobManager blobManager;
 
     private final ExtractUtility extractUtility;
 
@@ -31,11 +32,11 @@ public class AsyncExtractor {
     @Autowired
     public AsyncExtractor(
             final ProductHierarchyRepository productHierarchyRepository,
-            final CloudBlobService cloudBlobService,
+            @Qualifier("productHierarchyBlobManager") final BlobManager blobManager,
             final ExtractUtility extractUtility,
             final DataExtractStatusHelper statusHelper) {
         this.productHierarchyRepository = productHierarchyRepository;
-        this.cloudBlobService = cloudBlobService;
+        this.blobManager = blobManager;
         this.extractUtility = extractUtility;
         this.statusHelper = statusHelper;
     }
@@ -45,7 +46,7 @@ public class AsyncExtractor {
         try {
             final List<ProductHierarchyNode> productHierarchyNodes = productHierarchyRepository.findAll();
             final String jsonExtract = extractUtility.createJsonFile(productHierarchyNodes);
-            cloudBlobService.uploadDataExtract(jsonExtract);
+            blobManager.uploadFile(jsonExtract);
             statusHelper.setExtractionStatus(COMPLETED);
         } catch (Throwable throwable) {
             setExtractionStatusIgnoreError(FAILED);

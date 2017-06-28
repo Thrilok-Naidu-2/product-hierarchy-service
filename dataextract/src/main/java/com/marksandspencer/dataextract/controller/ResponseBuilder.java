@@ -1,6 +1,6 @@
 package com.marksandspencer.dataextract.controller;
 
-import com.marksandspencer.blob.service.CloudBlobService;
+import com.marksandspencer.blob.service.BlobManager;
 import com.marksandspencer.dataextract.domain.DataExtractStatus;
 import com.marksandspencer.dataextract.domain.ExtractStatus;
 import com.marksandspencer.dataextract.domain.response.CompletedResponse;
@@ -10,6 +10,7 @@ import com.marksandspencer.dataextract.domain.response.OngoingResponse;
 import com.marksandspencer.dataextract.helper.ExtractTimeUtils;
 import org.apache.commons.lang3.NotImplementedException;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Component;
 
@@ -20,12 +21,12 @@ public class ResponseBuilder {
 
     private final ExtractTimeUtils extractTimeUtils;
 
-    private final CloudBlobService cloudBlobService;
+    private final BlobManager blobManager;
 
     @Autowired
-    public ResponseBuilder(final ExtractTimeUtils extractTimeUtils, final CloudBlobService cloudBlobService) {
+    public ResponseBuilder(final ExtractTimeUtils extractTimeUtils, @Qualifier("productHierarchyBlobManager") final BlobManager blobManager) {
         this.extractTimeUtils = extractTimeUtils;
-        this.cloudBlobService = cloudBlobService;
+        this.blobManager = blobManager;
     }
 
     public DataExtractResponse createResponse(final DataExtractStatus dataExtractStatus) {
@@ -118,7 +119,7 @@ public class ResponseBuilder {
     }
 
     private String getSasUrl() {
-        return cloudBlobService.getSharedAccessSignatureUriWithPolicy();
+        return blobManager.getSharedAccessSignatureUriWithPolicy();
     }
 
 }

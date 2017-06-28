@@ -138,7 +138,7 @@ public class DataExtractIntegrationTest {
     @Autowired
     private ProductHierarchyRepository productHierarchyRepository;
 
-    @Value("${blob.extractInterval}")
+    @Value("${storage.blob.resourceContext.productHierarchyExtract.extractInterval}")
     private int extractInterval;
 
     private ProductHierarchyNode testItemNode;
