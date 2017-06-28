@@ -53,11 +53,20 @@ public class MqListener {
 		// get a list of IDs. Doing this as the list.contains code will not work using List<ProductHierarchy> in the scenario where one of the parents has changed due to compared objects not being equal
 		final List<String> productHierarchyIdList = productHierarchyList.stream().map(ph -> ph.getValue()).collect(Collectors.toList());
 
+		System.out.println(" repo count is " + repository.count());
+
 		repository.findAll().stream().map(ph -> ph.getValue()).filter(nodeValue -> !productHierarchyIdList.contains(nodeValue)).forEach(id -> productHierarchyUpdateHandler.deleteOldProductHierachy(id));
 
 		productHierarchyList.forEach(productHierarchy -> productHierarchyUpdateHandler.processMessage(productHierarchy));
 
 
+	}
+
+	public void send(String queue, String message) {
+		System.out.println("send");
+		System.out.println("send - Message: {}" + message);
+
+		jmsTemplate.convertAndSend(queue, message);
 	}
 
 }
