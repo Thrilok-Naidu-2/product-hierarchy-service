@@ -14,6 +14,7 @@ import org.junit.After;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.EnableAutoConfiguration;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jms.annotation.EnableJms;
@@ -54,7 +55,8 @@ public class ProductHierarchyMqAcceptanceTest {
     @Inject
     private TestMqConfig testConfig;
 
-    static String queue = "LQ1";
+    @Value("${mq.queue}")
+    private String queue;
 
 
     private static final String productHierarchyCompleteMessage = ProductHierarchyFactory.getI0160Message_CompleteMessage();
