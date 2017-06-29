@@ -1,11 +1,14 @@
 package com.marksandspencer.extractor.configuration;
 
 import com.ibm.mq.jms.MQQueueConnectionFactory;
+
 import com.ibm.msg.client.wmq.WMQConstants;
+import com.marksandspencer.extractor.parser.I0160Parser;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Primary;
+import org.springframework.jms.annotation.EnableJms;
 import org.springframework.jms.config.DefaultJmsListenerContainerFactory;
 import org.springframework.jms.connection.CachingConnectionFactory;
 import org.springframework.jms.connection.JmsTransactionManager;
@@ -21,8 +24,9 @@ import javax.jms.Session;
 import java.util.function.Consumer;
 
 @Configuration
+@EnableJms
 @EnableTransactionManagement
-public class JmsConfig {
+public class MqConfig {
 	@Value("${mq.host}")
 	private String host;
 
@@ -78,7 +82,6 @@ public class JmsConfig {
 	}
 
 
-
 	@Bean
 	UserCredentialsConnectionFactoryAdapter userCredentialsConnectionFactoryAdapter(MQQueueConnectionFactory mqQueueConnectionFactory) {
 		UserCredentialsConnectionFactoryAdapter userCredentialsConnectionFactoryAdapter = new UserCredentialsConnectionFactoryAdapter();
@@ -116,5 +119,11 @@ public class JmsConfig {
 	@Bean
 	public Consumer<String> messageConsumer() {
 		return System.out::println;
+	}
+
+	@Bean
+	I0160Parser parser(@Value("${producthierarchy.hierarchyMaxLevel}") final Integer hierarchyMaxLevel,
+					   @Value("${producthierarchy.hierarchyMinLevel}" ) final Integer hierarchyMinLevel) {
+		return new I0160Parser(hierarchyMinLevel, hierarchyMaxLevel);
 	}
 }
