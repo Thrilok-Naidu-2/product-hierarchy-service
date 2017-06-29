@@ -2,7 +2,7 @@ package com.marksandspencer.dataextract.controller;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.marksandspencer.dataextract.domain.DataExtractStatus;
+import com.marksandspencer.dataextract.domain.status.DataExtractStatus;
 import com.marksandspencer.dataextract.domain.response.DataExtractResponse;
 import com.marksandspencer.dataextract.domain.response.ErrorResponse;
 import com.marksandspencer.dataextract.domain.response.OngoingResponse;
@@ -19,14 +19,14 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 import java.time.Instant;
 
-import static com.marksandspencer.dataextract.domain.ExtractStatus.STARTED;
+import static com.marksandspencer.dataextract.domain.status.ExtractStatus.STARTED;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @RunWith(MockitoJUnitRunner.class)
-public class DataExtractControllerTest {
+public class HierarchyExtractControllerTest {
 
     private static final Instant CURRENT_TIME = Instant.parse("2017-06-19T10:20:30.456Z");
 
@@ -58,11 +58,11 @@ public class DataExtractControllerTest {
     private DataExtractStatus dataExtractStatus;
 
     @InjectMocks
-    private DataExtractController dataExtractController;
+    private HierarchyExtractController hierarchyExtractController;
 
     @Before
     public void setup() {
-        mockMvc = MockMvcBuilders.standaloneSetup(dataExtractController).build();
+        mockMvc = MockMvcBuilders.standaloneSetup(hierarchyExtractController).build();
     }
 
     @Test

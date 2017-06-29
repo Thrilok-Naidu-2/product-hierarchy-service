@@ -1,8 +1,8 @@
 package com.marksandspencer.dataextract.controller;
 
-import com.marksandspencer.dataextract.domain.DataExtractStatus;
+import com.marksandspencer.dataextract.domain.status.DataExtractStatus;
 import com.marksandspencer.dataextract.domain.response.DataExtractResponse;
-import com.marksandspencer.dataextract.service.CommonDataExtractService;
+import com.marksandspencer.dataextract.service.DataExtractService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.http.HttpStatus;
@@ -16,14 +16,14 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping(value = "/api/producthierarchy/v1")
 public class CharacteristicsExtractController {
 
-    private final CommonDataExtractService dataExtractService;
+    private final DataExtractService dataExtractService;
 
-    private final CommonResponseBuilder responseBuilder;
+    private final ResponseBuilder responseBuilder;
 
     @Autowired
     public CharacteristicsExtractController(
-            @Qualifier("nodeCharacteristicsDataExtractService") CommonDataExtractService dataExtractService,
-            @Qualifier("nodeCharacteristicsResponseBuilder") CommonResponseBuilder responseBuilder) {
+            @Qualifier("nodeCharacteristicsDataExtractService") DataExtractService dataExtractService,
+            @Qualifier("nodeCharacteristicsResponseBuilder") ResponseBuilder responseBuilder) {
         this.dataExtractService = dataExtractService;
         this.responseBuilder = responseBuilder;
     }

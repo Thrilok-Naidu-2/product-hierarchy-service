@@ -1,9 +1,10 @@
 package com.marksandspencer.dataextract.controller;
 
-import com.marksandspencer.dataextract.domain.DataExtractStatus;
+import com.marksandspencer.dataextract.domain.status.DataExtractStatus;
 import com.marksandspencer.dataextract.domain.response.DataExtractResponse;
 import com.marksandspencer.dataextract.service.DataExtractService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -13,14 +14,16 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping(value = "/api/producthierarchy/v1")
-public class DataExtractController {
+public class HierarchyExtractController {
 
     private final DataExtractService dataExtractService;
 
     private final ResponseBuilder responseBuilder;
 
     @Autowired
-    public DataExtractController(final DataExtractService dataExtractService, final ResponseBuilder responseBuilder) {
+    public HierarchyExtractController(
+            @Qualifier("productHierarchyDataExtractService") DataExtractService dataExtractService,
+            @Qualifier("productHierarchyResponseBuilder") ResponseBuilder responseBuilder) {
         this.dataExtractService = dataExtractService;
         this.responseBuilder = responseBuilder;
     }
@@ -28,17 +31,17 @@ public class DataExtractController {
     @RequestMapping(value = "/dataextract", method = RequestMethod.GET)
     public ResponseEntity<DataExtractResponse> getDataExtract()  {
 
-        final DataExtractStatus dataExtractStatus = dataExtractService.extractData();
+        DataExtractStatus dataExtractStatus = dataExtractService.extractData();
 
-        final DataExtractResponse response = responseBuilder.createResponse(dataExtractStatus);
-        final HttpStatus statusCode = responseBuilder.selectStatusCode(dataExtractStatus);
+        DataExtractResponse response = responseBuilder.createResponse(dataExtractStatus);
+        HttpStatus statusCode = responseBuilder.selectStatusCode(dataExtractStatus);
 
         return new ResponseEntity<>(response, statusCode);
     }
 
     @ExceptionHandler(Throwable.class)
-    public ResponseEntity<DataExtractResponse> genericExceptionHandler(final Throwable throwable) {
-        final DataExtractResponse dataExtractResponse = responseBuilder.createErrorReponse(throwable);
+    public ResponseEntity<DataExtractResponse> genericExceptionHandler(Throwable throwable) {
+        DataExtractResponse dataExtractResponse = responseBuilder.createErrorReponse(throwable);
         return new ResponseEntity<>(dataExtractResponse, HttpStatus.INTERNAL_SERVER_ERROR);
     }
 

@@ -1,44 +1,44 @@
 package com.marksandspencer.dataextract.helper;
 
-import com.marksandspencer.dataextract.configuration.ProductHierarchyConfig;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.stereotype.Component;
-
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 
-@Component
 public class ExtractTimeUtils {
 
-    @Value("${storage.blob.resourceContext.productHierarchyExtract.extractInterval}")
-    private int extractInterval;
+    private final int extractInterval;
 
-    private final ProductHierarchyConfig productHierarchyConfig;
+    private final int estimatedTimeToCreateInSec;
 
-    @Autowired
-    public ExtractTimeUtils(final ProductHierarchyConfig productHierarchyConfig) {
-        this.productHierarchyConfig = productHierarchyConfig;
+    public ExtractTimeUtils(int extractInterval, int estimatedTimeToCreateInSec) {
+        this.extractInterval = extractInterval;
+        this.estimatedTimeToCreateInSec = estimatedTimeToCreateInSec;
     }
 
     public Instant getCurrentTime() {
         return Instant.now();
     }
 
-    public Instant getExpectedTime(final Instant startedAt) {
+    public Instant getExpectedTime(Instant startedAt) {
         if (startedAt == null) {
             return null;
         }
 
-        return startedAt.plus(productHierarchyConfig.getEstimatedTimeToCreateInSec(), ChronoUnit.SECONDS);
+        return startedAt.plus(estimatedTimeToCreateInSec, ChronoUnit.SECONDS);
     }
 
-    public Instant getExpiryTime(final Instant createdAt) {
+    public Instant getExpiryTime(Instant createdAt) {
         if (createdAt == null) {
             return null;
         }
 
         return createdAt.plus(extractInterval, ChronoUnit.HOURS);
     }
+
+    public boolean hasExpired(Instant extractTime) {
+        Instant currentTime = getCurrentTime();
+
+        return ChronoUnit.HOURS.between(extractTime, currentTime) >= extractInterval;
+    }
+
 
 }

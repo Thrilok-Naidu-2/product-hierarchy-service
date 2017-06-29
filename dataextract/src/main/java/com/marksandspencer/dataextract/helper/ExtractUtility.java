@@ -1,28 +1,28 @@
 package com.marksandspencer.dataextract.helper;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.marksandspencer.dataextract.domain.ProductHierarchyNode;
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.stereotype.Component;
 
 import java.io.File;
 import java.io.IOException;
 import java.util.List;
 
-@Component
 public class ExtractUtility {
 
-    private static final String JSON_FILE_NAME = "producthierarchy.json";
+    private final String tempDir;
 
-    @Value("${java.io.tmpdir}")
-    private String tempDir;
+    private final String tempFileName;
 
-    public String createJsonFile(final List<ProductHierarchyNode> productHierarchyNodes) throws IOException {
+    public ExtractUtility(String tempDir, String tempFileName) {
+        this.tempFileName = tempFileName;
+        this.tempDir = tempDir;
+    }
+
+    public <T> String createJsonFile(List<T> items) throws IOException {
         final ObjectMapper mapper = new ObjectMapper();
 
-        final File tempFile = new File(tempDir, JSON_FILE_NAME);
+        final File tempFile = new File(tempDir, tempFileName);
 
-        mapper.writeValue(tempFile, productHierarchyNodes);
+        mapper.writeValue(tempFile, items);
 
         return tempFile.getAbsolutePath();
     }

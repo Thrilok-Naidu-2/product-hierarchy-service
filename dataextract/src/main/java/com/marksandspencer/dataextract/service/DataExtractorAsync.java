@@ -1,27 +1,23 @@
 package com.marksandspencer.dataextract.service;
 
 import com.marksandspencer.blob.service.BlobManager;
-import com.marksandspencer.dataextract.domain.ExtractStatus;
-import com.marksandspencer.dataextract.domain.ProductHierarchyNode;
+import com.marksandspencer.dataextract.domain.status.ExtractStatus;
 import com.marksandspencer.dataextract.exception.NoExtractCreatedException;
 import com.marksandspencer.dataextract.helper.ExtractUtility;
-import com.marksandspencer.dataextract.repository.ProductHierarchyRepository;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.data.mongodb.repository.MongoRepository;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.scheduling.annotation.AsyncResult;
-import org.springframework.stereotype.Service;
 
+import java.io.Serializable;
 import java.util.List;
 import java.util.concurrent.Future;
 
-import static com.marksandspencer.dataextract.domain.ExtractStatus.COMPLETED;
-import static com.marksandspencer.dataextract.domain.ExtractStatus.FAILED;
+import static com.marksandspencer.dataextract.domain.status.ExtractStatus.COMPLETED;
+import static com.marksandspencer.dataextract.domain.status.ExtractStatus.FAILED;
 
-@Service
-public class AsyncExtractor {
+public class DataExtractorAsync<T, K extends Serializable> {
 
-    private final ProductHierarchyRepository productHierarchyRepository;
+    private final MongoRepository<T, K> repository;
 
     private final BlobManager blobManager;
 
@@ -29,23 +25,22 @@ public class AsyncExtractor {
 
     private final DataExtractStatusHelper statusHelper;
 
-    @Autowired
-    public AsyncExtractor(
-            final ProductHierarchyRepository productHierarchyRepository,
-            @Qualifier("productHierarchyBlobManager") final BlobManager blobManager,
+    public DataExtractorAsync(
+            final MongoRepository<T, K> repository,
+            final BlobManager blobManager,
             final ExtractUtility extractUtility,
             final DataExtractStatusHelper statusHelper) {
-        this.productHierarchyRepository = productHierarchyRepository;
+        this.repository = repository;
         this.blobManager = blobManager;
         this.extractUtility = extractUtility;
         this.statusHelper = statusHelper;
     }
 
     @Async
-    public Future<String> startDataExtractAsync() {
+    public Future<String> startFullDataExtractAsync() {
         try {
-            final List<ProductHierarchyNode> productHierarchyNodes = productHierarchyRepository.findAll();
-            final String jsonExtract = extractUtility.createJsonFile(productHierarchyNodes);
+            final List<T> entities = repository.findAll();
+            final String jsonExtract = extractUtility.createJsonFile(entities);
             blobManager.uploadFile(jsonExtract);
             statusHelper.setExtractionStatus(COMPLETED);
         } catch (Throwable throwable) {

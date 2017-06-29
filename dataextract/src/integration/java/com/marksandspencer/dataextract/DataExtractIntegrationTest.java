@@ -1,8 +1,9 @@
 package com.marksandspencer.dataextract;
 
+import com.marksandspencer.dataextract.configuration.HierarchyExtractConfig;
 import com.marksandspencer.dataextract.configuration.ProductHierarchyConfig;
-import com.marksandspencer.dataextract.domain.DataExtractStatus;
-import com.marksandspencer.dataextract.domain.ExtractStatus;
+import com.marksandspencer.dataextract.domain.status.DataExtractStatus;
+import com.marksandspencer.dataextract.domain.status.ExtractStatus;
 import com.marksandspencer.dataextract.domain.NodeData;
 import com.marksandspencer.dataextract.domain.ProductHierarchyNode;
 import com.marksandspencer.dataextract.repository.DataExtractStatusRepository;
@@ -29,9 +30,8 @@ import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.List;
 
-import static com.marksandspencer.dataextract.configuration.Constant.EXTRACT_NAME;
-import static com.marksandspencer.dataextract.domain.ExtractStatus.COMPLETED;
-import static com.marksandspencer.dataextract.domain.ExtractStatus.STARTED;
+import static com.marksandspencer.dataextract.domain.status.ExtractStatus.COMPLETED;
+import static com.marksandspencer.dataextract.domain.status.ExtractStatus.STARTED;
 import static io.restassured.RestAssured.when;
 import static java.time.temporal.ChronoUnit.HOURS;
 import static java.util.Arrays.asList;
@@ -49,6 +49,8 @@ import static org.springframework.boot.test.context.SpringBootTest.WebEnvironmen
 @TestPropertySource(properties = {"security.basic.enabled = false"})
 @ActiveProfiles("dev")
 public class DataExtractIntegrationTest {
+
+    private static final String EXTRACT_NAME = HierarchyExtractConfig.EXTRACT_STATUS_RECORD_NAME;
 
     private static final int HTTP_CODE_OK = 200;
 
@@ -140,6 +142,9 @@ public class DataExtractIntegrationTest {
 
     @Value("${storage.blob.resourceContext.productHierarchyExtract.extractInterval}")
     private int extractInterval;
+
+    @Value("${storage.blob.resourceContext.productHierarchyExtract.estimatedTimeToCreateInSec}")
+    private int estimatedTimeToCreateInSec;
 
     private ProductHierarchyNode testItemNode;
 
@@ -364,7 +369,7 @@ public class DataExtractIntegrationTest {
         Instant startedAt = Instant.parse(started);
         Instant expectedAt = Instant.parse(expected);
 
-        assertEquals(productHierarchyConfig.getEstimatedTimeToCreateInSec(), ChronoUnit.SECONDS.between(startedAt, expectedAt));
+        assertEquals(estimatedTimeToCreateInSec, ChronoUnit.SECONDS.between(startedAt, expectedAt));
     }
 
     private void assertCreatedAndExpiryTime(ValidatableResponse body) {
