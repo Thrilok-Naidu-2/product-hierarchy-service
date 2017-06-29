@@ -1,92 +1,86 @@
 package com.marksandspencer.extractor;
 
+
+import com.marksandspencer.extractor.configuration.ApplicationConfig;
+import com.marksandspencer.extractor.configuration.SecurityConfig;
+import com.marksandspencer.extractor.configuration.TestMqConfig;
 import com.marksandspencer.extractor.domain.persistence.NodeData;
 import com.marksandspencer.extractor.domain.persistence.ProductHierarchy;
 import com.marksandspencer.extractor.factory.ProductHierarchyFactory;
-import com.marksandspencer.extractor.kafka.Listener;
+import com.marksandspencer.extractor.handler.ProductHierarchyUpdateHandler;
+import com.marksandspencer.extractor.mq.MqListener;
 import com.marksandspencer.extractor.repository.ProductHierarchyRepository;
 import org.junit.After;
-import org.junit.BeforeClass;
-import org.junit.ClassRule;
-import org.junit.Ignore;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.autoconfigure.EnableAutoConfiguration;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.kafka.core.DefaultKafkaProducerFactory;
-import org.springframework.kafka.core.KafkaTemplate;
-import org.springframework.kafka.test.rule.KafkaEmbedded;
-import org.springframework.kafka.test.utils.KafkaTestUtils;
+import org.springframework.jms.annotation.EnableJms;
+import org.springframework.jms.core.JmsTemplate;
+
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.junit4.SpringRunner;
 
 import javax.annotation.Resource;
-import java.util.Map;
+import javax.inject.Inject;
+
 import java.util.concurrent.TimeUnit;
 
+
+import static junit.framework.TestCase.assertNull;
 import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 import static org.springframework.boot.test.context.SpringBootTest.WebEnvironment.RANDOM_PORT;
+import static org.awaitility.Awaitility.await;
 
 
 @RunWith(SpringRunner.class)
-@SpringBootTest(webEnvironment = RANDOM_PORT)
+@SpringBootTest (webEnvironment = RANDOM_PORT, classes = { TestMqConfig.class, ApplicationConfig.class, SecurityConfig.class, MqListener.class, ProductHierarchyUpdateHandler.class}, properties = {"spring.artemis.mode=embedded"} )
+@EnableAutoConfiguration
 @ActiveProfiles("test")
-public class ProductHierarchyAcceptanceTest {
+@EnableJms
+public class ProductHierarchyMqAcceptanceTest {
 
     @Autowired
-    private Listener listener;
+    private MqListener listener;
 
     @Resource
     private ProductHierarchyRepository productHierarchyRepository;
 
-    private static KafkaTemplate<ProductHierarchy, String> template;
+    @Autowired
+    private JmsTemplate jmsTemplate;
 
-    @ClassRule
-    public static KafkaEmbedded embeddedKafka = new KafkaEmbedded(1, false);
+    @Inject
+    private TestMqConfig testConfig;
 
-    @Value("${kafka.topic}")
-    private String topic;
+    @Value("${mq.queue}")
+    private String queue;
 
-    @Value("${kafka.timeout}")
-    private int kafkaTimeout;
 
-    private final String productHierarchyCompleteMessage = ProductHierarchyFactory.getI0160Message_CompleteMessage();
+    private static final String productHierarchyCompleteMessage = ProductHierarchyFactory.getI0160Message_CompleteMessage();
 
     private final String productHierarchyUpdateMessage = ProductHierarchyFactory.getI0160Message_updateMessage();
 
     private final String productHierarchyDeleteMessage = ProductHierarchyFactory.getI0160Message_deleteMessage();
 
 
-    @BeforeClass
-    public static void setUpBeforeClass() throws Exception {
-        System.setProperty("kafka.bootstrap-server", embeddedKafka.getBrokersAsString());
-        final Map<String, Object> senderProps = KafkaTestUtils.senderProps(embeddedKafka.getBrokersAsString());
-        final DefaultKafkaProducerFactory<ProductHierarchy, String> pf = new DefaultKafkaProducerFactory<>(senderProps);
-        template = new KafkaTemplate<>(pf);
-    }
-
     @Test
-    @Ignore //TODO - re-write these tests using embedded mq as we are nolonger using kafka
     public void runTestsInSpecificOrder() throws Exception {
-        Thread.sleep(10000);
         insertNewHierarchies();
-        listener.resetLatch();
-        Thread.sleep(10000);
+
         deleteThreeOldHierarchyLevel8Children();
-        listener.resetLatch();
-        Thread.sleep(10000);
+
         updateExistingHierarchyParentChanged();
     }
 
-    @Ignore //TODO - re-write these tests using embedded mq as we are nolonger using kafka
     public void insertNewHierarchies() throws Exception {
         assertEquals(0, productHierarchyRepository.count());
-        //Thread.sleep(18000);
-        putMessageOnKafka(topic, productHierarchyCompleteMessage);
-        listener.getLatch().await(kafkaTimeout, TimeUnit.MILLISECONDS);
+
+        jmsTemplate.convertAndSend(queue, productHierarchyCompleteMessage);
+
+        waitForCompletion(5000, 5000);
 
         assertEquals(41, productHierarchyRepository.count());
 
@@ -95,11 +89,12 @@ public class ProductHierarchyAcceptanceTest {
         assertTrue(productHierarchy.getParents().contains(new NodeData("F7-F011103", "07" , "Eggs" )));
     }
 
-    @Ignore //TODO - re-write these tests using embedded mq as we are nolonger using kafka
-    public void deleteThreeOldHierarchyLevel8Children() throws Exception {
-        putMessageOnKafka(topic, productHierarchyDeleteMessage);
 
-        listener.getLatch().await(kafkaTimeout, TimeUnit.MILLISECONDS);
+
+    public void deleteThreeOldHierarchyLevel8Children() throws Exception {
+        jmsTemplate.convertAndSend(queue, productHierarchyDeleteMessage);
+
+        waitForCompletion(5000, 5000);
 
         assertEquals(38, productHierarchyRepository.count());
         assertNull(productHierarchyRepository.findOne("F8-F135697"));  // this one was in the upload from the first test file but is now deleted
@@ -107,10 +102,12 @@ public class ProductHierarchyAcceptanceTest {
         assertNull(productHierarchyRepository.findOne("F8-F138056"));  // this one was in the upload from the first test file but is now deleted
     }
 
-    @Ignore //TODO - re-write these tests using embedded mq as we are nolonger using kafka
+
     public void updateExistingHierarchyParentChanged() throws Exception {
-        putMessageOnKafka(topic, productHierarchyUpdateMessage);
-        listener.getLatch().await(kafkaTimeout, TimeUnit.MILLISECONDS);
+
+        jmsTemplate.convertAndSend(queue, productHierarchyUpdateMessage);
+
+        waitForCompletion(5000, 5000);
 
         // check that new parent has been updated
         ProductHierarchy updatedProductHierarchy = productHierarchyRepository.findOne("F8-F011088");
@@ -125,10 +122,12 @@ public class ProductHierarchyAcceptanceTest {
         productHierarchyRepository.delete(productHierarchyRepository.findAll());
     }
 
-
-    private void putMessageOnKafka(final String topic, final String message) throws Exception {
-        template.send(topic, message);
+    private void waitForCompletion(int sendMessageDelay, int receiveMessageDelay ) throws InterruptedException {
+        await().atMost(sendMessageDelay, TimeUnit.MILLISECONDS)
+                .until(testConfig::hasReceivedMessages);
+        Thread.sleep(receiveMessageDelay);  //additional wait for messages to be processed and database populated
     }
+
 
 }
 
