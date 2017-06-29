@@ -59,7 +59,7 @@ public class HierarchyExtractConfig {
     }
 
     @Bean
-    public DataExtractorAsync<ProductHierarchyNode, String> productHierarchyDataExtractorAsync(
+    public DataExtractorAsync<ProductHierarchyNode> productHierarchyDataExtractorAsync(
             ProductHierarchyRepository repository,
             BlobManager productHierarchyBlobManager,
             ExtractUtility productHierarchyExtractUtility,

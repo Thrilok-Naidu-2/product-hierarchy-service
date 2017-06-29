@@ -15,9 +15,9 @@ import java.util.concurrent.Future;
 import static com.marksandspencer.dataextract.domain.status.ExtractStatus.COMPLETED;
 import static com.marksandspencer.dataextract.domain.status.ExtractStatus.FAILED;
 
-public class DataExtractorAsync<T, K extends Serializable> {
+public class DataExtractorAsync<T> {
 
-    private final MongoRepository<T, K> repository;
+    private final MongoRepository<T, ? extends Serializable> repository;
 
     private final BlobManager blobManager;
 
@@ -26,7 +26,7 @@ public class DataExtractorAsync<T, K extends Serializable> {
     private final DataExtractStatusHelper statusHelper;
 
     public DataExtractorAsync(
-            final MongoRepository<T, K> repository,
+            final MongoRepository<T, ? extends Serializable> repository,
             final BlobManager blobManager,
             final ExtractUtility extractUtility,
             final DataExtractStatusHelper statusHelper) {
