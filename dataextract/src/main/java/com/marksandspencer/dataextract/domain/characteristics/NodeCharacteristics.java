@@ -24,6 +24,14 @@ public class NodeCharacteristics {
     @JsonProperty
     private List<NodeAttribute> attributes;
 
+    public NodeCharacteristics() {
+    }
+
+    public NodeCharacteristics(String id, List<NodeAttribute> attributes) {
+        this.id = id;
+        this.attributes = attributes;
+    }
+
     public String getId() {
         return id;
     }

@@ -23,7 +23,7 @@ public class CharacteristicsExtractConfig {
     private static final String TEMP_JSON_FILE_NAME = "nodeCharacteristics.json";
 
     //This is a global name that needs to be unique across all services.
-    private static final String EXTRACT_STATUS_RECORD_NAME = "productHierarchyNodeCharacteristics";
+    public static final String EXTRACT_STATUS_RECORD_NAME = "productHierarchyNodeCharacteristics";
 
     @Bean
     public BlobContext nodeCharacteristicsBlobContext(

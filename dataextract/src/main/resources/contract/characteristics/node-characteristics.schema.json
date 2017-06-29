@@ -10,7 +10,7 @@
       "attributes": {
         "type": "array",
         "items": {
-          "$ref": "node-attributes.schema.json"
+          "$ref": "node-attribute.schema.json"
         }
       }
     },
