@@ -11,7 +11,7 @@ import org.springframework.context.annotation.Configuration;
 public class BlobStorageConfig {
 
     @Bean
-    public StorageAccountConfig storageAccount(@Value("${storage.blob.account.defaultEndPointProtocol}") final String defaultEndPoint,
+    public StorageAccountConfig storageAccountConfig(@Value("${storage.blob.account.defaultEndPointProtocol}") final String defaultEndPoint,
                                                @Value("${storage.blob.account.accountName}") final String accountName,
                                                @Value("${storage.blob.account.accountKey}") final String accountKey,
                                                @Value("${storage.blob.account.endPointSuffix}") final String endPointSuffix) {

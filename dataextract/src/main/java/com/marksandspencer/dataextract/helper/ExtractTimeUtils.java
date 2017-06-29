@@ -3,6 +3,8 @@ package com.marksandspencer.dataextract.helper;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 
+import static org.springframework.util.Assert.notNull;
+
 public class ExtractTimeUtils {
 
     private final int extractInterval;
@@ -35,6 +37,8 @@ public class ExtractTimeUtils {
     }
 
     public boolean hasExpired(Instant extractTime) {
+        notNull(extractTime);
+
         Instant currentTime = getCurrentTime();
 
         return ChronoUnit.HOURS.between(extractTime, currentTime) >= extractInterval;

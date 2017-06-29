@@ -5,8 +5,8 @@ import com.marksandspencer.blob.service.BlobManager;
 import com.marksandspencer.blob.service.CloudBlobService;
 import com.marksandspencer.dataextract.controller.ResponseBuilder;
 import com.marksandspencer.dataextract.domain.characteristics.NodeCharacteristics;
-import com.marksandspencer.dataextract.helper.ExtractUtility;
 import com.marksandspencer.dataextract.helper.ExtractTimeUtils;
+import com.marksandspencer.dataextract.helper.ExtractUtility;
 import com.marksandspencer.dataextract.repository.DataExtractStatusRepository;
 import com.marksandspencer.dataextract.repository.NodeCharacteristicsRepository;
 import com.marksandspencer.dataextract.service.DataExtractService;
@@ -79,7 +79,5 @@ public class CharacteristicsExtractConfig {
     public ResponseBuilder nodeCharacteristicsResponseBuilder(ExtractTimeUtils nodeCharacteristicsExtractTimeUtils, BlobManager nodeCharacteristicsBlobManager) {
         return new ResponseBuilder(nodeCharacteristicsExtractTimeUtils, nodeCharacteristicsBlobManager);
     }
-
-
 
 }

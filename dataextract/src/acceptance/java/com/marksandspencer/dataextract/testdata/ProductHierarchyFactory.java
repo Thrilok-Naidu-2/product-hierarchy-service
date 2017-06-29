@@ -1,4 +1,4 @@
-package com.marksandspencer.dataextract.testutils;
+package com.marksandspencer.dataextract.testdata;
 
 import com.marksandspencer.dataextract.domain.NodeData;
 import com.marksandspencer.dataextract.domain.ProductHierarchyNode;

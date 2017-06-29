@@ -1,0 +1,42 @@
+package com.marksandspencer.dataextract.testdata;
+
+import com.marksandspencer.dataextract.domain.characteristics.NodeAttribute;
+import com.marksandspencer.dataextract.domain.characteristics.NodeCharacteristics;
+
+import java.util.ArrayList;
+import java.util.List;
+
+public class NodeCharacteristicsDataFactory {
+
+    private static final String NODE_ID_1 = "testNodeId1";
+
+    private static final String NODE_ATTR_GROUP_1_1 = "testNodeAttrGroup11";
+
+    private static final String NODE_ATTR_NAME_1_1 = "testNodeAttrName11";
+
+    private static final String NODE_ATTR_VALUE_1_1 = "testNodeAttrValue11";
+
+    private static final String NODE_ATTR_GROUP_1_2 = "testNodeAttrGroup12";
+
+    private static final String NODE_ATTR_NAME_1_2 = "testNodeAttrName12";
+
+    private static final String NODE_ATTR_GROUP_1_3 = "testNodeAttrGroup13";
+
+    private static final String NODE_ATTR_VALUE_1_3 = "testNodeAttrValue13";
+
+    public static NodeCharacteristics createDefaultTestNode() {
+        List<NodeAttribute> attributes = new ArrayList<>(3);
+        addAtribute(attributes, NODE_ATTR_GROUP_1_1, NODE_ATTR_NAME_1_1, NODE_ATTR_VALUE_1_1);
+        addAtribute(attributes, NODE_ATTR_GROUP_1_2, NODE_ATTR_NAME_1_2, null);
+        addAtribute(attributes, NODE_ATTR_GROUP_1_3, null, NODE_ATTR_VALUE_1_3);
+
+        return new NodeCharacteristics(NODE_ID_1, attributes);
+    }
+
+    private static void addAtribute(List<NodeAttribute> attributes, String group, String name, String value) {
+        NodeAttribute nodeAttribute = new NodeAttribute(group, name, value);
+        attributes.add(nodeAttribute);
+    }
+
+
+}

@@ -2,17 +2,15 @@ package com.marksandspencer.dataextract;
 
 import com.marksandspencer.dataextract.configuration.CharacteristicsExtractConfig;
 import com.marksandspencer.dataextract.configuration.ProductHierarchyConfig;
-import com.marksandspencer.dataextract.domain.characteristics.NodeAttribute;
 import com.marksandspencer.dataextract.domain.characteristics.NodeCharacteristics;
 import com.marksandspencer.dataextract.repository.NodeCharacteristicsRepository;
+import com.marksandspencer.dataextract.testdata.NodeCharacteristicsDataFactory;
 import io.restassured.parsing.Parser;
 import io.restassured.response.ValidatableResponse;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 
 import java.net.URI;
-import java.util.ArrayList;
-import java.util.List;
 
 import static java.util.Arrays.asList;
 import static org.hamcrest.Matchers.greaterThanOrEqualTo;
@@ -27,23 +25,7 @@ public class CharacteristicsExtractAcceptanceTest extends BaseExtractAcceptanceT
 
     private static final String RESOURCE_URL_HEAD = "https://devdataextractblob.blob.core.windows.net/producthierarchyextracts/nodeCharacteristics.json";
 
-    private static final String EXTRACT_CONTENT_SCHEMA_JSON = "contract/characteristics/node-characteristics.schema.json";
-
-    private static final String NODE_ID_1 = "testNodeId1";
-
-    private static final String NODE_ATTR_GROUP_1_1 = "testNodeAttrGroup11";
-
-    private static final String NODE_ATTR_NAME_1_1 = "testNodeAttrName11";
-
-    private static final String NODE_ATTR_VALUE_1_1 = "testNodeAttrValue11";
-
-    private static final String NODE_ATTR_GROUP_1_2 = "testNodeAttrGroup12";
-
-    private static final String NODE_ATTR_NAME_1_2 = "testNodeAttrName12";
-
-    private static final String NODE_ATTR_GROUP_1_3 = "testNodeAttrGroup13";
-
-    private static final String NODE_ATTR_VALUE_1_3 = "testNodeAttrValue13";
+    private static final String EXTRACT_CONTENT_SCHEMA_JSON = "contract/blob/characteristics/node-characteristics.schema.json";
 
     @Autowired
     private ProductHierarchyConfig productHierarchyConfig;
@@ -96,19 +78,8 @@ public class CharacteristicsExtractAcceptanceTest extends BaseExtractAcceptanceT
 
     @Override
     protected void createTestEntity() {
-        List<NodeAttribute> attributes = new ArrayList<>(3);
-        addAtribute(attributes, NODE_ATTR_GROUP_1_1, NODE_ATTR_NAME_1_1, NODE_ATTR_VALUE_1_1);
-        addAtribute(attributes, NODE_ATTR_GROUP_1_2, NODE_ATTR_NAME_1_2, null);
-        addAtribute(attributes, NODE_ATTR_GROUP_1_3, null, NODE_ATTR_VALUE_1_3);
-
-        testEntity = new NodeCharacteristics(NODE_ID_1, attributes);
-
+        testEntity = NodeCharacteristicsDataFactory.createDefaultTestNode();
         nodeCharacteristicsRepository.save(testEntity);
-    }
-
-    private void addAtribute(List<NodeAttribute> attributes, String group, String name, String value) {
-        NodeAttribute nodeAttribute = new NodeAttribute(group, name, value);
-        attributes.add(nodeAttribute);
     }
 
     @Override
