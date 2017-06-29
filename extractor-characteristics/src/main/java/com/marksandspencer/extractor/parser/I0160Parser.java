@@ -29,11 +29,7 @@ public class I0160Parser {
     }
 
     private NodeAttribute buildNodeAttributeFromAttributes(I0160Message.ArtHierNodeAttributes attributes) {
-        NodeAttribute nodeAttribute = new NodeAttribute();
-        nodeAttribute.setGroup(attributes.getAttGroup());
-        nodeAttribute.setName(attributes.getAttName());
-        nodeAttribute.setValue(attributes.getAttValue());
-        return nodeAttribute;
+        return new NodeAttribute(attributes.getAttGroup(), attributes.getAttName(), attributes.getAttValue());
     }
 
 }

@@ -16,5 +16,13 @@ public class NodeCharacteristicsUpdateHandler {
         nodeCharacteristicsRepository.save(nodeCharacteristics);
     }
 
+    public void deleteById(final String id) {
+        nodeCharacteristicsRepository.delete(id);
+    }
+
+    public void setNodeCharacteristicsRepository(final NodeCharacteristicsRepository nodeCharacteristicsRepository) {
+        this.nodeCharacteristicsRepository = nodeCharacteristicsRepository;
+    }
+
 }
 

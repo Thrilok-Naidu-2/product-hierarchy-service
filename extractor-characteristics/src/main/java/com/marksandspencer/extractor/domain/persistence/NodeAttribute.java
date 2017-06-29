@@ -22,6 +22,12 @@ public class NodeAttribute {
     @JsonProperty
     private String value;
 
+    public NodeAttribute(final String group, final String name, final String value) {
+        this.group = group;
+        this.name = name;
+        this.value = value;
+    }
+
     public String getGroup() {
         return group;
     }
