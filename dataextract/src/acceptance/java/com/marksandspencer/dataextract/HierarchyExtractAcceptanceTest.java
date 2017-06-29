@@ -2,10 +2,10 @@ package com.marksandspencer.dataextract;
 
 import com.marksandspencer.dataextract.configuration.HierarchyExtractConfig;
 import com.marksandspencer.dataextract.configuration.ProductHierarchyConfig;
-import com.marksandspencer.dataextract.domain.status.DataExtractStatus;
-import com.marksandspencer.dataextract.domain.status.ExtractStatus;
 import com.marksandspencer.dataextract.domain.NodeData;
 import com.marksandspencer.dataextract.domain.ProductHierarchyNode;
+import com.marksandspencer.dataextract.domain.status.DataExtractStatus;
+import com.marksandspencer.dataextract.domain.status.ExtractStatus;
 import com.marksandspencer.dataextract.repository.DataExtractStatusRepository;
 import com.marksandspencer.dataextract.repository.ProductHierarchyRepository;
 import io.restassured.module.jsv.JsonSchemaValidator;
@@ -48,7 +48,7 @@ import static org.springframework.boot.test.context.SpringBootTest.WebEnvironmen
 @SpringBootTest(webEnvironment = RANDOM_PORT)
 @TestPropertySource(properties = {"security.basic.enabled = false"})
 @ActiveProfiles("dev")
-public class DataExtractIntegrationTest {
+public class HierarchyExtractAcceptanceTest {
 
     private static final String EXTRACT_NAME = HierarchyExtractConfig.EXTRACT_STATUS_RECORD_NAME;
 
