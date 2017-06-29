@@ -2,8 +2,8 @@ package com.marksandspencer.extractor;
 
 
 import com.marksandspencer.extractor.configuration.ApplicationConfig;
-import com.marksandspencer.extractor.configuration.TestMqConfig;
 import com.marksandspencer.extractor.configuration.SecurityConfig;
+import com.marksandspencer.extractor.configuration.TestMqConfig;
 import com.marksandspencer.extractor.domain.persistence.NodeData;
 import com.marksandspencer.extractor.domain.persistence.ProductHierarchy;
 import com.marksandspencer.extractor.factory.ProductHierarchyFactory;
