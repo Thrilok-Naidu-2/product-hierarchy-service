@@ -7,6 +7,7 @@ import com.marksandspencer.extractor.configuration.SecurityConfig;
 import com.marksandspencer.extractor.domain.persistence.NodeAttribute;
 import com.marksandspencer.extractor.domain.persistence.NodeCharacteristics;
 import com.marksandspencer.extractor.factory.ProductHierarchyFactory;
+import com.marksandspencer.extractor.handler.NodeCharacteristicsDeletionHandler;
 import com.marksandspencer.extractor.handler.NodeCharacteristicsUpdateHandler;
 import com.marksandspencer.extractor.mq.MqListener;
 import com.marksandspencer.extractor.repository.NodeCharacteristicsRepository;
@@ -35,7 +36,7 @@ import static org.springframework.boot.test.context.SpringBootTest.WebEnvironmen
 
 
 @RunWith(SpringRunner.class)
-@SpringBootTest (webEnvironment = RANDOM_PORT, classes = { TestMqConfig.class, ApplicationConfig.class, SecurityConfig.class, MqListener.class, NodeCharacteristicsUpdateHandler.class}, properties = {"spring.artemis.mode=embedded"} )
+@SpringBootTest (webEnvironment = RANDOM_PORT, classes = { TestMqConfig.class, ApplicationConfig.class, SecurityConfig.class, MqListener.class, NodeCharacteristicsDeletionHandler.class, NodeCharacteristicsUpdateHandler.class}, properties = {"spring.artemis.mode=embedded"} )
 @EnableAutoConfiguration
 @ActiveProfiles("test")
 @EnableJms
@@ -73,6 +74,8 @@ public class NodeCharacteristicsMqAcceptanceTest {
 
     private static final NodeAttribute NODE_ATTRIBUTE_2 = new NodeAttribute("FRD01", null, "YNB2Y");
 
+    private static final int TOTAL_NODE_CHARACTERISTICS = 123;
+
     @Before
     public void setup() {
         assertRepositoryHasSize(0);
@@ -82,7 +85,7 @@ public class NodeCharacteristicsMqAcceptanceTest {
     public void shouldInsertCharacteristics() throws Exception {
         processFile(nodeCharacteristicsCompleteMessage);
 
-        assertRepositoryHasSize(123);
+        assertRepositoryHasSize(TOTAL_NODE_CHARACTERISTICS);
 
         findNodeCharacteristics(NODE_CHARACTERISTICS_ID);
         assertNodeHasNumberOfCharacteristics(2);
@@ -103,7 +106,7 @@ public class NodeCharacteristicsMqAcceptanceTest {
         processFile(nodeCharacteristicsCompleteMessage);
         processFile(nodeCharacteristicsCharacteristicsDeletedMessage);
 
-        assertRepositoryHasSize(122);
+        assertRepositoryHasSize(TOTAL_NODE_CHARACTERISTICS - 1);
 
         assertNodeCharacteristicsDoesNotExist(NODE_CHARACTERISTICS_ID);
     }
@@ -113,7 +116,7 @@ public class NodeCharacteristicsMqAcceptanceTest {
         processFile(nodeCharacteristicsCompleteMessage);
         processFile(nodeCharacteristicsDeleteMessage);
 
-        assertRepositoryHasSize(123);
+        assertRepositoryHasSize(TOTAL_NODE_CHARACTERISTICS);
 
         findNodeCharacteristics(NODE_CHARACTERISTICS_ID);
         assertNodeHasNumberOfCharacteristics(1);
@@ -125,7 +128,7 @@ public class NodeCharacteristicsMqAcceptanceTest {
         processFile(nodeCharacteristicsCompleteMessage);
         processFile(nodeCharacteristicsUpdateMessage);
 
-        assertRepositoryHasSize(123);
+        assertRepositoryHasSize(TOTAL_NODE_CHARACTERISTICS);
 
         findNodeCharacteristics(NODE_CHARACTERISTICS_ID);
         assertNodeHasNumberOfCharacteristics(2);
