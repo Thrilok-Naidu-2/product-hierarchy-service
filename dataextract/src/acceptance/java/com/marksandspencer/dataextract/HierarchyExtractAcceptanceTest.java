@@ -4,59 +4,30 @@ import com.marksandspencer.dataextract.configuration.HierarchyExtractConfig;
 import com.marksandspencer.dataextract.configuration.ProductHierarchyConfig;
 import com.marksandspencer.dataextract.domain.NodeData;
 import com.marksandspencer.dataextract.domain.ProductHierarchyNode;
-import com.marksandspencer.dataextract.domain.status.DataExtractStatus;
-import com.marksandspencer.dataextract.domain.status.ExtractStatus;
-import com.marksandspencer.dataextract.repository.DataExtractStatusRepository;
 import com.marksandspencer.dataextract.repository.ProductHierarchyRepository;
-import io.restassured.module.jsv.JsonSchemaValidator;
 import io.restassured.parsing.Parser;
 import io.restassured.response.ValidatableResponse;
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Test;
-import org.junit.runner.RunWith;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.boot.context.embedded.LocalServerPort;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.test.context.ActiveProfiles;
-import org.springframework.test.context.TestPropertySource;
-import org.springframework.test.context.junit4.SpringRunner;
 
-import java.io.UnsupportedEncodingException;
-import java.net.URLDecoder;
-import java.time.Instant;
-import java.time.temporal.ChronoUnit;
+import java.net.URI;
 import java.util.ArrayList;
 import java.util.List;
 
-import static com.marksandspencer.dataextract.domain.status.ExtractStatus.COMPLETED;
-import static com.marksandspencer.dataextract.domain.status.ExtractStatus.STARTED;
-import static io.restassured.RestAssured.when;
-import static java.time.temporal.ChronoUnit.HOURS;
 import static java.util.Arrays.asList;
-import static org.hamcrest.CoreMatchers.is;
 import static org.hamcrest.Matchers.greaterThanOrEqualTo;
-import static org.hamcrest.Matchers.startsWith;
-import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertThat;
 import static org.junit.Assert.assertTrue;
-import static org.junit.Assert.fail;
-import static org.springframework.boot.test.context.SpringBootTest.WebEnvironment.RANDOM_PORT;
 
-@RunWith(SpringRunner.class)
-@SpringBootTest(webEnvironment = RANDOM_PORT)
-@TestPropertySource(properties = {"security.basic.enabled = false"})
-@ActiveProfiles("dev")
-public class HierarchyExtractAcceptanceTest {
+public class HierarchyExtractAcceptanceTest extends BaseExtractAcceptanceTests {
 
     private static final String EXTRACT_NAME = HierarchyExtractConfig.EXTRACT_STATUS_RECORD_NAME;
 
-    private static final int HTTP_CODE_OK = 200;
+    private static final String DATA_EXTRACT_PATH = "/api/producthierarchy/v1/dataextract";
 
-    private static final int HTTP_CODE_CREATED = 201;
+    private static final String RESOURCE_URL_HEAD = "https://devdataextractblob.blob.core.windows.net/producthierarchyextracts/productHierarchy.json";
 
-    private static final int HTTP_CODE_ACCEPTED = 202;
+    private static final String EXTRACT_CONTENT_SCHEMA_JSON = "contract/blob/hierarchy/nodes-with-parents.schema.json";
 
     private static final String LEVEL_ORGANISATION = "01";
 
@@ -106,36 +77,8 @@ public class HierarchyExtractAcceptanceTest {
 
     private static final String ITEM_DESCRIPTION_1 = "testItemDescription1";
 
-    private static final String DATA_EXTRACT_PATH = "/api/producthierarchy/v1/dataextract";
-
-    private static final String RESOURCE_URL_HEAD = "https://devdataextractblob.blob.core.windows.net/producthierarchyextracts/productHierarchy.json";
-
-    private static final String STATUS_FIELD = "status";
-
-    private static final String RESOURCE_URL_FIELD = "resourceUrl";
-
-    private static final String STARTED_TIME_FIELD = "started";
-
-    private static final String EXPECTED_TIME_FIELD = "expected";
-
-    private static final String CREATED_TIME_FIELD = "created";
-
-    private static final String EXPIRY_TIME_FIELD = "expires";
-
-    private static final String EXTRACT_CONTENT_SCHEMA_JSON = "contract/blob/hierarchy/nodes-with-parents.schema.json";
-
-    private static final String IN_PROGRESS_RESPONSE_SCHEMA_JSON = "contract/raml/responses/get-dataextract-ongoing-response.schema.json";
-
-    private static final String COMPLETED_RESPONSE_SCHEMA_JSON = "contract/raml/responses/get-dataextract-completed-response.schema.json";
-
-    @LocalServerPort
-    private int port;
-
     @Autowired
     private ProductHierarchyConfig productHierarchyConfig;
-
-    @Autowired
-    private DataExtractStatusRepository dataExtractStatusRepository;
 
     @Autowired
     private ProductHierarchyRepository productHierarchyRepository;
@@ -146,125 +89,45 @@ public class HierarchyExtractAcceptanceTest {
     @Value("${storage.blob.resourceContext.productHierarchyExtract.estimatedTimeToCreateInSec}")
     private int estimatedTimeToCreateInSec;
 
-    private ProductHierarchyNode testItemNode;
+    private ProductHierarchyNode testEntity;
 
-    @Before
-    public void setup() {
-        buildTestFixture();
+    @Override
+    protected String getExtractName() {
+        return EXTRACT_NAME;
     }
 
-    @After
-    public void teardown() {
-        clearUpTestFixure();
+    @Override
+    protected String getExtractPath() {
+        return DATA_EXTRACT_PATH;
     }
 
-    @Test
-    public void shouldStartExtractionWhenFristExtract() {
-        givenFirstExtract();
-
-        sendExtractRequestAndAssertStartedResponse();
+    @Override
+    protected URI getBaseUrl() {
+        return productHierarchyConfig.getEndpoint();
     }
 
-    @Test
-    public void shouldStartExtractionWhenExtractExpired() {
-        givenExtractExpired();
-
-        sendExtractRequestAndAssertStartedResponse();
+    @Override
+    protected String getResourceUrlHead() {
+        return RESOURCE_URL_HEAD;
     }
 
-    private void sendExtractRequestAndAssertStartedResponse() {
-        ValidatableResponse body =
-                when()
-                        .get(getPath())
-                .then()
-                        .statusCode(HTTP_CODE_ACCEPTED)
-                        .body(JsonSchemaValidator.matchesJsonSchemaInClasspath(IN_PROGRESS_RESPONSE_SCHEMA_JSON))
-                        .body(STATUS_FIELD, is(STARTED.name()))
-                        .body(RESOURCE_URL_FIELD, startsWith(RESOURCE_URL_HEAD));
-
-        assertStartAndExpectedTime(body);
+    @Override
+    protected String getExtractContentSchemaJson() {
+        return EXTRACT_CONTENT_SCHEMA_JSON;
     }
 
-    @Test
-    public void shouldNotifyAboutOngoingExtractionWhenExtractStarted() {
-        givenExtractStarted();
-
-        sendExtractRequestAndAssertInProgressResponse();
+    @Override
+    protected int getExtractInterval() {
+        return extractInterval;
     }
 
-    private void sendExtractRequestAndAssertInProgressResponse() {
-        ValidatableResponse body =
-                when()
-                        .get(getPath())
-                .then()
-                        .statusCode(HTTP_CODE_ACCEPTED)
-                        .body(JsonSchemaValidator.matchesJsonSchemaInClasspath(IN_PROGRESS_RESPONSE_SCHEMA_JSON))
-                        .body(STATUS_FIELD, is(ExtractStatus.IN_PROGRESS.name()))
-                        .body(RESOURCE_URL_FIELD, startsWith(RESOURCE_URL_HEAD));
-
-        assertStartAndExpectedTime(body);
+    @Override
+    protected int getEstimatedTimeToCreateInSec() {
+        return estimatedTimeToCreateInSec;
     }
 
-    @Test
-    public void shouldProvideCompletedMessageWhenExtractionCompletedAndNotExpired() {
-        givenFirstExtract();
-
-        startExtraction();
-
-        waitForCompletion();
-
-        sendExtractRequestAndAssertCompletedResponse();
-    }
-
-    @Test
-    public void shouldProvideValidBlobUrlInCompletedMessage() throws UnsupportedEncodingException {
-        givenFirstExtract();
-
-        startExtraction();
-
-        waitForCompletion();
-
-        ValidatableResponse completedMessage = sendExtractRequestAndAssertCompletedResponse();
-
-        final String sasUri = getSasUri(completedMessage);
-
-        ValidatableResponse blobContent =
-                when()
-                        .get(sasUri)
-                .then()
-                        .statusCode(HTTP_CODE_OK)
-                        .body(JsonSchemaValidator.matchesJsonSchemaInClasspath(EXTRACT_CONTENT_SCHEMA_JSON));
-
-        ProductHierarchyNode[] nodes =
-                blobContent
-                        .defaultParser(Parser.JSON) //need to specify the parser explicitly because the response comes back as application/octet-stream
-                        .extract().as(ProductHierarchyNode[].class);
-
-        assertThat(nodes.length, greaterThanOrEqualTo(1));
-        assertTrue((asList(nodes).contains(testItemNode)));
-    }
-
-    private ValidatableResponse sendExtractRequestAndAssertCompletedResponse() {
-        ValidatableResponse completedMessage =
-                when()
-                        .get(getPath())
-                .then()
-                        .statusCode(HTTP_CODE_CREATED)
-                        .body(JsonSchemaValidator.matchesJsonSchemaInClasspath(COMPLETED_RESPONSE_SCHEMA_JSON))
-                        .body(STATUS_FIELD, is(COMPLETED.name()))
-                        .body(RESOURCE_URL_FIELD, startsWith(RESOURCE_URL_HEAD));
-
-        assertCreatedAndExpiryTime(completedMessage);
-
-        return completedMessage;
-    }
-
-    private void buildTestFixture() {
-        createTestNode();
-        ensureStatusEmpty();
-    }
-
-    private void createTestNode() {
+    @Override
+    protected void createTestEntity() {
         List<NodeData> parents = new ArrayList<>(7);
         addParentNode(parents, RANGE_VALUE_1, LEVEL_RANGE, RANGE_DESCRIPTION_1);
         addParentNode(parents, SUBCATEGORY_VALUE_1, LEVEL_SUB_CATEGORY, SUBCATEGORY_DESCRIPTION_1);
@@ -274,18 +137,9 @@ public class HierarchyExtractAcceptanceTest {
         addParentNode(parents, BUSINESS_GROUP_VALUE_1, LEVEL_BUSINESS_GROUP, BUSINESS_GROUP_DESCRIPTION_1);
         addParentNode(parents, ORGANISATION_VALUE_1, LEVEL_ORGANISATION, ORGANISATION_DESCRIPTION_1);
 
-        testItemNode = new ProductHierarchyNode(ITEM_VALUE_1, LEVEL_ITEM, ITEM_DESCRIPTION_1, parents);
+        testEntity = new ProductHierarchyNode(ITEM_VALUE_1, LEVEL_ITEM, ITEM_DESCRIPTION_1, parents);
 
-        productHierarchyRepository.save(testItemNode);
-    }
-
-    private void clearUpTestFixure() {
-        deleteTestNode();
-        ensureStatusEmpty();
-    }
-
-    private void deleteTestNode() {
-        productHierarchyRepository.delete(testItemNode.getValue());
+        productHierarchyRepository.save(testEntity);
     }
 
     private void addParentNode(final List<NodeData> parents, final String value, final String level, final String description) {
@@ -293,93 +147,19 @@ public class HierarchyExtractAcceptanceTest {
         parents.add(parentNode);
     }
 
-    private String getPath() {
-        return productHierarchyConfig.getEndpoint() + ":" + port + DATA_EXTRACT_PATH;
+    @Override
+    protected void deleteTestEntity() {
+        productHierarchyRepository.delete(testEntity.getValue());
     }
 
-    private String getSasUri(ValidatableResponse body) throws UnsupportedEncodingException {
-        final String sasUri = body.extract().path(RESOURCE_URL_FIELD);
+    @Override
+    protected void assertContentValues(ValidatableResponse blobContent) {
+        ProductHierarchyNode[] nodes =
+                blobContent
+                        .defaultParser(Parser.JSON) //need to specify the parser explicitly because the response comes back as application/octet-stream
+                        .extract().as(ProductHierarchyNode[].class);
 
-        String decodedSasUri = URLDecoder.decode(sasUri, "UTF-8");
-
-        return decodedSasUri;
+        assertThat(nodes.length, greaterThanOrEqualTo(1));
+        assertTrue((asList(nodes).contains(testEntity)));
     }
-
-    private void givenFirstExtract() {
-        ensureStatusEmpty();
-    }
-
-    private void givenExtractExpired() {
-        ensureStatusEmpty();
-
-        final DataExtractStatus dataExtractStatus  = new DataExtractStatus(EXTRACT_NAME, getTimeOutsideInterval(), COMPLETED);
-        dataExtractStatusRepository.save(dataExtractStatus);
-    }
-
-    private void givenExtractStarted() {
-        ensureStatusEmpty();
-
-        final DataExtractStatus dataExtractStatus  = new DataExtractStatus(EXTRACT_NAME, getCurrentTime(), STARTED);
-        dataExtractStatusRepository.save(dataExtractStatus);
-    }
-
-    private void ensureStatusEmpty() {
-        final DataExtractStatus dataExtractStatus  = dataExtractStatusRepository.findByExtractName(EXTRACT_NAME);
-        if (dataExtractStatus != null) {
-            dataExtractStatusRepository.delete(dataExtractStatus.getId());
-        }
-    }
-
-    private Instant getTimeOutsideInterval() {
-        return Instant.now().minus(extractInterval + 1, HOURS);
-    }
-
-    private Instant getCurrentTime() {
-        return Instant.now();
-    }
-
-    private void startExtraction() {
-        sendExtractRequestAndAssertStartedResponse();
-    }
-
-    private void waitForCompletion() {
-        Instant start = getCurrentTime();
-        Instant expired = start.plus(5, ChronoUnit.SECONDS);
-
-        while (expired.isAfter(getCurrentTime())) {
-            final DataExtractStatus dataExtractStatus  = dataExtractStatusRepository.findByExtractName(EXTRACT_NAME);
-            if (dataExtractStatus.getExtractStatus().equals(COMPLETED)) {
-                return;
-            }
-            try {
-                Thread.sleep(100);
-            } catch (InterruptedException e) {
-                e.printStackTrace();
-                fail("Waiting for extraction completion has been interrupted unexpectedly.");
-            }
-        }
-
-        fail("Extraction has not completed within the expected time frame.");
-    }
-
-    private void assertStartAndExpectedTime(ValidatableResponse body) {
-        String started = body.extract().path(STARTED_TIME_FIELD);
-        String expected = body.extract().path(EXPECTED_TIME_FIELD);
-
-        Instant startedAt = Instant.parse(started);
-        Instant expectedAt = Instant.parse(expected);
-
-        assertEquals(estimatedTimeToCreateInSec, ChronoUnit.SECONDS.between(startedAt, expectedAt));
-    }
-
-    private void assertCreatedAndExpiryTime(ValidatableResponse body) {
-        String created = body.extract().path(CREATED_TIME_FIELD);
-        String expires = body.extract().path(EXPIRY_TIME_FIELD);
-
-        Instant createdAt = Instant.parse(created);
-        Instant expiresAt = Instant.parse(expires);
-
-        assertEquals(extractInterval, ChronoUnit.HOURS.between(createdAt, expiresAt));
-    }
-
 }
