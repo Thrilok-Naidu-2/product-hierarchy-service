@@ -65,7 +65,7 @@ public class ExtractTimeUtilsTest {
     }
 
     @Test
-    public void hasExpiredIfElapsedTimeLessThenExtractInterval() {
+    public void hasNotExpiredIfElapsedTimeLessThenExtractInterval() {
         Instant currentTime = Instant.now();
 
         Instant extractTime = currentTime.minus(EXTRACT_INTERVAL, ChronoUnit.HOURS).plus(1, ChronoUnit.SECONDS);
