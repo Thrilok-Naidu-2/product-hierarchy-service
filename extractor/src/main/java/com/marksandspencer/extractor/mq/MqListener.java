@@ -6,6 +6,8 @@ import com.marksandspencer.extractor.handler.ProductHierarchyUpdateHandler;
 import com.marksandspencer.extractor.parser.I0160Parser;
 import com.marksandspencer.extractor.repository.ProductHierarchyRepository;
 import com.marksandspencer.helper.FileUtils;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jms.annotation.JmsListener;
 import org.springframework.jms.core.JmsTemplate;
@@ -21,6 +23,9 @@ import java.util.stream.Collectors;
 
 @Component
 public class MqListener {
+
+	private final Logger logger = LoggerFactory.getLogger(this.getClass());
+
 	private JmsTemplate jmsTemplate;
 
 	private Consumer<String> messageConsumer;
@@ -44,17 +49,51 @@ public class MqListener {
 	@JmsListener(destination = "${mq.queue}", containerFactory = "defaultJmsListenerContainerFactory")
 	public void receiveMessage(TextMessage message) throws JMSException {
 		messageConsumer.accept(message.getText());
+		I0160Message i0160Message = null;
+		try {
+			logger.info("Reading message from MQ. JMSMessageID " + message.getJMSMessageID());
+			i0160Message = (I0160Message) FileUtils.convertXmlStringToObject((String) message.getText(), I0160Message.class);
+			logger.info("Message successfully read from MQ. JMSMessageID " + message.getJMSMessageID());
+		} catch (Exception e) {
+			logger.info("Message unsuccessfully read from MQ. JMSMessageID " + message.getJMSMessageID());
+			logger.info(e.getMessage());
+		}
 
-		final I0160Message i0160Message = (I0160Message) FileUtils.convertXmlStringToObject((String) message.getText(), I0160Message.class);
+		String messageId = "";
 
-		final List<ProductHierarchy> productHierarchyList = i0160Parser.parse(i0160Message);
+		if (i0160Message != null && i0160Message.getHeader() != null) {
+			messageId = i0160Message.getHeader().getMessageId();
+			logger.info("Parsing message with JMSMessageID " + message.getJMSMessageID() + " The Message ID: " + messageId);
+		} else {
+			logger.info("Parsing message with JMSMessageID " + message.getJMSMessageID() + " No Message ID found");
+		}
+
+		List<ProductHierarchy> productHierarchyList = null;
+
+		try {
+			productHierarchyList = i0160Parser.parse(i0160Message);
+			logger.info("Successfully parsed record with Message ID: " + ( messageId != null ? messageId : "" ));
+		} catch (Exception e) {
+			logger.info("Unsuccessfully parsed record with Message ID: " + ( messageId != null ? messageId : "" ));
+			logger.info(e.getMessage());
+		}
 
 		// get a list of IDs. Doing this as the list.contains code will not work using List<ProductHierarchy> in the scenario where one of the parents has changed due to compared objects not being equal
 		final List<String> productHierarchyIdList = productHierarchyList.stream().map(ph -> ph.getValue()).collect(Collectors.toList());
 
 		repository.findAll().stream().map(ph -> ph.getValue()).filter(nodeValue -> !productHierarchyIdList.contains(nodeValue)).forEach(id -> productHierarchyUpdateHandler.deleteOldProductHierachy(id));
 
-		productHierarchyList.forEach(productHierarchy -> productHierarchyUpdateHandler.processMessage(productHierarchy));
+		final int productHierarchySize = ( productHierarchyList != null ? productHierarchyList.size() : 0 );
+
+		int index = 1;
+
+		for (ProductHierarchy productHierarchy : productHierarchyList) {
+			logger.info("Storing ProductHierarchy with value : " + productHierarchy.getValue() + " " + index + " of " + productHierarchySize);
+			productHierarchyUpdateHandler.processMessage(productHierarchy);
+			logger.info("Successfully stored ProductHierarchy with value : " + productHierarchy.getValue() + " " + index + " of " + productHierarchySize);
+			index++;
+		}
+
 	}
 
 }
