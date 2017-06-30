@@ -1,6 +1,6 @@
 include 'extractor'
+include 'extractor-characteristics'
 include 'dataextract'
 include 'webservice'
 include 'stackTest'
-include 'extractor-characteristics'
 rootProject.name = 'producthierarchy-service'
