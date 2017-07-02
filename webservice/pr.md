@@ -5,3 +5,4 @@
 * Fixed producthierarchy service deployment
 * New cluster trigger
 * Added staging env params
+* cpu/mem changes
