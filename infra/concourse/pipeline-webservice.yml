@@ -519,7 +519,7 @@ jobs:
             source:
               repository: >-
                       registry.pulp.devops.mnscorp.net/build-infra/helm-bash
-              tag: 1.0.37
+              tag: latest
               username: {{DOCKER_REGISTRY_USERNAME}}
               password: {{DOCKER_REGISTRY_PASSWORD}}
           inputs:
@@ -599,9 +599,9 @@ jobs:
             source:
               repository: >-
                       registry.pulp.devops.mnscorp.net/build-infra/helm-bash
+              tag: latest
               username: {{DOCKER_REGISTRY_USERNAME}}
               password: {{DOCKER_REGISTRY_PASSWORD}}
-              tag: 1.0.37
           inputs:
             - name: git-repo-prepared
             - name: version
