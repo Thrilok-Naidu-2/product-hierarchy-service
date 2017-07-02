@@ -4,3 +4,4 @@
 * Concourse test 07
 * Fixed producthierarchy service deployment
 * New cluster trigger
+* Added staging env params
