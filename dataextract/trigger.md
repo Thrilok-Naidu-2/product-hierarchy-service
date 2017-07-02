@@ -2,3 +2,4 @@
 
 * Changed infra to not use https
 * Added staging env params
+* Ingress change
