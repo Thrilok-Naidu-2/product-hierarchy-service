@@ -6,3 +6,4 @@
 * New cluster trigger
 * Added staging env params
 * cpu/mem changes
+* redeploy for new tiller params
