@@ -277,7 +277,7 @@ jobs:
             - |
               ./gradlew test acceptanceTest -Dspring.profiles.active=prod
               exitStatus=`echo $?`
-              cd ..
+              cd ../..
               cp -a git-repo-prepared/dataextract/build/. git-repo-prepared-reports/build/
               exit $exitStatus
           outputs:
@@ -386,7 +386,7 @@ jobs:
             - |
               ./gradlew integrationTest -Dspring.profiles.active=prod
               exitStatus=`echo $?`
-              cd ..
+              cd ../..
               cp -a git-repo-prepared/dataextract/build/. git-repo-prepared-reports/build/
               exit $exitStatus
           outputs:
@@ -479,7 +479,7 @@ jobs:
             args:
             - -ec
             - |
-              ./gradlew -PprojVersion=$(cat ../version/number) dockerPushImage
+              ./gradlew -PprojVersion=$(cat ../../version/number) dockerPushImage
         timeout: 5m
         on_failure:
           do:
@@ -611,7 +611,7 @@ jobs:
               - -i version/number
               - -r producthierarchy-service-dataextract-stage
               - -c producthierarchy-service-dataextract
-              - -v values_staging.yaml
+              - -v values_stage.yaml
               - -e staging
               - -n centralservices-staging
         timeout: 5m
