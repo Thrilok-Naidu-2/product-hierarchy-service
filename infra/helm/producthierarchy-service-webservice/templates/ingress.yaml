@@ -34,3 +34,4 @@ spec:
         backend:
           serviceName: {{ template "fullname" . }}
           servicePort: http
+
