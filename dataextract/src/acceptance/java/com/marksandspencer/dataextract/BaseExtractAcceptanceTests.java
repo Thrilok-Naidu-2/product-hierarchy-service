@@ -12,7 +12,6 @@ import org.junit.runner.RunWith;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.context.embedded.LocalServerPort;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.context.junit4.SpringRunner;
 
@@ -23,6 +22,7 @@ import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 
 import static com.marksandspencer.dataextract.domain.status.ExtractStatus.COMPLETED;
+import static com.marksandspencer.dataextract.domain.status.ExtractStatus.FAILED;
 import static com.marksandspencer.dataextract.domain.status.ExtractStatus.STARTED;
 import static io.restassured.RestAssured.when;
 import static java.time.temporal.ChronoUnit.HOURS;
@@ -35,7 +35,6 @@ import static org.springframework.boot.test.context.SpringBootTest.WebEnvironmen
 @RunWith(SpringRunner.class)
 @SpringBootTest(webEnvironment = RANDOM_PORT)
 @TestPropertySource(properties = {"security.basic.enabled = false"})
-@ActiveProfiles("dev")
 public abstract class BaseExtractAcceptanceTests {
 
     protected static final int HTTP_CODE_OK = 200;
@@ -252,12 +251,15 @@ public abstract class BaseExtractAcceptanceTests {
 
     protected void waitForCompletion() {
         Instant start = getCurrentTime();
-        Instant expired = start.plus(5, ChronoUnit.SECONDS);
+        int waitingTimeInsSec = getEstimatedTimeToCreateInSec() * 3;
+        Instant expired = start.plus(waitingTimeInsSec, ChronoUnit.SECONDS);
 
         while (expired.isAfter(getCurrentTime())) {
             final DataExtractStatus dataExtractStatus  = dataExtractStatusRepository.findByExtractName(getExtractName());
             if (dataExtractStatus.getExtractStatus().equals(COMPLETED)) {
                 return;
+            } else if (dataExtractStatus.getExtractStatus().equals(FAILED)) {
+                fail("Extract failed");
             }
             try {
                 Thread.sleep(100);
