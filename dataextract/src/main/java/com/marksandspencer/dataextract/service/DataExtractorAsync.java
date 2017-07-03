@@ -4,6 +4,8 @@ import com.marksandspencer.blob.service.BlobManager;
 import com.marksandspencer.dataextract.domain.status.ExtractStatus;
 import com.marksandspencer.dataextract.exception.NoExtractCreatedException;
 import com.marksandspencer.dataextract.helper.ExtractUtility;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.data.mongodb.repository.MongoRepository;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.scheduling.annotation.AsyncResult;
@@ -16,6 +18,8 @@ import static com.marksandspencer.dataextract.domain.status.ExtractStatus.COMPLE
 import static com.marksandspencer.dataextract.domain.status.ExtractStatus.FAILED;
 
 public class DataExtractorAsync<T> {
+
+    private final Logger logger = LoggerFactory.getLogger(this.getClass());
 
     private final MongoRepository<T, ? extends Serializable> repository;
 
@@ -38,6 +42,7 @@ public class DataExtractorAsync<T> {
 
     @Async
     public Future<String> startFullDataExtractAsync() {
+
         try {
             final List<T> entities = repository.findAll();
             final String jsonExtract = extractUtility.createJsonFile(entities);
@@ -45,6 +50,7 @@ public class DataExtractorAsync<T> {
             statusHelper.setExtractionStatus(COMPLETED);
         } catch (Throwable throwable) {
             setExtractionStatusIgnoreError(FAILED);
+            logger.error("Extraction failed for `" + statusHelper.getExtractName() + "`", throwable);
             throw new NoExtractCreatedException(throwable.getMessage());
         }
         return new AsyncResult<>("");
@@ -59,7 +65,7 @@ public class DataExtractorAsync<T> {
         try {
             statusHelper.setExtractionStatus(status);
         } catch (Throwable throwable) {
-            //TODO: logging could be useful (once we agree on a logging policy), but exception should not bubble up from this method
+            logger.warn("Failed to set extract status to `" + status + "` for extract `" + statusHelper.getExtractName() + "`");
         }
     }
 

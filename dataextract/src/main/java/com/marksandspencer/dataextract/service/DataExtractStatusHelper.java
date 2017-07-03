@@ -71,4 +71,7 @@ public class DataExtractStatusHelper {
         return extractTimeUtils.hasExpired(dataExtractStatus.getExtractTime());
     }
 
+    public String getExtractName() {
+        return extractName;
+    }
 }
