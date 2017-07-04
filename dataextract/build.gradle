@@ -23,6 +23,9 @@ sourceCompatibility = 1.8
 
 repositories {
     mavenCentral()
+    flatDir {
+        dirs "../gradle/dependencies/dataextract"
+    }
 }
 
 springBoot {

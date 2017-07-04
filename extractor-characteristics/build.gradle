@@ -10,13 +10,6 @@ plugins {
 apply plugin: "application"
 apply plugin: "com.bmuschko.docker-java-application"
 
-repositories {
-    mavenCentral()
-    flatDir {
-        dirs "../gradle/dependencies/extractor"
-    }
-}
-
 import java.nio.file.Files
 
 group = "services"
