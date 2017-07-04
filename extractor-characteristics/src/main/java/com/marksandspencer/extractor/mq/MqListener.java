@@ -1,6 +1,6 @@
 package com.marksandspencer.extractor.mq;
 
-import com.marksandspencer.extractor.domain.kafka.I0160Message;
+import com.marksandspencer.extractor.domain.mq.I0160Message;
 import com.marksandspencer.extractor.domain.persistence.NodeCharacteristics;
 import com.marksandspencer.extractor.handler.NodeCharacteristicsDeletionHandler;
 import com.marksandspencer.extractor.handler.NodeCharacteristicsUpdateHandler;

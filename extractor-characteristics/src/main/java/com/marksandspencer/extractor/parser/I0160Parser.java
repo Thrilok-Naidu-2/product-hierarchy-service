@@ -1,6 +1,6 @@
 package com.marksandspencer.extractor.parser;
 
-import com.marksandspencer.extractor.domain.kafka.I0160Message;
+import com.marksandspencer.extractor.domain.mq.I0160Message;
 import com.marksandspencer.extractor.domain.persistence.NodeAttribute;
 import com.marksandspencer.extractor.domain.persistence.NodeCharacteristics;
 

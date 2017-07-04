@@ -1,4 +1,4 @@
-package com.marksandspencer.extractor.domain.kafka;
+package com.marksandspencer.extractor.domain.mq;
 
 import com.thoughtworks.xstream.annotations.XStreamAlias;
 import com.thoughtworks.xstream.annotations.XStreamImplicit;

@@ -9,7 +9,7 @@ apply plugin: "application"
 repositories {
     mavenCentral()
     flatDir {
-        dirs "../gradle/dependencies", "../flume/libs"
+        dirs "../gradle/dependencies/dataextract", "../gradle/dependencies/extractor"
     }
 }
 
