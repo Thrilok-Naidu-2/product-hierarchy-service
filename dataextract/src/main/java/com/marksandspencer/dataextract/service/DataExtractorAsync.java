@@ -46,13 +46,23 @@ public class DataExtractorAsync<T> {
         //The reason is to be able to return the right status and timing information in the response to the client
         //that would not be easily achievable if the status is set in this method.
         try {
+            logger.debug("Getting all documents for extract");
             final List<T> entities = repository.findAll();
+
+            logger.debug("Creating JSON file for extract");
             final String jsonExtract = extractUtility.createJsonFile(entities);
+
+            logger.debug("Uploading JSON file to blob store");
             blobManager.uploadFile(jsonExtract);
+
+            logger.debug("Setting extract status to " + COMPLETED);
             statusHelper.setExtractionStatus(COMPLETED);
         } catch (Throwable throwable) {
-            setExtractionStatusIgnoreError(FAILED);
             logger.error("Extraction failed for `" + statusHelper.getExtractName() + "`", throwable);
+
+            logger.debug("Setting extract status to " + FAILED);
+            setExtractionStatusIgnoreError(FAILED);
+
             throw new NoExtractCreatedException(throwable.getMessage());
         }
         return new AsyncResult<>("");
@@ -65,6 +75,7 @@ public class DataExtractorAsync<T> {
      */
     private void setExtractionStatusIgnoreError(final ExtractStatus status) {
         try {
+            logger.debug("Setting extract status to " + status);
             statusHelper.setExtractionStatus(status);
         } catch (Throwable throwable) {
             logger.warn("Failed to set extract status to `" + status + "` for extract `" + statusHelper.getExtractName() + "`");
