@@ -3,8 +3,8 @@ package com.marksandspencer.dataextract.helper;
 
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.marksandspencer.dataextract.domain.ProductHierarchyNode;
-import com.marksandspencer.dataextract.testutils.ProductHierarchyFactory;
+import com.marksandspencer.dataextract.testdata.TestData;
+import com.marksandspencer.dataextract.testdata.TestDataFactory;
 import org.junit.Before;
 import org.junit.Test;
 
@@ -12,11 +12,11 @@ import java.io.File;
 import java.io.IOException;
 import java.util.List;
 
-import static java.util.Arrays.asList;
 import static org.junit.Assert.assertEquals;
-import static org.springframework.test.util.ReflectionTestUtils.setField;
 
 public class ExtractUtilityTest {
+
+    private static final String TEMP_JSON_FILE_NAME = "anyfilename";
 
     private static final String TEMP_DIR = System.getProperty("java.io.tmpdir", ".");
 
@@ -24,29 +24,28 @@ public class ExtractUtilityTest {
 
     @Before
     public void setup() {
-        extractUtility = new ExtractUtility();
-        setField(extractUtility, "tempDir", TEMP_DIR);
+        extractUtility = new ExtractUtility(TEMP_DIR, TEMP_JSON_FILE_NAME);
     }
 
     @Test
     public void createJsonFile() throws IOException {
 
-        List<ProductHierarchyNode> productHierarchyList = asList(ProductHierarchyFactory.createDefaultTestNode());
+        List<TestData> inputData = TestDataFactory.buildTestDataAsList();
 
-        String jsonFile = extractUtility.createJsonFile(productHierarchyList);
+        String jsonFile = extractUtility.createJsonFile(inputData);
 
-        List<ProductHierarchyNode> jsonFileContent = deserialize(jsonFile);
+        List<TestData> deserializedJsonFileContent = deserialize(jsonFile);
 
-        assertEquals(productHierarchyList, jsonFileContent);
+        assertEquals(inputData, deserializedJsonFileContent);
 
         //cleanup
         new File(jsonFile).delete();
     }
 
-    private List<ProductHierarchyNode> deserialize(String jsonFile) throws IOException {
+    private List<TestData> deserialize(String jsonFile) throws IOException {
         final ObjectMapper mapper = new ObjectMapper();
 
-        return mapper.readValue(new File(jsonFile), new TypeReference<List<ProductHierarchyNode>>() {
+        return mapper.readValue(new File(jsonFile), new TypeReference<List<TestData>>() {
         });
     }
 
