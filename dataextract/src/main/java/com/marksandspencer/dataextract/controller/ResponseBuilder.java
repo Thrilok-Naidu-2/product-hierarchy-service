@@ -110,7 +110,11 @@ public class ResponseBuilder {
     }
 
     public ErrorResponse createErrorReponse(final Throwable throwable) {
-        return new ErrorResponse(throwable.getMessage());
+        return createErrorReponse(throwable.getMessage());
+    }
+
+    public ErrorResponse createErrorReponse(String message) {
+        return new ErrorResponse(message);
     }
 
     private String getSasUrl() {

@@ -10,6 +10,7 @@ import com.marksandspencer.dataextract.service.DataExtractService;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
+import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.runners.MockitoJUnitRunner;
 import org.springframework.http.HttpStatus;
@@ -19,6 +20,10 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import java.time.Instant;
 
 import static com.marksandspencer.dataextract.domain.status.ExtractStatus.STARTED;
+import static org.hamcrest.Matchers.startsWith;
+import static org.junit.Assert.assertThat;
+import static org.mockito.Matchers.anyString;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
@@ -79,12 +84,18 @@ public abstract class AbstractExtractControllerTest {
     public void shouldReturnErrorMessageForException() throws Exception {
         Throwable throwable = new NullPointerException(TEST_EXCEPTION_MESSAGE);
         when(dataExtractService.extractData()).thenThrow(throwable);
-        when(responseBuilder.createErrorReponse(throwable)).thenReturn(ERROR_RESPONSE);
+        when(responseBuilder.createErrorReponse(anyString())).thenReturn(ERROR_RESPONSE);
 
         mockMvc
                 .perform(get(getPath()))
                 .andExpect(status().is(HTTP_CODE_INTERNAL_SERVER_ERROR))
                 .andExpect(content().json(asJson(ERROR_RESPONSE)));
+
+        ArgumentCaptor<String> argument = ArgumentCaptor.forClass(String.class);
+        verify(responseBuilder).createErrorReponse(argument.capture());
+        String message = argument.getValue();
+        assertThat(message, startsWith(AbstractExtractController.ERROR_MESSAGE_HEAD));
+        //TODO: validate UUID
     }
 
     protected String asJson(DataExtractResponse response) throws JsonProcessingException {

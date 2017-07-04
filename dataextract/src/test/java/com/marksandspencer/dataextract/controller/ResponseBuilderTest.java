@@ -46,6 +46,8 @@ public class ResponseBuilderTest {
 
     private static final int HTTP_CODE_ACCEPTED = 202;
 
+    private static final String ERROR_MESSAGE = "error message";
+
     @Mock
     DataExtractStatus dataExtractStatus;
 
@@ -101,7 +103,15 @@ public class ResponseBuilderTest {
     }
 
     @Test
-    public void createErrorReponse() {
+    public void createErrorReponseWithMessage() {
+        ErrorResponse completedReponse = responseBuilder.createErrorReponse(ERROR_MESSAGE);
+
+        ErrorResponse expectedResponse = new ErrorResponse(ERROR_MESSAGE);
+        assertEquals(expectedResponse, completedReponse);
+    }
+
+    @Test
+    public void createErrorReponseFromException() {
         Throwable throwable = new IllegalArgumentException(TEST_EXCEPTION_MESSAGE);
 
         ErrorResponse completedReponse = responseBuilder.createErrorReponse(throwable);
