@@ -42,7 +42,9 @@ public class DataExtractorAsync<T> {
 
     @Async
     public Future<String> startFullDataExtractAsync() {
-
+        //Please note that the STARTED status need to be set by the client before calling this method.
+        //The reason is to be able to return the right status and timing information in the response to the client
+        //that would not be easily achievable if the status is set in this method.
         try {
             final List<T> entities = repository.findAll();
             final String jsonExtract = extractUtility.createJsonFile(entities);

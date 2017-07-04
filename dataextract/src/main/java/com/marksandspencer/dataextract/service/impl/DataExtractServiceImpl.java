@@ -40,6 +40,11 @@ public class DataExtractServiceImpl implements DataExtractService {
     }
 
     private DataExtractStatus startDataExtract() {
+        //The STARTED status is set here and not in the async extractor because we need to return the
+        //status that was already set at the status check or what is set as a result of the check. That is needed
+        //to be able to return the right status and timing information in the response.
+        //While encapsulating it in the async method would be a primary choice it would not make possible (easily) to
+        //return the right status on time dues to the async nature.
         final DataExtractStatus dataExtractStatus = statusHelper.setExtractionStatus(STARTED);
 
         asyncExtractor.startFullDataExtractAsync();
