@@ -82,7 +82,7 @@ eVersion=`cat ${version}`
 echo "the kubeenv is" $tkubenv
 echo "the releaseName is " $releaseName
 echo "the version number is" $eVersion
-echo "the chart producthierarchy is " $SCRIPT_PATH/$chart
+echo "the chart location is " $SCRIPT_PATH/$chart
 echo "The values file is" $SCRIPT_PATH/$valuesFile
 
 
