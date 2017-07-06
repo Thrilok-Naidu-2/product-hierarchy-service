@@ -50,13 +50,13 @@ public class MqListener {
 	public void receiveMessage(TextMessage message) throws JMSException {
 		messageConsumer.accept(message.getText());
 		I0160Message i0160Message = null;
-		String jmsCorrelationID = (message.getJMSCorrelationID() != null ? message.getJMSCorrelationID() : "" );
+		String jmsCorrelationId = (message.getJMSCorrelationID() != null ? message.getJMSCorrelationID() : "" );
 		try {
-			logger.info("Reading message from MQ. JMSMessageID " + message.getJMSMessageID() + " JMSCorrelationID:" + jmsCorrelationID);
+			logger.info("Reading message from MQ. JMSMessageID " + message.getJMSMessageID() + " JMSCorrelationID:" + jmsCorrelationId);
 			i0160Message = (I0160Message) FileUtils.convertXmlStringToObject((String) message.getText(), I0160Message.class);
-			logger.info("Message successfully read from MQ. JMSMessageID " + message.getJMSMessageID() + " JMSCorrelationID:" + jmsCorrelationID);
+			logger.info("Message successfully read from MQ. JMSMessageID " + message.getJMSMessageID() + " JMSCorrelationID:" + jmsCorrelationId);
 		} catch (Exception e) {
-			logger.info("Message unsuccessfully read from MQ. JMSMessageID " + message.getJMSMessageID() + " JMSCorrelationID:" + jmsCorrelationID);
+			logger.info("Message unsuccessfully read from MQ. JMSMessageID " + message.getJMSMessageID() + " JMSCorrelationID:" + jmsCorrelationId);
 			logger.info(e.getMessage());
 		}
 
