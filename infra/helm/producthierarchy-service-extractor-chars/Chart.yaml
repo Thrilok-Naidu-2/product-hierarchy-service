@@ -1,5 +1,5 @@
 apiVersion: v1
-name: producthierarchy-service-extractor-characteristics
+name: producthierarchy-service-extractor-chars
 version: 1
 description: ProductHierarchy-Service Enterprise Service for All products
 home: https://github.com/DigitalInnovation/producthierarchy-service
