@@ -29,12 +29,12 @@ If you want to see what Helm is going to deploy, before committing to actually a
 
 ###### To run a deployment to a specific environment
 
-`helm upgrade producthierarchy-service-extractor-characteristics --install ./infra/helm/producthierarchy-service-extractor-characteristics --values=./infra/helm/producthierarchy-service-extractor-characteristics/values_dev.yaml --set dockerTag=1.0.29 --debug`
+`helm upgrade producthierarchy-service-extractor-chars --install ./infra/helm/producthierarchy-service-extractor-chars --values=./infra/helm/producthierarchy-service-extractor-chars/values_dev.yaml --set dockerTag=1.0.29 --debug`
 
 
 ###### To delete and purge
 
-`helm delete producthierarchy-service-extractor-characteristics purge`
+`helm delete producthierarchy-service-extractor-chars purge`
 
 
 ### To run the deploy script. 
