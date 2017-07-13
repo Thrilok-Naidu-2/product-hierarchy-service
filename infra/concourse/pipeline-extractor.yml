@@ -183,7 +183,7 @@ jobs:
               path: ./gradlew
               args:
                 - test
-                - -Dspring.profiles.active=prod
+                - -Dspring.profiles.active=dev
         - task: acceptance
           config:
             platform: linux
@@ -202,7 +202,7 @@ jobs:
               path: ./gradlew
               args:
                 - acceptanceTest
-                - -Dspring.profiles.active=prod
+                - -Dspring.profiles.active=dev
         on_failure:
           do:
           - put: pull-request
@@ -284,7 +284,7 @@ jobs:
             args:
             - -c
             - |
-              ./gradlew test acceptanceTest -Dspring.profiles.active=prod
+              ./gradlew test acceptanceTest -Dspring.profiles.active=dev
               exitStatus=`echo $?`
               cd ../..
               cp -a git-repo-prepared/extractor/build/. git-repo-prepared-reports/build/
@@ -395,7 +395,7 @@ jobs:
             args:
             - -c
             - |
-              ./gradlew integrationTest -Dspring.profiles.active=prod
+              ./gradlew integrationTest -Dspring.profiles.active=dev
               exitStatus=`echo $?`
               cd ../..
               cp -a git-repo-prepared/extractor/build/. git-repo-prepared-reports/build/
