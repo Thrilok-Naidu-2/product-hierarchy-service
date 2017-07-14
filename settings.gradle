@@ -1,5 +1,5 @@
 include 'extractor'
-include 'extractor-characteristics'
+include 'extractor-chars'
 include 'dataextract'
 include 'webservice'
 include 'stackTest'

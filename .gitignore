@@ -41,5 +41,5 @@ application.yml
 /stackTest/build/
 /dataextract/gradle.properties
 /dataextract/src/main/resources/application.yml
-/extractor-characteristics/src/main/resources/application.yml
+/extractor-chars/src/main/resources/application.yml
 /infra/k8s/staging-kubeconfig.yaml
