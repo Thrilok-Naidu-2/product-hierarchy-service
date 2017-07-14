@@ -23,7 +23,7 @@ public class HierarchyExtractAcceptanceTest extends BaseExtractAcceptanceTests {
 
     private static final String DATA_EXTRACT_PATH = "/api/producthierarchy/v1/dataextract";
 
-    private static final String RESOURCE_URL_HEAD = "https://devdataextractblob.blob.core.windows.net/producthierarchyextracts/productHierarchy.json";
+    private static final String RESOURCE_URL_HEAD = "https://devdataextractblob.blob.core.windows.net";
 
     private static final String EXTRACT_CONTENT_SCHEMA_JSON = "contract/blob/hierarchy/nodes-with-parents.schema.json";
 
@@ -38,6 +38,12 @@ public class HierarchyExtractAcceptanceTest extends BaseExtractAcceptanceTests {
 
     @Value("${storage.blob.resourceContext.productHierarchyExtract.estimatedTimeToCreateInSec}")
     private int estimatedTimeToCreateInSec;
+
+    @Value("${storage.blob.resourceContext.productHierarchyExtract.containerName}")
+    private String containerName;
+
+    @Value("${storage.blob.resourceContext.productHierarchyExtract.blobName}")
+    private String blobName;
 
     private ProductHierarchyNode testEntity;
 
@@ -58,7 +64,7 @@ public class HierarchyExtractAcceptanceTest extends BaseExtractAcceptanceTests {
 
     @Override
     protected String getResourceUrlHead() {
-        return RESOURCE_URL_HEAD;
+        return RESOURCE_URL_HEAD + "/" + containerName + "/" + blobName;
     }
 
     @Override

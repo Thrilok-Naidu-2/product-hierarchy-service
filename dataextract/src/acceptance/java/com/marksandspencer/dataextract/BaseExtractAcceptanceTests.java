@@ -7,7 +7,6 @@ import io.restassured.module.jsv.JsonSchemaValidator;
 import io.restassured.response.ValidatableResponse;
 import org.junit.After;
 import org.junit.Before;
-import org.junit.Ignore;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -97,10 +96,13 @@ public abstract class BaseExtractAcceptanceTests {
     }
 
     @Test
-    public void shouldStartExtractionWhenFristExtract() {
+    public void shouldStartExtractionWhenFirstExtract() {
         givenFirstExtract();
 
         sendExtractRequestAndAssertStartedResponse();
+
+        //Not to effect the subsequent tests
+        waitForCompletion();
     }
 
     @Test
@@ -108,6 +110,9 @@ public abstract class BaseExtractAcceptanceTests {
         givenExtractExpired();
 
         sendExtractRequestAndAssertStartedResponse();
+
+        //Not to effect the subsequent tests
+        waitForCompletion();
     }
 
     protected void sendExtractRequestAndAssertStartedResponse() {
@@ -144,7 +149,6 @@ public abstract class BaseExtractAcceptanceTests {
     }
 
     @Test
-    @Ignore //TODO Azure mongo returns curson error on the prod environment for this test. Should be fixed en re-enabled by MFS-437
     public void shouldProvideCompletedMessageWhenExtractionCompletedAndNotExpired() {
         givenFirstExtract();
 
@@ -156,7 +160,6 @@ public abstract class BaseExtractAcceptanceTests {
     }
 
     @Test
-    @Ignore //TODO Azure mongo returns curson error on the prod environment for this test. Should be fixed en re-enabled by MFS-437
     public void shouldProvideValidBlobUrlInCompletedMessage() throws UnsupportedEncodingException {
         givenFirstExtract();
 
@@ -253,22 +256,26 @@ public abstract class BaseExtractAcceptanceTests {
     }
 
     protected void waitForCompletion() {
+        //TODO: timing is set to an experimental value, would be good to improve it as par tof MFS-437
+
+        int estimatedTimeToCreateInSec = getEstimatedTimeToCreateInSec();
         Instant start = getCurrentTime();
-        int waitingTimeInsSec = getEstimatedTimeToCreateInSec() * 3;
+        int waitingTimeInsSec = estimatedTimeToCreateInSec * 3;
         Instant expired = start.plus(waitingTimeInsSec, ChronoUnit.SECONDS);
 
         while (expired.isAfter(getCurrentTime())) {
+            try {
+                Thread.sleep(estimatedTimeToCreateInSec * 1000);
+            } catch (InterruptedException e) {
+                e.printStackTrace();
+                fail("Waiting for extraction completion has been interrupted unexpectedly.");
+            }
+
             final DataExtractStatus dataExtractStatus  = dataExtractStatusRepository.findByExtractName(getExtractName());
             if (dataExtractStatus.getExtractStatus().equals(COMPLETED)) {
                 return;
             } else if (dataExtractStatus.getExtractStatus().equals(FAILED)) {
                 fail("Extract failed");
-            }
-            try {
-                Thread.sleep(100);
-            } catch (InterruptedException e) {
-                e.printStackTrace();
-                fail("Waiting for extraction completion has been interrupted unexpectedly.");
             }
         }
 
