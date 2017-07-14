@@ -2,3 +2,4 @@
 * Trigger for new cluster/infra changes
 * Added staging env params
 * cpu/mem changes
+* trigger to deploy in new cluster.
