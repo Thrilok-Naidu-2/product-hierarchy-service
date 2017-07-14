@@ -15,8 +15,7 @@
       }
     },
     "required": [
-      "id",
-      "attributes"
+      "id"
     ]
   }
 }
