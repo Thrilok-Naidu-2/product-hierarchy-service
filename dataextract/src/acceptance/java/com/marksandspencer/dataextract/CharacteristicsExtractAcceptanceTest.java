@@ -23,7 +23,7 @@ public class CharacteristicsExtractAcceptanceTest extends BaseExtractAcceptanceT
 
     private static final String DATA_EXTRACT_PATH = "/api/producthierarchy/v1/characteristics/dataextract";
 
-    private static final String RESOURCE_URL_HEAD = "https://devdataextractblob.blob.core.windows.net/producthierarchyextracts/nodeCharacteristics.json";
+    private static final String RESOURCE_URL_HEAD = "https://devdataextractblob.blob.core.windows.net";
 
     private static final String EXTRACT_CONTENT_SCHEMA_JSON = "contract/blob/characteristics/node-characteristics.schema.json";
 
@@ -38,6 +38,12 @@ public class CharacteristicsExtractAcceptanceTest extends BaseExtractAcceptanceT
 
     @Value("${storage.blob.resourceContext.nodeCharacteristicsExtract.estimatedTimeToCreateInSec}")
     private int estimatedTimeToCreateInSec;
+
+    @Value("${storage.blob.resourceContext.nodeCharacteristicsExtract.containerName}")
+    private String containerName;
+
+    @Value("${storage.blob.resourceContext.nodeCharacteristicsExtract.blobName}")
+    private String blobName;
 
     private NodeCharacteristics testEntity;
 
@@ -58,7 +64,7 @@ public class CharacteristicsExtractAcceptanceTest extends BaseExtractAcceptanceT
 
     @Override
     protected String getResourceUrlHead() {
-        return RESOURCE_URL_HEAD;
+        return RESOURCE_URL_HEAD + "/" + containerName + "/" + blobName;
     }
 
     @Override
