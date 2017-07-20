@@ -30,7 +30,12 @@ public class HierarchyExtractConfig {
                                                    @Value("${storage.blob.resourceContext.productHierarchyExtract.storageAccessPolicyName}") final String storageAccessPolicyName,
                                                    @Value("${storage.blob.resourceContext.productHierarchyExtract.containerName}") final String containerName,
                                                    @Value("${storage.blob.resourceContext.productHierarchyExtract.extractInterval}") final int extractInterval) {
-        return new BlobContext(blobName, storageAccessPolicyName, containerName, extractInterval);
+        return new BlobContext(blobName, storageAccessPolicyName, containerName, getAccessPolicyDuration(extractInterval));
+    }
+
+    private int getAccessPolicyDuration(int extractInterval) {
+        //We keep the access policy valid longer than the extract interval to avoid access problems due to system clock differences
+        return extractInterval + 1;
     }
 
     @Bean
