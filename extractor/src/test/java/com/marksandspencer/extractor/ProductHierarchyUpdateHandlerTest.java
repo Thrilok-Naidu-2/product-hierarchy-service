@@ -3,7 +3,6 @@ package com.marksandspencer.extractor;
 import com.marksandspencer.extractor.domain.persistence.ProductHierarchy;
 import com.marksandspencer.extractor.handler.ProductHierarchyUpdateHandler;
 import com.marksandspencer.extractor.repository.ProductHierarchyRepository;
-import com.marksandspencer.location.service.EventHubService;
 import org.junit.Test;
 
 import static org.mockito.Mockito.mock;
@@ -18,7 +17,6 @@ public class ProductHierarchyUpdateHandlerTest {
     @Test
     public void testHandlerIfProductHierarchyIsUpdatedInDbAndEventIsEmitted() throws Exception {
         final ProductHierarchyRepository productHierarchyRepository = mock(ProductHierarchyRepository.class);
-        final EventHubService eventHubService = mock(EventHubService.class);
         final ProductHierarchyUpdateHandler productHierarchyUpdateHandler = new ProductHierarchyUpdateHandler();
         productHierarchyUpdateHandler.setProductHierarchyRepository(productHierarchyRepository);
 

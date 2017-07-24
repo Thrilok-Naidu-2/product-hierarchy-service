@@ -101,7 +101,7 @@ resources:
 #      paths:
 #        - build.gradle
 
- - name: slack-dev-alert
+  - name: slack-dev-alert
     type: slack-notification
     source:
       url: {{SLACK_HOOK_DEV}}
@@ -277,7 +277,7 @@ jobs:
             - |
               ./gradlew test acceptanceTest -Dspring.profiles.active=prod
               exitStatus=`echo $?`
-              cd ..
+              cd ../..
               cp -a git-repo-prepared/dataextract/build/. git-repo-prepared-reports/build/
               exit $exitStatus
           outputs:
@@ -386,7 +386,7 @@ jobs:
             - |
               ./gradlew integrationTest -Dspring.profiles.active=prod
               exitStatus=`echo $?`
-              cd ..
+              cd ../..
               cp -a git-repo-prepared/dataextract/build/. git-repo-prepared-reports/build/
               exit $exitStatus
           outputs:
@@ -462,7 +462,7 @@ jobs:
                        registry.pulp.devops.mnscorp.net/build-infra/build-using-java-docker
               username: {{DOCKER_REGISTRY_USERNAME}}
               password: {{DOCKER_REGISTRY_PASSWORD}}
-              tag: latest
+              tag: 1.0.37
           inputs:
             - name: git-repo-prepared
             - name: version
@@ -479,7 +479,7 @@ jobs:
             args:
             - -ec
             - |
-              ./gradlew -PprojVersion=$(cat ../version/number) dockerPushImage
+              ./gradlew -PprojVersion=$(cat ../../version/number) dockerPushImage
         timeout: 5m
         on_failure:
           do:
@@ -533,6 +533,7 @@ jobs:
               - -c producthierarchy-service-dataextract
               - -v values_dev.yaml
               - -e dev
+              - -n centralservices
         timeout: 5m
         on_failure:
           do:
@@ -576,109 +577,10 @@ jobs:
                   JIRA_URL: {{JIRA_URL}}
                   ID_PATH: JIRA_ID.txt
 
-  - name: dev-api-test
+  - name: deploy-to-kube-stage
     plan:
       - get: git-repo
         passed: [deploy-to-kube-dev]
-        trigger: true
-#      - get: soapui-dependencies-cache
-      - get: metadata
-      - get: docker-java-builder
-      - task: decrypt-files
-        image: docker-java-builder
-        file: git-repo/infra/concourse/decrypt-files.yml
-        params:
-          GPG_PRIVATE_KEY: {{GPG_PRIVATE_KEY}}
-      - task: SoapUI-test # this task is basically the same as the check task above
-        config:
-          platform: linux
-          image_resource:
-            type: docker-image
-            source: {repository: java, tag: '8u111-jdk'}
-          inputs:
-            - name: git-repo-prepared
-#            - name: soapui-dependencies-cache
-          params:
-            GRADLE_USER_HOME: ../git-repo-prepared/.gradle
-          run:
-            dir: git-repo-prepared/soapui
-            path: ../gradlew
-            args:
-              - soaptest
-              - -Phost=producthierarchy-service.dev.platform.mnscorp.net
-        on_failure:
-          try:
-            do:
-            - put: slack-pipeline-alert
-              params:
-                silent: true
-                text: Test API on the Dev Environment Failed - $BUILD_PIPELINE_NAME on $BUILD_JOB_NAME job. <$ATC_EXTERNAL_URL/teams/mainframe-services/pipelines/$BUILD_PIPELINE_NAME/jobs/$BUILD_JOB_NAME/builds/$BUILD_NAME|Click here> for details!
-                username: mf
-                icon_emoji: ":facepalm:"
-            - put: teams-alert
-              params:
-                title: $BUILD_PIPELINE_NAME - $BUILD_JOB_NAME - FAIL
-                text: Test API on the Dev Environment Failed - $BUILD_PIPELINE_NAME on $BUILD_JOB_NAME job. [Click here]($ATC_EXTERNAL_URL/teams/mainframe-services/pipelines/$BUILD_PIPELINE_NAME/jobs/$BUILD_JOB_NAME/builds/$BUILD_NAME) for details!
-            - task: add-jira-comment
-              config:
-                platform: linux
-                image_resource:
-                  type: docker-image
-                  source:
-                    repository: >-
-                            registry.pulp.devops.mnscorp.net/build-infra/build-using-java-docker
-                    username: {{DOCKER_REGISTRY_USERNAME}}
-                    password: {{DOCKER_REGISTRY_PASSWORD}}
-                    tag: 1.0.37
-                inputs:
-                - name: git-repo-prepared
-                - name: metadata
-                run:
-                  dir: git-repo-prepared
-                  path: sh
-                  args:
-                    - -c
-                    - |
-                      sh scripts/jira-add-comment.sh "Test API on the Dev Environment Failed - `(cat ../metadata/build-pipeline-name)` on `(cat ../metadata/build-job-name)` job. `(cat ../metadata/atc-external-url)`/teams/mainframe-services/pipelines/`(cat ../metadata/build-pipeline-name)`/jobs/`(cat ../metadata/build-job-name)`/builds/`(cat ../metadata/build-name)` for details!"
-                params:
-                  JIRA_USER: {{JIRA_USER}}
-                  JIRA_PWD: {{JIRA_PWD}}
-                  JIRA_URL: {{JIRA_URL}}
-                  ID_PATH: JIRA_ID.txt
-        on_success:
-          try:
-            do:
-            - task: add-jira-comment
-              config:
-                platform: linux
-                image_resource:
-                  type: docker-image
-                  source:
-                    repository: >-
-                            registry.pulp.devops.mnscorp.net/build-infra/build-using-java-docker
-                    username: {{DOCKER_REGISTRY_USERNAME}}
-                    password: {{DOCKER_REGISTRY_PASSWORD}}
-                    tag: 1.0.37
-                inputs:
-                - name: git-repo-prepared
-                - name: metadata
-                run:
-                  dir: git-repo-prepared
-                  path: sh
-                  args:
-                    - -c
-                    - |
-                      sh scripts/jira-add-comment.sh "Environment DEV API test successful - `(cat ../metadata/build-pipeline-name)` on `(cat ../metadata/build-job-name)` job. `(cat ../metadata/atc-external-url)`/teams/mainframe-services/pipelines/`(cat ../metadata/build-pipeline-name)`/jobs/`(cat ../metadata/build-job-name)`/builds/`(cat ../metadata/build-name)` for details!"
-                params:
-                  JIRA_USER: {{JIRA_USER}}
-                  JIRA_PWD: {{JIRA_PWD}}
-                  JIRA_URL: {{JIRA_URL}}
-                  ID_PATH: JIRA_ID.txt
-
-  - name: deploy-to-kube-test
-    plan:
-      - get: git-repo
-        passed: [build-and-push-docker-image]
         trigger: true
       - get: version
       - get: metadata
@@ -707,10 +609,11 @@ jobs:
             args:
               - git-repo-prepared/infra/helm/helm_deploy.sh
               - -i version/number
-              - -r producthierarchy-service-dataextract
+              - -r producthierarchy-service-dataextract-stage
               - -c producthierarchy-service-dataextract
-              - -v values_dev.yaml
-              - -e dev
+              - -v values_stage.yaml
+              - -e staging
+              - -n centralservices-staging
         timeout: 5m
         on_failure:
           try:
@@ -718,13 +621,13 @@ jobs:
             - put: slack-pipeline-alert
               params:
                 silent: true
-                text: Deployment to the Kubernetes Test Cluster Failed - $BUILD_PIPELINE_NAME on $BUILD_JOB_NAME job. <$ATC_EXTERNAL_URL/teams/mainframe-services/pipelines/$BUILD_PIPELINE_NAME/jobs/$BUILD_JOB_NAME/builds/$BUILD_NAME|Click here> for details!
+                text: Deployment to the Kubernetes Stage Cluster Failed - $BUILD_PIPELINE_NAME on $BUILD_JOB_NAME job. <$ATC_EXTERNAL_URL/teams/mainframe-services/pipelines/$BUILD_PIPELINE_NAME/jobs/$BUILD_JOB_NAME/builds/$BUILD_NAME|Click here> for details!
                 username: mfs
                 icon_emoji: ":fire:"
             - put: teams-alert
               params:
                 title: $BUILD_PIPELINE_NAME - $BUILD_JOB_NAME - FAIL
-                text: Deployment to the Kubernetes Test Cluster Failed - $BUILD_PIPELINE_NAME on $BUILD_JOB_NAME job. [Click here]($ATC_EXTERNAL_URL/teams/mainframe-services/pipelines/$BUILD_PIPELINE_NAME/jobs/$BUILD_JOB_NAME/builds/$BUILD_NAME) for details!
+                text: Deployment to the Kubernetes Stage Cluster Failed - $BUILD_PIPELINE_NAME on $BUILD_JOB_NAME job. [Click here]($ATC_EXTERNAL_URL/teams/mainframe-services/pipelines/$BUILD_PIPELINE_NAME/jobs/$BUILD_JOB_NAME/builds/$BUILD_NAME) for details!
             - task: add-jira-comment
               config:
                 platform: linux
@@ -745,7 +648,7 @@ jobs:
                   args:
                     - -c
                     - |
-                      sh scripts/jira-add-comment.sh "Deployment to the Kubernetes Test Cluster Failed - `(cat ../metadata/build-pipeline-name)` on `(cat ../metadata/build-job-name)` job. `(cat ../metadata/atc-external-url)`/teams/mainframe-services/pipelines/`(cat ../metadata/build-pipeline-name)`/jobs/`(cat ../metadata/build-job-name)`/builds/`(cat ../metadata/build-name)` for details!"
+                      sh scripts/jira-add-comment.sh "Deployment to the Kubernetes Stage Cluster Failed - `(cat ../metadata/build-pipeline-name)` on `(cat ../metadata/build-job-name)` job. `(cat ../metadata/atc-external-url)`/teams/mainframe-services/pipelines/`(cat ../metadata/build-pipeline-name)`/jobs/`(cat ../metadata/build-job-name)`/builds/`(cat ../metadata/build-name)` for details!"
                 params:
                   JIRA_USER: {{JIRA_USER}}
                   JIRA_PWD: {{JIRA_PWD}}
@@ -774,106 +677,7 @@ jobs:
                   args:
                     - -c
                     - |
-                      sh scripts/jira-add-comment.sh "Success in deploying to kubernetes Test cluster - `(cat ../metadata/build-pipeline-name)` on `(cat ../metadata/build-job-name)` job. `(cat ../metadata/atc-external-url)`/teams/mainframe-services/pipelines/`(cat ../metadata/build-pipeline-name)`/jobs/`(cat ../metadata/build-job-name)`/builds/`(cat ../metadata/build-name)` for details!"
-                params:
-                  JIRA_USER: {{JIRA_USER}}
-                  JIRA_PWD: {{JIRA_PWD}}
-                  JIRA_URL: {{JIRA_URL}}
-                  ID_PATH: JIRA_ID.txt
-
-  - name: test-api-test
-    plan:
-      - get: git-repo
-        passed: [deploy-to-kube-test]
-        trigger: true
-#      - get: soapui-dependencies-cache
-      - get: metadata
-      - get: docker-java-builder
-      - task: decrypt-files
-        image: docker-java-builder
-        file: git-repo/infra/concourse/decrypt-files.yml
-        params:
-          GPG_PRIVATE_KEY: {{GPG_PRIVATE_KEY}}
-      - task: SoapUI-test # this task is basically the same as the check task above
-        config:
-          platform: linux
-          image_resource:
-            type: docker-image
-            source: {repository: java, tag: '8u111-jdk'}
-          inputs:
-            - name: git-repo-prepared
-#            - name: soapui-dependencies-cache
-          params:
-            GRADLE_USER_HOME: ../git-repo-prepared/.gradle
-          run:
-            dir: git-repo-prepared/soapui
-            path: ../gradlew
-            args:
-              - soaptest
-              - -Phost=producthierarchy-service.dev.platform.mnscorp.net
-        on_failure:
-          try:
-            do:
-            - put: slack-pipeline-alert
-              params:
-                silent: true
-                text: Test API on the Test Environment Failed - $BUILD_PIPELINE_NAME on $BUILD_JOB_NAME job. <$ATC_EXTERNAL_URL/teams/mainframe-services/pipelines/$BUILD_PIPELINE_NAME/jobs/$BUILD_JOB_NAME/builds/$BUILD_NAME|Click here> for details!
-                username: mf
-                icon_emoji: ":facepalm:"
-            - put: teams-alert
-              params:
-                title: $BUILD_PIPELINE_NAME - $BUILD_JOB_NAME - FAIL
-                text: Test API on the Test Environment Failed - $BUILD_PIPELINE_NAME on $BUILD_JOB_NAME job. [Click here]($ATC_EXTERNAL_URL/teams/mainframe-services/pipelines/$BUILD_PIPELINE_NAME/jobs/$BUILD_JOB_NAME/builds/$BUILD_NAME) for details!
-            - task: add-jira-comment
-              config:
-                platform: linux
-                image_resource:
-                  type: docker-image
-                  source:
-                    repository: >-
-                            registry.pulp.devops.mnscorp.net/build-infra/build-using-java-docker
-                    username: {{DOCKER_REGISTRY_USERNAME}}
-                    password: {{DOCKER_REGISTRY_PASSWORD}}
-                    tag: 1.0.37
-                inputs:
-                - name: git-repo-prepared
-                - name: metadata
-                run:
-                  dir: git-repo-prepared
-                  path: sh
-                  args:
-                    - -c
-                    - |
-                      sh scripts/jira-add-comment.sh "Test API on the Test Environment Failed - `(cat ../metadata/build-pipeline-name)` on `(cat ../metadata/build-job-name)` job. `(cat ../metadata/atc-external-url)`/teams/mainframe-services/pipelines/`(cat ../metadata/build-pipeline-name)`/jobs/`(cat ../metadata/build-job-name)`/builds/`(cat ../metadata/build-name)` for details!"
-                params:
-                  JIRA_USER: {{JIRA_USER}}
-                  JIRA_PWD: {{JIRA_PWD}}
-                  JIRA_URL: {{JIRA_URL}}
-                  ID_PATH: JIRA_ID.txt
-        on_success:
-          try:
-            do:
-            - task: add-jira-comment
-              config:
-                platform: linux
-                image_resource:
-                  type: docker-image
-                  source:
-                    repository: >-
-                            registry.pulp.devops.mnscorp.net/build-infra/build-using-java-docker
-                    username: {{DOCKER_REGISTRY_USERNAME}}
-                    password: {{DOCKER_REGISTRY_PASSWORD}}
-                    tag: 1.0.37
-                inputs:
-                - name: git-repo-prepared
-                - name: metadata
-                run:
-                  dir: git-repo-prepared
-                  path: sh
-                  args:
-                    - -c
-                    - |
-                      sh scripts/jira-add-comment.sh "Test environment API test successful - `(cat ../metadata/build-pipeline-name)` on `(cat ../metadata/build-job-name)` job. `(cat ../metadata/atc-external-url)`/teams/mainframe-services/pipelines/`(cat ../metadata/build-pipeline-name)`/jobs/`(cat ../metadata/build-job-name)`/builds/`(cat ../metadata/build-name)` for details!"
+                      sh scripts/jira-add-comment.sh "Success in deploying to kubernetes Stage cluster - `(cat ../metadata/build-pipeline-name)` on `(cat ../metadata/build-job-name)` job. `(cat ../metadata/atc-external-url)`/teams/mainframe-services/pipelines/`(cat ../metadata/build-pipeline-name)`/jobs/`(cat ../metadata/build-job-name)`/builds/`(cat ../metadata/build-name)` for details!"
                 params:
                   JIRA_USER: {{JIRA_USER}}
                   JIRA_PWD: {{JIRA_PWD}}

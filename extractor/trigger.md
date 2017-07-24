@@ -1,2 +1,5 @@
 ### An editable file to trigger the concourse pipeline build
 * Trigger for new cluster/infra changes
+* Added staging env params
+* cpu/mem changes
+* trigger to deploy in new cluster.

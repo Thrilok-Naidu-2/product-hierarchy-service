@@ -1,29 +1,34 @@
 package com.marksandspencer.dataextract.controller;
 
-import com.marksandspencer.blob.service.CloudBlobService;
-import com.marksandspencer.dataextract.domain.DataExtractStatus;
-import com.marksandspencer.dataextract.domain.reponse.CompletedResponse;
-import com.marksandspencer.dataextract.domain.reponse.InProgressResponse;
-import com.marksandspencer.dataextract.helper.ExtractUtility;
-import com.marksandspencer.dataextract.service.DataExtractService;
+import com.marksandspencer.blob.service.BlobManager;
+import com.marksandspencer.dataextract.domain.status.DataExtractStatus;
+import com.marksandspencer.dataextract.domain.status.ExtractStatus;
+import com.marksandspencer.dataextract.domain.response.CompletedResponse;
+import com.marksandspencer.dataextract.domain.response.DataExtractResponse;
+import com.marksandspencer.dataextract.domain.response.ErrorResponse;
+import com.marksandspencer.dataextract.domain.response.OngoingResponse;
+import com.marksandspencer.dataextract.helper.ExtractTimeUtils;
+import org.apache.commons.lang3.NotImplementedException;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.runners.MockitoJUnitRunner;
+import org.springframework.http.HttpStatus;
 
 import java.time.Instant;
 
-import static com.marksandspencer.dataextract.configuration.Constant.DATA_EXTRACTION_HAS_STARTED_MESSAGE;
-import static com.marksandspencer.dataextract.configuration.Constant.DATA_EXTRACTION_NOT_COMPLETED_MESSAGE;
-import static com.marksandspencer.dataextract.domain.reponse.ResponseStatus.COMPLETED;
-import static com.marksandspencer.dataextract.domain.reponse.ResponseStatus.IN_PROGRESS;
-import static com.marksandspencer.dataextract.domain.reponse.ResponseStatus.STARTED;
+import static com.marksandspencer.dataextract.domain.status.ExtractStatus.COMPLETED;
+import static com.marksandspencer.dataextract.domain.status.ExtractStatus.FAILED;
+import static com.marksandspencer.dataextract.domain.status.ExtractStatus.IN_PROGRESS;
+import static com.marksandspencer.dataextract.domain.status.ExtractStatus.STARTED;
 import static org.junit.Assert.assertEquals;
 import static org.mockito.Mockito.when;
 
 @RunWith(MockitoJUnitRunner.class)
 public class ResponseBuilderTest {
+
+    private static final String EXTRACT_NAME = "anyExtractName";
 
     private static final Instant CURRENT_TIME = Instant.parse("2017-06-19T10:20:30.456Z");
 
@@ -35,68 +40,118 @@ public class ResponseBuilderTest {
 
     private static final String SAS_TEST_URL = "https://sastesturl";
 
-    @Mock
-    private ExtractUtility extractUtility;
+    private static final String TEST_EXCEPTION_MESSAGE = "TestException";
+
+    private static final int HTTP_CODE_CREATED = 201;
+
+    private static final int HTTP_CODE_ACCEPTED = 202;
+
+    private static final String ERROR_MESSAGE = "error message";
 
     @Mock
-    private DataExtractService dataExtractService;
+    DataExtractStatus dataExtractStatus;
 
     @Mock
-    private CloudBlobService cloudBlobService;
+    private ExtractTimeUtils extractTimeUtils;
 
     @Mock
-    private DataExtractStatus dataExtractStatus;
+    private BlobManager blobManager;
 
     @InjectMocks
     private ResponseBuilder responseBuilder;
 
     @Test
     public void createStartedReponse() {
-        when(extractUtility.getCurrentTime()).thenReturn(CURRENT_TIME);
-        when(extractUtility.getExpectedTime(CURRENT_TIME)).thenReturn(EXPECTED_AT);
-        when(cloudBlobService.getSharedAccessSignatureUriWithPolicy()).thenReturn(SAS_TEST_URL);
-
-        InProgressResponse startedReponse = responseBuilder.createStartedReponse();
-
-        InProgressResponse expectedResponse = new InProgressResponse(STARTED, SAS_TEST_URL, DATA_EXTRACTION_HAS_STARTED_MESSAGE, CURRENT_TIME, EXPECTED_AT);
-        assertEquals(expectedResponse, startedReponse);
+        testOngoingResponseCreation(STARTED);
     }
 
     @Test
     public void createInProgressReponse() {
-        when(dataExtractService.getDataExtractStatus()).thenReturn(dataExtractStatus);
-        when(dataExtractStatus.getExtractTime()).thenReturn(CURRENT_TIME);
-        when(extractUtility.getExpectedTime(CURRENT_TIME)).thenReturn(EXPECTED_AT);
-        when(cloudBlobService.getSharedAccessSignatureUriWithPolicy()).thenReturn(SAS_TEST_URL);
-
-        InProgressResponse inProgressReponse = responseBuilder.createInProgressReponse();
-
-        InProgressResponse expectedResponse = new InProgressResponse(IN_PROGRESS, SAS_TEST_URL, DATA_EXTRACTION_NOT_COMPLETED_MESSAGE, CURRENT_TIME, EXPECTED_AT);
-        assertEquals(expectedResponse, inProgressReponse);
+        testOngoingResponseCreation(IN_PROGRESS);
     }
 
-    @Test(expected = IllegalStateException.class)
-    public void createInProgressReponseThrowsExceptionIfNoExtractStatus() {
-        when(dataExtractService.getDataExtractStatus()).thenReturn(null);
-        responseBuilder.createInProgressReponse();
+    private void testOngoingResponseCreation(ExtractStatus extractStatus) {
+        DataExtractStatus  dataExtractStatus = new DataExtractStatus(EXTRACT_NAME, CURRENT_TIME, extractStatus);
+
+        when(extractTimeUtils.getExpectedTime(CURRENT_TIME)).thenReturn(EXPECTED_AT);
+        when(blobManager.getSharedAccessSignatureUriWithPolicy()).thenReturn(SAS_TEST_URL);
+
+        DataExtractResponse result = responseBuilder.createResponse(dataExtractStatus);
+
+        OngoingResponse expectedResponse = new OngoingResponse(extractStatus, SAS_TEST_URL, CURRENT_TIME, EXPECTED_AT);
+        assertEquals(expectedResponse, result);
     }
 
     @Test
-    public void createCompeletedReponse() {
-        when(dataExtractService.getDataExtractStatus()).thenReturn(dataExtractStatus);
-        when(dataExtractStatus.getExtractTime()).thenReturn(CREATED_AT);
-        when(extractUtility.getExpiryTime(CREATED_AT)).thenReturn(EXPIRES_AT);
-        when(cloudBlobService.getSharedAccessSignatureUriWithPolicy()).thenReturn(SAS_TEST_URL);
+    public void createCompletedReponse() {
+        DataExtractStatus  dataExtractStatus = new DataExtractStatus(EXTRACT_NAME, CREATED_AT, COMPLETED);
 
-        CompletedResponse completedReponse = responseBuilder.createCompletedReponse();
+        when(extractTimeUtils.getExpiryTime(CREATED_AT)).thenReturn(EXPIRES_AT);
+        when(blobManager.getSharedAccessSignatureUriWithPolicy()).thenReturn(SAS_TEST_URL);
+
+        DataExtractResponse result = responseBuilder.createResponse(dataExtractStatus);
 
         CompletedResponse expectedResponse = new CompletedResponse(COMPLETED, SAS_TEST_URL, CREATED_AT, EXPIRES_AT);
+        assertEquals(expectedResponse, result);
+    }
+
+    @Test(expected = NotImplementedException.class)
+    public void createReponseNotImplementedForFailedStatus() {
+        DataExtractStatus  dataExtractStatus = new DataExtractStatus(EXTRACT_NAME, CURRENT_TIME, FAILED);
+
+        DataExtractResponse result = responseBuilder.createResponse(dataExtractStatus);
+    }
+
+    @Test
+    public void createErrorReponseWithMessage() {
+        ErrorResponse completedReponse = responseBuilder.createErrorReponse(ERROR_MESSAGE);
+
+        ErrorResponse expectedResponse = new ErrorResponse(ERROR_MESSAGE);
         assertEquals(expectedResponse, completedReponse);
     }
 
-    @Test(expected = IllegalStateException.class)
-    public void createCompeletedReponsThrowsExceptionIfNoExtractStatus() {
-        when(dataExtractService.getDataExtractStatus()).thenReturn(null);
-        responseBuilder.createCompletedReponse();
+    @Test
+    public void createErrorReponseFromException() {
+        Throwable throwable = new IllegalArgumentException(TEST_EXCEPTION_MESSAGE);
+
+        ErrorResponse completedReponse = responseBuilder.createErrorReponse(throwable);
+
+        ErrorResponse expectedResponse = new ErrorResponse(TEST_EXCEPTION_MESSAGE);
+        assertEquals(expectedResponse, completedReponse);
     }
+
+    @Test
+    public void selectStatusCodeForStarted() {
+        when(dataExtractStatus.getExtractStatus()).thenReturn(STARTED);
+
+        HttpStatus statusCode = responseBuilder.selectStatusCode(dataExtractStatus);
+
+        assertEquals(HTTP_CODE_ACCEPTED, statusCode.value());
+    }
+
+    @Test
+    public void selectStatusCodeForInProgress() {
+        when(dataExtractStatus.getExtractStatus()).thenReturn(IN_PROGRESS);
+
+        HttpStatus statusCode = responseBuilder.selectStatusCode(dataExtractStatus);
+
+        assertEquals(HTTP_CODE_ACCEPTED, statusCode.value());
+    }
+
+    @Test
+    public void selectStatusCodeForCompleted() {
+        when(dataExtractStatus.getExtractStatus()).thenReturn(COMPLETED);
+
+        HttpStatus statusCode = responseBuilder.selectStatusCode(dataExtractStatus);
+
+        assertEquals(HTTP_CODE_CREATED, statusCode.value());
+    }
+
+    @Test(expected = NotImplementedException.class)
+    public void selectStatusCodeNotImplementedForFailedStatus() {
+        when(dataExtractStatus.getExtractStatus()).thenReturn(FAILED);
+
+        responseBuilder.selectStatusCode(dataExtractStatus);
+    }
+
 }

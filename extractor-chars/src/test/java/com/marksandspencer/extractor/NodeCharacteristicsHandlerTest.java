@@ -1,0 +1,63 @@
+package com.marksandspencer.extractor;
+
+import com.marksandspencer.extractor.domain.persistence.NodeCharacteristics;
+import com.marksandspencer.extractor.factory.NodeCharacteristicsFactory;
+import com.marksandspencer.extractor.handler.NodeCharacteristicsDeletionHandler;
+import com.marksandspencer.extractor.handler.NodeCharacteristicsHandler;
+import com.marksandspencer.extractor.handler.NodeCharacteristicsUpdateHandler;
+import com.marksandspencer.extractor.repository.NodeCharacteristicsRepository;
+import org.junit.Test;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.stream.Collectors;
+
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
+
+public class NodeCharacteristicsHandlerTest {
+    private NodeCharacteristicsRepository repository = mock(NodeCharacteristicsRepository.class);
+
+    private static final String ID_1 = "ID_1";
+
+    private static final String ID_2 = "ID_2";
+
+    @Test
+    public void shouldSaveNodes() throws Exception {
+        final NodeCharacteristicsUpdateHandler handler = new NodeCharacteristicsUpdateHandler();
+        setHandlerRepository(handler);
+
+        final NodeCharacteristics nodeCharacteristics = NodeCharacteristicsFactory.buildNodeCharacteristics(ID_1);
+        final List<NodeCharacteristics> nodeCharacteristicsList = new ArrayList<>(Arrays.asList(nodeCharacteristics));
+        handler.processMessages(nodeCharacteristicsList);
+
+        verify(repository , times(1)).save(nodeCharacteristics);
+    }
+
+    @Test
+    public void shouldDeleteNodesNotInUpdatedMessage() throws Exception {
+        final NodeCharacteristicsDeletionHandler handler = new NodeCharacteristicsDeletionHandler();
+        setHandlerRepository(handler);
+
+        final List<NodeCharacteristics> nodeCharacteristicsList = buildNodeCharacteristicsListByIds(new String[]{ID_1});
+        when(repository.findAll()).thenReturn(nodeCharacteristicsList);
+
+        final List<NodeCharacteristics> nodeCharacteristicsUpdateList = buildNodeCharacteristicsListByIds(new String[]{ID_2});
+        handler.processMessages(nodeCharacteristicsUpdateList);
+
+        verify(repository, times(1)).delete(ID_1);
+    }
+
+    private List<NodeCharacteristics> buildNodeCharacteristicsListByIds(final String[] ids) {
+        return Arrays.stream(ids).map(id -> NodeCharacteristicsFactory.buildNodeCharacteristics(id)).collect(Collectors.toList());
+    }
+
+    private void setHandlerRepository(final NodeCharacteristicsHandler handler) {
+        handler.setRepository(repository);
+    }
+
+}
