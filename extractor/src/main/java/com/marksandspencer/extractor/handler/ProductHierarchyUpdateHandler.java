@@ -19,9 +19,7 @@ public class ProductHierarchyUpdateHandler {
     private ProductHierarchyRepository productHierarchyRepository;
 
     public void processMessage(final ProductHierarchy productHierarchy) {
-        MDC.put("productHierarchyId", productHierarchy.getValue());
         productHierarchyRepository.save(productHierarchy);
-        logger.info("Location saved successfully");
     }
 
     public void setProductHierarchyRepository(final ProductHierarchyRepository productHierarchyRepository) {
@@ -30,7 +28,7 @@ public class ProductHierarchyUpdateHandler {
 
     public void deleteOldProductHierachy(final String productHierarchyId) {
         MDC.put("productHierarchyId", productHierarchyId);
-        logger.info("Location already exists");
+        logger.info("ProductHierarchy already exists");
         productHierarchyRepository.delete(productHierarchyId);
     }
 }
