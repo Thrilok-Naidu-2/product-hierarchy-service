@@ -9,6 +9,8 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
+import java.util.List;
+
 
 @Component
 public class ProductHierarchyUpdateHandler {
@@ -18,8 +20,16 @@ public class ProductHierarchyUpdateHandler {
     @Autowired
     private ProductHierarchyRepository productHierarchyRepository;
 
-    public void processMessage(final ProductHierarchy productHierarchy) {
-        productHierarchyRepository.save(productHierarchy);
+    public void processMessage(final List<ProductHierarchy> productHierarchyList) {
+        int index = 1;
+        final int productHierarchySize = (productHierarchyList != null ? productHierarchyList.size() : 0);
+        for (ProductHierarchy productHierarchy : productHierarchyList) {
+            MDC.put("Value", productHierarchy.getValue());
+            logger.info("Storing ProductHierarchy " + index + " of " + productHierarchySize);
+            productHierarchyRepository.save(productHierarchy);
+            logger.info("Successfully stored ProductHierarchy " + index + " of " + productHierarchySize);
+            index++;
+        }
     }
 
     public void setProductHierarchyRepository(final ProductHierarchyRepository productHierarchyRepository) {

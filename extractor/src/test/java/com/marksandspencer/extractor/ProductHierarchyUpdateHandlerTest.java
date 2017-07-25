@@ -5,6 +5,8 @@ import com.marksandspencer.extractor.handler.ProductHierarchyUpdateHandler;
 import com.marksandspencer.extractor.repository.ProductHierarchyRepository;
 import org.junit.Test;
 
+import java.util.ArrayList;
+
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
@@ -20,10 +22,12 @@ public class ProductHierarchyUpdateHandlerTest {
         final ProductHierarchyUpdateHandler productHierarchyUpdateHandler = new ProductHierarchyUpdateHandler();
         productHierarchyUpdateHandler.setProductHierarchyRepository(productHierarchyRepository);
 
-        final ProductHierarchy newProductHierarchy = new ProductHierarchy();
-        productHierarchyUpdateHandler.processMessage(newProductHierarchy);
+        final ArrayList<ProductHierarchy> newProductHierarchyList = new ArrayList<>();
+        newProductHierarchyList.add(new ProductHierarchy());
+        newProductHierarchyList.add(new ProductHierarchy());
+        productHierarchyUpdateHandler.processMessage(newProductHierarchyList);
 
-        verify(productHierarchyRepository , times(1)).save(newProductHierarchy);
+        verify(productHierarchyRepository , times(2)).save(new ProductHierarchy());
 
     }
 
