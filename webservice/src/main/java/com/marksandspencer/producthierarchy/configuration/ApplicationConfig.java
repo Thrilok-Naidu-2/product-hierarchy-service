@@ -1,6 +1,7 @@
 package com.marksandspencer.producthierarchy.configuration;
 
 import ch.qos.logback.access.tomcat.LogbackValve;
+import com.marksandspencer.producthierarchy.logging.LoggingFilter;
 import com.marksandspencer.producthierarchy.repository.ProductHierarchyRepository;
 import com.marksandspencer.producthierarchy.service.ProductHierarchyService;
 import com.marksandspencer.producthierarchy.service.impl.ProductHierarchyServiceImpl;
@@ -8,6 +9,7 @@ import com.marksandspencer.producthierarchy.service.impl.ProductHierarchyService
 import com.mongodb.MongoClientOptions;
 import org.springframework.boot.context.embedded.EmbeddedServletContainerFactory;
 import org.springframework.boot.context.embedded.tomcat.TomcatEmbeddedServletContainerFactory;
+import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.cache.annotation.EnableCaching;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -94,6 +96,16 @@ public class ApplicationConfig extends WebMvcConfigurerAdapter {
 		final ThymeleafViewResolver viewResolver = new ThymeleafViewResolver();
 		viewResolver.setTemplateEngine(getTemplateEngine());
 		return viewResolver;
+	}
+
+	@Bean
+	public FilterRegistrationBean filterBean() {
+		final FilterRegistrationBean filterRegBean = new FilterRegistrationBean();
+		filterRegBean.setFilter(new LoggingFilter());
+		filterRegBean.addUrlPatterns("/api/producthierarchy/v1/*");
+		filterRegBean.setEnabled(Boolean.TRUE);
+		filterRegBean.setName("Requestloggingfilter");
+		return filterRegBean;
 	}
 
 	@Bean
