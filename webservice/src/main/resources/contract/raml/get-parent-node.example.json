@@ -1,9 +1,9 @@
 {
-  "value": "T3542V",
+  "value": "G8-T3542V",
   "level": "08",
   "description": "2 Packet Bedset",
   "parent": {
-    "value": "T35",
+    "value": "G5-T35",
     "level": "05",
     "description": "Bedding"
   }

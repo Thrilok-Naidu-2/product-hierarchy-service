@@ -31,19 +31,19 @@ traits: !include common-traits.yaml
   uriParameters:
     nodeLevel:
       displayName: Node Level
-      description: The level of the child node
+      description: The level of the child node. Only value 08 (item) is supported currently.
       type: string
-      enum: ["01", "02", "03", "04", "05", "06", "07", "08"]
+      enum: ["08"]
       required: true
     nodeValue:
       displayName: Node Value
-      description: The node value of the child node
-      example: "T3542V"
+      description: The node value of the child node, as provided by SAP. With F8- prefix for food and G8- prefix for GM items.
+      example: "F8-F0110", "G8-T0101P"
       required: true
     parentNodeLevel:
-      displayName: Parent Node Level
+      displayName: Parent Node Level. Only value 05 (department) is supported currently.
       description: The level of the parent node
-      enum: ["01", "02", "03", "04", "05", "06", "07", "08"]
+      enum: ["05"]
       required: true
   get:
     displayName: GET_parent_at_level_for_child
@@ -64,19 +64,19 @@ traits: !include common-traits.yaml
   uriParameters:
     nodeLevel:
       displayName: Node Level
-      description: The level of the parent node
+      description: The level of the parent node. Only value 05 (department) is supported currently.
       type: string
-      enum: ["01", "02", "03", "04", "05", "06", "07", "08"]
+      enum: ["05"]
       required: true
     nodeValue:
       displayName: Node Value
-      description: The node value of the parent node
-      example: "T35"
+      description: The node value of the parent node, as provided by SAP. With F5- prefix for food and G5- prefix for GM departments.
+      example: "F5-F01","G5-T01"
       required: true
     childNodeLevel:
       displayName: Child Node Level
-      description: The level of the child node
-      enum: ["01", "02", "03", "04", "05", "06", "07", "08"]
+      description: The level of the child node. Only value 08 (item) is supported currently.
+      enum: ["08"]
       required: true
   get:
     displayName: GET_children_at_level_for_parent
