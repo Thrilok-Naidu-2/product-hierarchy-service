@@ -18,11 +18,11 @@ public class ProductHierarchyFactory {
 
     private static final String ITEM_LEVEL = "08";
 
-    private static final String ITEM_VALUE_DEFAULT = "T3542V";
+    private static final String ITEM_VALUE_DEFAULT = "G8-T3542V";
 
     private static final String ITEM_DESCRIPTION_DEFAULT = "2 Packet Bedset";
 
-    private static final String DEPARTMENT_VALUE_DEFAULT = "T35";
+    private static final String DEPARTMENT_VALUE_DEFAULT = "G5-T35";
 
     private static final String DEPARTMENT_DESCRIPTION_DEFAULT = "Bedding";
 
