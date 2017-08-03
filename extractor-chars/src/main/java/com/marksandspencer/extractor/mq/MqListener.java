@@ -85,12 +85,12 @@ public class MqListener {
 	}
 
 	private void setTransactionMdc() throws JMSException {
-		MDC.put("transactionId", UUID.randomUUID().toString());
+		setMdc("transactionId", UUID.randomUUID().toString());
 	}
 
 	private void setMqMessageMdc(TextMessage message) throws JMSException {
-		MDC.put("JMSMessageID", message.getJMSMessageID());
-		MDC.put("JMSCorrelationID", message.getJMSCorrelationID());
+		setMdc("JMSMessageID", message.getJMSMessageID());
+		setMdc("JMSCorrelationID", message.getJMSCorrelationID());
 	}
 
 	private I0160Message unmarshall(TextMessage message) throws JMSException {
@@ -116,7 +116,12 @@ public class MqListener {
 		if (i0160Message != null && i0160Message.getHeader() != null) {
 			messageId = i0160Message.getHeader().getMessageId();
 		}
-		MDC.put("MessageID", messageId);
+
+		setMdc("MessageID", messageId);
+
+		if (messageId == null) {
+			logger.warn("Could not retrieve MessageID from SAP message.");
+		}
 	}
 
 	private List<NodeCharacteristics> parse(I0160Message i0160Message) {
@@ -133,6 +138,14 @@ public class MqListener {
 			tracer.failed(traceMessage, exception);
 			throw exception;
 		}
+	}
+
+	/**
+	 * When null value is put in MDC it does not appear in the log by default.
+	 * This method ensures that it appears with empty value to express the intent that we wanted to add the value but could not retrieve it.
+	 */
+	private void setMdc(String key, String value) {
+		MDC.put(key, value != null ? value : "");
 	}
 
 	private void clearMdc() {
