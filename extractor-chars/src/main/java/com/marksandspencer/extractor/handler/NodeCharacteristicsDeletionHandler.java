@@ -1,6 +1,9 @@
 package com.marksandspencer.extractor.handler;
 
 import com.marksandspencer.extractor.domain.persistence.NodeCharacteristics;
+import com.marksandspencer.extractor.logging.Tracer;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
@@ -9,9 +12,24 @@ import java.util.stream.Collectors;
 @Component
 public class NodeCharacteristicsDeletionHandler extends NodeCharacteristicsHandler {
 
+    private final Logger logger = LoggerFactory.getLogger(this.getClass());
+
+    private final Tracer tracer = new Tracer(logger);
+
     public void processMessages(final List<NodeCharacteristics> nodeCharacteristicsList) {
-        final List<String> nodeIds = getNodeIdsFromCharacteristicsList(nodeCharacteristicsList);
-        deleteFromRepositoryWhereIdNotInList(nodeIds);
+        String traceMessage = "Finding and deleting obsolete nodes.";
+
+        try {
+            tracer.start(traceMessage);
+
+            final List<String> nodeIds = getNodeIdsFromCharacteristicsList(nodeCharacteristicsList);
+            deleteFromRepositoryWhereIdNotInList(nodeIds);
+
+            tracer.end(traceMessage);
+        } catch (Exception exception) {
+            tracer.failed(traceMessage, exception);
+            throw exception;
+        }
     }
 
     private void deleteFromRepositoryWhereIdNotInList(final List<String> nodeIds) {
@@ -25,7 +43,33 @@ public class NodeCharacteristicsDeletionHandler extends NodeCharacteristicsHandl
     }
 
     private void deleteNodesFromRepository(final List<String> nodeIds) {
-        nodeIds.stream().forEach(nodeId -> repository.delete(nodeId));
+        String traceMessage = "Deleting characteristics nodes. Number of nodes to delete: " + nodeIds.size();
+
+        try {
+            tracer.start(traceMessage);
+
+            nodeIds.stream().forEach(this::delete);
+
+            tracer.end(traceMessage);
+        } catch (Exception exception) {
+            tracer.failed(traceMessage, exception);
+            throw exception;
+        }
+    }
+
+    private void delete(String nodeId) {
+        String traceMessage = "Deleting characteristics node: " + nodeId;
+
+        try {
+            tracer.start(traceMessage);
+
+            repository.delete(nodeId);
+
+            tracer.end(traceMessage);
+        } catch (Exception exception) {
+            tracer.failed(traceMessage, exception);
+            throw exception;
+        }
     }
 
     private List<String> getRepositoryNodeIds() {

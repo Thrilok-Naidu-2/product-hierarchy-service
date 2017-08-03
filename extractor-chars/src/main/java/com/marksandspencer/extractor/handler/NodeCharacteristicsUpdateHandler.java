@@ -1,6 +1,9 @@
 package com.marksandspencer.extractor.handler;
 
 import com.marksandspencer.extractor.domain.persistence.NodeCharacteristics;
+import com.marksandspencer.extractor.logging.Tracer;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
@@ -8,8 +11,39 @@ import java.util.List;
 @Component
 public class NodeCharacteristicsUpdateHandler extends NodeCharacteristicsHandler {
 
+    private final Logger logger = LoggerFactory.getLogger(this.getClass());
+
+    private final Tracer tracer = new Tracer(logger);
+
     public void processMessages(final List<NodeCharacteristics> nodeCharacteristicsList) {
-        nodeCharacteristicsList.forEach(nodeCharacteristics -> repository.save(nodeCharacteristics));
+        String traceMessage = "Saving characteristics nodes. Number of nodes to save: " + nodeCharacteristicsList.size();
+
+        try {
+            tracer.start(traceMessage);
+
+            nodeCharacteristicsList.forEach(this::save);
+
+            tracer.end(traceMessage);
+        } catch (Exception exception) {
+            tracer.failed(traceMessage, exception);
+            throw exception;
+        }
+
+    }
+
+    private void save(NodeCharacteristics nodeCharacteristics) {
+        String traceMessage = "Saving characteristics node: " + nodeCharacteristics.getId();
+
+        try {
+            tracer.start(traceMessage);
+
+            repository.save(nodeCharacteristics);
+
+            tracer.end(traceMessage);
+        } catch (Exception exception) {
+            tracer.failed(traceMessage, exception);
+            throw exception;
+        }
     }
 
 }

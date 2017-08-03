@@ -20,12 +20,23 @@ public class I0160Message {
         @XStreamAlias("CreatedTimestamp")
         private LocalDateTime createdAt;
 
+        @XStreamAlias("MessageId")
+        private String messageId;
+
         public LocalDateTime getCreatedAt() {
             return createdAt;
         }
 
         public void setCreatedAt(final LocalDateTime createdAt) {
             this.createdAt = createdAt;
+        }
+
+        public String getMessageId() {
+            return messageId;
+        }
+
+        public void setMessageId(String messageId) {
+            this.messageId = messageId;
         }
     }
 
