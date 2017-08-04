@@ -25,7 +25,8 @@ public class ProductHierarchyUpdateHandler {
     }
 
     public void processNodes(final List<ProductHierarchy> productHierarchyList) {
-        String traceMessage = "Saving product hierarchy nodes. Number of nodes to save: " + productHierarchyList.size();
+        logger.info("Number of nodes to save: " + productHierarchyList.size());
+        String traceMessage = "Saving product hierarchy nodes.";
 
         try {
             tracer.start(traceMessage);

@@ -61,7 +61,8 @@ public class ProductHierarchyDeletionHandler {
     }
 
     private void deleteNodesFromRepository(final List<String> nodeIds) {
-        String traceMessage = "Deleting product hierarchy nodes. Number of nodes to delete: " + nodeIds.size();
+        logger.info("Number of nodes to delete: " + nodeIds.size());
+        String traceMessage = "Deleting product hierarchy nodes.";
 
         try {
             tracer.start(traceMessage);
