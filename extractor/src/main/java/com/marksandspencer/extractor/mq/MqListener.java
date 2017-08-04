@@ -125,7 +125,6 @@ public class MqListener {
 			tracer.start(traceMessage);
 
 			List<ProductHierarchy> productHierarchyList = i0160Parser.parse(i0160Message);
-			logger.info("Number of parsed nodes: " + productHierarchyList.size());
 
 			tracer.end(traceMessage);
 			return productHierarchyList;

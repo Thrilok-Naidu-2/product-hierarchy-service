@@ -3,6 +3,8 @@ package com.marksandspencer.extractor.parser;
 import com.marksandspencer.extractor.domain.mq.I0160Message;
 import com.marksandspencer.extractor.domain.persistence.NodeData;
 import com.marksandspencer.extractor.domain.persistence.ProductHierarchy;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -11,6 +13,7 @@ import java.util.stream.Collectors;
 
 public class I0160Parser {
 
+    private final Logger logger = LoggerFactory.getLogger(this.getClass());
 
     private static int MAX_NODE_LEVEL;
 
@@ -24,14 +27,21 @@ public class I0160Parser {
 
     public List<ProductHierarchy> parse(final I0160Message i0160Message) {
         String childNodeLevel = "0" + String.valueOf(MAX_NODE_LEVEL);
-        final List<ProductHierarchy> productHierarchyList;
+
         final List<I0160Message.ArtHierNode> completeList = i0160Message.getPayload().getArtHierId().getArtHierNode();
+        logger.info("Number of all parsed nodes: " + completeList.size());
+
         final List<I0160Message.ArtHierNode> childNodeList = i0160Message.getPayload().getArtHierId().getArtHierNode().stream().filter(ph -> ph.getHierLevel().equalsIgnoreCase(childNodeLevel)).collect(Collectors.toList());
-        productHierarchyList = childNodeList.stream().map(x -> createProductHierarchyForChild(x, completeList)).collect(Collectors.toList());
+        logger.info("Number of parsed level " + childNodeLevel + " child nodes: " + childNodeList.size());
+
+        final List<ProductHierarchy>  productHierarchyList = childNodeList.stream().map(x -> createProductHierarchyForChild(x, completeList)).collect(Collectors.toList());
+        logger.info("Number of created model nodes: " + productHierarchyList.size());
+
         return productHierarchyList;
     }
 
     private ProductHierarchy createProductHierarchyForChild(final I0160Message.ArtHierNode node, final List<I0160Message.ArtHierNode> completeList) {
+        logger.debug("Creating product hierarchy model node for SAP node: " + node.getHierNode());
 
         final ArrayList<NodeData> parentNodes = new ArrayList<>();
         I0160Message.ArtHierNode parentNode = node;
@@ -50,6 +60,8 @@ public class I0160Parser {
         productHierarchy.setValue(node.getHierNode());
         productHierarchy.setLevel(node.getHierLevel());
         productHierarchy.setParents(parentNodes);
+
+        logger.debug("Created product hierarchy model node: " + productHierarchy.getValue());
         return productHierarchy;
     }
 
