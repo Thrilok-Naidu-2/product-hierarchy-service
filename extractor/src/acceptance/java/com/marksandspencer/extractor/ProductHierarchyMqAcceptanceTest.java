@@ -7,6 +7,7 @@ import com.marksandspencer.extractor.configuration.TestMqConfig;
 import com.marksandspencer.extractor.domain.persistence.NodeData;
 import com.marksandspencer.extractor.domain.persistence.ProductHierarchy;
 import com.marksandspencer.extractor.factory.ProductHierarchyFactory;
+import com.marksandspencer.extractor.handler.ProductHierarchyDeletionHandler;
 import com.marksandspencer.extractor.handler.ProductHierarchyUpdateHandler;
 import com.marksandspencer.extractor.mq.MqListener;
 import com.marksandspencer.extractor.repository.ProductHierarchyRepository;
@@ -37,7 +38,7 @@ import static org.awaitility.Awaitility.await;
 
 
 @RunWith(SpringRunner.class)
-@SpringBootTest (webEnvironment = RANDOM_PORT, classes = { TestMqConfig.class, ApplicationConfig.class, SecurityConfig.class, MqListener.class, ProductHierarchyUpdateHandler.class}, properties = {"spring.artemis.mode=embedded"} )
+@SpringBootTest (webEnvironment = RANDOM_PORT, classes = { TestMqConfig.class, ApplicationConfig.class, SecurityConfig.class, MqListener.class, ProductHierarchyUpdateHandler.class, ProductHierarchyDeletionHandler.class}, properties = {"spring.artemis.mode=embedded"} )
 @EnableAutoConfiguration
 @ActiveProfiles("dev")
 @EnableJms

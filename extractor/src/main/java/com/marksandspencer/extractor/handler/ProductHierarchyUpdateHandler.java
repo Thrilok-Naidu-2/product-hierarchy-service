@@ -1,9 +1,8 @@
 package com.marksandspencer.extractor.handler;
 
 import com.marksandspencer.extractor.domain.persistence.ProductHierarchy;
+import com.marksandspencer.extractor.logging.Tracer;
 import com.marksandspencer.extractor.repository.ProductHierarchyRepository;
-
-import org.jboss.logging.MDC;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -11,35 +10,50 @@ import org.springframework.stereotype.Component;
 
 import java.util.List;
 
-
 @Component
 public class ProductHierarchyUpdateHandler {
 
     private final Logger logger = LoggerFactory.getLogger(this.getClass());
 
-    @Autowired
-    private ProductHierarchyRepository productHierarchyRepository;
+    private final Tracer tracer = new Tracer(logger);
 
-    public void processMessage(final List<ProductHierarchy> productHierarchyList) {
-        int index = 1;
-        final int productHierarchySize = (productHierarchyList != null ? productHierarchyList.size() : 0);
-        for (ProductHierarchy productHierarchy : productHierarchyList) {
-            MDC.put("Value", productHierarchy.getValue());
-            logger.info("Storing ProductHierarchy " + index + " of " + productHierarchySize);
-            productHierarchyRepository.save(productHierarchy);
-            logger.info("Successfully stored ProductHierarchy " + index + " of " + productHierarchySize);
-            index++;
+    private final ProductHierarchyRepository repository;
+
+    @Autowired
+    public ProductHierarchyUpdateHandler(ProductHierarchyRepository repository) {
+        this.repository = repository;
+    }
+
+    public void processNodes(final List<ProductHierarchy> productHierarchyList) {
+        logger.info("Number of nodes to save: " + productHierarchyList.size());
+        String traceMessage = "Saving product hierarchy nodes.";
+
+        try {
+            tracer.start(traceMessage);
+
+            productHierarchyList.forEach(this::save);
+
+            tracer.end(traceMessage);
+        } catch (Exception exception) {
+            tracer.failed(traceMessage, exception);
+            throw exception;
         }
     }
 
-    public void setProductHierarchyRepository(final ProductHierarchyRepository productHierarchyRepository) {
-        this.productHierarchyRepository = productHierarchyRepository;
+    private void save(ProductHierarchy productHierarchyNode) {
+        String traceMessage = "Saving product hierarchy node: " + productHierarchyNode.getValue();
+
+        try {
+            tracer.debugStart(traceMessage);
+
+            repository.save(productHierarchyNode);
+
+            tracer.debugEnd(traceMessage);
+        } catch (Exception exception) {
+            tracer.failed(traceMessage, exception);
+            throw exception;
+        }
     }
 
-    public void deleteOldProductHierachy(final String productHierarchyId) {
-        MDC.put("productHierarchyId", productHierarchyId);
-        logger.info("ProductHierarchy already exists");
-        productHierarchyRepository.delete(productHierarchyId);
-    }
 }
 
