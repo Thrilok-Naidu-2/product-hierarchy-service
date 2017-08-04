@@ -7,7 +7,8 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
-import java.util.stream.Collectors;
+
+import static java.util.stream.Collectors.toList;
 
 @Component
 public class NodeCharacteristicsDeletionHandler extends NodeCharacteristicsHandler {
@@ -61,11 +62,11 @@ public class NodeCharacteristicsDeletionHandler extends NodeCharacteristicsHandl
         String traceMessage = "Deleting characteristics node: " + nodeId;
 
         try {
-            tracer.start(traceMessage);
+            tracer.debugStart(traceMessage);
 
             repository.delete(nodeId);
 
-            tracer.end(traceMessage);
+            tracer.debugEnd(traceMessage);
         } catch (Exception exception) {
             tracer.failed(traceMessage, exception);
             throw exception;
@@ -74,15 +75,17 @@ public class NodeCharacteristicsDeletionHandler extends NodeCharacteristicsHandl
 
     private List<String> getRepositoryNodeIds() {
         final List<NodeCharacteristics> nodeCharacteristicsList = repository.findAll();
+        logger.info("Number of existing nodes: " + nodeCharacteristicsList.size());
+
         return getNodeIdsFromCharacteristicsList(nodeCharacteristicsList);
     }
 
     private List<String> getNodeIdsFromCharacteristicsList(final List<NodeCharacteristics> nodeCharacteristicsList) {
-        return nodeCharacteristicsList.stream().map(nodeCharacteristics -> nodeCharacteristics.getId()).collect(Collectors.toList());
+        return nodeCharacteristicsList.stream().map(nodeCharacteristics -> nodeCharacteristics.getId()).collect(toList());
     }
 
-    private static <T> List<T> getListElementsNotPresentInList(final List<T> list, final List<T> filterList) {
-        return list.stream().filter(element -> !filterList.contains(element)).collect(Collectors.toList());
+    private <T> List<T> getListElementsNotPresentInList(final List<T> list, final List<T> filterList) {
+        return list.stream().filter(element -> !filterList.contains(element)).collect(toList());
     }
 
 }

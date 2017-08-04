@@ -35,11 +35,11 @@ public class NodeCharacteristicsUpdateHandler extends NodeCharacteristicsHandler
         String traceMessage = "Saving characteristics node: " + nodeCharacteristics.getId();
 
         try {
-            tracer.start(traceMessage);
+            tracer.debugStart(traceMessage);
 
             repository.save(nodeCharacteristics);
 
-            tracer.end(traceMessage);
+            tracer.debugEnd(traceMessage);
         } catch (Exception exception) {
             tracer.failed(traceMessage, exception);
             throw exception;
