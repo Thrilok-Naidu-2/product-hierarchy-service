@@ -62,11 +62,11 @@ public class NodeCharacteristicsDeletionHandler extends NodeCharacteristicsHandl
         String traceMessage = "Deleting characteristics node: " + nodeId;
 
         try {
-            tracer.start(traceMessage);
+            tracer.debugStart(traceMessage);
 
             repository.delete(nodeId);
 
-            tracer.end(traceMessage);
+            tracer.debugEnd(traceMessage);
         } catch (Exception exception) {
             tracer.failed(traceMessage, exception);
             throw exception;
