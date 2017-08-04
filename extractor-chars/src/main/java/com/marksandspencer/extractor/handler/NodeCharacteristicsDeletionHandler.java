@@ -44,12 +44,13 @@ public class NodeCharacteristicsDeletionHandler extends NodeCharacteristicsHandl
     }
 
     private void deleteNodesFromRepository(final List<String> nodeIds) {
-        String traceMessage = "Deleting characteristics nodes. Number of nodes to delete: " + nodeIds.size();
+        logger.info("Number of nodes to delete: " + nodeIds.size());
+        String traceMessage = "Deleting characteristics nodes.";
 
         try {
             tracer.start(traceMessage);
 
-            nodeIds.stream().forEach(this::delete);
+            nodeIds.forEach(this::delete);
 
             tracer.end(traceMessage);
         } catch (Exception exception) {
