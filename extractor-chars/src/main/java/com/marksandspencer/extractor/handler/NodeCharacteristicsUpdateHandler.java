@@ -16,7 +16,8 @@ public class NodeCharacteristicsUpdateHandler extends NodeCharacteristicsHandler
     private final Tracer tracer = new Tracer(logger);
 
     public void processMessages(final List<NodeCharacteristics> nodeCharacteristicsList) {
-        String traceMessage = "Saving characteristics nodes. Number of nodes to save: " + nodeCharacteristicsList.size();
+        logger.info("Number of nodes to save: " + nodeCharacteristicsList.size());
+        String traceMessage = "Saving characteristics nodes.";
 
         try {
             tracer.start(traceMessage);
