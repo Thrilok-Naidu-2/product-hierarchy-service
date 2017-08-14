@@ -7,4 +7,4 @@
 * Added staging env params
 * cpu/mem changes
 * redeploy for new tiller params
-* redeploy for new cluster
+* redeploy for new cluster 2
