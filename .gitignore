@@ -42,4 +42,5 @@ application.yml
 /dataextract/gradle.properties
 /dataextract/src/main/resources/application.yml
 /extractor-chars/src/main/resources/application.yml
+/extractor-characteristics/build/*
 /infra/k8s/staging-kubeconfig.yaml
