@@ -3,3 +3,4 @@
 * Added staging env params
 * cpu/mem changes
 * trigger to deploy in new cluster. 
+* kubeconfig deploy
