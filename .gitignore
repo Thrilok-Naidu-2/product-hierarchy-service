@@ -43,3 +43,4 @@ application.yml
 /dataextract/src/main/resources/application.yml
 /extractor-chars/src/main/resources/application.yml
 /infra/k8s/staging-kubeconfig.yaml
+/infra/k8s/prod-kubeconfig.yaml
