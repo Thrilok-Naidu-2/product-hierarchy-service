@@ -11,5 +11,5 @@ resources:
   requests:
     memory: 4Gi
     cpu: 800m
-profile: prod
+profile: dev
 jvm: 2400m
