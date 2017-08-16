@@ -35,7 +35,7 @@ import static org.springframework.boot.test.context.SpringBootTest.WebEnvironmen
 
 @RunWith(SpringRunner.class)
 @SpringBootTest(webEnvironment = RANDOM_PORT)
-@ActiveProfiles("dev")
+@ActiveProfiles("test")
 @TestPropertySource(properties = {"security.basic.enabled = false"})
 public abstract class BaseExtractAcceptanceTests {
 
