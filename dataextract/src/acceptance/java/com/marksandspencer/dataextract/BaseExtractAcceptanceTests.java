@@ -35,7 +35,7 @@ import static org.springframework.boot.test.context.SpringBootTest.WebEnvironmen
 
 @RunWith(SpringRunner.class)
 @SpringBootTest(webEnvironment = RANDOM_PORT)
-@ActiveProfiles("dev")
+@ActiveProfiles("dev")  //TODO - once the concourse pipeline is updated then this line should be removed and the profile will be taken from the pipeline
 @TestPropertySource(properties = {"security.basic.enabled = false"})
 public abstract class BaseExtractAcceptanceTests {
 

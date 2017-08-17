@@ -40,7 +40,7 @@ import static org.awaitility.Awaitility.await;
 @RunWith(SpringRunner.class)
 @SpringBootTest (webEnvironment = RANDOM_PORT, classes = { TestMqConfig.class, ApplicationConfig.class, SecurityConfig.class, MqListener.class, ProductHierarchyUpdateHandler.class, ProductHierarchyDeletionHandler.class}, properties = {"spring.artemis.mode=embedded"} )
 @EnableAutoConfiguration
-@ActiveProfiles("test")  //TODO - once the concourse pipeline is updated this line should be removed and active profiles picked up from pipeline
+@ActiveProfiles("test")
 @EnableJms
 public class ProductHierarchyMqAcceptanceTest {
 
