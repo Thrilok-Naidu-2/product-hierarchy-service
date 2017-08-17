@@ -5,3 +5,4 @@
 * cpu/mem changes
 * Ingress change
 * trigger for deployment in new cluster
+* trigger for dev kubeconfig

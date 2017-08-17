@@ -1,0 +1,15 @@
+dockerImage: registry.pulp.devops.mnscorp.net/services/producthierarchy-service-webservice
+replicas: 0
+ingress:
+  name: producthierarchy-service
+  domain: prod.services.mnscorp.net
+  ssl: false
+  access_policy: 'mns-only'
+namespace: centralservices
+pullsecret: servicesimagepullsecret
+svcPort: http
+resources:
+  requests:
+    memory: 1G
+    cpu: 300m
+profile: prod
