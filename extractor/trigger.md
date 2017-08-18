@@ -4,3 +4,4 @@
 * cpu/mem changes
 * trigger to deploy in new cluster. 
 * kubeconfig deploy
+* trigger to test updated pipeline
