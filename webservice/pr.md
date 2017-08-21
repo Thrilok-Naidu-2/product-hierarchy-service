@@ -8,3 +8,4 @@
 * cpu/mem changes
 * redeploy for new tiller params
 * redeploy for new cluster 2
+* rebuild for new prod pipeline deploy
