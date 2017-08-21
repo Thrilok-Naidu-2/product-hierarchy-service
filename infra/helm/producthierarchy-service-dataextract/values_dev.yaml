@@ -10,6 +10,6 @@ pullsecret: servicesimagepullsecret
 svcPort: http
 resources:
   requests:
-    memory: 1Gi
+    memory: 2Gi
     cpu: 300m
 profile: dev
