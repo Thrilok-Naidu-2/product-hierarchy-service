@@ -2,7 +2,7 @@ dockerImage: registry.pulp.devops.mnscorp.net/services/producthierarchy-service-
 replicas: 0
 ingress:
   name: producthierarchy-service-extractor
-  domain: prod.platform.mnscorp.net
+  domain: prod.services.mnscorp.net
   ssl: false
   access_policy: 'mns-only'
 namespace: centralservices
@@ -10,7 +10,7 @@ pullsecret: servicesimagepullsecret
 svcPort: http
 resources:
   requests:
-    memory: 3000m
-    cpu: 1500m
+    memory: 3072m
+    cpu: 1536m
 profile: prod
 jvm: 2400m
