@@ -10,3 +10,4 @@
 * altered cpu - 2
 * altered memory - 4
 * trigger another new build to test prod deploy
+* domain changes for prod env
