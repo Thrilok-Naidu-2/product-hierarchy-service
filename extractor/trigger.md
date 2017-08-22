@@ -5,3 +5,4 @@
 * trigger to deploy in new cluster. 
 * kubeconfig deploy
 * trigger to test updated extractor-chars pipeline
+* domain changes for prod env

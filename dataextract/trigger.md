@@ -7,3 +7,4 @@
 * trigger for deployment in new cluster
 * trigger for dev kubeconfig
 * Mem changes
+* domain changes for prod env
