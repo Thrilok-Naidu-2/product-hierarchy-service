@@ -11,3 +11,4 @@
 * rebuild for new prod pipeline deploy
 * get first prod deploy to work through pipeline
 * Added jvm env setting for pods
+* heap settings added to deployment
