@@ -8,3 +8,4 @@
 * trigger for dev kubeconfig
 * Mem changes
 * domain changes for prod env
+* resource usage changes
