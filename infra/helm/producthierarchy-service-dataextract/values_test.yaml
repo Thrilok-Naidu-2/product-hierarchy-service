@@ -11,3 +11,4 @@ resources:
   requests:
     memory: 2048m
     cpu: 300m
+jvm: 1700m

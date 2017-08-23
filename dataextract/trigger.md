@@ -9,3 +9,4 @@
 * Mem changes
 * domain changes for prod env
 * resource usage changes
+* Added jvm env setting for pods
