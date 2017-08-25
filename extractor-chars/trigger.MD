@@ -12,3 +12,4 @@
 * trigger another new build to test prod deploy
 * domain changes for prod env
 * dev cluster changes
+* memory units change

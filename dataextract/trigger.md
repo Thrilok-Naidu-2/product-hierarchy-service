@@ -12,3 +12,4 @@
 * Added jvm env setting for pods
 * heap settings added to deployment
 * dev cluster changes
+* memory units change
