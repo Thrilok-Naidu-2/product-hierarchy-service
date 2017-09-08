@@ -4,8 +4,10 @@ import com.marksandspencer.producthierarchy.domain.ProductHierarchyNode;
 import com.marksandspencer.producthierarchy.domain.response.NodeWithChildren;
 import com.marksandspencer.producthierarchy.domain.response.NodeWithParent;
 import com.marksandspencer.producthierarchy.exception.NoNodeFoundException;
+import com.marksandspencer.producthierarchy.handler.exception.RestResponseEntityExceptionHandler;
 import com.marksandspencer.producthierarchy.service.ProductHierarchyService;
 import com.marksandspencer.producthierarchy.testutils.ProductHierarchyFactory;
+import com.mongodb.MongoException;
 import io.restassured.module.mockmvc.RestAssuredMockMvc;
 import org.junit.Before;
 import org.junit.Test;
@@ -16,15 +18,20 @@ import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableHandlerMethodArgumentResolver;
+import org.springframework.http.HttpStatus;
 import org.springframework.test.web.servlet.MockMvcBuilder;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+import org.springframework.web.context.request.async.AsyncRequestTimeoutException;
 
 import static io.restassured.module.jsv.JsonSchemaValidator.matchesJsonSchemaInClasspath;
 import static io.restassured.module.mockmvc.RestAssuredMockMvc.given;
+import static org.hamcrest.CoreMatchers.containsString;
+import static org.hamcrest.CoreMatchers.not;
 import static org.hamcrest.Matchers.is;
 import static org.mockito.Matchers.any;
 import static org.mockito.Matchers.eq;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.http.MediaType.APPLICATION_JSON_VALUE;
@@ -77,7 +84,7 @@ public class ProductHierarchyControllerTest {
 
     @Before
     public void setup() {
-        final MockMvcBuilder mocMvcBuilder = MockMvcBuilders.standaloneSetup(new ProductHierarchyController(productHierarchyService)).setCustomArgumentResolvers(new PageableHandlerMethodArgumentResolver());
+        final MockMvcBuilder mocMvcBuilder = MockMvcBuilders.standaloneSetup(new ProductHierarchyController(productHierarchyService)).setCustomArgumentResolvers(new PageableHandlerMethodArgumentResolver()).setControllerAdvice(new RestResponseEntityExceptionHandler());
         RestAssuredMockMvc.standaloneSetup(mocMvcBuilder);
 
         initTestData();
@@ -199,7 +206,7 @@ public class ProductHierarchyControllerTest {
         .then()
                 .statusCode(500)
                 .body(matchesJsonSchemaInClasspath(ERROR_SCHEMA_JSON))
-                .body("message", is(ERROR_MESSAGE_TEXT));
+                .body("message", containsString("Internal Server Error  :  Error Reference:"));
     }
 
     @Test
@@ -344,6 +351,47 @@ public class ProductHierarchyControllerTest {
                 .statusCode(500)
                 .body(matchesJsonSchemaInClasspath(ERROR_SCHEMA_JSON));
     }
+
+
+
+
+    @Test
+    public void shouldThrowInternalServerErrorForDbDownException() {
+        //when(productHierarchyService.getNodeWithChildrenAtLevel(anyString(), anyString(), anyString(), any(Pageable.class))).thenThrow(new MongoException("my mongo ex"));
+        when(productHierarchyService.getNodeWithChildrenAtLevel(eq(parentValue()), eq(parentLevel()), eq(childLevel()), any(Pageable.class))).thenThrow(new MongoException("my mongo ex"));
+
+
+        given()
+                .accept(APPLICATION_JSON_VALUE)
+                .when()
+                .get(GET_CHILDREN_AT_LEVEL_PATH, parentLevel(), parentValue(), childLevel())
+                .then()
+                .statusCode(500)
+                .body( not(containsString("my mongo ex"))).body( containsString(org.springframework.http.HttpStatus.INTERNAL_SERVER_ERROR.getReasonPhrase()));
+
+        verify(productHierarchyService, times(1)).getNodeWithChildrenAtLevel(any(), any(), any(), any());
+
+    }
+
+    @Test
+    public void shouldThrowInternalServerErrorForErrorHandledByResponseEntityExceptionHandler() {
+        //when(productHierarchyService.getNodeWithChildrenAtLevel(anyString(), anyString(), anyString(), any(Pageable.class))).thenThrow(new MongoException("my mongo ex"));
+        when(productHierarchyService.getNodeWithChildrenAtLevel(eq(parentValue()), eq(parentLevel()), eq(childLevel()), any(Pageable.class))).thenThrow(new AsyncRequestTimeoutException());
+
+
+        given()
+                .accept(APPLICATION_JSON_VALUE)
+                .when()
+                .get(GET_CHILDREN_AT_LEVEL_PATH, parentLevel(), parentValue(), childLevel())
+                .then()
+                .statusCode(503)
+                .body(containsString(HttpStatus.SERVICE_UNAVAILABLE.getReasonPhrase()));
+
+        verify(productHierarchyService, times(1)).getNodeWithChildrenAtLevel(any(), any(), any(), any());
+
+
+    }
+
 
     private void initTestData() {
         testNode = ProductHierarchyFactory.createDefaultItemWithDepartment();
