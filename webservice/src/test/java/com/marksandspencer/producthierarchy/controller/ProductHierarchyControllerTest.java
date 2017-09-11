@@ -357,7 +357,6 @@ public class ProductHierarchyControllerTest {
 
     @Test
     public void shouldThrowInternalServerErrorForDbDownException() {
-        //when(productHierarchyService.getNodeWithChildrenAtLevel(anyString(), anyString(), anyString(), any(Pageable.class))).thenThrow(new MongoException("my mongo ex"));
         when(productHierarchyService.getNodeWithChildrenAtLevel(eq(parentValue()), eq(parentLevel()), eq(childLevel()), any(Pageable.class))).thenThrow(new MongoException("my mongo ex"));
 
 
@@ -375,7 +374,6 @@ public class ProductHierarchyControllerTest {
 
     @Test
     public void shouldThrowInternalServerErrorForErrorHandledByResponseEntityExceptionHandler() {
-        //when(productHierarchyService.getNodeWithChildrenAtLevel(anyString(), anyString(), anyString(), any(Pageable.class))).thenThrow(new MongoException("my mongo ex"));
         when(productHierarchyService.getNodeWithChildrenAtLevel(eq(parentValue()), eq(parentLevel()), eq(childLevel()), any(Pageable.class))).thenThrow(new AsyncRequestTimeoutException());
 
 
