@@ -19,6 +19,9 @@ import java.util.UUID;
 
 @ControllerAdvice
 public class RestResponseEntityExceptionHandler extends ResponseEntityExceptionHandler {
+
+	private static final String COLON = "  :  ";
+
 	private final Logger logger = LoggerFactory.getLogger(this.getClass());
 
 	@ExceptionHandler(Exception.class)
@@ -30,23 +33,26 @@ public class RestResponseEntityExceptionHandler extends ResponseEntityExceptionH
 
 	@ExceptionHandler(NoNodeFoundException.class)
 	public ResponseEntity<MessageResponse> noProductFoundExceptionHandler(final NoNodeFoundException ex) {
+		logError(ex);
 		return new ResponseEntity<>(new MessageResponse(ex.getMessage()), HttpStatus.NOT_FOUND);
 	}
 
 	@ExceptionHandler(ValidationException.class)
 	public ResponseEntity<MessageResponse> noProductFoundExceptionHandler(final ValidationException ex) {
+		logError(ex);
 		return new ResponseEntity<>(new MessageResponse(ex.getMessage()), HttpStatus.BAD_REQUEST);
 	}
 
 	@ExceptionHandler(Throwable.class)
-	public ResponseEntity<MessageResponse> genericExceptionHandler(final Throwable throwable) {
+ 	public ResponseEntity<MessageResponse> genericExceptionHandler(final Throwable throwable) {
+		String errorRef = logError(throwable);
 		return new ResponseEntity<>(new MessageResponse(throwable.getMessage()), HttpStatus.INTERNAL_SERVER_ERROR);
 	}
 
-	@Override
-	protected ResponseEntity<Object> handleExceptionInternal(Exception ex, Object body,
-															 HttpHeaders headers, HttpStatus status, WebRequest request) {
 
+	@Override
+	public ResponseEntity<Object> handleExceptionInternal(Exception ex, Object body,
+															 HttpHeaders headers, HttpStatus status, WebRequest request) {
 		if (HttpStatus.INTERNAL_SERVER_ERROR.equals(status)) {
 			request.setAttribute(WebUtils.ERROR_EXCEPTION_ATTRIBUTE, ex, WebRequest.SCOPE_REQUEST);
 		}
@@ -54,7 +60,7 @@ public class RestResponseEntityExceptionHandler extends ResponseEntityExceptionH
 		return new ResponseEntity<Object>(new MessageResponse(status.getReasonPhrase() + "  :  " + errorRef), headers, status);
 	}
 
-	private String logError(Exception ex) {
+	private String logError(Throwable ex) {
 		String errorRef = "Error Reference: " + UUID.randomUUID();
 		logger.error(errorRef, ex);
 		return errorRef;
