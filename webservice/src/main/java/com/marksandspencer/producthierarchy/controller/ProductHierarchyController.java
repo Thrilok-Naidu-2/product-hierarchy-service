@@ -2,10 +2,8 @@ package com.marksandspencer.producthierarchy.controller;
 
 
 import com.marksandspencer.producthierarchy.domain.HierarchyLevel;
-import com.marksandspencer.producthierarchy.domain.response.MessageResponse;
 import com.marksandspencer.producthierarchy.domain.response.NodeWithChildren;
 import com.marksandspencer.producthierarchy.domain.response.NodeWithParent;
-import com.marksandspencer.producthierarchy.exception.NoNodeFoundException;
 import com.marksandspencer.producthierarchy.exception.ValidationException;
 import com.marksandspencer.producthierarchy.service.ProductHierarchyService;
 import io.swagger.annotations.ApiImplicitParam;
@@ -14,7 +12,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
@@ -73,21 +70,6 @@ public class ProductHierarchyController {
         if (!HierarchyLevel.isValid(level)) {
             throw new ValidationException("Level '" + level + "' is not a valid value");
         }
-    }
-
-    @ExceptionHandler(NoNodeFoundException.class)
-    public ResponseEntity<MessageResponse> noProductFoundExceptionHandler(final NoNodeFoundException ex) {
-        return new ResponseEntity<>(new MessageResponse(ex.getMessage()), HttpStatus.NOT_FOUND);
-    }
-
-    @ExceptionHandler(ValidationException.class)
-    public ResponseEntity<MessageResponse> noProductFoundExceptionHandler(final ValidationException ex) {
-        return new ResponseEntity<>(new MessageResponse(ex.getMessage()), HttpStatus.BAD_REQUEST);
-    }
-
-    @ExceptionHandler(Throwable.class)
-    public ResponseEntity<MessageResponse> genericExceptionHandler(final Throwable throwable) {
-        return new ResponseEntity<>(new MessageResponse(throwable.getMessage()), HttpStatus.INTERNAL_SERVER_ERROR);
     }
 
 }
