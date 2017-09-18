@@ -38,3 +38,7 @@ spec:
         backend:
           serviceName: {{ template "fullname" . }}
           servicePort: http
+      - path: /api/producthierarchy/v1/dummy/dataextract
+        backend:
+          serviceName: {{ template "fullname" . }}
+          servicePort: http

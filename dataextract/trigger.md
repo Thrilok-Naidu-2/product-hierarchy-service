@@ -14,3 +14,4 @@
 * dev cluster changes
 * memory units change
 * check the effect of ingress config changes in the cluster
+* checking if ingress is redeployed when changed
