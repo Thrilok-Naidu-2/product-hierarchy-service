@@ -14,3 +14,4 @@
 * heap settings added to deployment
 * dev cluster changes
 * memory units change
+* ingress changes for public access policy
