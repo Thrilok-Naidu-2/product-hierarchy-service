@@ -1,5 +1,6 @@
 package com.marksandspencer.producthierarchy.service;
 
+import com.marksandspencer.producthierarchy.domain.HierarchyLevel;
 import com.marksandspencer.producthierarchy.domain.NodeData;
 import com.marksandspencer.producthierarchy.domain.ProductHierarchyNode;
 import com.marksandspencer.producthierarchy.domain.response.NodeWithChildren;
@@ -29,13 +30,13 @@ public class ProductHierarchyServiceTest {
 
     private static final String CHILD_VALUE = "childValue";
 
-    private static final String CHILD_LEVEL = "childLevel";
+    private static final String CHILD_LEVEL = HierarchyLevel.ITEM.getCode();
 
     private static final String CHILD_DESCRIPTION = "childDescription";
 
     private static final String PARENT_VALUE = "parentValue";
 
-    private static final String PARENT_LEVEL = "parentLevel";
+    private static final String PARENT_LEVEL = HierarchyLevel.DEPARTMENT.getCode();
 
     private static final String PARENT_DESCRIPTION = "parentDescription";
 
