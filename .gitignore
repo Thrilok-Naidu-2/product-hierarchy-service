@@ -19,6 +19,7 @@ hs_err_pid*
 /webservice/build/
 /webservice/out/
 /out/*
+**/out
 /node_modules/*
 /aml/target/*
 /aml/apiproxy/resources/node/node_modules/*
