@@ -197,9 +197,6 @@ public class ItemsWithDepartmentQueriesAcceptanceTest {
     }
 
     private void buildTestFixture() {
-        long count = productHierarchyRepository.count();
-        System.out.println("Number of item before insertion:" + count);
-
         testNodes = ProductHierarchyFactory.createNumberOfTestItemsForSameDepartment(NUM_OF_TEST_NODES, DEFAULT_DEPARTMENT_INDEX);
         productHierarchyRepository.save(testNodes);
 

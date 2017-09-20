@@ -107,9 +107,6 @@ public class DownstreamIntegrationTest {
     }
 
     private void buildTestFixture() {
-        long count = productHierarchyRepository.count();
-        System.out.println("Number of item before insertion:" + count);
-
         testNode = ProductHierarchyFactory.createDefaultTestItemWithDepartment();
         productHierarchyRepository.save(testNode);
     }
