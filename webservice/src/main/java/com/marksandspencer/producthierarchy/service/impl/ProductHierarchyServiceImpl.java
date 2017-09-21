@@ -10,9 +10,14 @@ import com.marksandspencer.producthierarchy.repository.ProductHierarchyRepositor
 import com.marksandspencer.producthierarchy.service.ProductHierarchyService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+
+import java.util.List;
+
+import static java.util.stream.Collectors.toList;
 
 @Service
 public class ProductHierarchyServiceImpl implements ProductHierarchyService {
@@ -77,9 +82,13 @@ public class ProductHierarchyServiceImpl implements ProductHierarchyService {
 
 		Page<NodeData> childrenDataPage = childNodesPage.map(phn -> getParent(phn, childrenLevel));
 
+		List<NodeData> disctinctChildrenData = childrenDataPage.getContent().stream().distinct().collect(toList());
+
+		Page<NodeData> disctinctChildrenDataPage = new PageImpl<>(disctinctChildrenData, pageable, childrenDataPage.getTotalElements());
+
 		NodeData node = getParent(childNodesPage.getContent().get(0), nodeLevel);
 
-		NodeWithChildren nodeWithChildren = new NodeWithChildren(node, childrenDataPage);
+		NodeWithChildren nodeWithChildren = new NodeWithChildren(node, disctinctChildrenDataPage);
 
 		return nodeWithChildren;
 	}

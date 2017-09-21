@@ -53,6 +53,8 @@ public class ParentNodeQueriesAcceptanceTest {
 
     private static final int LEVEL_8 = 8;
 
+    private static final int TEST_TREE_BREADTH = 2;
+
     private static final String PARAM_NODE_LEVEL = "nodeLevel";
 
     private static final String PARAM_NODE_VALUE = "nodeValue";
@@ -204,7 +206,7 @@ public class ParentNodeQueriesAcceptanceTest {
         get404IfChildNodeDoesNotExist(LEVEL_2, LEVEL_1);
     }
 
-    public void get404IfChildNodeDoesNotExist(int nodeLevel, int parentLevel) {
+    private void get404IfChildNodeDoesNotExist(int nodeLevel, int parentLevel) {
         String nodeValue = NOT_EXISTING_NODE_VALUE;
         String nodeLevelCode = getLevelCode(nodeLevel);
         String parentLevelCode = getLevelCode(parentLevel);
@@ -223,7 +225,7 @@ public class ParentNodeQueriesAcceptanceTest {
         get404IfParentNodeDoesNotExist(LEVEL_2, LEVEL_1);
     }
 
-    public void get404IfParentNodeDoesNotExist(int nodeLevel, int parentLevel) {
+    private void get404IfParentNodeDoesNotExist(int nodeLevel, int parentLevel) {
         resetTestFixtureWithoutLevel(parentLevel);
 
         String nodeValue = getDefaultValue(nodeLevel);
@@ -233,7 +235,7 @@ public class ParentNodeQueriesAcceptanceTest {
         sendQueryAssert404(nodeValue, nodeLevelCode, parentLevelCode);
     }
 
-    public void sendQueryAssert404(String nodeValue, String nodeLevelCode, String parentLevelCode) {
+    private void sendQueryAssert404(String nodeValue, String nodeLevelCode, String parentLevelCode) {
         given()
                 .accept(APPLICATION_JSON_VALUE)
                 .pathParam(PARAM_NODE_VALUE, nodeValue)
@@ -247,7 +249,7 @@ public class ParentNodeQueriesAcceptanceTest {
     }
 
     private void buildTestFixture() {
-        testNodes = ProductHierarchyTreeFactory.buildFullTree(2);
+        testNodes = ProductHierarchyTreeFactory.buildFullTree(TEST_TREE_BREADTH);
         int defaultIndex = randomIndex(testNodes);
         defaultNode = testNodes.get(defaultIndex);
 
