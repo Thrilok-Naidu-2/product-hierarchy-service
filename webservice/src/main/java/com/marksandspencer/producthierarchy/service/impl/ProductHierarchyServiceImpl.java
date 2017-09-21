@@ -8,10 +8,9 @@ import com.marksandspencer.producthierarchy.domain.response.NodeWithParent;
 import com.marksandspencer.producthierarchy.exception.NoNodeFoundException;
 import com.marksandspencer.producthierarchy.repository.ProductHierarchyRepository;
 import com.marksandspencer.producthierarchy.service.ProductHierarchyService;
+import com.marksandspencer.producthierarchy.utils.Pager;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageImpl;
-import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
@@ -78,17 +77,15 @@ public class ProductHierarchyServiceImpl implements ProductHierarchyService {
 	}
 
 	private NodeWithChildren getNodeWithNonBaseNodeChildrenAtLevel(String nodeValue, String nodeLevel, String childrenLevel, Pageable pageable) {
-		Page<ProductHierarchyNode> childNodesPage = findNonBaseNodeChildren(nodeValue, nodeLevel, childrenLevel, pageable);
+		List<ProductHierarchyNode> childNodes = findNonBaseNodeChildren(nodeValue, nodeLevel, childrenLevel);
 
-		Page<NodeData> childrenDataPage = childNodesPage.map(phn -> getParent(phn, childrenLevel));
+		List<NodeData> childrenData = childNodes.stream().map(phn -> getParent(phn, childrenLevel)).distinct().collect(toList());
 
-		List<NodeData> disctinctChildrenData = childrenDataPage.getContent().stream().distinct().collect(toList());
+		Page<NodeData> childrenDataPage = Pager.createPage(childrenData, pageable);
 
-		Page<NodeData> disctinctChildrenDataPage = new PageImpl<>(disctinctChildrenData, pageable, childrenDataPage.getTotalElements());
+		NodeData node = getParent(childNodes.get(0), nodeLevel);
 
-		NodeData node = getParent(childNodesPage.getContent().get(0), nodeLevel);
-
-		NodeWithChildren nodeWithChildren = new NodeWithChildren(node, disctinctChildrenDataPage);
+		NodeWithChildren nodeWithChildren = new NodeWithChildren(node, childrenDataPage);
 
 		return nodeWithChildren;
 	}
@@ -106,12 +103,11 @@ public class ProductHierarchyServiceImpl implements ProductHierarchyService {
 	}
 
 	private ProductHierarchyNode findNonBaseNodeWithParentAtLevel(String nodeValue, String nodeLevel, String parentNodeLevel) {
-		Pageable pageable = new PageRequest(0, 1);
-		Page<ProductHierarchyNode> nodesWithParent = productHierarchyRepository.findNodesHaveGivenParentAndOtherParentAtLevel(nodeValue, nodeLevel, parentNodeLevel, pageable);
-		if (nodesWithParent.getContent().isEmpty()) {
+		List<ProductHierarchyNode> nodesWithParent = productHierarchyRepository.findNodesHaveGivenParentAndOtherParentAtLevel(nodeValue, nodeLevel, parentNodeLevel);
+		if (nodesWithParent.isEmpty()) {
 			throw noNodeFoundWithParentException(nodeValue, nodeLevel, parentNodeLevel);
 		}
-		return nodesWithParent.getContent().get(0);
+		return nodesWithParent.get(0);
 	}
 
 	private NoNodeFoundException noNodeFoundWithParentException(String nodeValue, String nodeLevel, String parentNodeLevel) {
@@ -126,12 +122,12 @@ public class ProductHierarchyServiceImpl implements ProductHierarchyService {
 		return childNodesPage;
 	}
 
-	private Page<ProductHierarchyNode> findNonBaseNodeChildren(String nodeValue, String nodeLevel, String childrenLevel, Pageable pageable) {
-		Page<ProductHierarchyNode> childNodesPage = productHierarchyRepository.findNodesHaveGivenParentAndOtherParentAtLevel(nodeValue, nodeLevel, childrenLevel, pageable);
-		if (childNodesPage.getContent().isEmpty()) {
+	private List<ProductHierarchyNode> findNonBaseNodeChildren(String nodeValue, String nodeLevel, String childrenLevel) {
+		List<ProductHierarchyNode> childNodes = productHierarchyRepository.findNodesHaveGivenParentAndOtherParentAtLevel(nodeValue, nodeLevel, childrenLevel);
+		if (childNodes.isEmpty()) {
 			throw noNodeFoundWithChildrenException(nodeValue, nodeLevel, childrenLevel);
 		}
-		return childNodesPage;
+		return childNodes;
 	}
 
 	private NoNodeFoundException noNodeFoundWithChildrenException(String nodeValue, String nodeLevel, String childrenLevel) {

@@ -7,6 +7,8 @@ import org.springframework.data.mongodb.repository.MongoRepository;
 import org.springframework.data.mongodb.repository.Query;
 import org.springframework.stereotype.Repository;
 
+import java.util.List;
+
 
 @Repository
 public interface ProductHierarchyRepository extends MongoRepository<ProductHierarchyNode, String> {
@@ -18,6 +20,6 @@ public interface ProductHierarchyRepository extends MongoRepository<ProductHiera
     Page<ProductHierarchyNode> findByLevelAndParentsValueAndParentsLevel(String nodeLevel, String parentNodeValue, String parentNodeLevel, Pageable pageable);
 
     @Query(value = "{$and : [{parents : {$elemMatch : {value : ?0, level : ?1}}}, {parents : {$elemMatch : {level : ?2}}}]}")
-    Page<ProductHierarchyNode> findNodesHaveGivenParentAndOtherParentAtLevel(String givenParentNodeValue, String givenParentNodeLevel, String otherParentNodeLevel, Pageable pageable);
+    List<ProductHierarchyNode> findNodesHaveGivenParentAndOtherParentAtLevel(String givenParentNodeValue, String givenParentNodeLevel, String otherParentNodeLevel);
 
 }
