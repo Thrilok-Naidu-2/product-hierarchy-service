@@ -31,7 +31,7 @@ import static org.springframework.http.MediaType.APPLICATION_JSON_VALUE;
 @SpringBootTest(webEnvironment = RANDOM_PORT)
 public class ParentNodeQueriesAcceptanceTest {
 
-    private static final boolean DEBUG = true;
+    private static final boolean DEBUG = false;
 
     private static final HierarchyLevel[] HIERARCHY_LEVELS = HierarchyLevel.values();
 
@@ -239,9 +239,9 @@ public class ParentNodeQueriesAcceptanceTest {
                 .pathParam(PARAM_NODE_VALUE, nodeValue)
                 .pathParam(PARAM_NODE_LEVEL, nodeLevelCode)
                 .pathParam(PARAM_PARENT_NODE_LEVEL, parentLevelCode)
-                .when()
+        .when()
                 .get(getParentAtLevelPath())
-                .then()
+        .then()
                 .statusCode(404)
                 .body(matchesJsonSchemaInClasspath(ERROR_SCHEMA_JSON));
     }
@@ -254,8 +254,8 @@ public class ParentNodeQueriesAcceptanceTest {
         if (DEBUG) {
             System.out.println("defaultIndex: " + defaultIndex);
             System.out.println("defaultNode: " + defaultNode);
-//            System.out.println("testNodes: ");
-//            testNodes.forEach(phn -> System.out.println(phn));
+            System.out.println("testNodes: ");
+            testNodes.forEach(phn -> System.out.println(phn));
         }
 
         productHierarchyRepository.save(testNodes);
@@ -310,5 +310,4 @@ public class ParentNodeQueriesAcceptanceTest {
     private String getLevelCode(int level) {
         return HIERARCHY_LEVELS[level - 1].getCode();
     }
-
 }
