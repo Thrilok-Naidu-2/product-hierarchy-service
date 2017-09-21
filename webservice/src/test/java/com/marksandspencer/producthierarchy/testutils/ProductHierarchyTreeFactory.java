@@ -33,11 +33,11 @@ public class ProductHierarchyTreeFactory {
 
     private static final String NODE_DESC_BASE = "nodeDesc";
 
-    private static final HierarchyLevel[] levels = HierarchyLevel.values();
+    private static final HierarchyLevel[] LEVELS = HierarchyLevel.values();
 
     private static final int DEFAULT_TOP_LEVEL = 1;
 
-    private static final int DEFAULT_DEPTH = levels.length -  1;
+    private static final int DEFAULT_DEPTH = LEVELS.length -  1;
 
     public static List<ProductHierarchyNode> buildFullTree(int breadth) {
 
@@ -45,8 +45,8 @@ public class ProductHierarchyTreeFactory {
     }
 
     private static List<ProductHierarchyNode> buildTree(int topLevel, int depth, int breadth) {
-        isTrue(topLevel >= 1 && topLevel <= levels.length - 1);
-        isTrue((topLevel + depth) <= levels.length);
+        isTrue(topLevel >= 1 && topLevel <= LEVELS.length - 1);
+        isTrue((topLevel + depth) <= LEVELS.length);
 
         List<String[]> fullPathIds = createIds(topLevel, depth, breadth);
 
@@ -150,7 +150,7 @@ public class ProductHierarchyTreeFactory {
     }
 
     private static NodeData createParent(int level, String id) {
-        return new NodeData(NODE_ID_BASE + id, levels[level - 1].getCode(), NODE_DESC_BASE + id);
+        return new NodeData(NODE_ID_BASE + id, LEVELS[level - 1].getCode(), NODE_DESC_BASE + id);
     }
 
     private static ProductHierarchyNode createBaseNode(int topLevel, String[] ids, List<NodeData> parents) {
@@ -162,7 +162,7 @@ public class ProductHierarchyTreeFactory {
     }
 
     private static ProductHierarchyNode createBaseNode(int level, String id, List<NodeData> parents) {
-        return new ProductHierarchyNode(NODE_ID_BASE + id, levels[level - 1].getCode(), NODE_DESC_BASE + id, parents);
+        return new ProductHierarchyNode(NODE_ID_BASE + id, LEVELS[level - 1].getCode(), NODE_DESC_BASE + id, parents);
     }
 
     @Test
