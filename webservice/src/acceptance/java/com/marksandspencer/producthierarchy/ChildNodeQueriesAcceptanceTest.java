@@ -216,16 +216,29 @@ public class ChildNodeQueriesAcceptanceTest {
 
     @Test
     public void shouldGetChildrenPaginated() {
-        getChildrenForNodeAndAssertThatPaginated(LEVEL_7, LEVEL_8);
-        getChildrenForNodeAndAssertThatPaginated(LEVEL_6, LEVEL_8);
-        getChildrenForNodeAndAssertThatPaginated(LEVEL_5, LEVEL_7);
-        getChildrenForNodeAndAssertThatPaginated(LEVEL_4, LEVEL_6);
-        getChildrenForNodeAndAssertThatPaginated(LEVEL_3, LEVEL_5);
-        getChildrenForNodeAndAssertThatPaginated(LEVEL_2, LEVEL_4);
-        getChildrenForNodeAndAssertThatPaginated(LEVEL_1, LEVEL_3);
+        getChildrenForNodeAndAssertThatPaginated(LEVEL_7, LEVEL_8, PageType.FIRST);
+        getChildrenForNodeAndAssertThatPaginated(LEVEL_7, LEVEL_8, PageType.OUT);
+
+        getChildrenForNodeAndAssertThatPaginated(LEVEL_6, LEVEL_8, PageType.FIRST);
+        getChildrenForNodeAndAssertThatPaginated(LEVEL_6, LEVEL_8, PageType.OUT);
+
+        getChildrenForNodeAndAssertThatPaginated(LEVEL_5, LEVEL_7, PageType.FIRST);
+        getChildrenForNodeAndAssertThatPaginated(LEVEL_5, LEVEL_7, PageType.OUT);
+
+        getChildrenForNodeAndAssertThatPaginated(LEVEL_4, LEVEL_6, PageType.FIRST);
+        getChildrenForNodeAndAssertThatPaginated(LEVEL_4, LEVEL_6, PageType.OUT);
+
+        getChildrenForNodeAndAssertThatPaginated(LEVEL_3, LEVEL_5, PageType.FIRST);
+        getChildrenForNodeAndAssertThatPaginated(LEVEL_3, LEVEL_5, PageType.OUT);
+
+        getChildrenForNodeAndAssertThatPaginated(LEVEL_2, LEVEL_4, PageType.FIRST);
+        getChildrenForNodeAndAssertThatPaginated(LEVEL_2, LEVEL_4, PageType.OUT);
+
+        getChildrenForNodeAndAssertThatPaginated(LEVEL_1, LEVEL_3, PageType.FIRST);
+        getChildrenForNodeAndAssertThatPaginated(LEVEL_1, LEVEL_3, PageType.OUT);
     }
 
-    private void getChildrenForNodeAndAssertThatPaginated(int nodeLevel, int childrenLevel) {
+    private void getChildrenForNodeAndAssertThatPaginated(int nodeLevel, int childrenLevel, PageType pageType) {
         String nodeValue = getDefaultValue(nodeLevel);
         String nodeLevelCode = getLevelCode(nodeLevel);
         String nodeDescription = getDefaultDescription(nodeLevel);
@@ -235,6 +248,23 @@ public class ChildNodeQueriesAcceptanceTest {
         int numOfChildren = getNumOfChildren(nodeLevel, childrenLevel);
 
         int pageSize = numOfChildren - 1;
+
+        int pageNumber = -1;
+        int expectedContentSize = -1;
+        boolean isFirst = false;
+        boolean isLast = false;
+
+        if (pageType == PageType.FIRST) {
+            pageNumber = FIRST_PAGE;
+            expectedContentSize = pageSize;
+            isFirst = true;
+            isLast = false;
+        } else if (pageType == PageType.OUT) {
+            pageNumber = (numOfChildren / pageSize) + 2;
+            expectedContentSize = 0;
+            isFirst = false;
+            isLast = true;
+        }
 
         if (DEBUG) {
             System.out.println("nodeValue: " + nodeValue);
@@ -251,7 +281,7 @@ public class ChildNodeQueriesAcceptanceTest {
                 .pathParam(PARAM_NODE_LEVEL, nodeLevelCode)
                 .pathParam(PARAM_CHILDREN_NODE_LEVEL, childrenLevelCode)
                 .queryParam(PARAM_PAGE_SIZE, pageSize)
-                .queryParam(PARAM_PAGE_NO, FIRST_PAGE)
+                .queryParam(PARAM_PAGE_NO, pageNumber)
         .when()
                 .get(getChildrenAtLevelPath())
         .then()
@@ -261,14 +291,18 @@ public class ChildNodeQueriesAcceptanceTest {
                 .body("level", is(nodeLevelCode))
                 .body("description", is(nodeDescription))
                 .root("children")
-                .body("content.size()", is(pageSize))
+                .body("content.size()", is(expectedContentSize))
                 .body("totalElements", is(numOfChildren))
-                .body("number", is(FIRST_PAGE))
+                .body("number", is(pageNumber))
                 .body("size", is(pageSize))
                 .body("totalPages", is(roundUp(numOfChildren, pageSize)))
-                .body("numberOfElements", is(pageSize))
-                .body("first", is(true))
-                .body("last", is(false));
+                .body("numberOfElements", is(expectedContentSize))
+                .body("first", is(isFirst))
+                .body("last", is(isLast));
+    }
+
+    private enum PageType {
+        FIRST, OUT
     }
 
     @Test

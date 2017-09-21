@@ -11,6 +11,7 @@ import com.marksandspencer.producthierarchy.service.ProductHierarchyService;
 import com.marksandspencer.producthierarchy.utils.Pager;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
@@ -69,11 +70,24 @@ public class ProductHierarchyServiceImpl implements ProductHierarchyService {
 
 		Page<NodeData> childrenDataPage = childNodesPage.map(NodeData::new);
 
-		NodeData node = getParent(childNodesPage.getContent().get(0), nodeLevel);
+		NodeData node = findParent(nodeValue, nodeLevel, childrenLevel, childNodesPage);
 
 		NodeWithChildren nodeWithChildren = new NodeWithChildren(node, childrenDataPage);
 
 		return nodeWithChildren;
+	}
+
+	private NodeData findParent(String nodeValue, String nodeLevel, String childrenLevel, Page<ProductHierarchyNode> childNodesPage) {
+		if (childNodesPage.getContent().isEmpty()) {
+			Pageable firstPage = new PageRequest(0, 1);
+			Page<ProductHierarchyNode> firstPageNodes = findBaseNodeChildren(nodeValue, nodeLevel, childrenLevel, firstPage);
+			if (firstPageNodes.getContent().size() == 0) {
+				throw noNodeFoundWithChildrenException(nodeValue, nodeLevel, childrenLevel);
+			}
+			return getParent(firstPageNodes.getContent().get(0), nodeLevel);
+		} else {
+			return getParent(childNodesPage.getContent().get(0), nodeLevel);
+		}
 	}
 
 	private NodeWithChildren getNodeWithNonBaseNodeChildrenAtLevel(String nodeValue, String nodeLevel, String childrenLevel, Pageable pageable) {
@@ -116,7 +130,7 @@ public class ProductHierarchyServiceImpl implements ProductHierarchyService {
 
 	private Page<ProductHierarchyNode> findBaseNodeChildren(String nodeValue, String nodeLevel, String childrenLevel, Pageable pageable) {
 		Page<ProductHierarchyNode> childNodesPage = productHierarchyRepository.findByLevelAndParentsValueAndParentsLevel(childrenLevel, nodeValue, nodeLevel, pageable);
-		if (childNodesPage.getContent().isEmpty()) {
+		if (childNodesPage.getTotalElements() == 0) {
 			throw noNodeFoundWithChildrenException(nodeValue, nodeLevel, childrenLevel);
 		}
 		return childNodesPage;
