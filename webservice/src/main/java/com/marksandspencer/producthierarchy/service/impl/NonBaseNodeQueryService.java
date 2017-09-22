@@ -8,6 +8,7 @@ import com.marksandspencer.producthierarchy.repository.ProductHierarchyRepositor
 import com.marksandspencer.producthierarchy.utils.Pager;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
@@ -54,11 +55,12 @@ public class NonBaseNodeQueryService extends AbstractNodeQueryService {
     }
 
     private ProductHierarchyNode findNonBaseNodeWithParentAtLevel(String nodeValue, String nodeLevel, String parentNodeLevel) {
-        List<ProductHierarchyNode> nodesWithParent = productHierarchyRepository.findNodesHaveGivenParentAndOtherParentAtLevel(nodeValue, nodeLevel, parentNodeLevel);
-        if (nodesWithParent.isEmpty()) {
+        Pageable firstPage = new PageRequest(0, 1);
+        Page<ProductHierarchyNode> nodesWithParent = productHierarchyRepository.findNodesHaveGivenParentAndOtherParentAtLevel(nodeValue, nodeLevel, parentNodeLevel, firstPage);
+        if (nodesWithParent.getContent().isEmpty()) {
             throw noNodeFoundWithParentException(nodeValue, nodeLevel, parentNodeLevel);
         }
-        return nodesWithParent.get(0);
+        return nodesWithParent.getContent().get(0);
     }
 
     private List<ProductHierarchyNode> findNonBaseNodeChildren(String nodeValue, String nodeLevel, String childrenLevel) {
