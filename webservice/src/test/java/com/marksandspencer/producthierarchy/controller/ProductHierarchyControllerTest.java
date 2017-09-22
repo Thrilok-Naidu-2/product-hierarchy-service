@@ -71,6 +71,10 @@ public class ProductHierarchyControllerTest {
 
     private static final String INVALID_LEVEL = "09";
 
+    private static final String LEVEL_5 = "05";
+
+    private static final String LEVEL_8 = "08";
+
     @Mock
     private ProductHierarchyService productHierarchyService;
 
@@ -189,6 +193,38 @@ public class ProductHierarchyControllerTest {
         .when()
                 .get(GET_PARENT_AT_LEVEL_PATH, childLevel(), childValue(), parentLevel)
         .then()
+                .statusCode(400)
+                .body(matchesJsonSchemaInClasspath(ERROR_SCHEMA_JSON));
+
+        verify(productHierarchyService, never()).getNodeWithParentAtLevel(any(), any(), any());
+    }
+
+    @Test
+    public void shouldReturn400MessageIfParentLevelBiggerThanChildLevel() {
+        final String childLevel = LEVEL_5;
+        final String parentLevel = LEVEL_8;
+
+        given()
+                .accept(APPLICATION_JSON_VALUE)
+                .when()
+                .get(GET_PARENT_AT_LEVEL_PATH, childLevel, childValue(), parentLevel)
+                .then()
+                .statusCode(400)
+                .body(matchesJsonSchemaInClasspath(ERROR_SCHEMA_JSON));
+
+        verify(productHierarchyService, never()).getNodeWithParentAtLevel(any(), any(), any());
+    }
+
+    @Test
+    public void shouldReturn400MessageIfParentLevelSameAsChildLevel() {
+        final String childLevel = LEVEL_5;
+        final String parentLevel = LEVEL_5;
+
+        given()
+                .accept(APPLICATION_JSON_VALUE)
+                .when()
+                .get(GET_PARENT_AT_LEVEL_PATH, childLevel, childValue(), parentLevel)
+                .then()
                 .statusCode(400)
                 .body(matchesJsonSchemaInClasspath(ERROR_SCHEMA_JSON));
 
@@ -340,6 +376,38 @@ public class ProductHierarchyControllerTest {
     }
 
     @Test
+    public void shouldReturn400MessageIfParentLevelBiggerThanChildrenLevel() {
+        final String childrenLevel = LEVEL_5;
+        final String parentLevel = LEVEL_8;
+
+        given()
+                .accept(APPLICATION_JSON_VALUE)
+        .when()
+                .get(GET_CHILDREN_AT_LEVEL_PATH, parentLevel, parentValue(), childrenLevel)
+        .then()
+                .statusCode(400)
+                .body(matchesJsonSchemaInClasspath(ERROR_SCHEMA_JSON));
+
+        verify(productHierarchyService, never()).getNodeWithChildrenAtLevel(any(), any(), any(), any());
+    }
+
+    @Test
+    public void shouldReturn400MessageIfParentLevelSameAsChildrenLevel() {
+        final String childrenLevel = LEVEL_5;
+        final String parentLevel = LEVEL_5;
+
+        given()
+                .accept(APPLICATION_JSON_VALUE)
+        .when()
+                .get(GET_CHILDREN_AT_LEVEL_PATH, parentLevel, parentValue(), childrenLevel)
+        .then()
+                .statusCode(400)
+                .body(matchesJsonSchemaInClasspath(ERROR_SCHEMA_JSON));
+
+        verify(productHierarchyService, never()).getNodeWithParentAtLevel(any(), any(), any());
+    }
+
+    @Test
     public void shouldReturn500ForOtherExceptionsWhenGettingChildren() {
         when(productHierarchyService.getNodeWithChildrenAtLevel(eq(parentValue()), eq(parentLevel()), eq(childLevel()), any(Pageable.class))).thenThrow(new IllegalArgumentException(ERROR_MESSAGE_TEXT));
 
@@ -352,44 +420,35 @@ public class ProductHierarchyControllerTest {
                 .body(matchesJsonSchemaInClasspath(ERROR_SCHEMA_JSON));
     }
 
-
-
-
     @Test
     public void shouldThrowInternalServerErrorForDbDownException() {
         when(productHierarchyService.getNodeWithChildrenAtLevel(eq(parentValue()), eq(parentLevel()), eq(childLevel()), any(Pageable.class))).thenThrow(new MongoException("my mongo ex"));
 
-
         given()
                 .accept(APPLICATION_JSON_VALUE)
-                .when()
+        .when()
                 .get(GET_CHILDREN_AT_LEVEL_PATH, parentLevel(), parentValue(), childLevel())
-                .then()
+        .then()
                 .statusCode(500)
                 .body( not(containsString("my mongo ex"))).body( containsString(org.springframework.http.HttpStatus.INTERNAL_SERVER_ERROR.getReasonPhrase()));
 
         verify(productHierarchyService, times(1)).getNodeWithChildrenAtLevel(any(), any(), any(), any());
-
     }
 
     @Test
     public void shouldThrowInternalServerErrorForErrorHandledByResponseEntityExceptionHandler() {
         when(productHierarchyService.getNodeWithChildrenAtLevel(eq(parentValue()), eq(parentLevel()), eq(childLevel()), any(Pageable.class))).thenThrow(new AsyncRequestTimeoutException());
 
-
         given()
                 .accept(APPLICATION_JSON_VALUE)
-                .when()
+        .when()
                 .get(GET_CHILDREN_AT_LEVEL_PATH, parentLevel(), parentValue(), childLevel())
-                .then()
+        .then()
                 .statusCode(503)
                 .body(containsString(HttpStatus.SERVICE_UNAVAILABLE.getReasonPhrase()));
 
         verify(productHierarchyService, times(1)).getNodeWithChildrenAtLevel(any(), any(), any(), any());
-
-
     }
-
 
     private void initTestData() {
         testNode = ProductHierarchyFactory.createDefaultItemWithDepartment();
