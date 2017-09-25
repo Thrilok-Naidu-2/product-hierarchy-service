@@ -17,7 +17,10 @@ import org.springframework.boot.context.embedded.LocalServerPort;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.junit4.SpringRunner;
 
+import java.util.Collection;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.concurrent.ThreadLocalRandom;
 
 import static io.restassured.RestAssured.basic;
@@ -33,8 +36,6 @@ import static org.springframework.http.MediaType.APPLICATION_JSON_VALUE;
 @RunWith(SpringRunner.class)
 @SpringBootTest(webEnvironment = RANDOM_PORT)
 public class ChildNodeQueriesAcceptanceTest {
-
-    private static final boolean DEBUG = false;
 
     private static final HierarchyLevel[] HIERARCHY_LEVELS = HierarchyLevel.values();
 
@@ -178,30 +179,7 @@ public class ChildNodeQueriesAcceptanceTest {
 
         int pageSize = numOfChildren + 1;
 
-        if (DEBUG) {
-            System.out.println("nodeValue: " + nodeValue);
-            System.out.println("nodeLevelCode: " + nodeLevelCode);
-            System.out.println("nodeDescription: " + nodeDescription);
-            System.out.println("childrenLevelCode: " + childrenLevelCode);
-            System.out.println("numOfChildren: " + numOfChildren);
-            System.out.println("pageSize: " + pageSize);
-        }
-
-        ValidatableResponse responseWithChildren = given()
-                .accept(APPLICATION_JSON_VALUE)
-                .pathParam(PARAM_NODE_VALUE, nodeValue)
-                .pathParam(PARAM_NODE_LEVEL, nodeLevelCode)
-                .pathParam(PARAM_CHILDREN_NODE_LEVEL, childrenLevelCode)
-                .queryParam(PARAM_PAGE_SIZE, pageSize)
-                .queryParam(PARAM_PAGE_NO, FIRST_PAGE)
-                .when()
-                .get(getChildrenAtLevelPath())
-                .then()
-                .statusCode(200)
-                .body(matchesJsonSchemaInClasspath(GET_CHILD_NODES_SCHEMA_JSON))
-                .body("value", is(nodeValue))
-                .body("level", is(nodeLevelCode))
-                .body("description", is(nodeDescription));
+        ValidatableResponse responseWithChildren = getChildrenResponseAssertSuccess(nodeValue, nodeLevelCode, nodeDescription, childrenLevelCode, pageSize, FIRST_PAGE);
 
         ValidatableResponse childrenRoot = responseWithChildren.root("children.content");
 
@@ -215,82 +193,78 @@ public class ChildNodeQueriesAcceptanceTest {
     }
 
     @Test
-    public void shouldGetChildrenPaginated() {
-        getChildrenForNodeAndAssertThatPaginated(LEVEL_7, LEVEL_8, PageType.FIRST);
-        getChildrenForNodeAndAssertThatPaginated(LEVEL_7, LEVEL_8, PageType.OUT);
-
-        getChildrenForNodeAndAssertThatPaginated(LEVEL_6, LEVEL_8, PageType.FIRST);
-        getChildrenForNodeAndAssertThatPaginated(LEVEL_6, LEVEL_8, PageType.OUT);
-
-        getChildrenForNodeAndAssertThatPaginated(LEVEL_5, LEVEL_7, PageType.FIRST);
-        getChildrenForNodeAndAssertThatPaginated(LEVEL_5, LEVEL_7, PageType.OUT);
-
-        getChildrenForNodeAndAssertThatPaginated(LEVEL_4, LEVEL_6, PageType.FIRST);
-        getChildrenForNodeAndAssertThatPaginated(LEVEL_4, LEVEL_6, PageType.OUT);
-
-        getChildrenForNodeAndAssertThatPaginated(LEVEL_3, LEVEL_5, PageType.FIRST);
-        getChildrenForNodeAndAssertThatPaginated(LEVEL_3, LEVEL_5, PageType.OUT);
-
-        getChildrenForNodeAndAssertThatPaginated(LEVEL_2, LEVEL_4, PageType.FIRST);
-        getChildrenForNodeAndAssertThatPaginated(LEVEL_2, LEVEL_4, PageType.OUT);
-
-        getChildrenForNodeAndAssertThatPaginated(LEVEL_1, LEVEL_3, PageType.FIRST);
-        getChildrenForNodeAndAssertThatPaginated(LEVEL_1, LEVEL_3, PageType.OUT);
+    public void shouldGetChildrenPaginated_firstPage() {
+        getChildrenForNodeAndAssertThatFirstPage(LEVEL_7, LEVEL_8);
+        getChildrenForNodeAndAssertThatFirstPage(LEVEL_6, LEVEL_8);
+        getChildrenForNodeAndAssertThatFirstPage(LEVEL_5, LEVEL_7);
+        getChildrenForNodeAndAssertThatFirstPage(LEVEL_4, LEVEL_6);
+        getChildrenForNodeAndAssertThatFirstPage(LEVEL_3, LEVEL_5);
+        getChildrenForNodeAndAssertThatFirstPage(LEVEL_2, LEVEL_4);
+        getChildrenForNodeAndAssertThatFirstPage(LEVEL_1, LEVEL_3);
     }
 
-    private void getChildrenForNodeAndAssertThatPaginated(int nodeLevel, int childrenLevel, PageType pageType) {
-        String nodeValue = getDefaultValue(nodeLevel);
-        String nodeLevelCode = getLevelCode(nodeLevel);
-        String nodeDescription = getDefaultDescription(nodeLevel);
+    @Test
+    public void shouldGetChildrenPaginated_lastPage() {
+        getChildrenForNodeAndAssertThatLastPage(LEVEL_7, LEVEL_8);
+        getChildrenForNodeAndAssertThatLastPage(LEVEL_6, LEVEL_8);
+        getChildrenForNodeAndAssertThatLastPage(LEVEL_5, LEVEL_7);
+        getChildrenForNodeAndAssertThatLastPage(LEVEL_4, LEVEL_6);
+        getChildrenForNodeAndAssertThatLastPage(LEVEL_3, LEVEL_5);
+        getChildrenForNodeAndAssertThatLastPage(LEVEL_2, LEVEL_4);
+        getChildrenForNodeAndAssertThatLastPage(LEVEL_1, LEVEL_3);
+    }
 
-        String childrenLevelCode = getLevelCode(childrenLevel);
+    @Test
+    public void shouldGetChildrenPaginated_afterLastPage() {
+        getChildrenForNodeAndAssertThatPageAfterLastPage(LEVEL_7, LEVEL_8);
+        getChildrenForNodeAndAssertThatPageAfterLastPage(LEVEL_6, LEVEL_8);
+        getChildrenForNodeAndAssertThatPageAfterLastPage(LEVEL_5, LEVEL_7);
+        getChildrenForNodeAndAssertThatPageAfterLastPage(LEVEL_4, LEVEL_6);
+        getChildrenForNodeAndAssertThatPageAfterLastPage(LEVEL_3, LEVEL_5);
+        getChildrenForNodeAndAssertThatPageAfterLastPage(LEVEL_2, LEVEL_4);
+        getChildrenForNodeAndAssertThatPageAfterLastPage(LEVEL_1, LEVEL_3);
+    }
+
+    private void getChildrenForNodeAndAssertThatFirstPage(int nodeLevel, int childrenLevel) {
 
         int numOfChildren = getNumOfChildren(nodeLevel, childrenLevel);
-
         int pageSize = numOfChildren - 1;
-
-        int pageNumber = -1;
-        int expectedContentSize = -1;
-        boolean isFirst = false;
+        int pageNumber = FIRST_PAGE;
+        int expectedContentSize = pageSize;
+        boolean isFirst = true;
         boolean isLast = false;
 
-        if (pageType == PageType.FIRST) {
-            pageNumber = FIRST_PAGE;
-            expectedContentSize = pageSize;
-            isFirst = true;
-            isLast = false;
-        } else if (pageType == PageType.OUT) {
-            pageNumber = (numOfChildren / pageSize) + 2;
-            expectedContentSize = 0;
-            isFirst = false;
-            isLast = true;
-        }
+        getChildrenForNodeAndAssertPagination(nodeLevel, childrenLevel, pageSize, pageNumber, expectedContentSize, numOfChildren, isFirst, isLast);
+    }
 
-        if (DEBUG) {
-            System.out.println("nodeValue: " + nodeValue);
-            System.out.println("nodeLevelCode: " + nodeLevelCode);
-            System.out.println("nodeDescription: " + nodeDescription);
-            System.out.println("childrenLevelCode: " + childrenLevelCode);
-            System.out.println("numOfChildren: " + numOfChildren);
-            System.out.println("pageSize: " + pageSize);
-        }
+    private void getChildrenForNodeAndAssertThatLastPage(int nodeLevel, int childrenLevel) {
 
-        given()
-                .accept(APPLICATION_JSON_VALUE)
-                .pathParam(PARAM_NODE_VALUE, nodeValue)
-                .pathParam(PARAM_NODE_LEVEL, nodeLevelCode)
-                .pathParam(PARAM_CHILDREN_NODE_LEVEL, childrenLevelCode)
-                .queryParam(PARAM_PAGE_SIZE, pageSize)
-                .queryParam(PARAM_PAGE_NO, pageNumber)
-        .when()
-                .get(getChildrenAtLevelPath())
-        .then()
-                .statusCode(200)
-                .body(matchesJsonSchemaInClasspath(GET_CHILD_NODES_SCHEMA_JSON))
-                .body("value", is(nodeValue))
-                .body("level", is(nodeLevelCode))
-                .body("description", is(nodeDescription))
-                .root("children")
+        int numOfChildren = getNumOfChildren(nodeLevel, childrenLevel);
+        int pageSize = numOfChildren - 1;
+        int pageNumber = 1;
+        int expectedContentSize = 1;
+        boolean isFirst = false;
+        boolean isLast = true;
+
+        getChildrenForNodeAndAssertPagination(nodeLevel, childrenLevel, pageSize, pageNumber, expectedContentSize, numOfChildren, isFirst, isLast);
+    }
+
+    private void getChildrenForNodeAndAssertThatPageAfterLastPage(int nodeLevel, int childrenLevel) {
+
+        int numOfChildren = getNumOfChildren(nodeLevel, childrenLevel);
+        int pageSize = numOfChildren - 1;
+        int pageNumber = (numOfChildren / pageSize) + 2;
+        int expectedContentSize = 0;
+        boolean isFirst = false;
+        boolean isLast = true;
+
+        getChildrenForNodeAndAssertPagination(nodeLevel, childrenLevel, pageSize, pageNumber, expectedContentSize, numOfChildren, isFirst, isLast);
+    }
+
+    private void getChildrenForNodeAndAssertPagination(int nodeLevel, int childrenLevel, int pageSize, int pageNumber, int expectedContentSize, int numOfChildren, boolean isFirst, boolean isLast) {
+        ValidatableResponse response = getChildrenResponseAssertSuccess(nodeLevel, childrenLevel, pageSize, pageNumber);
+
+        response.root("children")
                 .body("content.size()", is(expectedContentSize))
                 .body("totalElements", is(numOfChildren))
                 .body("number", is(pageNumber))
@@ -301,8 +275,35 @@ public class ChildNodeQueriesAcceptanceTest {
                 .body("last", is(isLast));
     }
 
-    private enum PageType {
-        FIRST, OUT
+    /**
+     * Note: This test is added to ensure that the custom pagination solution, added for non-default node queries only, is working as expected.
+     * (If the solution is changed in the future that way that the pagination is provided by the framework, this test can be removed. )
+     */
+    @Test
+    public void shouldPaginationBeCompleteAndConsistentForNonDefaultNodes() {
+        int nodeLevel = 1;
+        int notBaseNodeChildrenLevel = 7; //This cannot be base node level (= 8 at the time of writing of the test)
+        int numOfChildren = getNumOfChildren(nodeLevel, notBaseNodeChildrenLevel);
+        int numberOfPages = 10;
+        int pageSize = roundUp(numOfChildren, numberOfPages);
+
+        Set<String> allChildren = new HashSet<>(numOfChildren);
+
+        for (int page = 0; page < numberOfPages; page++) {
+            Collection<String> children = getChildrenByQuery(nodeLevel, notBaseNodeChildrenLevel, pageSize, page);
+            allChildren.addAll(children);
+        }
+
+        assertEquals(numOfChildren, allChildren.size());
+    }
+
+    private Collection<String> getChildrenByQuery(int nodeLevel, int childrenLevel, int pageSize, int page) {
+
+        ValidatableResponse response = getChildrenResponseAssertSuccess(nodeLevel, childrenLevel, pageSize, page);
+
+        Collection<String> children = response.extract().path("children.content");
+
+        return children;
     }
 
     @Test
@@ -324,31 +325,11 @@ public class ChildNodeQueriesAcceptanceTest {
         sendQueryAssert404(nodeValue, nodeLevelCode, childrenLevelCode);
     }
 
-    private void sendQueryAssert404(String nodeValue, String nodeLevelCode, String childrenLevelCode) {
-        given()
-                .accept(APPLICATION_JSON_VALUE)
-                .pathParam(PARAM_NODE_VALUE, nodeValue)
-                .pathParam(PARAM_NODE_LEVEL, nodeLevelCode)
-                .pathParam(PARAM_CHILDREN_NODE_LEVEL, childrenLevelCode)
-        .when()
-                .get(getChildrenAtLevelPath())
-        .then()
-                .statusCode(404)
-                .body(matchesJsonSchemaInClasspath(ERROR_SCHEMA_JSON));
-    }
-
     private void buildTestFixture() {
         testNodes = ProductHierarchyTreeFactory.buildFullTree(TEST_TREE_BREADTH);
         numOfTestNodes = testNodes.size();
         int defaultIndex = randomIndex(testNodes);
         defaultNode = testNodes.get(defaultIndex);
-
-        if (DEBUG) {
-            System.out.println("defaultIndex: " + defaultIndex);
-            System.out.println("defaultNode: " + defaultNode);
-            System.out.println("testNodes: ");
-            testNodes.forEach(phn -> System.out.println(phn));
-        }
 
         productHierarchyRepository.save(testNodes);
     }
@@ -399,6 +380,50 @@ public class ChildNodeQueriesAcceptanceTest {
 
     private int getNumOfChildren(int nodeLevel, int childrenLevel) {
         return Double.valueOf(Math.pow(TEST_TREE_BREADTH, childrenLevel - nodeLevel)).intValue();
+    }
+
+    private ValidatableResponse getChildrenResponseAssertSuccess(int nodeLevel, int childrenLevel, int pageSize, int page) {
+        String nodeValue = getDefaultValue(nodeLevel);
+        String nodeLevelCode = getLevelCode(nodeLevel);
+        String nodeDescription = getDefaultDescription(nodeLevel);
+
+        String childrenLevelCode = getLevelCode(childrenLevel);
+
+        return getChildrenResponseAssertSuccess(nodeValue, nodeLevelCode, nodeDescription, childrenLevelCode, pageSize, page);
+    }
+
+    private ValidatableResponse getChildrenResponseAssertSuccess(String nodeValue, String nodeLevelCode, String nodeDescription, String childrenLevelCode, int pageSize, int page) {
+
+        ValidatableResponse response = given()
+                .accept(APPLICATION_JSON_VALUE)
+                .pathParam(PARAM_NODE_VALUE, nodeValue)
+                .pathParam(PARAM_NODE_LEVEL, nodeLevelCode)
+                .pathParam(PARAM_CHILDREN_NODE_LEVEL, childrenLevelCode)
+                .queryParam(PARAM_PAGE_SIZE, pageSize)
+                .queryParam(PARAM_PAGE_NO, page)
+                .when()
+                .get(getChildrenAtLevelPath())
+                .then()
+                .statusCode(200)
+                .body(matchesJsonSchemaInClasspath(GET_CHILD_NODES_SCHEMA_JSON))
+                .body("value", is(nodeValue))
+                .body("level", is(nodeLevelCode))
+                .body("description", is(nodeDescription));
+
+        return response;
+    }
+
+    private void sendQueryAssert404(String nodeValue, String nodeLevelCode, String childrenLevelCode) {
+        given()
+                .accept(APPLICATION_JSON_VALUE)
+                .pathParam(PARAM_NODE_VALUE, nodeValue)
+                .pathParam(PARAM_NODE_LEVEL, nodeLevelCode)
+                .pathParam(PARAM_CHILDREN_NODE_LEVEL, childrenLevelCode)
+        .when()
+                .get(getChildrenAtLevelPath())
+        .then()
+                .statusCode(404)
+                .body(matchesJsonSchemaInClasspath(ERROR_SCHEMA_JSON));
     }
 
 }

@@ -31,8 +31,6 @@ import static org.springframework.http.MediaType.APPLICATION_JSON_VALUE;
 @SpringBootTest(webEnvironment = RANDOM_PORT)
 public class ParentNodeQueriesAcceptanceTest {
 
-    private static final boolean DEBUG = false;
-
     private static final HierarchyLevel[] HIERARCHY_LEVELS = HierarchyLevel.values();
 
     private static final int NUM_OF_LEVELS = 8;
@@ -161,21 +159,9 @@ public class ParentNodeQueriesAcceptanceTest {
         String nodeLevelCode = getLevelCode(nodeLevel);
         String nodeDescription = getDefaultDescription(nodeLevel);
 
-        if (DEBUG) {
-            System.out.println("nodeValue: " + nodeValue);
-            System.out.println("nodeLevelCode: " + nodeLevelCode);
-            System.out.println("nodeDescription: " + nodeDescription);
-        }
-
         String parentValue = getDefaultValue(parentLevel);
         String parentLevelCode = getLevelCode(parentLevel);
         String parentDescription = getDefaultDescription(parentLevel);
-
-        if (DEBUG) {
-            System.out.println("parentValue: " + parentValue);
-            System.out.println("parentLevelCode: " + parentLevelCode);
-            System.out.println("parentDescription: " + parentDescription);
-        }
 
         given()
                 .accept(APPLICATION_JSON_VALUE)
@@ -252,13 +238,6 @@ public class ParentNodeQueriesAcceptanceTest {
         testNodes = ProductHierarchyTreeFactory.buildFullTree(TEST_TREE_BREADTH);
         int defaultIndex = randomIndex(testNodes);
         defaultNode = testNodes.get(defaultIndex);
-
-        if (DEBUG) {
-            System.out.println("defaultIndex: " + defaultIndex);
-            System.out.println("defaultNode: " + defaultNode);
-            System.out.println("testNodes: ");
-            testNodes.forEach(phn -> System.out.println(phn));
-        }
 
         productHierarchyRepository.save(testNodes);
     }
