@@ -28,33 +28,29 @@ public class NonBaseNodeQueryService extends AbstractNodeQueryService {
 
     @Override
     public NodeWithParent getNodeWithParentAtLevel(String nodeValue, String nodeLevel, String parentLevel) {
-        ProductHierarchyNode node = findNonBaseNodeWithParentAtLevel(nodeValue, nodeLevel, parentLevel);
+        ProductHierarchyNode node = findNodeWithParentAtLevel(nodeValue, nodeLevel, parentLevel);
 
         NodeData childNode = getParent(node, nodeLevel);
 
         NodeData parent = getParent(node, parentLevel);
 
-        NodeWithParent nodeWithParent = new NodeWithParent(childNode, parent);
-
-        return nodeWithParent;
+        return new NodeWithParent(childNode, parent);
     }
 
     @Override
     public NodeWithChildren getNodeWithChildrenAtLevel(String nodeValue, String nodeLevel, String childrenLevel, Pageable pageable) {
-        List<ProductHierarchyNode> childNodes = findNonBaseNodeChildren(nodeValue, nodeLevel, childrenLevel);
+        List<ProductHierarchyNode> childNodes = findChildNodes(nodeValue, nodeLevel, childrenLevel);
 
         List<NodeData> childrenData = childNodes.stream().map(phn -> getParent(phn, childrenLevel)).distinct().collect(toList());
 
         Page<NodeData> childrenDataPage = Pager.createPage(childrenData, pageable);
 
-        NodeData node = getParent(childNodes.get(0), nodeLevel);
+        NodeData parent = getParent(childNodes.get(0), nodeLevel);
 
-        NodeWithChildren nodeWithChildren = new NodeWithChildren(node, childrenDataPage);
-
-        return nodeWithChildren;
+        return new NodeWithChildren(parent, childrenDataPage);
     }
 
-    private ProductHierarchyNode findNonBaseNodeWithParentAtLevel(String nodeValue, String nodeLevel, String parentNodeLevel) {
+    private ProductHierarchyNode findNodeWithParentAtLevel(String nodeValue, String nodeLevel, String parentNodeLevel) {
         Pageable firstPage = new PageRequest(0, 1);
         Page<ProductHierarchyNode> nodesWithParent = productHierarchyRepository.findNodesHaveGivenParentAndOtherParentAtLevel(nodeValue, nodeLevel, parentNodeLevel, firstPage);
         if (nodesWithParent.getContent().isEmpty()) {
@@ -63,7 +59,7 @@ public class NonBaseNodeQueryService extends AbstractNodeQueryService {
         return nodesWithParent.getContent().get(0);
     }
 
-    private List<ProductHierarchyNode> findNonBaseNodeChildren(String nodeValue, String nodeLevel, String childrenLevel) {
+    private List<ProductHierarchyNode> findChildNodes(String nodeValue, String nodeLevel, String childrenLevel) {
         List<ProductHierarchyNode> childNodes = productHierarchyRepository.findNodesHaveGivenParentAndOtherParentAtLevel(nodeValue, nodeLevel, childrenLevel);
         if (childNodes.isEmpty()) {
             throw noNodeFoundWithChildrenException(nodeValue, nodeLevel, childrenLevel);

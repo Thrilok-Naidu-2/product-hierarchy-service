@@ -82,64 +82,64 @@ public class BaseNodeQueryServiceTest {
 
     @Test
     public void shouldGetNodeWithParentAtLevel() {
-        String nodeValue = getDefaultBaseValue();
-        String nodeLevelCode = getLevelCode(CHILD_LEVEL);
+        String childValue = getDefaultBaseValue();
+        String childLevelCode = getLevelCode(CHILD_LEVEL);
         String parentLevelCode = getLevelCode(PARENT_LEVEL);
 
-        when(productHierarchyRepository.findByValueAndLevelAndParentsLevel(nodeValue, nodeLevelCode, parentLevelCode)).thenReturn(defaultNode);
+        when(productHierarchyRepository.findByValueAndLevelAndParentsLevel(childValue, childLevelCode, parentLevelCode)).thenReturn(defaultNode);
 
-        final NodeWithParent nodeWithParent = baseNodeQueryService.getNodeWithParentAtLevel(nodeValue, nodeLevelCode, parentLevelCode);
+        NodeWithParent nodeWithParent = baseNodeQueryService.getNodeWithParentAtLevel(childValue, childLevelCode, parentLevelCode);
 
         assertThat(nodeWithParent, equalTo(defaultNodeWithParent));
     }
 
     @Test(expected = NoNodeFoundException.class)
-    public void shouldGetExceptionIfNoParentFound() {
-        String nodeValue = getDefaultBaseValue();
-        String nodeLevelCode = getLevelCode(CHILD_LEVEL);
+    public void shouldGetExceptionIfNodeWithParentNotFound() {
+        String childValue = getDefaultBaseValue();
+        String childLevelCode = getLevelCode(CHILD_LEVEL);
         String parentLevelCode = getLevelCode(PARENT_LEVEL);
 
-        when(productHierarchyRepository.findByValueAndLevelAndParentsLevel(nodeValue, nodeLevelCode, parentLevelCode)).thenReturn(null);
+        when(productHierarchyRepository.findByValueAndLevelAndParentsLevel(childValue, childLevelCode, parentLevelCode)).thenReturn(null);
 
-        baseNodeQueryService.getNodeWithParentAtLevel(nodeValue, nodeLevelCode, parentLevelCode);
+        baseNodeQueryService.getNodeWithParentAtLevel(childValue, childLevelCode, parentLevelCode);
     }
 
     @Test
     public void shouldGetNodeWithChildrenAtLevel() {
-        String nodeLevelCode = getLevelCode(CHILD_LEVEL);
+        String childLevelCode = getLevelCode(CHILD_LEVEL);
         String parentValue = getDefaultParentValue(PARENT_LEVEL);
         String parentLevelCode = getLevelCode(PARENT_LEVEL);
 
-        when(productHierarchyRepository.findByLevelAndParentsValueAndParentsLevel(nodeLevelCode, parentValue, parentLevelCode, defaultPageRequest)).thenReturn(defaultPagedNodes);
+        when(productHierarchyRepository.findByLevelAndParentsValueAndParentsLevel(childLevelCode, parentValue, parentLevelCode, defaultPageRequest)).thenReturn(defaultPagedNodes);
 
-        final NodeWithChildren nodeWithChildren = baseNodeQueryService.getNodeWithChildrenAtLevel(parentValue, parentLevelCode, nodeLevelCode, defaultPageRequest);
+        NodeWithChildren nodeWithChildren = baseNodeQueryService.getNodeWithChildrenAtLevel(parentValue, parentLevelCode, childLevelCode, defaultPageRequest);
 
         assertThat(nodeWithChildren, equalTo(defaultNodeWithChildren));
     }
 
     @Test
-    public void shouldGetNodeWithNoChildrenIfPageOutOfRangeOnly() {
-        String nodeLevelCode = getLevelCode(CHILD_LEVEL);
+    public void shouldGetNodeWithNoChildrenIfPageOutOfRange() {
+        String childLevelCode = getLevelCode(CHILD_LEVEL);
         String parentValue = getDefaultParentValue(PARENT_LEVEL);
         String parentLevelCode = getLevelCode(PARENT_LEVEL);
 
-        when(productHierarchyRepository.findByLevelAndParentsValueAndParentsLevel(nodeLevelCode, parentValue, parentLevelCode, outOfRangePageRequest)).thenReturn(outOfRangePage);
-        when(productHierarchyRepository.findByLevelAndParentsValueAndParentsLevel(nodeLevelCode, parentValue, parentLevelCode, firstRecordOnlyPageRequest)).thenReturn(firstRecordOnlyPage);
+        when(productHierarchyRepository.findByLevelAndParentsValueAndParentsLevel(childLevelCode, parentValue, parentLevelCode, outOfRangePageRequest)).thenReturn(outOfRangePage);
+        when(productHierarchyRepository.findByLevelAndParentsValueAndParentsLevel(childLevelCode, parentValue, parentLevelCode, firstRecordOnlyPageRequest)).thenReturn(firstRecordOnlyPage);
 
-        final NodeWithChildren nodeWithChildren = baseNodeQueryService.getNodeWithChildrenAtLevel(parentValue, parentLevelCode, nodeLevelCode, outOfRangePageRequest);
+        NodeWithChildren nodeWithChildren = baseNodeQueryService.getNodeWithChildrenAtLevel(parentValue, parentLevelCode, childLevelCode, outOfRangePageRequest);
 
         assertThat(nodeWithChildren, equalTo(firstRecordWithoutChildren));
     }
 
     @Test(expected = NoNodeFoundException.class)
     public void shouldGetExceptionIfNoChildrenFound() {
-        String nodeLevelCode = getLevelCode(CHILD_LEVEL);
+        String childLevelCode = getLevelCode(CHILD_LEVEL);
         String parentValue = getDefaultParentValue(PARENT_LEVEL);
         String parentLevelCode = getLevelCode(PARENT_LEVEL);
 
-        when(productHierarchyRepository.findByLevelAndParentsValueAndParentsLevel(nodeLevelCode, parentValue, parentLevelCode, defaultPageRequest)).thenReturn(emptyPage);
+        when(productHierarchyRepository.findByLevelAndParentsValueAndParentsLevel(childLevelCode, parentValue, parentLevelCode, defaultPageRequest)).thenReturn(emptyPage);
 
-        baseNodeQueryService.getNodeWithChildrenAtLevel(parentValue, parentLevelCode, nodeLevelCode, defaultPageRequest);
+        baseNodeQueryService.getNodeWithChildrenAtLevel(parentValue, parentLevelCode, childLevelCode, defaultPageRequest);
     }
 
     private void initTestData() {
@@ -179,10 +179,6 @@ public class BaseNodeQueryServiceTest {
 
     private String getDefaultParentValue(int level) {
         return defaultNode.getParents().get(parentIndex(level)).getValue();
-    }
-
-    private String getDefaultDescription() {
-        return defaultNode.getDescription();
     }
 
     private String getLevelCode(int level) {
