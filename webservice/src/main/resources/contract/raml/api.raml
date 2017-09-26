@@ -33,7 +33,7 @@ traits: !include common-traits.yaml
       displayName: Node Level
       description: The level of the child node. Must be higher level than the parent node level.
       type: string
-      enum: ["02", "03", "04", "05", "06", "07", "08"]
+      enum: [ "02", "03", "04", "05", "06", "07", "08" ]
       required: true
     nodeValue:
       displayName: Node Value
@@ -43,7 +43,7 @@ traits: !include common-traits.yaml
     parentNodeLevel:
       displayName: Parent Node Level
       description: The level of the parent node. Must be lower level than the child node level.
-      enum: ["01", "02", "03", "04", "05", "06", "07"]
+      enum: [ "01", "02", "03", "04", "05", "06", "07" ]
       required: true
   get:
     displayName: GET_parent_at_level_for_child
@@ -66,7 +66,7 @@ traits: !include common-traits.yaml
       displayName: Node Level
       description: The level of the parent node. Must be lower level than the child node level.
       type: string
-      enum: ["01", "02", "03", "04", "05", "06", "07"]
+      enum: [ "01", "02", "03", "04", "05", "06", "07" ]
       required: true
     nodeValue:
       displayName: Node Value
@@ -76,7 +76,7 @@ traits: !include common-traits.yaml
     childNodeLevel:
       displayName: Child Node Level
       description: The level of the child node. Must be higher level than the parent node level.
-      enum: ["02", "03", "04", "05", "06", "07", "08"]
+      enum: [ "02", "03", "04", "05", "06", "07", "08" ]
       required: true
   get:
     displayName: GET_children_at_level_for_parent
