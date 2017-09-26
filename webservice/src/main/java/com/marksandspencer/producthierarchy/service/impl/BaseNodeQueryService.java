@@ -23,29 +23,25 @@ public class BaseNodeQueryService extends AbstractNodeQueryService {
 
     @Override
     public NodeWithParent getNodeWithParentAtLevel(String nodeValue, String nodeLevel, String parentLevel) {
-        ProductHierarchyNode childNode = findBaseNodeWithParentAtLevel(nodeValue, nodeLevel, parentLevel);
+        ProductHierarchyNode node = findNodeWithParentAtLevel(nodeValue, nodeLevel, parentLevel);
 
-        NodeData parentNode = getParent(childNode, parentLevel);
+        NodeData parentNode = getParent(node, parentLevel);
 
-        NodeWithParent nodeWithParent = new NodeWithParent(childNode, parentNode);
-
-        return nodeWithParent;
+        return new NodeWithParent(node, parentNode);
     }
 
     @Override
     public NodeWithChildren getNodeWithChildrenAtLevel(String nodeValue, String nodeLevel, String childrenLevel, Pageable pageable) {
-        Page<ProductHierarchyNode> childNodesPage = findBaseNodeChildren(nodeValue, nodeLevel, childrenLevel, pageable);
+        Page<ProductHierarchyNode> childNodesPage = findChildNodes(nodeValue, nodeLevel, childrenLevel, pageable);
 
         Page<NodeData> childrenDataPage = childNodesPage.map(NodeData::new);
 
         NodeData node = findParent(nodeValue, nodeLevel, childrenLevel, childNodesPage);
 
-        NodeWithChildren nodeWithChildren = new NodeWithChildren(node, childrenDataPage);
-
-        return nodeWithChildren;
+        return new NodeWithChildren(node, childrenDataPage);
     }
 
-    private ProductHierarchyNode findBaseNodeWithParentAtLevel(String nodeValue, String nodeLevel, String parentNodeLevel) {
+    private ProductHierarchyNode findNodeWithParentAtLevel(String nodeValue, String nodeLevel, String parentNodeLevel) {
         ProductHierarchyNode node = productHierarchyRepository.findByValueAndLevelAndParentsLevel(nodeValue, nodeLevel, parentNodeLevel);
         if (node == null) {
             throw noNodeFoundWithParentException(nodeValue, nodeLevel, parentNodeLevel);
@@ -53,10 +49,19 @@ public class BaseNodeQueryService extends AbstractNodeQueryService {
         return node;
     }
 
+    private Page<ProductHierarchyNode> findChildNodes(String nodeValue, String nodeLevel, String childrenLevel, Pageable pageable) {
+        Page<ProductHierarchyNode> childNodesPage = productHierarchyRepository.findByLevelAndParentsValueAndParentsLevel(childrenLevel, nodeValue, nodeLevel, pageable);
+        if (childNodesPage.getTotalElements() == 0) {
+            throw noNodeFoundWithChildrenException(nodeValue, nodeLevel, childrenLevel);
+        }
+        return childNodesPage;
+    }
+
     private NodeData findParent(String nodeValue, String nodeLevel, String childrenLevel, Page<ProductHierarchyNode> childNodesPage) {
         if (childNodesPage.getContent().isEmpty()) {
+            //If there are no records for a page, need to find the parent anyway. Trying to find it on the first page.
             Pageable firstPage = new PageRequest(0, 1);
-            Page<ProductHierarchyNode> firstPageNodes = findBaseNodeChildren(nodeValue, nodeLevel, childrenLevel, firstPage);
+            Page<ProductHierarchyNode> firstPageNodes = findChildNodes(nodeValue, nodeLevel, childrenLevel, firstPage);
             if (firstPageNodes.getContent().size() == 0) {
                 throw noNodeFoundWithChildrenException(nodeValue, nodeLevel, childrenLevel);
             }
@@ -64,14 +69,6 @@ public class BaseNodeQueryService extends AbstractNodeQueryService {
         } else {
             return getParent(childNodesPage.getContent().get(0), nodeLevel);
         }
-    }
-
-    private Page<ProductHierarchyNode> findBaseNodeChildren(String nodeValue, String nodeLevel, String childrenLevel, Pageable pageable) {
-        Page<ProductHierarchyNode> childNodesPage = productHierarchyRepository.findByLevelAndParentsValueAndParentsLevel(childrenLevel, nodeValue, nodeLevel, pageable);
-        if (childNodesPage.getTotalElements() == 0) {
-            throw noNodeFoundWithChildrenException(nodeValue, nodeLevel, childrenLevel);
-        }
-        return childNodesPage;
     }
 
 }

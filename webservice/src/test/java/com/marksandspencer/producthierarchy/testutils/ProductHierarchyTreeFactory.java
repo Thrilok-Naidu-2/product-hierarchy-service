@@ -33,11 +33,11 @@ public class ProductHierarchyTreeFactory {
 
     private static final String NODE_DESC_BASE = "nodeDesc";
 
-    private static final HierarchyLevel[] LEVELS = HierarchyLevel.values();
+    public static final HierarchyLevel[] LEVELS = HierarchyLevel.values();
 
-    private static final int DEFAULT_TOP_LEVEL = 1;
+    public static final int DEFAULT_TOP_LEVEL = 1;
 
-    private static final int DEFAULT_DEPTH = LEVELS.length -  1;
+    public static final int DEFAULT_DEPTH = LEVELS.length -  1;
 
     public static List<ProductHierarchyNode> buildFullTree(int breadth) {
 
