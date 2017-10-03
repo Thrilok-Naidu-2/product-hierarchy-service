@@ -25,25 +25,25 @@ resourceTypes:
 traits: !include common-traits.yaml
 
 /nodes/levels/{nodeLevel}/{nodeValue}/parents/levels/{parentNodeLevel}:
-  displayName: Get parent at level for child
+  displayName: Get parent node at level for child node
   description: Getting the parent node at a specified level for a given child node
   type: general-types
   uriParameters:
     nodeLevel:
       displayName: Node Level
-      description: The level of the child node. Only value 08 (item) is supported currently.
+      description: The level of the child node. Must be higher level than the parent node level.
       type: string
-      enum: ["08"]
+      enum: [ "02", "03", "04", "05", "06", "07", "08" ]
       required: true
     nodeValue:
       displayName: Node Value
-      description: The node value of the child node, as provided by SAP. With F8- prefix for food and G8- prefix for GM items.
+      description: The node value of the child node, as provided by SAP. With F8- prefix for food and G8- prefix for GM nodes.
       example: "F8-F0110", "G8-T0101P"
       required: true
     parentNodeLevel:
-      displayName: Parent Node Level. Only value 05 (department) is supported currently.
-      description: The level of the parent node
-      enum: ["05"]
+      displayName: Parent Node Level
+      description: The level of the parent node. Must be lower level than the child node level.
+      enum: [ "01", "02", "03", "04", "05", "06", "07" ]
       required: true
   get:
     displayName: GET_parent_at_level_for_child
@@ -58,25 +58,25 @@ traits: !include common-traits.yaml
             example: !include get-parent-node.example.json
 
 /nodes/levels/{nodeLevel}/{nodeValue}/children/levels/{childNodeLevel}:
-  displayName: Get children at level for parent
+  displayName: Get children nodes at level for parent node
   description: Getting the children nodes at a specified level for a given parent node
   type: general-types
   uriParameters:
     nodeLevel:
       displayName: Node Level
-      description: The level of the parent node. Only value 05 (department) is supported currently.
+      description: The level of the parent node. Must be lower level than the child node level.
       type: string
-      enum: ["05"]
+      enum: [ "01", "02", "03", "04", "05", "06", "07" ]
       required: true
     nodeValue:
       displayName: Node Value
-      description: The node value of the parent node, as provided by SAP. With F5- prefix for food and G5- prefix for GM departments.
+      description: The node value of the parent node, as provided by SAP. With F5- prefix for food and G5- prefix for GM nodes.
       example: "F5-F01","G5-T01"
       required: true
     childNodeLevel:
       displayName: Child Node Level
-      description: The level of the child node. Only value 08 (item) is supported currently.
-      enum: ["08"]
+      description: The level of the child node. Must be higher level than the parent node level.
+      enum: [ "02", "03", "04", "05", "06", "07", "08" ]
       required: true
   get:
     displayName: GET_children_at_level_for_parent
@@ -92,7 +92,7 @@ traits: !include common-traits.yaml
         required: false
       size:
         displayName: Page size
-        description: Page size of page to be retrieved
+        description: Size of page to be retrieved
         type: number
         example: 7
         required: false

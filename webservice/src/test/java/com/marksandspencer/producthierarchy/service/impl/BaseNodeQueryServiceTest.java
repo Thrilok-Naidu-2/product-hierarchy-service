@@ -1,0 +1,188 @@
+package com.marksandspencer.producthierarchy.service.impl;
+
+import com.marksandspencer.producthierarchy.domain.HierarchyLevel;
+import com.marksandspencer.producthierarchy.domain.NodeData;
+import com.marksandspencer.producthierarchy.domain.ProductHierarchyNode;
+import com.marksandspencer.producthierarchy.domain.response.NodeWithChildren;
+import com.marksandspencer.producthierarchy.domain.response.NodeWithParent;
+import com.marksandspencer.producthierarchy.exception.NoNodeFoundException;
+import com.marksandspencer.producthierarchy.repository.ProductHierarchyRepository;
+import com.marksandspencer.producthierarchy.testutils.ProductHierarchyTreeFactory;
+import org.junit.Before;
+import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.runners.MockitoJUnitRunner;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
+
+import java.util.List;
+
+import static java.util.Collections.emptyList;
+import static java.util.stream.Collectors.toList;
+import static org.hamcrest.Matchers.equalTo;
+import static org.junit.Assert.assertThat;
+import static org.mockito.Mockito.when;
+
+@RunWith(MockitoJUnitRunner.class)
+public class BaseNodeQueryServiceTest {
+
+    private static final HierarchyLevel[] HIERARCHY_LEVELS = HierarchyLevel.values();
+
+    private static final int NUM_OF_LEVELS = HIERARCHY_LEVELS.length;
+
+    private static final int CHILD_LEVEL = NUM_OF_LEVELS;
+
+    private static final int PARENT_LEVEL = 1;
+
+    private static final int TEST_TREE_BREADTH = 2;
+
+    private static final int PAGE_NO = 0;
+
+    private static final int PAGE_SIZE = 2;
+
+    private static final int NUM_OF_CHILDREN = PAGE_SIZE + 1;
+
+    private Page<ProductHierarchyNode> defaultPagedNodes;
+
+    private Page<ProductHierarchyNode> firstRecordOnlyPage;
+
+    private Page<ProductHierarchyNode> outOfRangePage;
+
+    private Page<ProductHierarchyNode> emptyPage = new PageImpl<>(emptyList());
+
+    private NodeWithParent defaultNodeWithParent;
+
+    private NodeWithChildren defaultNodeWithChildren;
+
+    private NodeWithChildren firstRecordWithoutChildren;
+
+    private PageRequest defaultPageRequest = new PageRequest(PAGE_NO, PAGE_SIZE);
+
+    private PageRequest outOfRangePageRequest = new PageRequest(2, NUM_OF_CHILDREN);
+
+    private PageRequest firstRecordOnlyPageRequest = new PageRequest(0, 1);
+
+    private List<ProductHierarchyNode> testNodes;
+
+    private ProductHierarchyNode defaultNode;
+
+    @Mock
+    private ProductHierarchyRepository productHierarchyRepository;
+
+    @InjectMocks
+    public BaseNodeQueryService baseNodeQueryService;
+
+    @Before
+    public void setup() {
+        initTestData();
+    }
+
+    @Test
+    public void shouldGetNodeWithParentAtLevel() {
+        String childValue = getDefaultBaseValue();
+        String childLevelCode = getLevelCode(CHILD_LEVEL);
+        String parentLevelCode = getLevelCode(PARENT_LEVEL);
+
+        when(productHierarchyRepository.findByValueAndLevelAndParentsLevel(childValue, childLevelCode, parentLevelCode)).thenReturn(defaultNode);
+
+        NodeWithParent nodeWithParent = baseNodeQueryService.getNodeWithParentAtLevel(childValue, childLevelCode, parentLevelCode);
+
+        assertThat(nodeWithParent, equalTo(defaultNodeWithParent));
+    }
+
+    @Test(expected = NoNodeFoundException.class)
+    public void shouldGetExceptionIfNodeWithParentNotFound() {
+        String childValue = getDefaultBaseValue();
+        String childLevelCode = getLevelCode(CHILD_LEVEL);
+        String parentLevelCode = getLevelCode(PARENT_LEVEL);
+
+        when(productHierarchyRepository.findByValueAndLevelAndParentsLevel(childValue, childLevelCode, parentLevelCode)).thenReturn(null);
+
+        baseNodeQueryService.getNodeWithParentAtLevel(childValue, childLevelCode, parentLevelCode);
+    }
+
+    @Test
+    public void shouldGetNodeWithChildrenAtLevel() {
+        String childLevelCode = getLevelCode(CHILD_LEVEL);
+        String parentValue = getDefaultParentValue(PARENT_LEVEL);
+        String parentLevelCode = getLevelCode(PARENT_LEVEL);
+
+        when(productHierarchyRepository.findByLevelAndParentsValueAndParentsLevel(childLevelCode, parentValue, parentLevelCode, defaultPageRequest)).thenReturn(defaultPagedNodes);
+
+        NodeWithChildren nodeWithChildren = baseNodeQueryService.getNodeWithChildrenAtLevel(parentValue, parentLevelCode, childLevelCode, defaultPageRequest);
+
+        assertThat(nodeWithChildren, equalTo(defaultNodeWithChildren));
+    }
+
+    @Test
+    public void shouldGetNodeWithNoChildrenIfPageOutOfRange() {
+        String childLevelCode = getLevelCode(CHILD_LEVEL);
+        String parentValue = getDefaultParentValue(PARENT_LEVEL);
+        String parentLevelCode = getLevelCode(PARENT_LEVEL);
+
+        when(productHierarchyRepository.findByLevelAndParentsValueAndParentsLevel(childLevelCode, parentValue, parentLevelCode, outOfRangePageRequest)).thenReturn(outOfRangePage);
+        when(productHierarchyRepository.findByLevelAndParentsValueAndParentsLevel(childLevelCode, parentValue, parentLevelCode, firstRecordOnlyPageRequest)).thenReturn(firstRecordOnlyPage);
+
+        NodeWithChildren nodeWithChildren = baseNodeQueryService.getNodeWithChildrenAtLevel(parentValue, parentLevelCode, childLevelCode, outOfRangePageRequest);
+
+        assertThat(nodeWithChildren, equalTo(firstRecordWithoutChildren));
+    }
+
+    @Test(expected = NoNodeFoundException.class)
+    public void shouldGetExceptionIfNoChildrenFound() {
+        String childLevelCode = getLevelCode(CHILD_LEVEL);
+        String parentValue = getDefaultParentValue(PARENT_LEVEL);
+        String parentLevelCode = getLevelCode(PARENT_LEVEL);
+
+        when(productHierarchyRepository.findByLevelAndParentsValueAndParentsLevel(childLevelCode, parentValue, parentLevelCode, defaultPageRequest)).thenReturn(emptyPage);
+
+        baseNodeQueryService.getNodeWithChildrenAtLevel(parentValue, parentLevelCode, childLevelCode, defaultPageRequest);
+    }
+
+    private void initTestData() {
+
+        List<ProductHierarchyNode> allNodes = ProductHierarchyTreeFactory.buildFullTree(TEST_TREE_BREADTH);
+
+        testNodes = allNodes.subList(0, NUM_OF_CHILDREN);
+
+        defaultNode = testNodes.get(0);
+
+        defaultNodeWithParent = new NodeWithParent(defaultNode, defaultNode.getParents().get(parentIndex(PARENT_LEVEL)));
+
+        List<ProductHierarchyNode> pagedNodes = testNodes.subList(0, PAGE_SIZE);
+
+        defaultPagedNodes = new PageImpl(pagedNodes, defaultPageRequest, NUM_OF_CHILDREN);
+
+        outOfRangePage = new PageImpl(emptyList(), outOfRangePageRequest, NUM_OF_CHILDREN);
+
+        firstRecordOnlyPage = new PageImpl(testNodes.subList(0, 1), firstRecordOnlyPageRequest, 1);
+
+        List<NodeData> childrenData = pagedNodes.stream().map(NodeData::new).collect(toList());
+
+        Page<NodeData> pagedChildrenData = new PageImpl(childrenData, defaultPageRequest, NUM_OF_CHILDREN);
+
+        defaultNodeWithChildren = new NodeWithChildren(defaultNode.getParents().get(parentIndex(PARENT_LEVEL)), pagedChildrenData);
+
+        firstRecordWithoutChildren = new NodeWithChildren(defaultNode.getParents().get(parentIndex(PARENT_LEVEL)), new PageImpl(emptyList(), outOfRangePageRequest, NUM_OF_CHILDREN));
+    }
+
+    private int parentIndex(int level) {
+        return NUM_OF_LEVELS - level - 1;
+    }
+
+    private String getDefaultBaseValue() {
+        return defaultNode.getValue();
+    }
+
+    private String getDefaultParentValue(int level) {
+        return defaultNode.getParents().get(parentIndex(level)).getValue();
+    }
+
+    private String getLevelCode(int level) {
+        return HIERARCHY_LEVELS[level - 1].getCode();
+    }
+
+}
