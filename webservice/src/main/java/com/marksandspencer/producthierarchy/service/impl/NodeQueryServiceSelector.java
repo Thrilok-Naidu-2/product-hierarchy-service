@@ -19,11 +19,7 @@ public class NodeQueryServiceSelector {
     }
 
     public NodeQueryService getNodeQueryService(String nodeLevel) {
-        if (isBaseNode(nodeLevel)) {
-            return baseNodeQueryService;
-        } else {
-            return nonBaseNodeQueryService;
-        }
+        return isBaseNode(nodeLevel) ? baseNodeQueryService : nonBaseNodeQueryService;
     }
 
     private boolean isBaseNode(String nodeLevel) {
