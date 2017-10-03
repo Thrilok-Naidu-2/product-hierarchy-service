@@ -3,14 +3,12 @@ package com.marksandspencer.producthierarchy.testutils;
 import com.marksandspencer.producthierarchy.domain.HierarchyLevel;
 import com.marksandspencer.producthierarchy.domain.NodeData;
 import com.marksandspencer.producthierarchy.domain.ProductHierarchyNode;
-import org.junit.Test;
 
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
 import static java.util.stream.Collectors.toList;
-import static org.junit.Assert.assertEquals;
 import static org.springframework.util.Assert.isTrue;
 
 /**
@@ -29,9 +27,9 @@ import static org.springframework.util.Assert.isTrue;
  */
 public class ProductHierarchyTreeFactory {
 
-    private static final String NODE_ID_BASE = "nodeId";
+    public static final String NODE_ID_BASE = "nodeId";
 
-    private static final String NODE_DESC_BASE = "nodeDesc";
+    public static final String NODE_DESC_BASE = "nodeDesc";
 
     public static final HierarchyLevel[] LEVELS = HierarchyLevel.values();
 
@@ -44,7 +42,7 @@ public class ProductHierarchyTreeFactory {
         return buildTree(DEFAULT_TOP_LEVEL, DEFAULT_DEPTH, breadth);
     }
 
-    private static List<ProductHierarchyNode> buildTree(int topLevel, int depth, int breadth) {
+    public static List<ProductHierarchyNode> buildTree(int topLevel, int depth, int breadth) {
         isTrue(topLevel >= 1 && topLevel <= LEVELS.length - 1);
         isTrue((topLevel + depth) <= LEVELS.length);
 
@@ -55,7 +53,7 @@ public class ProductHierarchyTreeFactory {
         return nodes;
     }
 
-    private static List<String[]> createIds(int topLevel, int depth, int breadth) {
+    public static List<String[]> createIds(int topLevel, int depth, int breadth) {
 
         int numberOfBaseNodes = Double.valueOf(Math.pow(breadth, depth)).intValue();
 
@@ -163,29 +161,6 @@ public class ProductHierarchyTreeFactory {
 
     private static ProductHierarchyNode createBaseNode(int level, String id, List<NodeData> parents) {
         return new ProductHierarchyNode(NODE_ID_BASE + id, LEVELS[level - 1].getCode(), NODE_DESC_BASE + id, parents);
-    }
-
-    @Test
-    public void selfTest() {
-        int topLevel = 1;
-        int depth = 7;
-        int breadth = 2;
-        int numberOfBaseNodes = 128;
-
-        List<String[]> ids = createIds(topLevel, depth  , breadth);
-        assertEquals(numberOfBaseNodes, ids.size());
-
-//        System.out.println("ids: ");
-//        ids.forEach(arr -> System.out.println(Arrays.toString(arr)));
-
-        List<ProductHierarchyNode> productHierarchyNodes = buildTree(topLevel, depth  , breadth);
-        assertEquals(numberOfBaseNodes, productHierarchyNodes.size());
-
-//        System.out.println("productHierarchyNodes: ");
-//        productHierarchyNodes.forEach(phn -> System.out.println(phn));
-
-        List<ProductHierarchyNode> fullTree = buildFullTree(2);
-        assertEquals(128, fullTree.size());
     }
 
 }
