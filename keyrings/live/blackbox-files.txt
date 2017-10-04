@@ -2,7 +2,6 @@ dataextract/gradle.properties
 dataextract/src/main/resources/application.yml
 extractor-chars/src/main/resources/application.yml
 extractor/gradle.properties
-extractor/src/main/resources/application.yml
 infra/concourse/credentials.yml
 infra/concourse/gpg-public.key
 infra/concourse/gpg_private.key
