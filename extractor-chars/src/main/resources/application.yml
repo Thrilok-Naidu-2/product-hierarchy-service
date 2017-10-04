@@ -31,10 +31,10 @@ logging:
   level: debug
 logging.level.org.springframework: INFO
 mq:
-  host: 51.140.103.40
+  host: dev-eun-mqqm-es-pip-0001.northeurope.cloudapp.azure.com
   port: 9414
-  queue: MS_AZ.PRODHIER_CHR_CDF_I160.ERQ
-  queue-manager: AZMQGW01
+  queue: MS_AZ.PRODHIER_CDF_I160.ERQ
+  queue-manager: AZMQES01
   channel: CONNECT.SVRCONN
   username: admin
   receive-timeout: 10000
