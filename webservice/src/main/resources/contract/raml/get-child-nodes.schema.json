@@ -5,7 +5,8 @@
       "type": "string"
     },
     "level": {
-      "type": "string"
+      "type": "string",
+      "enum": [ "01", "02", "03", "04", "05", "06", "07" ]
     },
     "description": {
       "type": "string"

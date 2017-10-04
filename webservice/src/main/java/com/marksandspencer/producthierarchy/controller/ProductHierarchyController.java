@@ -35,7 +35,7 @@ public class ProductHierarchyController {
             @PathVariable final String parentNodeLevel) {
 
         validateLevel(nodeLevel);
-        validateLevel(parentNodeLevel);
+        validateParentLevel(nodeLevel, parentNodeLevel);
 
         final NodeWithParent nodeWithParent = productHierarchyService.getNodeWithParentAtLevel(nodeValue, nodeLevel, parentNodeLevel);
 
@@ -46,11 +46,7 @@ public class ProductHierarchyController {
             @ApiImplicitParam(name = "page", dataType = "integer", paramType = "query",
                     value = "Results page you want to retrieve (0..N)"),
             @ApiImplicitParam(name = "size", dataType = "integer", paramType = "query",
-                    value = "Number of records per page."),
-            @ApiImplicitParam(name = "sort", allowMultiple = true, dataType = "string", paramType = "query",
-                    value = "Sorting criteria in the format: property(,asc|desc). "
-                            + "Default sort order is ascending. "
-                            + "Multiple sort criteria are supported.")})
+                    value = "Number of records per page.")})
     @RequestMapping(value = "/v1/nodes/levels/{nodeLevel}/{nodeValue}/children/levels/{childNodeLevel}", method = RequestMethod.GET)
     public ResponseEntity<NodeWithChildren> getChildrenAtLevelForNode(
             final Pageable pageable,
@@ -59,7 +55,7 @@ public class ProductHierarchyController {
             @PathVariable final String childNodeLevel) {
 
         validateLevel(nodeLevel);
-        validateLevel(childNodeLevel);
+        validateChildLevel(nodeLevel, childNodeLevel);
 
         final NodeWithChildren nodeWithChildren = productHierarchyService.getNodeWithChildrenAtLevel(nodeValue, nodeLevel, childNodeLevel, pageable);
 
@@ -70,6 +66,26 @@ public class ProductHierarchyController {
         if (!HierarchyLevel.isValid(level)) {
             throw new ValidationException("Level '" + level + "' is not a valid value");
         }
+    }
+
+    private void validateParentLevel(final String nodeLevel, final String parentNodeLevel) {
+        validateLevel(parentNodeLevel);
+
+        if (HierarchyLevel.fromCode(nodeLevel).ordinal() <= HierarchyLevel.fromCode(parentNodeLevel).ordinal()) {
+            throw parentChildLevelException(parentNodeLevel, nodeLevel);
+        }
+    }
+
+    private void validateChildLevel(final String nodeLevel, final String childNodeLevel) {
+        validateLevel(childNodeLevel);
+
+        if (HierarchyLevel.fromCode(nodeLevel).ordinal() >= HierarchyLevel.fromCode(childNodeLevel).ordinal()) {
+            throw parentChildLevelException(nodeLevel, childNodeLevel);
+        }
+    }
+
+    private ValidationException parentChildLevelException(final String parentNodeLevel, final String childNodeLevel) {
+        return new ValidationException("Parent level '" + parentNodeLevel + "' needs to be smaller than child level '" + childNodeLevel + "'");
     }
 
 }
