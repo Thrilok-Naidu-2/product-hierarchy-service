@@ -1,5 +1,6 @@
 spring:
-  include: credentials
+  profiles:
+    include: credentials
   data:
     mongodb:
       host: localhost
