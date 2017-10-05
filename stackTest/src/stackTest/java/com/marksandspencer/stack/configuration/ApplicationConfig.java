@@ -41,9 +41,6 @@ public class ApplicationConfig {
 	@Value("${mq.broker}")
 	private String DEFAULT_BROKER_URL;
 
-	@Value("${mq.queue}")
-	private String MQ_QUEUE;
-
 	@Value("${mq.queueManager}")
 	private String MQ_QUEUE_MGR;
 
@@ -95,7 +92,6 @@ public class ApplicationConfig {
 	public JmsTemplate jmsTemplate() throws JMSException {
 		final JmsTemplate template = new JmsTemplate();
 		template.setConnectionFactory(connectionFactory());
-		template.setDefaultDestinationName(MQ_QUEUE);
 		return template;
 	}
 
