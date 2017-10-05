@@ -118,8 +118,9 @@ public class StackTest {
 		assertExpectedNotInDatabase();
 
 		sendToMQ();
-		pollRequests(PATH_LEVELS + HIERARCHY_LEVEL_CHILD + "/" + TEST_NODE_ID + PATH_PARENT + HIERARCHY_LEVEL_PARENT);
+		assertExpectedInDatabaseAfterWaiting();
 
+		requestService(PATH_LEVELS + HIERARCHY_LEVEL_CHILD + "/" + TEST_NODE_ID + PATH_PARENT + HIERARCHY_LEVEL_PARENT);
 		assertResponseAsExpected();
 	}
 
@@ -131,9 +132,7 @@ public class StackTest {
 		assertExpectedNotInDatabase();
 
 		sendToMQ();
-		Placeholder element = pollDatabaseForExpected();
-
-		assertNotNull(element);
+		assertExpectedInDatabaseAfterWaiting();
 	}
 
 	private void forProductHierarchy() {
@@ -167,41 +166,34 @@ public class StackTest {
 		jmsTemplate.send(session -> session.createTextMessage(message));
 	}
 
-	private Instant getCurrentTime() {
-		return Instant.now();
+	private void assertExpectedInDatabaseAfterWaiting() throws Exception {
+		final Placeholder element = pollDatabaseForElement();
+		assertNotNull(element);
 	}
 
-	private boolean isSuccessfulResponse() {
-		return response != null && isResponseStatusSuccess();
-	}
-
-	private Placeholder pollDatabaseForExpected() throws InterruptedException {
+	private Placeholder pollDatabaseForElement() throws InterruptedException, AuthenticationException, IOException {
 		Placeholder element = null;
 		Instant start = getCurrentTime();
 		Instant expired = start.plus(WAIT_TIME, ChronoUnit.SECONDS);
 
 		System.out.println("Asleep");
 		while (element == null && expired.isAfter(getCurrentTime())) {
-			element = (Placeholder) repository.findOne(TEST_NODE_ID);
+			element = requestDatabase();
 			Thread.sleep(POLLING_INTERVAL_MS);
 		}
 		System.out.println("Awake");
 		return element;
 	}
 
-	private void pollRequests(final String path) throws InterruptedException, AuthenticationException, IOException {
-		Instant start = getCurrentTime();
-		Instant expired = start.plus(WAIT_TIME, ChronoUnit.SECONDS);
-
-		System.out.println("Asleep");
-		while (!isSuccessfulResponse() && expired.isAfter(getCurrentTime())) {
-			sendRequest(path);
-			Thread.sleep(POLLING_INTERVAL_MS);
-		}
-		System.out.println("Awake");
+	private Instant getCurrentTime() {
+		return Instant.now();
 	}
 
-	private void sendRequest(final String path) throws AuthenticationException, IOException {
+	private Placeholder requestDatabase() {
+		return (Placeholder) repository.findOne(TEST_NODE_ID);
+	}
+
+	private void requestService(final String path) throws AuthenticationException, IOException {
 		response = httpUtils.sendRequest(baseApiPath + path);
 	}
 
