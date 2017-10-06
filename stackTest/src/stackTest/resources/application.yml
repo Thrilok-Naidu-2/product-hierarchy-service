@@ -1,0 +1,33 @@
+spring:
+  profiles:
+    include: credentials
+  data:
+    mongodb:
+      database: regDB
+      collectionName: ProductHierarchy
+producthierarchy:
+  apiKey: DummyKey
+mq:
+  broker: dev-eun-mqqm-es-pip-0001.northeurope.cloudapp.azure.com
+  queueManager: AZMQES01
+  channel: CONNECT.SVRCONN
+security:
+  user:
+    name: mfs
+wait:
+  time: 600
+---
+spring:
+  profiles: dev
+  data:
+    mongodb:
+      host: registry-account-01.documents.azure.com
+      port: 10250
+      username: registry-account-01
+producthierarchy:
+  endpoint: http://producthierarchy-service.dev.platform.mnscorp.net
+mq:
+  queue:
+    nodes: MS_AZ.PRODHIER_CDF_I160.ERQ
+    characteristics: MS_AZ.PRODHIER_CHR_CDF_I160.ERQ
+---
