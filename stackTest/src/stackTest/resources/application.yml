@@ -4,7 +4,9 @@ spring:
   data:
     mongodb:
       database: regDB
-      collectionName: ProductHierarchy
+      collectionName:
+        nodes: ProductHierarchy
+        characteristics: ProductHierarchyCharacteristics
 producthierarchy:
   apiKey: DummyKey
 mq:
@@ -30,4 +32,5 @@ mq:
   queue:
     nodes: MS_AZ.PRODHIER_CDF_I160.ERQ
     characteristics: MS_AZ.PRODHIER_CHR_CDF_I160.ERQ
+  port: 9414
 ---

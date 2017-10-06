@@ -75,4 +75,9 @@ public class JsonUtil {
         }
         return jsonNode;
     }
+
+    public static JsonNode getJsonNodeFromObject(final Object object) {
+        return new ObjectMapper().valueToTree(object);
+    }
+
 }

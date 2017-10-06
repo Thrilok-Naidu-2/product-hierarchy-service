@@ -34,6 +34,7 @@ import static com.marksandspencer.stack.helper.FileUtils.getDocumentFromFile;
 import static com.marksandspencer.stack.helper.FileUtils.getJsonFromFile;
 import static com.marksandspencer.stack.helper.FileUtils.serialize;
 import static com.marksandspencer.stack.helper.JsonUtil.getJsonFromHttpResponse;
+import static com.marksandspencer.stack.helper.JsonUtil.getJsonNodeFromObject;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
@@ -49,7 +50,9 @@ public class StackTest {
 
 	private static final String EXPECTED_RESULT_JSON_FILENAME = "expected_result.json";
 
-	private static final String MESSAGE_XML_FILENAME = "I160_cdf.xml";
+	private static final String EXPECTED_RESULT_CHARACTERISTICS_JSON_FILENAME = "expected_result_characteristics.json";
+
+	private static final String MESSAGE_XML_FILENAME = "I160_prod_latest_formatted.xml";
 
 	private static final String PATH_BASE = "/api/producthierarchy";
 
@@ -80,13 +83,13 @@ public class StackTest {
 	private JmsTemplate jmsTemplate;
 
 	@Value("${wait.time}")
-	private int WAIT_TIME;
+	private int waitTime;
 
 	@Value("${mq.queue.nodes}")
-	private String QUEUE_NODES;
+	private String queueNodes;
 
 	@Value("${mq.queue.characteristics}")
-	private String QUEUE_CHARACTERISTICS;
+	private String queueCharacteristics;
 
 	@Autowired
 	private ProductHierarchyRepository productHierarchyRepository;
@@ -96,6 +99,8 @@ public class StackTest {
 	private JsonNode expected;
 
 	private Document document;
+
+	private Placeholder databaseObject;
 
 	private HttpResponse response;
 
@@ -128,21 +133,23 @@ public class StackTest {
 	public void shouldGetNodeCharacteristicsWhenMessageIsPushedToMQ() throws Exception {
 		forProductHierarchyCharacteristics();
 		useXmlFromFile(MESSAGE_XML_FILENAME);
+		expectFromFile(EXPECTED_RESULT_CHARACTERISTICS_JSON_FILENAME);
 
 		assertExpectedNotInDatabase();
 
 		sendToMQ();
 		assertExpectedInDatabaseAfterWaiting();
+		assertDatabaseObjectAsExpected();
 	}
 
 	private void forProductHierarchy() {
 		setRepository(productHierarchyRepository);
-		setMqQueue(QUEUE_NODES);
+		setMqQueue(queueNodes);
 	}
 
 	private void forProductHierarchyCharacteristics() {
 		setRepository(productHierarchyCharacteristicsRepository);
-		setMqQueue(QUEUE_CHARACTERISTICS);
+		setMqQueue(queueCharacteristics);
 	}
 
 	private void setRepository(final MongoRepository repository) {
@@ -167,22 +174,20 @@ public class StackTest {
 	}
 
 	private void assertExpectedInDatabaseAfterWaiting() throws Exception {
-		final Placeholder element = pollDatabaseForElement();
-		assertNotNull(element);
+		pollDatabaseForElement();
+		assertNotNull(databaseObject);
 	}
 
-	private Placeholder pollDatabaseForElement() throws InterruptedException, AuthenticationException, IOException {
-		Placeholder element = null;
+	private void pollDatabaseForElement() throws InterruptedException, AuthenticationException, IOException {
 		Instant start = getCurrentTime();
-		Instant expired = start.plus(WAIT_TIME, ChronoUnit.SECONDS);
+		Instant expired = start.plus(waitTime, ChronoUnit.SECONDS);
 
 		System.out.println("Asleep");
-		while (element == null && expired.isAfter(getCurrentTime())) {
-			element = requestDatabase();
+		while (databaseObject == null && expired.isAfter(getCurrentTime())) {
+			databaseObject = requestDatabase();
 			Thread.sleep(POLLING_INTERVAL_MS);
 		}
 		System.out.println("Awake");
-		return element;
 	}
 
 	private Instant getCurrentTime() {
@@ -207,12 +212,21 @@ public class StackTest {
 		assertResponseFieldsAsExpected();
 	}
 
+	private void assertDatabaseObjectAsExpected() {
+		assertDatabaseObjectFieldsAsExpected();
+	}
+
 	private void assertResponseStatusIsSuccess() {
 		assertTrue(isResponseStatusSuccess());
 	}
 
 	private void assertResponseFieldsAsExpected() throws IOException {
 		final JsonNode json = getJsonFromHttpResponse(response);
+		assertEquals(expected, json);
+	}
+
+	private void assertDatabaseObjectFieldsAsExpected() {
+		final JsonNode json = getJsonNodeFromObject(databaseObject);
 		assertEquals(expected, json);
 	}
 

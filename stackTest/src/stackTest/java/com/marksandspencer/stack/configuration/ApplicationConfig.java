@@ -35,17 +35,23 @@ public class ApplicationConfig {
 	@Value("${keystore.password}")
 	private String keystorePasswd;
 
-	@Value("${spring.data.mongodb.collectionName}")
-	private String collectionName;
+	@Value("${spring.data.mongodb.collectionName.nodes}")
+	private String nodeCollectionName;
+
+	@Value("${spring.data.mongodb.collectionName.characteristics}")
+	private String characteristicsCollectionName;
 
 	@Value("${mq.broker}")
-	private String DEFAULT_BROKER_URL;
+	private String defaultBrokerUrl;
 
 	@Value("${mq.queueManager}")
-	private String MQ_QUEUE_MGR;
+	private String mqQueueManager;
 
 	@Value("${mq.channel}")
-	private String MQ_CHANNEL;
+	private String mqChannel;
+
+	@Value("${mq.port}")
+	private int mqPort;
 
 	@NotNull
 	private String endpoint;
@@ -69,22 +75,31 @@ public class ApplicationConfig {
 		return apiKey;
 	}
 
-	public String getCollectionName() {
-		return collectionName;
+	public String getNodeCollectionName() {
+		return nodeCollectionName;
 	}
 
-	public void setCollectionName(final String collectionName) {
-		this.collectionName = collectionName;
+	public void setNodeCollectionName(final String nodeCollectionName) {
+		this.nodeCollectionName = nodeCollectionName;
 	}
+
+	public String getCharacteristicsCollectionName() {
+		return characteristicsCollectionName;
+	}
+
+	public void setCharacteristicsCollectionName(final String characteristicsCollectionName) {
+		this.characteristicsCollectionName = characteristicsCollectionName;
+	}
+
 
 	@Bean
 	public ConnectionFactory connectionFactory() throws JMSException {
 		final MQConnectionFactory connectionFactory = new MQConnectionFactory();
 		connectionFactory.setTransportType(WMQConstants.WMQ_CM_CLIENT);
-		connectionFactory.setHostName(DEFAULT_BROKER_URL);
-		connectionFactory.setPort(9414);
-		connectionFactory.setChannel(MQ_CHANNEL);
-		connectionFactory.setQueueManager(MQ_QUEUE_MGR);
+		connectionFactory.setHostName(defaultBrokerUrl);
+		connectionFactory.setPort(mqPort);
+		connectionFactory.setChannel(mqChannel);
+		connectionFactory.setQueueManager(mqQueueManager);
 		return connectionFactory;
 	}
 
