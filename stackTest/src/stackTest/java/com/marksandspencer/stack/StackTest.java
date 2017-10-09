@@ -1,147 +1,237 @@
 package com.marksandspencer.stack;
 
-import io.restassured.RestAssured;
-import io.restassured.config.RestAssuredConfig;
-import io.restassured.config.SSLConfig;
-import junit.framework.TestCase;
-import org.joda.time.DateTime;
-import org.joda.time.DateTimeZone;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.marksandspencer.stack.configuration.ApplicationConfig;
+import com.marksandspencer.stack.configuration.MongoConfig;
+import com.marksandspencer.stack.configuration.SecurityConfig;
+import com.marksandspencer.stack.domain.Placeholder;
+import com.marksandspencer.stack.helper.HttpUtils;
+import com.marksandspencer.stack.repository.ProductHierarchyCharacteristicsRepository;
+import com.marksandspencer.stack.repository.ProductHierarchyRepository;
+import org.apache.http.HttpResponse;
+import org.apache.http.auth.AuthenticationException;
+import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.context.SpringBootTest;
-
+import org.springframework.data.mongodb.repository.MongoRepository;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.MediaType;
 import org.springframework.jms.core.JmsTemplate;
-import org.springframework.jms.core.MessageCreator;
 import org.springframework.test.context.junit4.SpringRunner;
 import org.w3c.dom.Document;
-
-import org.w3c.dom.Node;
-import org.w3c.dom.NodeList;
 import org.xml.sax.SAXException;
 
-import javax.jms.JMSException;
-import javax.jms.Message;
-import javax.jms.Session;
-import javax.xml.parsers.DocumentBuilder;
-import javax.xml.parsers.DocumentBuilderFactory;
 import javax.xml.parsers.ParserConfigurationException;
 import javax.xml.transform.TransformerException;
-import javax.xml.transform.TransformerFactory;
-import javax.xml.transform.dom.DOMSource;
-import javax.xml.transform.stream.StreamResult;
 import java.io.IOException;
-import java.io.StringWriter;
-import java.net.URL;
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 
-import static io.restassured.RestAssured.basic;
-import static io.restassured.RestAssured.given;
-import static org.hamcrest.core.IsEqual.equalTo;
+import static com.marksandspencer.stack.helper.FileUtils.getDocumentFromFile;
+import static com.marksandspencer.stack.helper.FileUtils.getJsonFromFile;
+import static com.marksandspencer.stack.helper.FileUtils.serialize;
+import static com.marksandspencer.stack.helper.JsonUtil.getJsonFromHttpResponse;
+import static com.marksandspencer.stack.helper.JsonUtil.getJsonNodeFromObject;
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertTrue;
 
 
 /**
  * Tests for the MQ -> Webservice API connection.
  */
 @RunWith(SpringRunner.class)
-@SpringBootTest(classes = { ApplicationConfig.class, SecurityConfig.class })
+@SpringBootTest(classes = {ApplicationConfig.class, SecurityConfig.class, MongoConfig.class})
 public class StackTest {
 
-	@Autowired
-	private SecurityConfig securityConfig;
+	private static final String EXPECTED_RESULT_JSON_FILENAME = "expected_result.json";
+
+	private static final String EXPECTED_RESULT_CHARACTERISTICS_JSON_FILENAME = "expected_result_characteristics.json";
+
+	private static final String MESSAGE_XML_FILENAME = "I160_prod_latest_formatted.xml";
+
+	private static final String PATH_BASE = "/api/producthierarchy";
+
+	private static final String PATH_LEVELS = "/v1/nodes/levels/";
+
+	private static final String PATH_PARENT = "/parents/levels/";
+
+	private static final String HIERARCHY_LEVEL_CHILD = "08";
+
+	private static final String HIERARCHY_LEVEL_PARENT = "03";
+
+	private static final String TEST_NODE_ID = "TEST_NODE_ID";
+
+	private static final int POLLING_INTERVAL_MS = 5000;
 
 	@Autowired
 	private ApplicationConfig applicationConfig;
 
-	private final RestAssuredConfig relaxedValidationConfig = RestAssured.config().sslConfig(new SSLConfig().relaxedHTTPSValidation());
+	@Autowired
+	private ProductHierarchyCharacteristicsRepository productHierarchyCharacteristicsRepository;
+
+	private MongoRepository repository;
+
+	@Autowired
+	private HttpUtils httpUtils;
 
 	@Autowired
 	private JmsTemplate jmsTemplate;
 
+	@Value("${wait.time}")
+	private int waitTime;
+
+	@Value("${mq.queue.nodes}")
+	private String queueNodes;
+
+	@Value("${mq.queue.characteristics}")
+	private String queueCharacteristics;
+
+	@Autowired
+	private ProductHierarchyRepository productHierarchyRepository;
+
 	private String baseApiPath;
 
-	private URL sampleResourceUri;
+	private JsonNode expected;
 
-	private String sampleNodeIdValue;
+	private Document document;
 
-	private String dynamicAttributeValue;
+	private Placeholder databaseObject;
 
-	/**
-	 * Pre-test method to prepare the database for the tests.
-	 */
+	private HttpResponse response;
+
 	@Before
 	public void setup() {
-		baseApiPath = applicationConfig.getEndpoint() + "/api/producthierarchy/v1/";
-		final SecurityConfig.User user = securityConfig.getUser();
-		RestAssured.authentication = basic(user.getName(), user.getPassword());
-		sampleResourceUri = StackTest.class.getClassLoader().getResource("partial-extract.xml");
-		sampleNodeIdValue = "TEST_NODE_ID";
-		dynamicAttributeValue = DateTime.now(DateTimeZone.UTC).toString();
+		baseApiPath = applicationConfig.getEndpoint() + PATH_BASE;
+	}
+
+	@After
+	public void tearDown() {
+		repository.delete(TEST_NODE_ID);
 	}
 
 	@Test
-	public void testPushMessageGetProductHierarchy() throws JMSException {
-		final String editedMessage = getModifiedXmlFile();
-		// push MQ message
-		simpleSend(editedMessage);
-		// ensure message has fed through by waiting
-		timeWait();
-		// verify that database inserted/updated by checking the level 3 parent node has the description updated with the correct timestamp
-		given().config(relaxedValidationConfig).accept(MediaType.APPLICATION_JSON_VALUE).get(baseApiPath + "nodes/levels/08/" + sampleNodeIdValue + "/parents/levels/03")
-				.then().statusCode(HttpStatus.OK.value())
-				.and().body("parent.description", equalTo(dynamicAttributeValue));
+	public void shouldGetNodeWhenMessageIsPushedToMQ() throws Exception {
+		forProductHierarchy();
+		useXmlFromFile(MESSAGE_XML_FILENAME);
+		expectFromFile(EXPECTED_RESULT_JSON_FILENAME);
+
+		assertExpectedNotInDatabase();
+
+		sendToMQ();
+		assertExpectedInDatabaseAfterWaiting();
+
+		requestService(PATH_LEVELS + HIERARCHY_LEVEL_CHILD + "/" + TEST_NODE_ID + PATH_PARENT + HIERARCHY_LEVEL_PARENT);
+		assertResponseAsExpected();
 	}
 
-	private void simpleSend(final String editedMessage) {
-		jmsTemplate.send(new MessageCreator() {
-			public Message createMessage(final Session session) throws JMSException {
-				return session.createTextMessage(editedMessage);
-			}
-		});
+	@Test
+	public void shouldGetNodeCharacteristicsWhenMessageIsPushedToMQ() throws Exception {
+		forProductHierarchyCharacteristics();
+		useXmlFromFile(MESSAGE_XML_FILENAME);
+		expectFromFile(EXPECTED_RESULT_CHARACTERISTICS_JSON_FILENAME);
+
+		assertExpectedNotInDatabase();
+
+		sendToMQ();
+		assertExpectedInDatabaseAfterWaiting();
+		assertDatabaseObjectAsExpected();
 	}
 
-	private String getModifiedXmlFile() {
-		try {
-			final DocumentBuilderFactory dbf = DocumentBuilderFactory.newInstance();
-			final DocumentBuilder db = dbf.newDocumentBuilder();
-			final Document doc = db.parse(sampleResourceUri.getPath());
+	private void forProductHierarchy() {
+		setRepository(productHierarchyRepository);
+		setMqQueue(queueNodes);
+	}
 
-			NodeList nodes = doc.getElementsByTagName("ArtHierNode");
+	private void forProductHierarchyCharacteristics() {
+		setRepository(productHierarchyCharacteristicsRepository);
+		setMqQueue(queueCharacteristics);
+	}
 
-			// If this line below fails due to a null pointer then doc did not parse the xml properly. Try replacing & and line breaks.
-			//providing we can find the LongText then replace it with a timestamp in order to perform assertion that data inserted correctly
+	private void setRepository(final MongoRepository repository) {
+		this.repository = repository;
+	}
 
-			Node nodeLongtext = null;
-			try {
-				nodeLongtext  = doc.getElementsByTagName("ArtHierNode").item(1).getLastChild().getFirstChild().getNextSibling();
-				nodeLongtext.setTextContent(dynamicAttributeValue);
-			} catch ( NullPointerException npe ) {
-				npe.printStackTrace();
-				// do not set longText if it doesn't exist
-			}
+	private void setMqQueue(final String queue) {
+		jmsTemplate.setDefaultDestinationName(queue);
+	}
 
-			final StringWriter writer = new StringWriter();
-			TransformerFactory.newInstance().newTransformer().transform(new DOMSource(doc), new StreamResult(writer));
-			return writer.getBuffer().toString();
-		} catch (SAXException | IOException | ParserConfigurationException | TransformerException e) {
-			e.printStackTrace();
-			TestCase.fail();
+	private void expectFromFile(final String fileName) {
+		expected = getJsonFromFile(fileName);
+	}
+
+	private void useXmlFromFile(final String fileName) throws ParserConfigurationException, SAXException, IOException {
+		document = getDocumentFromFile(fileName);
+	}
+
+	private void sendToMQ() throws TransformerException {
+		final String message = serialize(document);
+		jmsTemplate.send(session -> session.createTextMessage(message));
+	}
+
+	private void assertExpectedInDatabaseAfterWaiting() throws Exception {
+		pollDatabaseForElement();
+		assertNotNull(databaseObject);
+	}
+
+	private void pollDatabaseForElement() throws InterruptedException, AuthenticationException, IOException {
+		Instant start = getCurrentTime();
+		Instant expired = start.plus(waitTime, ChronoUnit.SECONDS);
+
+		System.out.println("Asleep");
+		while (databaseObject == null && expired.isAfter(getCurrentTime())) {
+			databaseObject = requestDatabase();
+			Thread.sleep(POLLING_INTERVAL_MS);
 		}
-		return "";
+		System.out.println("Awake");
 	}
 
-	private void timeWait() {
-		try {
-			System.out.println("Sleeping");
-			Thread.sleep(15000);
-			System.out.println("Awake");
-		} catch (InterruptedException e) {
-			e.printStackTrace();
-			TestCase.fail();
-		}
+	private Instant getCurrentTime() {
+		return Instant.now();
 	}
 
+	private Placeholder requestDatabase() {
+		return (Placeholder) repository.findOne(TEST_NODE_ID);
+	}
+
+	private void requestService(final String path) throws AuthenticationException, IOException {
+		response = httpUtils.sendRequest(baseApiPath + path);
+	}
+
+	private void assertExpectedNotInDatabase() {
+		final Placeholder node = (Placeholder) repository.findOne(TEST_NODE_ID);
+		assertNull(node);
+	}
+
+	private void assertResponseAsExpected() throws IOException {
+		assertResponseStatusIsSuccess();
+		assertResponseFieldsAsExpected();
+	}
+
+	private void assertDatabaseObjectAsExpected() {
+		assertDatabaseObjectFieldsAsExpected();
+	}
+
+	private void assertResponseStatusIsSuccess() {
+		assertTrue(isResponseStatusSuccess());
+	}
+
+	private void assertResponseFieldsAsExpected() throws IOException {
+		final JsonNode json = getJsonFromHttpResponse(response);
+		assertEquals(expected, json);
+	}
+
+	private void assertDatabaseObjectFieldsAsExpected() {
+		final JsonNode json = getJsonNodeFromObject(databaseObject);
+		assertEquals(expected, json);
+	}
+
+	private boolean isResponseStatusSuccess() {
+		return response.getStatusLine().getStatusCode() == HttpStatus.OK.value();
+	}
 
 }
