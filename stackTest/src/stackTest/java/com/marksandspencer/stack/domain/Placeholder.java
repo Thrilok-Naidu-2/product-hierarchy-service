@@ -7,4 +7,8 @@ public class Placeholder {
     @Id
     protected String value;
 
+    public String getValue() {
+        return value;
+    }
+
 }
