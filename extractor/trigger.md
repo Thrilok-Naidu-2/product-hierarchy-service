@@ -8,3 +8,4 @@
 * domain changes for prod env
 * dev cluster changes
 * memory units change 
+* stack test update
