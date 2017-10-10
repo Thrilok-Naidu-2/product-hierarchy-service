@@ -1,0 +1,17 @@
+dockerImage: registry.pulp.devops.mnscorp.net/services/producthierarchy-service-jmsbridge
+blobSinkApp: producthierarchy-service-jmsbridge-blobsink
+replicas: 0
+ingress:
+  name: producthierarchy-service
+  domain: prod.services.mnscorp.net
+  ssl: false
+namespace: centralservices
+pullsecret: servicesimagepullsecret
+svcPort: http
+resources:
+  requests:
+    memory: 1Gi
+    cpu: 500m
+profile: prod
+blobqueue: MS_AZ.FLUME_LOC_BLOB_TEST.ERQ
+containername: I160
