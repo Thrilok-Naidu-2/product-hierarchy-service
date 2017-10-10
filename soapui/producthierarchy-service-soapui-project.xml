@@ -1,0 +1,223 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<con:soapui-project xmlns:con="http://eviware.com/soapui/config" id="10eb773c-0e62-4060-89c9-10ce459f54ad" activeEnvironment="Default" name="producthierarchy-service" resourceRoot="" soapui-version="5.3.0">
+  <con:settings/>
+  <con:interface xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:type="con:RestService" id="7f8a8426-8652-446f-a4ab-4ac3fceba847" wadlVersion="http://wadl.dev.java.net/2009/02" name="producthierarchy-service" type="rest">
+    <con:settings/>
+    <con:definitionCache type="TEXT" rootPart=""/>
+    <con:endpoints/>
+    <con:resource name="nodes" path="/api/producthierarchy/v1/nodes/levels/{nodeLevel}/{nodeValue}" id="6f9ebb76-e9a6-48ba-be4e-844f19965e84">
+      <con:settings/>
+      <con:parameters>
+        <con:parameter>
+          <con:name>nodeLevel</con:name>
+          <con:value>nodeLevel</con:value>
+          <con:style>TEMPLATE</con:style>
+          <con:default>nodeLevel</con:default>
+        </con:parameter>
+        <con:parameter>
+          <con:name>nodeValue</con:name>
+          <con:value>nodeValue</con:value>
+          <con:style>TEMPLATE</con:style>
+          <con:default>nodeValue</con:default>
+        </con:parameter>
+      </con:parameters>
+      <con:resource name="childNodeLevel" path="children/levels/{childNodeLevel}" id="9ed7c9bd-6bf6-48d2-99c1-d9199cb6017c">
+        <con:settings/>
+        <con:parameters>
+          <con:parameter>
+            <con:name>childNodeLevel</con:name>
+            <con:value>childNodeLevel</con:value>
+            <con:style>TEMPLATE</con:style>
+            <con:default>childNodeLevel</con:default>
+          </con:parameter>
+        </con:parameters>
+        <con:method name="nodeUsingChildNode" id="2aa9ddc5-5d20-4168-abaa-0634c8f47c53" method="GET">
+          <con:settings/>
+          <con:parameters/>
+          <con:representation type="RESPONSE">
+            <con:mediaType xsi:nil="true"/>
+            <con:status>0</con:status>
+            <con:params/>
+            <con:element>data</con:element>
+          </con:representation>
+          <con:representation type="FAULT">
+            <con:mediaType>application/json;charset=UTF-8</con:mediaType>
+            <con:status>400</con:status>
+            <con:params/>
+          </con:representation>
+          <con:representation type="RESPONSE">
+            <con:mediaType>application/json;charset=UTF-8</con:mediaType>
+            <con:status>200</con:status>
+            <con:params/>
+          </con:representation>
+          <con:request name="node_using_child_node_json" id="cff20693-c84a-41e8-9a77-ca53bb09663f" mediaType="application/json">
+            <con:settings>
+              <con:setting id="com.eviware.soapui.impl.wsdl.WsdlRequest@request-headers">&lt;xml-fragment/&gt;</con:setting>
+            </con:settings>
+            <con:endpoint>http://${#Project#ENDPOINT_HOSTNAME}</con:endpoint>
+            <con:request/>
+            <con:originalUri>http://producthierarchy-service.dev.platform.mnscorp.net/api/producthierarchy/v1/nodes/levels/F3-EX01/03/children/levels/08</con:originalUri>
+            <con:credentials>
+              <con:username>${#Project#ENDPOINT_USERNAME}</con:username>
+              <con:password>${#Project#ENDPOINT_PASSWORD}</con:password>
+              <con:selectedAuthProfile>Basic</con:selectedAuthProfile>
+              <con:addedBasicAuthenticationTypes>Basic</con:addedBasicAuthenticationTypes>
+              <con:authType>Global HTTP Settings</con:authType>
+            </con:credentials>
+            <con:jmsConfig JMSDeliveryMode="PERSISTENT"/>
+            <con:jmsPropertyConfig/>
+            <con:parameters>
+              <con:entry key="nodeLevel" value="03"/>
+              <con:entry key="nodeValue" value="F3-EX01"/>
+              <con:entry key="childNodeLevel" value="08"/>
+            </con:parameters>
+          </con:request>
+        </con:method>
+      </con:resource>
+      <con:resource name="parentNodeLevel" path="parents/levels/{parentNodeLevel}" id="d9b346dc-de6a-4cd6-a01a-38bb44e7f741">
+        <con:settings/>
+        <con:parameters>
+          <con:parameter>
+            <con:name>parentNodeLevel</con:name>
+            <con:value>parentNodeLevel</con:value>
+            <con:style>TEMPLATE</con:style>
+            <con:default>parentNodeLevel</con:default>
+          </con:parameter>
+        </con:parameters>
+        <con:method name="nodeUsingParentNode" id="f79bc7d4-475c-4ecb-8de6-600233b7f780" method="GET">
+          <con:settings/>
+          <con:parameters/>
+          <con:representation type="FAULT">
+            <con:mediaType>application/json;charset=UTF-8</con:mediaType>
+            <con:status>404</con:status>
+            <con:params/>
+            <con:element xmlns:ns="http://producthierarchy-service.dev.platform.mnscorp.net/api/producthierarchy/v1/nodes/levels/06/F6-F01C/parents/level/03">ns:Fault</con:element>
+          </con:representation>
+          <con:representation type="RESPONSE">
+            <con:mediaType>application/json;charset=UTF-8</con:mediaType>
+            <con:status>200</con:status>
+            <con:params/>
+            <con:element xmlns:ns="http://producthierarchy-service.dev.platform.mnscorp.net/api/producthierarchy/v1/nodes/levels/06/F6-F01C/parents/level/03">ns:Response</con:element>
+          </con:representation>
+          <con:request name="node_using_parent_node_json" id="ad6b1615-1a03-453d-b637-5b572804547a" mediaType="application/json">
+            <con:settings>
+              <con:setting id="com.eviware.soapui.impl.wsdl.WsdlRequest@request-headers">&lt;xml-fragment/&gt;</con:setting>
+            </con:settings>
+            <con:endpoint>http://${#Project#ENDPOINT_HOSTNAME}</con:endpoint>
+            <con:request/>
+            <con:originalUri>http://producthierarchy-service.dev.platform.mnscorp.net/api/producthierarchy/v1/nodes/levels/06/F6-F01C/parents/level/03</con:originalUri>
+            <con:credentials>
+              <con:username>${#Project#ENDPOINT_USERNAME}</con:username>
+              <con:password>${#Project#ENDPOINT_PASSWORD}</con:password>
+              <con:selectedAuthProfile>Basic</con:selectedAuthProfile>
+              <con:addedBasicAuthenticationTypes>Basic</con:addedBasicAuthenticationTypes>
+              <con:authType>Global HTTP Settings</con:authType>
+            </con:credentials>
+            <con:jmsConfig JMSDeliveryMode="PERSISTENT"/>
+            <con:jmsPropertyConfig/>
+            <con:parameters>
+              <con:entry key="nodeLevel" value="06"/>
+              <con:entry key="parentNodeLevel" value="03"/>
+              <con:entry key="nodeValue" value="F6-F01C"/>
+            </con:parameters>
+          </con:request>
+        </con:method>
+      </con:resource>
+    </con:resource>
+  </con:interface>
+  <con:testSuite id="a040e478-7434-420b-9d54-44ab2040356d" name="ProductHierarchy-Service-TestSuite">
+    <con:settings/>
+    <con:runType>SEQUENTIAL</con:runType>
+    <con:testCase id="1f44ccbf-cccc-411f-93d3-0056a210c5d1" failOnError="true" failTestCaseOnErrors="true" keepSession="false" maxResults="0" name="Search_Node" searchProperties="true">
+      <con:settings/>
+      <con:testStep type="restrequest" name="node_using_child_node_json" id="3b7642d6-54ae-4a94-82a6-5d6e967b1216">
+        <con:settings/>
+        <con:config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" service="producthierarchy-service" resourcePath="/api/producthierarchy/v1/nodes/levels/{nodeLevel}/{nodeValue}/children/levels/{childNodeLevel}" methodName="nodeUsingChildNode" xsi:type="con:RestRequestStep">
+          <con:restRequest name="node_using_child_node_json" id="cff20693-c84a-41e8-9a77-ca53bb09663f" mediaType="application/json">
+            <con:settings>
+              <con:setting id="com.eviware.soapui.impl.wsdl.WsdlRequest@request-headers">&lt;xml-fragment/&gt;</con:setting>
+            </con:settings>
+            <con:endpoint>http://${#Project#ENDPOINT_HOSTNAME}</con:endpoint>
+            <con:request/>
+            <con:originalUri>http://producthierarchy-service.dev.platform.mnscorp.net/api/producthierarchy/v1/nodes/levels/F3-EX01/03/children/levels/08</con:originalUri>
+            <con:assertion type="Valid HTTP Status Codes" id="bbb18098-a990-49a6-8494-77c73b3ebed7" name="Valid HTTP Status Codes">
+              <con:configuration>
+                <codes>200</codes>
+              </con:configuration>
+            </con:assertion>
+            <con:credentials>
+              <con:username>${#Project#ENDPOINT_USERNAME}</con:username>
+              <con:password>${#Project#ENDPOINT_PASSWORD}</con:password>
+              <con:selectedAuthProfile>Basic</con:selectedAuthProfile>
+              <con:addedBasicAuthenticationTypes>Basic</con:addedBasicAuthenticationTypes>
+              <con:authType>Global HTTP Settings</con:authType>
+            </con:credentials>
+            <con:jmsConfig JMSDeliveryMode="PERSISTENT"/>
+            <con:jmsPropertyConfig/>
+            <con:parameters>
+              <con:entry key="nodeLevel" value="03"/>
+              <con:entry key="nodeValue" value="F3-EX01"/>
+              <con:entry key="childNodeLevel" value="08"/>
+            </con:parameters>
+          </con:restRequest>
+        </con:config>
+      </con:testStep>
+      <con:testStep type="restrequest" name="node_using_parent_node_json" id="ea1b8976-d98b-46d2-8c11-a652074e5939">
+        <con:settings/>
+        <con:config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" service="producthierarchy-service" resourcePath="/api/producthierarchy/v1/nodes/levels/{nodeLevel}/{nodeValue}/parents/levels/{parentNodeLevel}" methodName="nodeUsingParentNode" xsi:type="con:RestRequestStep">
+          <con:restRequest name="node_using_parent_node_json" id="ad6b1615-1a03-453d-b637-5b572804547a" mediaType="application/json">
+            <con:settings>
+              <con:setting id="com.eviware.soapui.impl.wsdl.WsdlRequest@request-headers">&lt;xml-fragment/&gt;</con:setting>
+            </con:settings>
+            <con:endpoint>http://${#Project#ENDPOINT_HOSTNAME}</con:endpoint>
+            <con:request/>
+            <con:originalUri>http://producthierarchy-service.dev.platform.mnscorp.net/api/producthierarchy/v1/nodes/levels/06/F6-F01C/parents/level/03</con:originalUri>
+            <con:assertion type="Valid HTTP Status Codes" id="4d8eedbf-b6fb-4ff2-b4f6-b65184c67b9a" name="Valid HTTP Status Codes">
+              <con:configuration>
+                <codes>200</codes>
+              </con:configuration>
+            </con:assertion>
+            <con:credentials>
+              <con:username>${#Project#ENDPOINT_USERNAME}</con:username>
+              <con:password>${#Project#ENDPOINT_PASSWORD}</con:password>
+              <con:selectedAuthProfile>Basic</con:selectedAuthProfile>
+              <con:addedBasicAuthenticationTypes>Basic</con:addedBasicAuthenticationTypes>
+              <con:authType>Global HTTP Settings</con:authType>
+            </con:credentials>
+            <con:jmsConfig JMSDeliveryMode="PERSISTENT"/>
+            <con:jmsPropertyConfig/>
+            <con:parameters>
+              <con:entry key="nodeLevel" value="06"/>
+              <con:entry key="parentNodeLevel" value="03"/>
+              <con:entry key="nodeValue" value="F6-F01C"/>
+            </con:parameters>
+          </con:restRequest>
+        </con:config>
+      </con:testStep>
+      <con:properties/>
+    </con:testCase>
+    <con:properties/>
+  </con:testSuite>
+  <con:properties>
+    <con:property>
+      <con:name>ENDPOINT_HOSTNAME</con:name>
+      <con:value>producthierarchy-service.dev.platform.mnscorp.net</con:value>
+    </con:property>
+    <con:property>
+      <con:name>ENDPOINT_USERNAME</con:name>
+      <con:value>mfs</con:value>
+    </con:property>
+    <con:property>
+      <con:name>ENDPOINT_PASSWORD</con:name>
+      <con:value>demo</con:value>
+    </con:property>
+    <con:property>
+      <con:name>ENDPOINT_PORT</con:name>
+      <con:value>8080</con:value>
+    </con:property>
+  </con:properties>
+  <con:wssContainer/>
+  <con:oAuth2ProfileContainer/>
+  <con:oAuth1ProfileContainer/>
+  <con:sensitiveInformation/>
+</con:soapui-project>
