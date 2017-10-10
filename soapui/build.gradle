@@ -21,14 +21,13 @@ apply plugin: "org.urbanbyte.soapui"
 
 soapui {
     test {
-        projectFile = 'soapui-project.xml'
-        testSuite = ['producthierarchy-service-TestSuite']
+        projectFile = 'producthierarchy-service-soapui-project.xml'
+        testSuite = ['ProductHierarchy-Service-TestSuite']
         printReport = true
         junitReport = true
         outputFolder = 'output'
         username='mfs'
         password='demo'
-        host='producthierarchy-service.k8s.mnsdigital.io'
-
+        host=project.hasProperty("host") ? project["host"] :'producthierarchy-service.dev.platform.mnscorp.net'
     }
 }   
