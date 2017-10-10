@@ -8,7 +8,7 @@ a) go to deployment.yaml in helm folder
 b) you can see the below line in deployment yaml
   env:
     - name: JAVA_OPTS
-    value: -Dspring.profiles.active={{ .Values.profile }} -Dmq.queue=MS_AZ.SITE_CDF_I0005.ERQ -Dkafka.bootstrap-server=kafka-staging-server.uksouth.cloudapp.azure.com:9092 -Dkafka.topic=TESTI006 -Xmx{{ .Values.jvm }} -Xms{{ .Values.jvm }}
+    value: -Dspring.profiles.active={{ .Values.profile }} -Dmq.queue=MS_AZ.PRODHIER_CDF_I160.ERQ -Dsink.type=blob -Dblob.containerName=I160 -Xmx{{ .Values.jvm }} -Xms{{ .Values.jvm }}
 
 change the environment variables in the above line
 
