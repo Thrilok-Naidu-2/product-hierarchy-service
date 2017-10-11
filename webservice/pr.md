@@ -16,3 +16,4 @@
 * memory units change
 * ingress changes for public access policy
 * testing soapui changes
+* Trigger templates_tpl testing
