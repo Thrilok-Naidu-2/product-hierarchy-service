@@ -9,3 +9,4 @@
 * dev cluster changes
 * memory units change 
 * stack test update
+* added prometheus

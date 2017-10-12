@@ -1,5 +1,5 @@
 dataextract/gradle.properties
-dataextract/src/main/resources/application.yml
+dataextract/src/main/resources/application-credentials.yml
 extractor-chars/src/main/resources/application-credentials.yml
 extractor/gradle.properties
 extractor/src/main/resources/application-credentials.yml
