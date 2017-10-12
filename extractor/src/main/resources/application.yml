@@ -26,6 +26,7 @@ security:
   user:
     name: mfs
   azureConn: false
+  ignored: /metrics
 mocked:
   data: false
 logging:

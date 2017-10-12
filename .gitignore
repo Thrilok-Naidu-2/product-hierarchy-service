@@ -37,7 +37,6 @@ npm-debug.log
 /dataextract/build/*
 /stackTest/build/
 /dataextract/gradle.properties
-/dataextract/src/main/resources/application.yml
 /extractor-characteristics/build/*
 /infra/k8s/staging-kubeconfig.yaml
 /infra/k8s/prod-kubeconfig.yaml
@@ -45,3 +44,4 @@ npm-debug.log
 /extractor-chars/src/main/resources/application-credentials.yml
 /webservice/src/main/resources/application-credentials.yml
 /stackTest/src/stackTest/resources/application-credentials.yml
+/dataextract/src/main/resources/application-credentials.yml
