@@ -1,5 +1,6 @@
 package com.marksandspencer.producthierarchy;
 
+import com.marksandspencer.producthierarchy.cache.ProductHierarchyCache;
 import com.marksandspencer.producthierarchy.configuration.ProductHierarchyConfig;
 import com.marksandspencer.producthierarchy.configuration.SecurityConfig;
 import com.marksandspencer.producthierarchy.domain.HierarchyLevel;
@@ -85,6 +86,9 @@ public class ChildNodeQueriesAcceptanceTest {
     private ProductHierarchyRepository productHierarchyRepository;
 
     @Autowired
+    private ProductHierarchyCache productHierarchyCache;
+
+    @Autowired
     private ProductHierarchyConfig productHierarchyConfig;
 
     @Autowired
@@ -107,6 +111,7 @@ public class ChildNodeQueriesAcceptanceTest {
         RestAssured.authentication = basic(user.getName(), user.getPassword());
 
         buildTestFixture();
+        productHierarchyCache.refresh();
     }
 
     @After
