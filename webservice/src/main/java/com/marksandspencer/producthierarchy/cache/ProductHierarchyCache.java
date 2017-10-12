@@ -9,7 +9,6 @@ import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
-import java.util.concurrent.CopyOnWriteArrayList;
 
 import static java.util.Collections.unmodifiableList;
 
@@ -18,7 +17,7 @@ public class ProductHierarchyCache implements ApplicationListener<ApplicationRea
 
     private final ProductHierarchyRepository productHierarchyRepository;
 
-    private CopyOnWriteArrayList<ProductHierarchyNode> allNodes;
+    private volatile List<ProductHierarchyNode> allNodes;
 
     @Autowired
     public ProductHierarchyCache(ProductHierarchyRepository productHierarchyRepository) {
@@ -30,11 +29,11 @@ public class ProductHierarchyCache implements ApplicationListener<ApplicationRea
             refresh();
         }
 
-        return unmodifiableList(allNodes);
+        return allNodes;
     }
 
     public void refresh() {
-        allNodes = new CopyOnWriteArrayList<>(productHierarchyRepository.findAll());
+        allNodes = unmodifiableList(productHierarchyRepository.findAll());
     }
 
     @Scheduled(cron = "00 00 01 * * *")
