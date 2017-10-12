@@ -10,8 +10,9 @@ pullsecret: servicesimagepullsecret
 svcPort: http
 resources:
   requests:
-    memory: 1Gi
-    cpu: 500m
+    memory: 1000Mi
+    cpu: 300m
+jvm: 900m
 profile: prod
-blobqueue: MS_AZ.FLUME_LOC_BLOB_TEST.ERQ
+blobqueue: MS_AZ.FLUME_PRODHIER_BLOB_TEST.ERQ
 containername: I160
