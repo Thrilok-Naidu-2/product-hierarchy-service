@@ -1,5 +1,6 @@
 package com.marksandspencer.producthierarchy.service.impl;
 
+import com.marksandspencer.producthierarchy.cache.ProductHierarchyCache;
 import com.marksandspencer.producthierarchy.domain.HierarchyLevel;
 import com.marksandspencer.producthierarchy.domain.NodeData;
 import com.marksandspencer.producthierarchy.domain.ProductHierarchyNode;
@@ -72,6 +73,9 @@ public class NonBaseNodeQueryServiceTest {
     @Mock
     private ProductHierarchyRepository productHierarchyRepository;
 
+    @Mock
+    private ProductHierarchyCache productHierarchyCache;
+
     @InjectMocks
     public NonBaseNodeQueryService baseNodeQueryService;
 
@@ -110,7 +114,9 @@ public class NonBaseNodeQueryServiceTest {
         String parentValue = getDefaultParentValue(PARENT_LEVEL);
         String parentLevelCode = getLevelCode(PARENT_LEVEL);
 
-        when(productHierarchyRepository.findNodesHaveGivenParentAndOtherParentAtLevel(parentValue, parentLevelCode, childLevelCode)).thenReturn(testNodes);
+        //Using cache as a temporary workaround
+//        when(productHierarchyRepository.findNodesHaveGivenParentAndOtherParentAtLevel(parentValue, parentLevelCode, childLevelCode)).thenReturn(testNodes);
+        when(productHierarchyCache.getAllNodes()).thenReturn(testNodes);
 
         NodeWithChildren nodeWithChildren = baseNodeQueryService.getNodeWithChildrenAtLevel(parentValue, parentLevelCode, childLevelCode, defaultPageRequest);
 
@@ -123,7 +129,9 @@ public class NonBaseNodeQueryServiceTest {
         String parentValue = getDefaultParentValue(PARENT_LEVEL);
         String parentLevelCode = getLevelCode(PARENT_LEVEL);
 
-        when(productHierarchyRepository.findNodesHaveGivenParentAndOtherParentAtLevel(parentValue, parentLevelCode, childLevelCode)).thenReturn(testNodes);
+        //Using cache as a temporary workaround
+//        when(productHierarchyRepository.findNodesHaveGivenParentAndOtherParentAtLevel(parentValue, parentLevelCode, childLevelCode)).thenReturn(testNodes);
+        when(productHierarchyCache.getAllNodes()).thenReturn(testNodes);
 
         NodeWithChildren nodeWithChildren = baseNodeQueryService.getNodeWithChildrenAtLevel(parentValue, parentLevelCode, childLevelCode, outOfRangePageRequest);
 
@@ -136,7 +144,9 @@ public class NonBaseNodeQueryServiceTest {
         String parentValue = getDefaultParentValue(PARENT_LEVEL);
         String parentLevelCode = getLevelCode(PARENT_LEVEL);
 
-        when(productHierarchyRepository.findNodesHaveGivenParentAndOtherParentAtLevel(parentValue, parentLevelCode, childLevelCode)).thenReturn(emptyList());
+        //Using cache as a temporary workaround
+//        when(productHierarchyRepository.findNodesHaveGivenParentAndOtherParentAtLevel(parentValue, parentLevelCode, childLevelCode)).thenReturn(emptyList());
+        when(productHierarchyCache.getAllNodes()).thenReturn(emptyList());
 
         baseNodeQueryService.getNodeWithChildrenAtLevel(parentValue, parentLevelCode, childLevelCode, defaultPageRequest);
     }

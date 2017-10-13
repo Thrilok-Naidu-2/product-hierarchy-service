@@ -4,6 +4,7 @@ import com.marksandspencer.producthierarchy.domain.NodeData;
 import com.marksandspencer.producthierarchy.domain.ProductHierarchyNode;
 import com.marksandspencer.producthierarchy.domain.response.NodeWithChildren;
 import com.marksandspencer.producthierarchy.domain.response.NodeWithParent;
+import com.marksandspencer.producthierarchy.cache.ProductHierarchyCache;
 import com.marksandspencer.producthierarchy.repository.ProductHierarchyRepository;
 import com.marksandspencer.producthierarchy.utils.Pager;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -21,9 +22,12 @@ public class NonBaseNodeQueryService extends AbstractNodeQueryService {
 
     private final ProductHierarchyRepository productHierarchyRepository;
 
+    private final ProductHierarchyCache productHierarchyCache;
+
     @Autowired
-    public NonBaseNodeQueryService(ProductHierarchyRepository productHierarchyRepository) {
+    public NonBaseNodeQueryService(ProductHierarchyRepository productHierarchyRepository, ProductHierarchyCache productHierarchyCache) {
         this.productHierarchyRepository = productHierarchyRepository;
+        this.productHierarchyCache = productHierarchyCache;
     }
 
     @Override
@@ -39,7 +43,7 @@ public class NonBaseNodeQueryService extends AbstractNodeQueryService {
 
     @Override
     public NodeWithChildren getNodeWithChildrenAtLevel(String nodeValue, String nodeLevel, String childrenLevel, Pageable pageable) {
-        List<ProductHierarchyNode> childNodes = findChildNodes(nodeValue, nodeLevel, childrenLevel);
+        List<ProductHierarchyNode> childNodes = findChildNodesCached(nodeValue, nodeLevel, childrenLevel);
 
         List<NodeData> childrenData = childNodes.stream().map(phn -> getParent(phn, childrenLevel)).distinct().collect(toList());
 
@@ -59,12 +63,22 @@ public class NonBaseNodeQueryService extends AbstractNodeQueryService {
         return nodesWithParent.getContent().get(0);
     }
 
+    //TODO: this is replaced by #findChildNodesCached temporarily as a workaround for performance problem
     private List<ProductHierarchyNode> findChildNodes(String nodeValue, String nodeLevel, String childrenLevel) {
         List<ProductHierarchyNode> childNodes = productHierarchyRepository.findNodesHaveGivenParentAndOtherParentAtLevel(nodeValue, nodeLevel, childrenLevel);
         if (childNodes.isEmpty()) {
             throw noNodeFoundWithChildrenException(nodeValue, nodeLevel, childrenLevel);
         }
         return childNodes;
+    }
+
+    private List<ProductHierarchyNode> findChildNodesCached(String nodeValue, String nodeLevel, String childrenLevel) {
+        List<ProductHierarchyNode> allNodes = productHierarchyCache.getAllNodes();
+        List<ProductHierarchyNode> filteredNodes = allNodes.stream().filter(phn -> getParent(phn, nodeLevel).getValue().equals(nodeValue)).collect(toList());
+        if (filteredNodes.isEmpty()) {
+            throw noNodeFoundWithChildrenException(nodeValue, nodeLevel, childrenLevel);
+        }
+        return filteredNodes;
     }
 
 }
