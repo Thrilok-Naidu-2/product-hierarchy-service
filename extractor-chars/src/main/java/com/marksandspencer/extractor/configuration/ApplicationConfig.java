@@ -8,6 +8,7 @@ import io.prometheus.client.spring.boot.SpringBootMetricsCollector;
 import org.springframework.boot.actuate.endpoint.PublicMetrics;
 import org.springframework.boot.web.servlet.ServletRegistrationBean;
 import org.springframework.cache.annotation.EnableCaching;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.web.servlet.config.annotation.EnableWebMvc;
@@ -20,12 +21,15 @@ import java.util.Collection;
 @Configuration
 public class ApplicationConfig extends WebMvcConfigurerAdapter {
 
+    @Value("${spring.data.mongodb.maxConnectionIdleTimeInMs}")
+    private int maxConnectionIdleTimeInMs;
+
     @Bean
     public MongoClientOptions mongoClientOptions(final SecurityConfig securityConfig) {
         if (securityConfig.getAzureConn()) {
-            return MongoClientOptions.builder().sslEnabled(true).build();
+            return MongoClientOptions.builder().sslEnabled(true).maxConnectionIdleTime(maxConnectionIdleTimeInMs).build();
         } else {
-            return MongoClientOptions.builder().sslEnabled(false).build();
+            return MongoClientOptions.builder().sslEnabled(false).maxConnectionIdleTime(maxConnectionIdleTimeInMs).build();
         }
     }
 
