@@ -5,3 +5,4 @@
 * New console version was missing dependencies
 * Changed format of options
 * Trigger for latest deployment
+* trigger initial build
