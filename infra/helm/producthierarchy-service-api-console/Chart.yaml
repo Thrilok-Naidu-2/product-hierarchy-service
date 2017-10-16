@@ -1,0 +1,10 @@
+apiVersion: v1
+name: producthierarchy-service-api-console
+version: 1
+description: ProductHierarchy-Service Enterprise Service for All products
+home: https://github.com/DigitalInnovation/producthierarchy-service
+sources:
+  - https://github.com/DigitalInnovation/producthierarchy-service
+maintainers:
+  - name: Enterprise-Services
+    email: grp-mainframeservicesteam@mnscorp.onmicrosoft.com
