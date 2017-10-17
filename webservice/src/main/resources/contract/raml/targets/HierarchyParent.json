@@ -1,0 +1,58 @@
+{
+	"$schema": "http://json-schema.org/draft-04/schema#",
+	"description": "Response json for find parent or path",
+	"type": "object",
+	"properties": {
+		"hierID": {
+			"description": "Unique ID of the hierarchy",
+			"type": "string",
+			"maxLength": 10
+		},
+		"Name": {
+			"description": "Unique Name of hierarchy",
+			"type": "string",
+			"maxLength": 20
+		},
+		"hierarchy": {
+			"$ref": "#/definitions/path"
+		}
+	},
+	"required": [
+		"hierID"
+	],
+	"definitions": {
+		"path": {
+			"description": "Node definition",
+			"type": "object",
+			"properties": {
+				"nodeID": {
+					"description": "Unique ID of the node within the hierarchy. Mapped from I0160 ArtHierNode/HierNode, where Level1=MS (Although only Level1 MS should exist)",
+					"type": "string",
+					"maxLength": 18
+				},
+				"level": {
+					"description": "Level of the node in the hierarchy. Mapped from I0160 ArtHierNode/HierLevel, where Level1=MS (Although only Level1 MS should exist)",
+					"type": "string",
+					"maxLength": 10
+				},
+				"description": {
+					"description": "Textual definition (Name) of the node. Currently only english supported. Mapped from I0160 ArtHierNode/ArtHierNodeText/LongText, where Level1=MS (Although only Level1 MS should exist) and LangKeyISO = EN",
+					"type": "string",
+					"maxLength": 60
+				},
+				"node": {
+					"type": "array",
+					"maxItems": 1,
+					"items": {
+						"$ref": "#/definitions/path"
+					}
+				}
+			},
+			"required": [
+				"nodeID",
+				"level",
+				"description"
+			]
+		}
+	}
+}

@@ -1,0 +1,56 @@
+{
+	"$schema": "http://json-schema.org/draft-04/schema#",
+	"description": "Basic H-Node definition",
+	"type": "object",
+	"properties": {
+		"nodeID": {
+			"description": "Unique ID of the node within the hierarchy. Mapped from I0160 ArtHierNode/HierNode, where Level1=MS (Although only Level1 MS should exist)",
+			"type": "string",
+			"maxLength": 18
+		},
+		"level": {
+			"description": "Level of the node in the hierarchy. Mapped from I0160 ArtHierNode/HierLevel, where Level1=MS (Although only Level1 MS should exist)",
+			"type": "string",
+			"maxLength": 10
+		},
+		"description": {
+			"description": "Textual definition (Name) of the node. Currently only english supported. Mapped from I0160 ArtHierNode/ArtHierNodeText/LongText, where Level1=MS (Although only Level1 MS should exist) and LangKeyISO = EN",
+			"type": "string",
+			"maxLength": 60
+		},
+		"characteristics": {
+			"description": "Optional characteristics of the node. Mapped from I0160 ArtHierNode/ArtHierNodeAttributes, where Level1=MS (Although only Level1 MS should exist)",
+			"type": "array",
+			"items": {
+				"type": "object",
+				"properties": {
+					"group": {
+						"description": "Defines the type of characteristic. Mapped from I0160 ArtHierNode/ArtHierNodeAttributes/AttGroup, where Level1=MS (Although only Level1 MS should exist)",
+						"type": "string",
+						"maxLength": 5
+					},
+					"name": {
+						"description": "Used if the type can be indicated through a check box, then X is used. Mapped from I0160 ArtHierNode/ArtHierNodeAttributes/AttName, where Level1=MS (Although only Level1 MS should exist)",
+						"type": "string",
+						"maxLength": 10
+					},
+					"value": {
+						"description": "If a characteristic value is required it is used here. Mapped from I0160 ArtHierNode/ArtHierNodeAttributes/AttValue, where Level1=MS (Although only Level1 MS should exist)",
+						"type": "string",
+						"maxLength": 40
+					}
+				},
+				"required": [
+					"group"
+				],
+				"additionalProperties": false
+			}
+		}
+	},
+	"required": [
+		"nodeID",
+		"level",
+		"description"
+	],
+	"additionalProperties": false
+}
