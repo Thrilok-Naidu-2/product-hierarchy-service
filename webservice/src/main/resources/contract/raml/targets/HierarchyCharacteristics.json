@@ -28,11 +28,7 @@
 					"type": "boolean"
 				},
 				"giftReceipt": {
-					"description": "Defines if gift receipt is allowed. True = gift receipt allowed for all products in the hierarchy node. Mapped from I0160 ArtHierNode/ArtHierNodeAttributes/AttGroup = GRD01 and 2nd char of AttValue. If 2nd char = Y then set to true, else to false ",
-					"type": "boolean"
-				},
-				"replenishmentIndicator": {
-					"description": "Defines if replenishment is allowed (not sure if used). True = replenishment allowed for all products in the hierarchy node. Mapped from I0160 ArtHierNode/ArtHierNodeAttributes/AttGroup = GRD01 and 3rd char of AttValue. If 3rd char = Y then set to true, else to false OR AttGroup = FRD01 and 2nd char of AttValue. If 2nd char = Y then set to true, else to false.  Redundant for C&H",
+					"description": "Defines if gift receipt is allowed. True = gift receipt allowed for all products in the hierarchy node. Mapped from I0160 ArtHierNode/ArtHierNodeAttributes/AttGroup = GRD01 or FRD01 and 2nd char of AttValue. If 2nd char = Y then set to true, else to false ",
 					"type": "boolean"
 				},
 				"wasteDiscountPerc": {
