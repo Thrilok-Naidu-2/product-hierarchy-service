@@ -17,13 +17,13 @@ securitySchemes:
     type: Basic Authentication
 securedBy: [basic]
 schemas:
-  common-error-response-json: !include common-error-response.schema.json
+  common-error-response-json: !include common/common-error-response.schema.json
 documentation:
   - title: Home
     content: This is the **producthierarchy service Frontend RESTful web service API**.
 resourceTypes:
-  general-types: !include header-resourcetypes-trait.yaml
-traits: !include common-traits.yaml
+  general-types: !include common/header-resourcetypes-trait.yaml
+traits: !include common/common-traits.yaml
 
 /nodes/levels/{nodeLevel}/{nodeValue}/parents/levels/{parentNodeLevel}:
   displayName: Get parent node at level for child node
@@ -39,7 +39,7 @@ traits: !include common-traits.yaml
     nodeValue:
       displayName: Node Value
       description: The node value of the child node, as provided by SAP. With F8- prefix for food and G8- prefix for GM nodes.
-      example: "F8-F0110", "G8-T0101P"
+      example: "F8-F0110"
       required: true
     parentNodeLevel:
       displayName: Parent Node Level
@@ -55,8 +55,8 @@ traits: !include common-traits.yaml
       200:
         body:
           application/json:
-            schema: !include get-parent-node.schema.json
-            example: !include get-parent-node.example.json
+            schema: !include responses/get-parent-node.schema.json
+            example: !include responses/get-parent-node.example.json
 
 /nodes/levels/{nodeLevel}/{nodeValue}/children/levels/{childNodeLevel}:
   displayName: Get children nodes at level for parent node
@@ -72,7 +72,7 @@ traits: !include common-traits.yaml
     nodeValue:
       displayName: Node Value
       description: The node value of the parent node, as provided by SAP. With F5- prefix for food and G5- prefix for GM nodes.
-      example: "F5-F01","G5-T01"
+      example: "F5-F01"
       required: true
     childNodeLevel:
       displayName: Child Node Level
@@ -101,5 +101,5 @@ traits: !include common-traits.yaml
       200:
         body:
           application/json:
-            schema: !include get-child-nodes.schema.json
-            example: !include get-child-nodes.example.json
+            schema: !include responses/get-child-nodes.schema.json
+            example: !include responses/get-child-nodes.example.json
