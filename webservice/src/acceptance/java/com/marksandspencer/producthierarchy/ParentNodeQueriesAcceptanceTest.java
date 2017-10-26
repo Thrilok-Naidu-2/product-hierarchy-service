@@ -63,9 +63,9 @@ public class ParentNodeQueriesAcceptanceTest {
 
     private static final String GET_PARENT_AT_LEVEL_PATH = "/api/producthierarchy/v1/nodes/levels/{" + PARAM_NODE_LEVEL + "}/{" + PARAM_NODE_VALUE + "}/parents/levels/{" + PARAM_PARENT_NODE_LEVEL + "}";
 
-    private static final String GET_PARENT_NODE_SCHEMA_JSON = "contract/raml/get-parent-node.schema.json";
+    private static final String GET_PARENT_NODE_SCHEMA_JSON = "contract/raml/responses/get-parent-node.schema.json";
 
-    private static final String ERROR_SCHEMA_JSON = "contract/raml/common-error-response.schema.json";
+    private static final String ERROR_SCHEMA_JSON = "contract/raml/common/common-error-response.schema.json";
 
     private static final String NOT_EXISTING_NODE_VALUE = "mfsTestNotExistingNodeValue";
 
