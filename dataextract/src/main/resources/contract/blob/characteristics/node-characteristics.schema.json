@@ -7,7 +7,20 @@
       "id": {
         "type": "string"
       },
-      "attributes": {
+      "staffDiscount": {
+        "type": "boolean"
+      },
+      "giftReceipt": {
+        "type": "boolean"
+      },
+      "wasteDiscountPerc": {
+        "type": "string",
+        "enum": [
+          "50",
+          "75"
+        ]
+      },
+        "attributes": {
         "type": "array",
         "items": {
           "$ref": "node-attribute.schema.json"
@@ -15,7 +28,8 @@
       }
     },
     "required": [
-      "id"
+      "id",
+      "staffDiscount"
     ]
   }
 }

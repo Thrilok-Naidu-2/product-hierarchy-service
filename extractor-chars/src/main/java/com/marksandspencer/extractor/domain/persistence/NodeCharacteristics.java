@@ -22,6 +22,15 @@ public class NodeCharacteristics {
     private String id;
 
     @JsonProperty
+    private Boolean staffDiscount;
+
+    @JsonProperty
+    private Boolean giftReceipt;
+
+    @JsonProperty
+    private String wasteDiscountPerc;
+
+    @JsonProperty
     private List<NodeAttribute> attributes;
 
     public String getId() {
@@ -30,6 +39,30 @@ public class NodeCharacteristics {
 
     public void setId(String id) {
         this.id = id;
+    }
+
+    public Boolean getStaffDiscount() {
+        return staffDiscount;
+    }
+
+    public void setStaffDiscount(Boolean staffDiscount) {
+        this.staffDiscount = staffDiscount;
+    }
+
+    public Boolean getGiftReceipt() {
+        return giftReceipt;
+    }
+
+    public void setGiftReceipt(Boolean giftReceipt) {
+        this.giftReceipt = giftReceipt;
+    }
+
+    public String getWasteDiscountPerc() {
+        return wasteDiscountPerc;
+    }
+
+    public void setWasteDiscountPerc(String wasteDiscountPerc) {
+        this.wasteDiscountPerc = wasteDiscountPerc;
     }
 
     public List<NodeAttribute> getAttributes() {
@@ -50,6 +83,9 @@ public class NodeCharacteristics {
 
         return new EqualsBuilder()
                 .append(id, that.id)
+                .append(staffDiscount, that.staffDiscount)
+                .append(giftReceipt, that.giftReceipt)
+                .append(wasteDiscountPerc, that.wasteDiscountPerc)
                 .append(attributes, that.attributes)
                 .isEquals();
     }
@@ -58,15 +94,21 @@ public class NodeCharacteristics {
     public int hashCode() {
         return new HashCodeBuilder(17, 37)
                 .append(id)
+                .append(staffDiscount)
+                .append(giftReceipt)
+                .append(wasteDiscountPerc)
                 .append(attributes)
                 .toHashCode();
     }
 
     @Override
     public String toString() {
-        return "NodeCharacteristics{"
-                + "id='" + id + '\''
-                + ", attributes=" + attributes
-                + '}';
+        return "NodeCharacteristics{" +
+                "id='" + id + '\'' +
+                ", staffDiscount=" + staffDiscount +
+                ", giftReceipt=" + giftReceipt +
+                ", wasteDiscountPerc='" + wasteDiscountPerc + '\'' +
+                ", attributes=" + attributes +
+                '}';
     }
 }
