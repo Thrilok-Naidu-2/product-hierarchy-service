@@ -73,7 +73,7 @@ public class I0160Parser {
     }
 
     private String setWasteDiscountPerc(I0160Message.ArtHierNode node){
-        // TODO what is percent as a deafult
+        // TODO what is percent as a default
         String percent = "";
         if (node.getArtHierNodeAttributes().stream().anyMatch(x -> x.getAttGroup().equals(FRD01) && x.getAttValue().charAt(2)=='A')) {
             percent = WasteDiscountPercent.FIFTY_PERCENT.getPercent();
