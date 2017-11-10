@@ -51,6 +51,7 @@ public class I0160Parser {
             logger.debug("No attribute for node: " + nodeId);
             nodeCharacteristics.setGiftReceipt(false);
             nodeCharacteristics.setStaffDiscount(false);
+            nodeCharacteristics.setWasteDiscountPerc("");
         }
         return nodeCharacteristics;
     }
@@ -71,12 +72,9 @@ public class I0160Parser {
     }
 
     private Boolean setGiftReceipt(I0160Message.ArtHierNode node) {
-        Boolean giftReceipt = false;
-
-        giftReceipt = (node.getArtHierNodeAttributes().stream().filter(a -> a.getAttValue() != null).anyMatch(x -> (x.getAttGroup().equals(GRD01) || x.getAttGroup().equals(FRD01))
-                && x.getAttValue().charAt(1) == 'Y')) ? true : false;
-
-        return giftReceipt;
+        
+        return  (node.getArtHierNodeAttributes().stream().filter(a -> a.getAttValue() != null).anyMatch(x -> (x.getAttGroup().equals(GRD01) || x.getAttGroup().equals(FRD01))
+                && x.getAttValue().charAt(1) == 'Y'));
     }
 
     private String setWasteDiscountPerc(I0160Message.ArtHierNode node) {
