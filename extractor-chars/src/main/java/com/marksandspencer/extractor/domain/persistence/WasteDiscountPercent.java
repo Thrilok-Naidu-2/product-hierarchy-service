@@ -4,8 +4,8 @@ import static java.util.Arrays.stream;
 
 public enum WasteDiscountPercent {
 
-    FIFTY_PERCENT ("50"),
-    SEVENTY_FIVE_PERCENT ("75");
+    FIFTY_PERCENT("50"),
+    SEVENTY_FIVE_PERCENT("75");
 
     private final String percent;
 
