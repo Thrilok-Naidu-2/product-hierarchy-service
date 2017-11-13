@@ -13,6 +13,9 @@ import java.util.List;
 @JsonInclude(JsonInclude.Include.NON_NULL)
 @JsonPropertyOrder({
         "id",
+        "staffDiscount",
+        "giftReceipt",
+        "wasteDiscountPerc",
         "attributes"})
 @Document(collection = "ProductHierarchyCharacteristics")
 public class NodeCharacteristics {
@@ -36,8 +39,11 @@ public class NodeCharacteristics {
     public NodeCharacteristics() {
     }
 
-    public NodeCharacteristics(String id, List<NodeAttribute> attributes) {
+    public NodeCharacteristics(String id, Boolean staffDiscount, Boolean giftReceipt, String wasteDiscountPerc, List<NodeAttribute> attributes) {
         this.id = id;
+        this.staffDiscount = staffDiscount;
+        this.giftReceipt = giftReceipt;
+        this.wasteDiscountPerc = wasteDiscountPerc;
         this.attributes = attributes;
     }
 
@@ -111,12 +117,12 @@ public class NodeCharacteristics {
 
     @Override
     public String toString() {
-        return "NodeCharacteristics{" +
-                "id='" + id + '\'' +
-                ", staffDiscount=" + staffDiscount +
-                ", giftReceipt=" + giftReceipt +
-                ", wasteDiscountPerc='" + wasteDiscountPerc + '\'' +
-                ", attributes=" + attributes +
-                '}';
+        return "NodeCharacteristics{"
+                + "id='" + id + '\''
+                + ", staffDiscount=" + staffDiscount
+                + ", giftReceipt=" + giftReceipt
+                + ", wasteDiscountPerc='" + wasteDiscountPerc + '\''
+                + ", attributes=" + attributes
+                + '}';
     }
 }
