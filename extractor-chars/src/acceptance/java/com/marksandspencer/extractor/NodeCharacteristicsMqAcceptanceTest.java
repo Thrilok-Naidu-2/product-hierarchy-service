@@ -74,6 +74,8 @@ public class NodeCharacteristicsMqAcceptanceTest {
 
     private static final String NODE_CHARACTERISTICS_WASTE_DISCOUNT_ID = "F5-F03";
 
+    private static final String NODE_CHARACTERISTICS_NO_WASTE_DISCOUNT_ID = "F6-F03C";
+
     private static final String NODE_CHARACTERISTICS_WASTE_DISCOUNT_PERC = "75";
 
     private static final NodeAttribute NODE_ATTRIBUTE_1 = new NodeAttribute("GEN02", "X", null);
@@ -161,10 +163,16 @@ public class NodeCharacteristicsMqAcceptanceTest {
     @Test
     public void shouldHaveWasteDiscountPerc() throws Exception {
         processFile(nodeCharacteristicsCompleteMessage);
+        findNodeCharacteristics(NODE_CHARACTERISTICS_NO_WASTE_DISCOUNT_ID);
+        assertNodeCharactesristicsNotContainWasteDiscount();
+    }
+
+    @Test
+    public void shouldNotHaveWasteDiscountPerc() throws Exception {
+        processFile(nodeCharacteristicsCompleteMessage);
         findNodeCharacteristics(NODE_CHARACTERISTICS_WASTE_DISCOUNT_ID);
         assertNodeCharactesristicsContainsWasteDiscount();
     }
-
 
     @After
     public void tearDown() throws Exception {
@@ -219,6 +227,10 @@ public class NodeCharacteristicsMqAcceptanceTest {
 
     private void assertNodeCharactesristicsContainsWasteDiscount() {
         assertTrue(nodeCharacteristics.getWasteDiscountPerc().equals(NODE_CHARACTERISTICS_WASTE_DISCOUNT_PERC));
+    }
+
+    private void assertNodeCharactesristicsNotContainWasteDiscount() {
+        assertNull(nodeCharacteristics.getWasteDiscountPerc());
     }
 }
 
