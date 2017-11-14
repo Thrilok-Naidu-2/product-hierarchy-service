@@ -147,6 +147,13 @@ public class NodeCharacteristicsMqAcceptanceTest {
     }
 
     @Test
+    public void testNodeCharacteristicsWithOutAttributes() throws Exception {
+        processFile(nodeCharacteristicsCompleteMessage);
+        findNodeCharacteristics(NODE_CHARACTERISTICS_ZERO_ATTRIBUTES_ID);
+        assertNodeCharacteristicsValuesWithOutAttributes();
+    }
+
+    @Test
     public void testNodeStaffDiscountAndGiftReceipt_ValidValues() throws Exception {
         processFile(nodeCharacteristicsCompleteMessage);
         findNodeCharacteristics(NODE_CHARACTERISTICS_STAFF_DISCOUNT_GIFT_RECEIPT_TRUE);
@@ -223,6 +230,12 @@ public class NodeCharacteristicsMqAcceptanceTest {
     private void assertNodeCharacteristicsStaffDiscountAndGiftReceiptForFalse() {
         assertTrue(!nodeCharacteristics.getStaffDiscount());
         assertTrue(!nodeCharacteristics.getGiftReceipt());
+    }
+
+    private void assertNodeCharacteristicsValuesWithOutAttributes() {
+        assertTrue(!nodeCharacteristics.getStaffDiscount());
+        assertTrue(!nodeCharacteristics.getGiftReceipt());
+        assertNull(nodeCharacteristics.getWasteDiscountPerc());
     }
 
     private void assertNodeCharactesristicsContainsWasteDiscount() {
