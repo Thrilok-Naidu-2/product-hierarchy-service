@@ -20,7 +20,8 @@
 			"type": "string",
 			"enum": [
 				"50",
-				"75"
+				"75",
+				"NotDefined"
 			]
 		}
 	},
