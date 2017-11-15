@@ -44,7 +44,7 @@ public class NodeCharacteristics {
         this.id = id;
     }
 
-    public Boolean getStaffDiscount() {
+    public boolean getStaffDiscount() {
         return staffDiscount;
     }
 
@@ -52,7 +52,7 @@ public class NodeCharacteristics {
         this.staffDiscount = staffDiscount;
     }
 
-    public Boolean getGiftReceipt() {
+    public boolean getGiftReceipt() {
         return giftReceipt;
     }
 
