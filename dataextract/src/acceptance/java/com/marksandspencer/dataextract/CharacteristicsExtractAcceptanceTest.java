@@ -5,15 +5,23 @@ import com.marksandspencer.dataextract.configuration.ProductHierarchyConfig;
 import com.marksandspencer.dataextract.domain.characteristics.NodeCharacteristics;
 import com.marksandspencer.dataextract.repository.NodeCharacteristicsRepository;
 import com.marksandspencer.dataextract.testdata.NodeCharacteristicsDataFactory;
+import io.restassured.module.jsv.JsonSchemaValidator;
 import io.restassured.parsing.Parser;
 import io.restassured.response.ValidatableResponse;
+import org.junit.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 
+import java.io.UnsupportedEncodingException;
 import java.net.URI;
 
+import static io.restassured.RestAssured.when;
 import static java.util.Arrays.asList;
+import java.util.List;
+
+import static java.util.stream.Collectors.toList;
 import static org.hamcrest.Matchers.greaterThanOrEqualTo;
+import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertThat;
 import static org.junit.Assert.assertTrue;
 
@@ -46,6 +54,8 @@ public class CharacteristicsExtractAcceptanceTest extends BaseExtractAcceptanceT
     private String blobName;
 
     private NodeCharacteristics testEntity;
+
+    private NodeCharacteristics testEntityWithValidNodeValues;
 
     @Override
     protected String getExtractName() {
@@ -88,10 +98,44 @@ public class CharacteristicsExtractAcceptanceTest extends BaseExtractAcceptanceT
         nodeCharacteristicsRepository.save(testEntity);
     }
 
+    private void createTestEntityWithValidNodeCharactericValues() {
+        testEntityWithValidNodeValues = NodeCharacteristicsDataFactory.createDefaultTestNodeCharactesristicwithValues();
+        nodeCharacteristicsRepository.save(testEntityWithValidNodeValues);
+    }
+
     @Override
     protected void deleteTestEntity() {
         nodeCharacteristicsRepository.delete(testEntity.getId());
+
     }
+
+    @Test
+    public void shouldValidateNodeCharacteristicsInCompletedMessage() throws UnsupportedEncodingException {
+        createTestEntityWithValidNodeCharactericValues();
+
+        givenFirstExtract();
+
+
+        startExtraction();
+
+        waitForCompletion();
+
+        ValidatableResponse completedMessage = sendExtractRequestAndAssertCompletedResponse();
+
+        final String sasUri = getSasUri(completedMessage);
+
+        ValidatableResponse blobContent =
+                when()
+                        .get(sasUri)
+                        .then()
+                        .statusCode(HTTP_CODE_OK)
+                        .body(JsonSchemaValidator.matchesJsonSchemaInClasspath(getExtractContentSchemaJson()));
+
+        assertNodeCharacteristicContentValues(blobContent);
+
+        nodeCharacteristicsRepository.delete(testEntityWithValidNodeValues.getId());
+    }
+
 
     @Override
     protected void assertContentValues(ValidatableResponse blobContent) {
@@ -102,6 +146,24 @@ public class CharacteristicsExtractAcceptanceTest extends BaseExtractAcceptanceT
 
         assertThat(nodes.length, greaterThanOrEqualTo(1));
         assertTrue((asList(nodes).contains(testEntity)));
+    }
+
+    private void assertNodeCharacteristicContentValues(ValidatableResponse blobContent) {
+        NodeCharacteristics[] nodes =
+                blobContent
+                        .defaultParser(Parser.JSON) //need to specify the parser explicitly because the response comes back as application/octet-stream
+                        .extract().as(NodeCharacteristics[].class);
+
+        assertThat(nodes.length, greaterThanOrEqualTo(1));
+        assertTrue((asList(nodes).contains(testEntityWithValidNodeValues)));
+        List<NodeCharacteristics> node = asList(nodes).stream().filter(x  -> x.getId().equals("testNodeId2")).collect(toList());
+        assertNotNull(node);
+        assertTrue(node.get(0).getId().equals("testNodeId2"));
+        assertTrue(node.get(0).getStaffDiscount());
+        assertTrue(node.get(0).getGiftReceipt());
+        assertTrue(node.get(0).getWasteDiscountPerc().equals("50"));
+
+
     }
 
 }

@@ -10,9 +10,17 @@ public class NodeCharacteristicsDataFactory {
 
     private static final String NODE_ID_1 = "testNodeId1";
 
-    private static final Boolean NODE_ID_1_STAFF_DISCOUNT_VAlUE = true;
+    private static final String NODE_ID_2 = "testNodeId2";
 
-    private static final Boolean NODE_ID_1_GIFT_RECEIPT_VALUE = true;
+    private static final Boolean NODE_ID_1_STAFF_DISCOUNT_VAlUE = false;
+
+    private static final Boolean NODE_ID_1_GIFT_RECEIPT_VALUE = false;
+
+    private static final Boolean NODE_ID_2_STAFF_DISCOUNT_VAlUE = true;
+
+    private static final Boolean NODE_ID_2_GIFT_RECEIPT_VALUE = true;
+
+    private static final String NODE_ID_2_WASTE_DISCOUNT_RECEIPT_VALUE = "50";
 
     private static final String NODE_ATTR_GROUP_1_1 = "testNodeAttrGroup11";
 
@@ -28,6 +36,12 @@ public class NodeCharacteristicsDataFactory {
 
     private static final String NODE_ATTR_VALUE_1_3 = "testNodeAttrValue13";
 
+    private static final String NODE_ATTR_GROUP_2_1 = "FRD01";
+
+    private static final String NODE_ATTR_NAME_2_2 = "X";
+
+    private static final String NODE_ATTR_VALUE_2_3 = "YYA10";
+
     public static NodeCharacteristics createDefaultTestNode() {
         List<NodeAttribute> attributes = new ArrayList<>(3);
         addAtribute(attributes, NODE_ATTR_GROUP_1_1, NODE_ATTR_NAME_1_1, NODE_ATTR_VALUE_1_1);
@@ -35,6 +49,13 @@ public class NodeCharacteristicsDataFactory {
         addAtribute(attributes, NODE_ATTR_GROUP_1_3, null, NODE_ATTR_VALUE_1_3);
 
         return new NodeCharacteristics(NODE_ID_1, NODE_ID_1_STAFF_DISCOUNT_VAlUE, NODE_ID_1_GIFT_RECEIPT_VALUE, null, attributes);
+    }
+
+    public static NodeCharacteristics createDefaultTestNodeCharactesristicwithValues() {
+        List<NodeAttribute> attributes = new ArrayList<>(1);
+        addAtribute(attributes, NODE_ATTR_GROUP_2_1, NODE_ATTR_NAME_2_2, NODE_ATTR_VALUE_2_3);
+
+        return new NodeCharacteristics(NODE_ID_2, NODE_ID_2_STAFF_DISCOUNT_VAlUE, NODE_ID_2_GIFT_RECEIPT_VALUE, NODE_ID_2_WASTE_DISCOUNT_RECEIPT_VALUE, attributes);
     }
 
     private static void addAtribute(List<NodeAttribute> attributes, String group, String name, String value) {
