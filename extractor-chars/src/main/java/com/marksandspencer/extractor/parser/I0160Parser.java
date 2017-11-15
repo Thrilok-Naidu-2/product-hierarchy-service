@@ -59,34 +59,45 @@ public class I0160Parser {
         return new NodeAttribute(attributes.getAttGroup(), attributes.getAttName(), attributes.getAttValue());
     }
 
-    private Boolean isNodeWithStaffDiscount(I0160Message.ArtHierNode node) {
+    private boolean isNodeWithStaffDiscount(final I0160Message.ArtHierNode node) {
 
-        return isNodeWithStaffDiscountWithMatchingValues(node);
+        return node.getArtHierNodeAttributes().stream().anyMatch(this::isNodeWithStaffDiscountWithMatchingValues);
     }
 
-    private Boolean isNodeWithStaffDiscountWithMatchingValues(final I0160Message.ArtHierNode node) {
+    private boolean isNodeWithStaffDiscountWithMatchingValues(final I0160Message.ArtHierNodeAttributes nodeAttributes) {
 
-        return (node.getArtHierNodeAttributes().stream().anyMatch(x -> (x.getAttGroup().equals(GRD01) && x.getAttValue().charAt(0) == 'S') || (x.getAttGroup().equals(FRD01) && x.getAttValue().charAt(0) == 'Y')));
+        return ((nodeAttributes.getAttGroup().equals(GRD01) && nodeAttributes.getAttValue().charAt(0) == 'S') || (nodeAttributes.getAttGroup().equals(FRD01) && nodeAttributes.getAttValue().charAt(0) == 'Y'));
     }
 
-    private Boolean isNodeWithGiftReceipt(I0160Message.ArtHierNode node) {
-        
-        return  (node.getArtHierNodeAttributes().stream().anyMatch(x -> (x.getAttGroup().equals(GRD01) || x.getAttGroup().equals(FRD01))
+    private boolean isNodeWithGiftReceipt(final I0160Message.ArtHierNode node) {
+
+        return (node.getArtHierNodeAttributes().stream().anyMatch(x -> (x.getAttGroup().equals(GRD01) || x.getAttGroup().equals(FRD01))
                 && x.getAttValue().charAt(1) == 'Y'));
     }
 
-    private String isNodeWithWasteDiscountPerc(I0160Message.ArtHierNode node) {
+    private String isNodeWithWasteDiscountPerc(final I0160Message.ArtHierNode node) {
+
+        final I0160Message.ArtHierNodeAttributes nodeAttributes = node.getArtHierNodeAttributes().stream().filter(x -> x.getAttGroup().equals(FRD01)).findFirst().orElse(null);
+
+        String wastePercentValue = null;
+
+        if (nodeAttributes != null) {
+            wastePercentValue = getPercentFromAttValue(nodeAttributes);
+        }
+
+        return wastePercentValue;
+    }
+
+    private String getPercentFromAttValue(final I0160Message.ArtHierNodeAttributes nodeAttributes) {
 
         String percent = null;
 
-        if (node.getArtHierNodeAttributes().stream().anyMatch(x -> x.getAttGroup().equals(FRD01) && x.getAttValue().charAt(2) == 'A')) {
+        if (nodeAttributes.getAttValue().charAt(2) == 'A') {
             percent = WasteDiscountPercent.FIFTY_PERCENT.getPercent();
-        } else if (node.getArtHierNodeAttributes().stream().anyMatch(x -> x.getAttGroup().equals(FRD01) && x.getAttValue().charAt(2) == 'B')) {
+        } else if (nodeAttributes.getAttValue().charAt(2) == 'B') {
             percent = WasteDiscountPercent.SEVENTY_FIVE_PERCENT.getPercent();
-        } else {
-            logger.error("Invalid value exist for WasteDiscountPercent for the Node: " + node.getHierNode());
         }
+
         return percent;
     }
-
 }

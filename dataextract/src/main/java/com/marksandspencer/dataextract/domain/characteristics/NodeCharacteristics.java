@@ -39,7 +39,7 @@ public class NodeCharacteristics {
     public NodeCharacteristics() {
     }
 
-    public NodeCharacteristics(String id, Boolean staffDiscount, Boolean giftReceipt, String wasteDiscountPerc, List<NodeAttribute> attributes) {
+    public NodeCharacteristics(String id, boolean staffDiscount, boolean giftReceipt, String wasteDiscountPerc, List<NodeAttribute> attributes) {
         this.id = id;
         this.staffDiscount = staffDiscount;
         this.giftReceipt = giftReceipt;
