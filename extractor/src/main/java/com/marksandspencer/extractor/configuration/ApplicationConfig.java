@@ -21,13 +21,15 @@ import java.util.Collection;
 @Configuration
 public class ApplicationConfig  extends WebMvcConfigurerAdapter {
 
+    @Value("${spring.data.mongodb.maxConnectionIdleTimeInMs}")
+    private int maxConnectionIdleTimeInMs;
 
     @Bean
     public MongoClientOptions mongoClientOptions(final SecurityConfig securityConfig) {
         if (securityConfig.getAzureConn()) {
-            return MongoClientOptions.builder().sslEnabled(true).build();
+            return MongoClientOptions.builder().sslEnabled(true).maxConnectionIdleTime(maxConnectionIdleTimeInMs).build();
         } else {
-            return MongoClientOptions.builder().sslEnabled(false).build();
+            return MongoClientOptions.builder().sslEnabled(false).maxConnectionIdleTime(maxConnectionIdleTimeInMs).build();
         }
     }
 
