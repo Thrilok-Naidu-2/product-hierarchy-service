@@ -68,6 +68,16 @@ public class NodeCharacteristicsMqAcceptanceTest {
 
     private static final String NODE_CHARACTERISTICS_ZERO_ATTRIBUTES_ID = "F3-EX07";
 
+    private static final String NODE_CHARACTERISTICS_STAFF_DISCOUNT_GIFT_RECEIPT_TRUE = "F5-F02";
+
+    private static final String NODE_CHARACTERISTICS_STAFF_DISCOUNT_GIFT_RECEIPT_FALSE = "F4-MM26";
+
+    private static final String NODE_CHARACTERISTICS_WASTE_DISCOUNT_ID = "F5-F03";
+
+    private static final String NODE_CHARACTERISTICS_NO_WASTE_DISCOUNT_ID = "F6-F03C";
+
+    private static final String NODE_CHARACTERISTICS_WASTE_DISCOUNT_PERC = "75";
+
     private static final NodeAttribute NODE_ATTRIBUTE_1 = new NodeAttribute("GEN02", "X", null);
 
     private static final NodeAttribute NODE_ATTRIBUTE_1_UPDATED = new NodeAttribute("GEN02", "Y", "TEST");
@@ -136,6 +146,41 @@ public class NodeCharacteristicsMqAcceptanceTest {
         assertNodeContainsAttribute(NODE_ATTRIBUTE_2);
     }
 
+    @Test
+    public void testNodeCharacteristicsWithOutAttributes() throws Exception {
+        processFile(nodeCharacteristicsCompleteMessage);
+        findNodeCharacteristics(NODE_CHARACTERISTICS_ZERO_ATTRIBUTES_ID);
+        assertNodeCharacteristicsValuesWithOutAttributes();
+    }
+
+    @Test
+    public void testNodeStaffDiscountAndGiftReceipt_ValidValues() throws Exception {
+        processFile(nodeCharacteristicsCompleteMessage);
+        findNodeCharacteristics(NODE_CHARACTERISTICS_STAFF_DISCOUNT_GIFT_RECEIPT_TRUE);
+        assertNodeCharacteristicsStaffDiscountAndGiftReceiptForTrue();
+    }
+
+    @Test
+    public void testNodeStaffDiscountAndGiftReceipt_InValidValues() throws Exception {
+        processFile(nodeCharacteristicsCompleteMessage);
+        findNodeCharacteristics(NODE_CHARACTERISTICS_STAFF_DISCOUNT_GIFT_RECEIPT_FALSE);
+        assertNodeCharacteristicsStaffDiscountAndGiftReceiptForFalse();
+    }
+
+    @Test
+    public void shouldNotHaveWasteDiscountPerc() throws Exception {
+        processFile(nodeCharacteristicsCompleteMessage);
+        findNodeCharacteristics(NODE_CHARACTERISTICS_NO_WASTE_DISCOUNT_ID);
+        assertNodeCharactesristicsNotContainWasteDiscount();
+    }
+
+    @Test
+    public void shouldHaveWasteDiscountPerc() throws Exception {
+        processFile(nodeCharacteristicsCompleteMessage);
+        findNodeCharacteristics(NODE_CHARACTERISTICS_WASTE_DISCOUNT_ID);
+        assertNodeCharactesristicsContainsWasteDiscount();
+    }
+
     @After
     public void tearDown() throws Exception {
         nodeCharacteristicsRepository.delete(nodeCharacteristicsRepository.findAll());
@@ -177,5 +222,28 @@ public class NodeCharacteristicsMqAcceptanceTest {
         assertTrue(nodeCharacteristics.getAttributes().contains(attribute));
     }
 
+    private void assertNodeCharacteristicsStaffDiscountAndGiftReceiptForTrue() {
+        assertTrue(nodeCharacteristics.getStaffDiscount());
+        assertTrue(nodeCharacteristics.getGiftReceipt());
+    }
+
+    private void assertNodeCharacteristicsStaffDiscountAndGiftReceiptForFalse() {
+        assertTrue(!nodeCharacteristics.getStaffDiscount());
+        assertTrue(!nodeCharacteristics.getGiftReceipt());
+    }
+
+    private void assertNodeCharacteristicsValuesWithOutAttributes() {
+        assertTrue(!nodeCharacteristics.getStaffDiscount());
+        assertTrue(!nodeCharacteristics.getGiftReceipt());
+        assertNull(nodeCharacteristics.getWasteDiscountPerc());
+    }
+
+    private void assertNodeCharactesristicsContainsWasteDiscount() {
+        assertTrue(nodeCharacteristics.getWasteDiscountPerc().equals(NODE_CHARACTERISTICS_WASTE_DISCOUNT_PERC));
+    }
+
+    private void assertNodeCharactesristicsNotContainWasteDiscount() {
+        assertNull(nodeCharacteristics.getWasteDiscountPerc());
+    }
 }
 
