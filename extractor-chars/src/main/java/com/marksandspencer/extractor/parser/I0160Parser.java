@@ -39,9 +39,9 @@ public class I0160Parser {
 
         if (node.getArtHierNodeAttributes() != null) {
 
-            nodeCharacteristics.setGiftReceipt(setGiftReceipt(node));
-            nodeCharacteristics.setStaffDiscount(setStaffDiscount(node));
-            nodeCharacteristics.setWasteDiscountPerc(setWasteDiscountPerc(node));
+            nodeCharacteristics.setGiftReceipt(isNodeWithGiftReceipt(node));
+            nodeCharacteristics.setStaffDiscount(isNodeWithStaffDiscount(node));
+            nodeCharacteristics.setWasteDiscountPerc(isNodeWithWasteDiscountPerc(node));
 
             logger.debug("Setting attributes for node: " + nodeId);
 
@@ -59,25 +59,23 @@ public class I0160Parser {
         return new NodeAttribute(attributes.getAttGroup(), attributes.getAttName(), attributes.getAttValue());
     }
 
-    private Boolean setStaffDiscount(I0160Message.ArtHierNode node) {
-        Boolean staffDiscount = false;
+    private Boolean isNodeWithStaffDiscount(I0160Message.ArtHierNode node) {
 
-        if (node.getArtHierNodeAttributes().stream().anyMatch(x -> x.getAttGroup().equals(GRD01) && x.getAttValue().charAt(0) == 'S')) {
-            staffDiscount = true;
-        } else if (node.getArtHierNodeAttributes().stream().anyMatch(x -> x.getAttGroup().equals(FRD01) && x.getAttValue().charAt(0) == 'Y')) {
-            staffDiscount = true;
-        }
-
-        return staffDiscount;
+        return isNodeWithStaffDiscountWithMatchingValues(node);
     }
 
-    private Boolean setGiftReceipt(I0160Message.ArtHierNode node) {
+    private Boolean isNodeWithStaffDiscountWithMatchingValues(final I0160Message.ArtHierNode node) {
+
+        return (node.getArtHierNodeAttributes().stream().anyMatch(x -> (x.getAttGroup().equals(GRD01) && x.getAttValue().charAt(0) == 'S') || (x.getAttGroup().equals(FRD01) && x.getAttValue().charAt(0) == 'Y')));
+    }
+
+    private Boolean isNodeWithGiftReceipt(I0160Message.ArtHierNode node) {
         
         return  (node.getArtHierNodeAttributes().stream().anyMatch(x -> (x.getAttGroup().equals(GRD01) || x.getAttGroup().equals(FRD01))
                 && x.getAttValue().charAt(1) == 'Y'));
     }
 
-    private String setWasteDiscountPerc(I0160Message.ArtHierNode node) {
+    private String isNodeWithWasteDiscountPerc(I0160Message.ArtHierNode node) {
 
         String percent = null;
 
@@ -90,4 +88,5 @@ public class I0160Parser {
         }
         return percent;
     }
+
 }

@@ -10,9 +10,9 @@ public class NodeCharacteristicsDataFactory {
 
     private static final String NODE_ID_1 = "testNodeId1";
 
-    private static final Boolean NODE_ID_1_PROP_VAlUE1 = true;
+    private static final Boolean NODE_ID_1_STAFF_DISCOUNT_VAlUE = true;
 
-    private static final Boolean NODE_ID_1_PROP_VALUE2 = true;
+    private static final Boolean NODE_ID_1_GIFT_RECEIPT_VALUE = true;
 
     private static final String NODE_ATTR_GROUP_1_1 = "testNodeAttrGroup11";
 
@@ -34,7 +34,7 @@ public class NodeCharacteristicsDataFactory {
         addAtribute(attributes, NODE_ATTR_GROUP_1_2, NODE_ATTR_NAME_1_2, null);
         addAtribute(attributes, NODE_ATTR_GROUP_1_3, null, NODE_ATTR_VALUE_1_3);
 
-        return new NodeCharacteristics(NODE_ID_1, NODE_ID_1_PROP_VAlUE1, NODE_ID_1_PROP_VALUE2, null, attributes);
+        return new NodeCharacteristics(NODE_ID_1, NODE_ID_1_STAFF_DISCOUNT_VAlUE, NODE_ID_1_GIFT_RECEIPT_VALUE, null, attributes);
     }
 
     private static void addAtribute(List<NodeAttribute> attributes, String group, String name, String value) {

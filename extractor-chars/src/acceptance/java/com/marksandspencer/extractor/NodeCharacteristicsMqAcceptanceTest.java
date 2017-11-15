@@ -168,14 +168,14 @@ public class NodeCharacteristicsMqAcceptanceTest {
     }
 
     @Test
-    public void shouldHaveWasteDiscountPerc() throws Exception {
+    public void shouldNotHaveWasteDiscountPerc() throws Exception {
         processFile(nodeCharacteristicsCompleteMessage);
         findNodeCharacteristics(NODE_CHARACTERISTICS_NO_WASTE_DISCOUNT_ID);
         assertNodeCharactesristicsNotContainWasteDiscount();
     }
 
     @Test
-    public void shouldNotHaveWasteDiscountPerc() throws Exception {
+    public void shouldHaveWasteDiscountPerc() throws Exception {
         processFile(nodeCharacteristicsCompleteMessage);
         findNodeCharacteristics(NODE_CHARACTERISTICS_WASTE_DISCOUNT_ID);
         assertNodeCharactesristicsContainsWasteDiscount();

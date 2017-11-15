@@ -68,7 +68,7 @@ public class NodeCharacteristicsHandlerTest {
         setHandlerRepository(handler);
 
         final NodeCharacteristics nodeCharacteristics = NodeCharacteristicsFactory.buildNodeCharacteristicsfromNode(ID_3, NODE_ID_ATTRIBUTE_GROUP, NODE_ID_ATTRIBUTE_GROUP_NAME, NODE_ID_ATTRIBUTE_GROUP_VALUE);
-        final List<NodeCharacteristics> nodeCharacteristicsList = new ArrayList<>(Arrays.asList(nodeCharacteristics));
+        final List<NodeCharacteristics> nodeCharacteristicsList = Arrays.asList(nodeCharacteristics);
         handler.processMessages(nodeCharacteristicsList);
 
         verify(repository , times(1)).save(nodeCharacteristics);
