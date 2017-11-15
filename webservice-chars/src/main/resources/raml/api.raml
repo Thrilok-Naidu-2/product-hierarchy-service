@@ -1,0 +1,48 @@
+#%RAML 1.0
+title: producthierarchy-service
+version: v1
+#baseUri: https://mocksvc.mulesoft.com/mocks/65d25d27-e2be-4af7-90c7-66d92165018a/api/producthierarchy/{apiversion}
+baseUri: http://api.marksandspencer.com/api/producthierarchy/{apiversion}
+description: This is the parent resource for all enterprise services on the producthierarchy
+baseUriParameters:
+ apiversion:
+   displayName: ApiVersion
+   type: string
+   enum: [ "1" ]
+mediaType: application/json
+securitySchemes:
+  basic:
+    description: |
+      This API supports Basic Authentication.
+    type: Basic Authentication
+securedBy: [basic]
+schemas:
+  common-error-response-json: !include common/common-error-response.schema.json
+documentation:
+  - title: Home
+    content: This is the **producthierarchy service Frontend RESTful web service API**.
+resourceTypes:
+  general-types: !include common/header-resourcetypes-trait.yaml
+traits: !include common/common-traits.yaml
+
+/characteristics/{nodeID}:
+  displayName: Get parent node at level for child node
+  description: Getting the parent node at a specified level for a given child node
+  type: general-types
+  uriParameters:
+    nodeID:
+      displayName: Node ID
+      description: The ID of the node which is being queried upon.
+      example: "F8-FD"
+      required: true
+  get:
+    displayName: GET_node_characteristics
+    description: Get the characteristics of a given node.
+    securedBy: basic
+    is: [with-common-error-responses-json]
+    responses:
+      200:
+        body:
+          application/json:
+            schema: !include responses/get-node-characteristics.schema.json
+            example: !include responses/get-node-characteristics.example.json
