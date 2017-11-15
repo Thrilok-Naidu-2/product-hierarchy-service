@@ -23,9 +23,11 @@ spring:
   profiles: dev
   data:
     mongodb:
-      host: registry-account-01.documents.azure.com
-      port: 10250
-      username: registry-account-01
+      host: dev-es-azure-eun-0001-shard-00-00-o2trl.azure.mongodb.net
+      port: 27017
+      username: botman
+      database: dev-es-0001
+      authentication-database: admin
 producthierarchy:
   endpoint: http://producthierarchy-service.dev.platform.mnscorp.net
 mq:
