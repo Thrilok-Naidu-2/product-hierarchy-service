@@ -61,7 +61,7 @@ public class I0160Parser {
 
     private boolean isNodeWithStaffDiscount(final I0160Message.ArtHierNode node) {
 
-        return node.getArtHierNodeAttributes().stream().filter(x -> x.getAttValue() != null).anyMatch(this::isNodeWithStaffDiscountWithMatchingValues);
+        return node.getArtHierNodeAttributes().stream().filter(x ->  x.getAttGroup() != null && x.getAttValue() != null ).anyMatch(this::isNodeWithStaffDiscountWithMatchingValues);
     }
 
     private boolean isNodeWithStaffDiscountWithMatchingValues(final I0160Message.ArtHierNodeAttributes nodeAttributes) {
@@ -71,13 +71,13 @@ public class I0160Parser {
 
     private boolean isNodeWithGiftReceipt(final I0160Message.ArtHierNode node) {
 
-        return (node.getArtHierNodeAttributes().stream().filter(x -> x.getAttValue() != null).anyMatch(x -> (x.getAttGroup().equals(GRD01) || x.getAttGroup().equals(FRD01))
+        return (node.getArtHierNodeAttributes().stream().filter(x -> x.getAttGroup() != null && x.getAttValue() != null).anyMatch(x -> (x.getAttGroup().equals(GRD01) || x.getAttGroup().equals(FRD01))
                 && ( x.getAttValue().length() >= 2 && x.getAttValue().charAt(1) == 'Y')));
     }
 
     private String setNodeWasteDiscountPerc(final I0160Message.ArtHierNode node) {
 
-        final I0160Message.ArtHierNodeAttributes nodeAttributes = node.getArtHierNodeAttributes().stream().filter(f -> f.getAttValue() != null).filter(x -> x.getAttGroup().equals(FRD01)).findFirst().orElse(null);
+        final I0160Message.ArtHierNodeAttributes nodeAttributes = node.getArtHierNodeAttributes().stream().filter(f -> f.getAttGroup() != null && f.getAttValue() != null).filter(x -> x.getAttGroup().equals(FRD01)).findFirst().orElse(null);
 
         String wastePercentValue = null;
 

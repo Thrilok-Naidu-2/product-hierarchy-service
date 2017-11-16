@@ -76,6 +76,8 @@ public class NodeCharacteristicsMqAcceptanceTest {
 
     private static final String NODE_CHARACTERISTICS_NO_WASTE_DISCOUNT_ID = "F6-F03C";
 
+    private static final String NODE_CHARACTERISTICS_WASTE_DISCOUNT_ID_LESS_THAN_THREE_CHARS = "F7-131284";
+
     private static final String NODE_CHARACTERISTICS_WASTE_DISCOUNT_PERC = "75";
 
     private static final NodeAttribute NODE_ATTRIBUTE_1 = new NodeAttribute("GEN02", "X", null);
@@ -86,16 +88,22 @@ public class NodeCharacteristicsMqAcceptanceTest {
 
     private static final int TOTAL_NODE_CHARACTERISTICS = 123;
 
+    private static final int TOTAL_NODE_CHARACTERISTICS_COMPLETE_MESSAGE = 124;
+
+
     @Before
-    public void setup() {
+    public void setup() throws InterruptedException {
+        //TODO Introducing to mitigate the MQ Exception which occur randomly . Need to revisit Later
+        Thread.sleep(10000);
         assertRepositoryHasSize(0);
+
     }
 
     @Test
     public void shouldInsertCharacteristics() throws Exception {
         processFile(nodeCharacteristicsCompleteMessage);
 
-        assertRepositoryHasSize(TOTAL_NODE_CHARACTERISTICS);
+        assertRepositoryHasSize(TOTAL_NODE_CHARACTERISTICS_COMPLETE_MESSAGE);
 
         findNodeCharacteristics(NODE_CHARACTERISTICS_ID);
         assertNodeHasNumberOfCharacteristics(2);
@@ -179,6 +187,13 @@ public class NodeCharacteristicsMqAcceptanceTest {
         processFile(nodeCharacteristicsCompleteMessage);
         findNodeCharacteristics(NODE_CHARACTERISTICS_WASTE_DISCOUNT_ID);
         assertNodeCharactesristicsContainsWasteDiscount();
+    }
+
+    @Test
+    public void shouldHandleWasteDiscointPercLessThanThreeChars() throws Exception {
+        processFile(nodeCharacteristicsCompleteMessage);
+        findNodeCharacteristics(NODE_CHARACTERISTICS_WASTE_DISCOUNT_ID_LESS_THAN_THREE_CHARS);
+        assertNodeCharactesristicsNotContainWasteDiscount();
     }
 
     @After
