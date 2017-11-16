@@ -13,6 +13,9 @@ import java.util.List;
 @JsonInclude(JsonInclude.Include.NON_NULL)
 @JsonPropertyOrder({
         "id",
+        "staffDiscount",
+        "giftReceipt",
+        "wasteDiscountPerc",
         "attributes"})
 @Document(collection = "ProductHierarchyCharacteristics")
 public class NodeCharacteristics {
@@ -20,6 +23,15 @@ public class NodeCharacteristics {
     @Id
     @JsonProperty
     private String id;
+
+    @JsonProperty
+    private boolean staffDiscount;
+
+    @JsonProperty
+    private boolean giftReceipt;
+
+    @JsonProperty
+    private String wasteDiscountPerc;
 
     @JsonProperty
     private List<NodeAttribute> attributes;
@@ -30,6 +42,30 @@ public class NodeCharacteristics {
 
     public void setId(String id) {
         this.id = id;
+    }
+
+    public boolean getStaffDiscount() {
+        return staffDiscount;
+    }
+
+    public void setStaffDiscount(boolean staffDiscount) {
+        this.staffDiscount = staffDiscount;
+    }
+
+    public boolean getGiftReceipt() {
+        return giftReceipt;
+    }
+
+    public void setGiftReceipt(boolean giftReceipt) {
+        this.giftReceipt = giftReceipt;
+    }
+
+    public String getWasteDiscountPerc() {
+        return wasteDiscountPerc;
+    }
+
+    public void setWasteDiscountPerc(String wasteDiscountPerc) {
+        this.wasteDiscountPerc = wasteDiscountPerc;
     }
 
     public List<NodeAttribute> getAttributes() {
@@ -50,6 +86,9 @@ public class NodeCharacteristics {
 
         return new EqualsBuilder()
                 .append(id, that.id)
+                .append(staffDiscount, that.staffDiscount)
+                .append(giftReceipt, that.giftReceipt)
+                .append(wasteDiscountPerc, that.wasteDiscountPerc)
                 .append(attributes, that.attributes)
                 .isEquals();
     }
@@ -58,6 +97,9 @@ public class NodeCharacteristics {
     public int hashCode() {
         return new HashCodeBuilder(17, 37)
                 .append(id)
+                .append(staffDiscount)
+                .append(giftReceipt)
+                .append(wasteDiscountPerc)
                 .append(attributes)
                 .toHashCode();
     }
@@ -66,6 +108,10 @@ public class NodeCharacteristics {
     public String toString() {
         return "NodeCharacteristics{"
                 + "id='" + id + '\''
+                + ", staffDiscount=" + staffDiscount
+                + ", giftReceipt=" + giftReceipt
+                + ", wasteDiscountPerc='" + wasteDiscountPerc
+                + '\''
                 + ", attributes=" + attributes
                 + '}';
     }
