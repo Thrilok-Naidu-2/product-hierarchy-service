@@ -28,12 +28,5 @@
 	"required": [
 		"nodeID",
 		"staffDiscount"
-	],
-	"additionalProperties": false,
-	"definitions": {
-		"chars": {
-			"type": "object",
-			"additionalProperties": false
-		}
-	}
+	]
 }
