@@ -72,7 +72,7 @@ public class I0160Parser {
     private boolean isNodeWithGiftReceipt(final I0160Message.ArtHierNode node) {
 
         return (node.getArtHierNodeAttributes().stream().filter(x -> x.getAttValue() != null).anyMatch(x -> (x.getAttGroup().equals(GRD01) || x.getAttGroup().equals(FRD01))
-                && x.getAttValue().charAt(1) == 'Y'));
+                && ( x.getAttValue().length() >= 2 && x.getAttValue().charAt(1) == 'Y')));
     }
 
     private String setNodeWasteDiscountPerc(final I0160Message.ArtHierNode node) {
@@ -92,10 +92,12 @@ public class I0160Parser {
 
         String percent = null;
 
-        if (nodeAttributes.getAttValue().charAt(2) == 'A') {
-            percent = WasteDiscountPercent.FIFTY_PERCENT.getPercent();
-        } else if (nodeAttributes.getAttValue().charAt(2) == 'B') {
-            percent = WasteDiscountPercent.SEVENTY_FIVE_PERCENT.getPercent();
+        if (nodeAttributes.getAttValue().length() >= 3) {
+            if (nodeAttributes.getAttValue().charAt(2) == 'A') {
+                percent = WasteDiscountPercent.FIFTY_PERCENT.getPercent();
+            } else if (nodeAttributes.getAttValue().charAt(2) == 'B') {
+                percent = WasteDiscountPercent.SEVENTY_FIVE_PERCENT.getPercent();
+            }
         }
 
         return percent;
