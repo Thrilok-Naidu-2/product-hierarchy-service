@@ -47,6 +47,6 @@ public class ProductHierarchyCharacteristicsControllerTest {
                 .get("/api/producthierarchy/v1/characteristics/F8-FD")
                 .then()
                 .statusCode(SC_OK)
-                .body(matchesJsonSchemaInClasspath("raml/responses/get-node-characteristics.schema.json"));
+                .body(matchesJsonSchemaInClasspath("contract/raml/responses/get-node-characteristics.schema.json"));
     }
 }
