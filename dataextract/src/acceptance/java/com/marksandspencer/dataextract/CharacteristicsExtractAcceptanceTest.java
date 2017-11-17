@@ -11,15 +11,13 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 
 import java.net.URI;
-
-import static java.util.Arrays.asList;
-
 import java.util.ArrayList;
 import java.util.List;
 
-import static java.util.stream.Collectors.toList;
+import static java.util.Arrays.asList;
+import static org.hamcrest.Matchers.equalTo;
+import static org.junit.Assert.assertThat;
 import static org.junit.Assert.assertTrue;
-import static org.junit.Assert.assertNull;
 
 public class CharacteristicsExtractAcceptanceTest extends BaseExtractAcceptanceTests {
 
@@ -107,28 +105,10 @@ public class CharacteristicsExtractAcceptanceTest extends BaseExtractAcceptanceT
                         .defaultParser(Parser.JSON) //need to specify the parser explicitly because the response comes back as application/octet-stream
                         .extract().as(NodeCharacteristics[].class);
 
-        assertTrue((asList(nodes).contains(testEntities.get(0))));
-        assertTrue((asList(nodes).contains(testEntities.get(1))));
+        assertThat(nodes.length, equalTo(testEntities.size()));
 
-        List<NodeCharacteristics> nodeList = asList(nodes).stream().filter(x  -> x.getId().equals("testNodeId1") || x.getId().equals("testNodeId2")).collect(toList());
-        assertNodeCharacteristicValues(nodeList);
-    }
-
-    private void assertNodeCharacteristicValues(List<NodeCharacteristics> nodeList) {
-
-        for (NodeCharacteristics node : nodeList) {
-
-            if (node.getId().equals("testNodeId1")) {
-                assertTrue(!node.getStaffDiscount());
-                assertTrue(!node.getGiftReceipt());
-                assertNull(node.getWasteDiscountPerc());
-            } else if (node.getId().equals("testNodeId2")) {
-                assertTrue(node.getStaffDiscount());
-                assertTrue(node.getGiftReceipt());
-                assertTrue(node.getWasteDiscountPerc().equals("50"));
-            }
-        }
-
+        List<NodeCharacteristics> extractedNodes = asList(nodes);
+        testEntities.forEach(testEntity -> assertTrue(extractedNodes.contains(testEntity)));
     }
 
 }
