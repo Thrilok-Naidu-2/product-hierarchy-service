@@ -1,6 +1,9 @@
 [
   {
     "id": "F8-F0113",
+    "staffDiscount": true,
+    "giftReceipt": false,
+    "wasteDiscountPerc": "50",
     "attributes": [
       {
         "group": "FRD03",
@@ -14,6 +17,8 @@
   },
   {
     "id": "G5-T01",
+    "staffDiscount": true,
+    "giftReceipt": false,
     "attributes": [
       {
         "group": "GEN02",
