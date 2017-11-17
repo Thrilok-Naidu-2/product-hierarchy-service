@@ -7,7 +7,6 @@ import com.marksandspencer.producthierarchy.repository.ProductHierarchyCharacter
 import io.restassured.RestAssured;
 import org.junit.After;
 import org.junit.Before;
-import org.junit.Ignore;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -57,11 +56,10 @@ public class ProductHierarchyNodeCharacteristicsAcceptanceTest {
         deleteTestFixture();
     }
 
-    @Ignore
     @Test
     public void shouldGetCharacteristicsForNode() {
         given()
-                .pathParam(PARAM_NODE_ID, "F2-FD")
+                .pathParam(PARAM_NODE_ID, "F8-FD")
         .when()
                 .get(getNodeCharacteristicsPath())
         .then()
