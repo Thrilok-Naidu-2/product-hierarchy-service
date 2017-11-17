@@ -5,25 +5,21 @@ import com.marksandspencer.dataextract.configuration.ProductHierarchyConfig;
 import com.marksandspencer.dataextract.domain.characteristics.NodeCharacteristics;
 import com.marksandspencer.dataextract.repository.NodeCharacteristicsRepository;
 import com.marksandspencer.dataextract.testdata.NodeCharacteristicsDataFactory;
-import io.restassured.module.jsv.JsonSchemaValidator;
 import io.restassured.parsing.Parser;
 import io.restassured.response.ValidatableResponse;
-import org.junit.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 
-import java.io.UnsupportedEncodingException;
 import java.net.URI;
 
-import static io.restassured.RestAssured.when;
 import static java.util.Arrays.asList;
+
+import java.util.ArrayList;
 import java.util.List;
 
 import static java.util.stream.Collectors.toList;
-import static org.hamcrest.Matchers.greaterThanOrEqualTo;
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertThat;
 import static org.junit.Assert.assertTrue;
+import static org.junit.Assert.assertNull;
 
 public class CharacteristicsExtractAcceptanceTest extends BaseExtractAcceptanceTests {
 
@@ -53,9 +49,7 @@ public class CharacteristicsExtractAcceptanceTest extends BaseExtractAcceptanceT
     @Value("${storage.blob.resourceContext.nodeCharacteristicsExtract.blobName}")
     private String blobName;
 
-    private NodeCharacteristics testEntity;
-
-    private NodeCharacteristics testEntityWithValidNodeValues;
+    private List<NodeCharacteristics> testEntities = new ArrayList<>();
 
     @Override
     protected String getExtractName() {
@@ -93,49 +87,18 @@ public class CharacteristicsExtractAcceptanceTest extends BaseExtractAcceptanceT
     }
 
     @Override
-    protected void createTestEntity() {
-        testEntity = NodeCharacteristicsDataFactory.createDefaultTestNode();
-        nodeCharacteristicsRepository.save(testEntity);
-    }
+    protected void createTestEntities() {
+        testEntities.add(NodeCharacteristicsDataFactory.createDefaultTestNode());
+        testEntities.add(NodeCharacteristicsDataFactory. createTestNodeWithWasteDiscountPercentage());
+        testEntities.forEach(entity -> nodeCharacteristicsRepository.save(entity));
 
-    private void createTestEntityWithValidNodeCharactericValues() {
-        testEntityWithValidNodeValues = NodeCharacteristicsDataFactory.createDefaultTestNodeCharactesristicwithValues();
-        nodeCharacteristicsRepository.save(testEntityWithValidNodeValues);
     }
 
     @Override
-    protected void deleteTestEntity() {
-        nodeCharacteristicsRepository.delete(testEntity.getId());
+    protected void deleteTestEntities() {
+        testEntities.forEach(entity -> nodeCharacteristicsRepository.delete(entity.getId()));
 
     }
-
-    @Test
-    public void shouldValidateNodeCharacteristicsInCompletedMessage() throws UnsupportedEncodingException {
-        createTestEntityWithValidNodeCharactericValues();
-
-        givenFirstExtract();
-
-
-        startExtraction();
-
-        waitForCompletion();
-
-        ValidatableResponse completedMessage = sendExtractRequestAndAssertCompletedResponse();
-
-        final String sasUri = getSasUri(completedMessage);
-
-        ValidatableResponse blobContent =
-                when()
-                        .get(sasUri)
-                        .then()
-                        .statusCode(HTTP_CODE_OK)
-                        .body(JsonSchemaValidator.matchesJsonSchemaInClasspath(getExtractContentSchemaJson()));
-
-        assertNodeCharacteristicContentValues(blobContent);
-
-        nodeCharacteristicsRepository.delete(testEntityWithValidNodeValues.getId());
-    }
-
 
     @Override
     protected void assertContentValues(ValidatableResponse blobContent) {
@@ -144,25 +107,27 @@ public class CharacteristicsExtractAcceptanceTest extends BaseExtractAcceptanceT
                         .defaultParser(Parser.JSON) //need to specify the parser explicitly because the response comes back as application/octet-stream
                         .extract().as(NodeCharacteristics[].class);
 
-        assertThat(nodes.length, greaterThanOrEqualTo(1));
-        assertTrue((asList(nodes).contains(testEntity)));
+        assertTrue((asList(nodes).contains(testEntities.get(0))));
+        assertTrue((asList(nodes).contains(testEntities.get(1))));
+
+        List<NodeCharacteristics> nodeList = asList(nodes).stream().filter(x  -> x.getId().equals("testNodeId1") || x.getId().equals("testNodeId2")).collect(toList());
+        assertNodeCharacteristicValues(nodeList);
     }
 
-    private void assertNodeCharacteristicContentValues(ValidatableResponse blobContent) {
-        NodeCharacteristics[] nodes =
-                blobContent
-                        .defaultParser(Parser.JSON) //need to specify the parser explicitly because the response comes back as application/octet-stream
-                        .extract().as(NodeCharacteristics[].class);
+    private void assertNodeCharacteristicValues(List<NodeCharacteristics> nodeList) {
 
-        assertThat(nodes.length, greaterThanOrEqualTo(1));
-        assertTrue((asList(nodes).contains(testEntityWithValidNodeValues)));
-        List<NodeCharacteristics> node = asList(nodes).stream().filter(x  -> x.getId().equals("testNodeId2")).collect(toList());
-        assertNotNull(node);
-        assertTrue(node.get(0).getId().equals("testNodeId2"));
-        assertTrue(node.get(0).getStaffDiscount());
-        assertTrue(node.get(0).getGiftReceipt());
-        assertTrue(node.get(0).getWasteDiscountPerc().equals("50"));
+        for (NodeCharacteristics node : nodeList) {
 
+            if (node.getId().equals("testNodeId1")) {
+                assertTrue(!node.getStaffDiscount());
+                assertTrue(!node.getGiftReceipt());
+                assertNull(node.getWasteDiscountPerc());
+            } else if (node.getId().equals("testNodeId2")) {
+                assertTrue(node.getStaffDiscount());
+                assertTrue(node.getGiftReceipt());
+                assertTrue(node.getWasteDiscountPerc().equals("50"));
+            }
+        }
 
     }
 

@@ -83,13 +83,13 @@ public class HierarchyExtractAcceptanceTest extends BaseExtractAcceptanceTests {
     }
 
     @Override
-    protected void createTestEntity() {
+    protected void createTestEntities() {
         testEntity = ProductHierarchyFactory.createDefaultTestNode();
         productHierarchyRepository.save(testEntity);
     }
 
     @Override
-    protected void deleteTestEntity() {
+    protected void deleteTestEntities() {
         productHierarchyRepository.delete(testEntity.getValue());
     }
 

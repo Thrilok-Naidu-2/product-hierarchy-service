@@ -86,9 +86,7 @@ public class NodeCharacteristicsMqAcceptanceTest {
 
     private static final NodeAttribute NODE_ATTRIBUTE_2 = new NodeAttribute("FRD01", null, "YNB2Y");
 
-    private static final int TOTAL_NODE_CHARACTERISTICS = 123;
-
-    private static final int TOTAL_NODE_CHARACTERISTICS_COMPLETE_MESSAGE = 124;
+    private static final int TOTAL_NODE_CHARACTERISTICS = 124;
 
 
     @Before
@@ -103,7 +101,7 @@ public class NodeCharacteristicsMqAcceptanceTest {
     public void shouldInsertCharacteristics() throws Exception {
         processFile(nodeCharacteristicsCompleteMessage);
 
-        assertRepositoryHasSize(TOTAL_NODE_CHARACTERISTICS_COMPLETE_MESSAGE);
+        assertRepositoryHasSize(TOTAL_NODE_CHARACTERISTICS);
 
         findNodeCharacteristics(NODE_CHARACTERISTICS_ID);
         assertNodeHasNumberOfCharacteristics(2);

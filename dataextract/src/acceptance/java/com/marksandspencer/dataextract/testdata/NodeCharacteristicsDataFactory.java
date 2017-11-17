@@ -12,15 +12,15 @@ public class NodeCharacteristicsDataFactory {
 
     private static final String NODE_ID_2 = "testNodeId2";
 
-    private static final Boolean NODE_ID_1_STAFF_DISCOUNT_VAlUE = false;
+    private static final Boolean NODE_ID_1_STAFF_DISCOUNT = false;
 
-    private static final Boolean NODE_ID_1_GIFT_RECEIPT_VALUE = false;
+    private static final Boolean NODE_ID_1_GIFT_RECEIPT = false;
 
-    private static final Boolean NODE_ID_2_STAFF_DISCOUNT_VAlUE = true;
+    private static final Boolean NODE_ID_2_STAFF_DISCOUNT = true;
 
-    private static final Boolean NODE_ID_2_GIFT_RECEIPT_VALUE = true;
+    private static final Boolean NODE_ID_2_GIFT_RECEIPT = true;
 
-    private static final String NODE_ID_2_WASTE_DISCOUNT_RECEIPT_VALUE = "50";
+    private static final String NODE_ID_2_WASTE_DISCOUNT_PERCENT = "50";
 
     private static final String NODE_ATTR_GROUP_1_1 = "testNodeAttrGroup11";
 
@@ -48,14 +48,14 @@ public class NodeCharacteristicsDataFactory {
         addAtribute(attributes, NODE_ATTR_GROUP_1_2, NODE_ATTR_NAME_1_2, null);
         addAtribute(attributes, NODE_ATTR_GROUP_1_3, null, NODE_ATTR_VALUE_1_3);
 
-        return new NodeCharacteristics(NODE_ID_1, NODE_ID_1_STAFF_DISCOUNT_VAlUE, NODE_ID_1_GIFT_RECEIPT_VALUE, null, attributes);
+        return new NodeCharacteristics(NODE_ID_1, NODE_ID_1_STAFF_DISCOUNT, NODE_ID_1_GIFT_RECEIPT, null, attributes);
     }
 
-    public static NodeCharacteristics createDefaultTestNodeCharactesristicwithValues() {
+    public static NodeCharacteristics createTestNodeWithWasteDiscountPercentage() {
         List<NodeAttribute> attributes = new ArrayList<>(1);
         addAtribute(attributes, NODE_ATTR_GROUP_2_1, NODE_ATTR_NAME_2_2, NODE_ATTR_VALUE_2_3);
 
-        return new NodeCharacteristics(NODE_ID_2, NODE_ID_2_STAFF_DISCOUNT_VAlUE, NODE_ID_2_GIFT_RECEIPT_VALUE, NODE_ID_2_WASTE_DISCOUNT_RECEIPT_VALUE, attributes);
+        return new NodeCharacteristics(NODE_ID_2, NODE_ID_2_STAFF_DISCOUNT, NODE_ID_2_GIFT_RECEIPT, NODE_ID_2_WASTE_DISCOUNT_PERCENT, attributes);
     }
 
     private static void addAtribute(List<NodeAttribute> attributes, String group, String name, String value) {

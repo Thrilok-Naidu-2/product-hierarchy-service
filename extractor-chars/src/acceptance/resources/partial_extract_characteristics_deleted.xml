@@ -2052,6 +2052,21 @@
                     <LangKeyISO>EN</LangKeyISO>
                 </ArtHierNodeText>
             </ArtHierNode>
+            <ArtHierNode>
+                <ChangeType>CRE_KNT</ChangeType>
+                <HierNode>F7-131284</HierNode>
+                <ParentNode>F6-F13A</ParentNode>
+                <HierLevel>07</HierLevel>
+                <ArtHierNodeAttributes>
+                    <AttGroup>FRD01</AttGroup>
+                    <AttValue>06</AttValue>
+                </ArtHierNodeAttributes>
+                <ArtHierNodeText>
+                    <LangKey>E</LangKey>
+                    <LongText>International Brands</LongText>
+                    <LangKeyISO>EN</LangKeyISO>
+                </ArtHierNodeText>
+            </ArtHierNode>
         </ns0:ArtHierId>
     </ns0:Payload>
 </ns0:MnSDocument>

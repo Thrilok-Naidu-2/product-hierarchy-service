@@ -83,9 +83,9 @@ public abstract class BaseExtractAcceptanceTests {
 
     protected abstract void assertContentValues(ValidatableResponse blobContent);
 
-    protected abstract void createTestEntity();
+    protected abstract void createTestEntities();
 
-    protected abstract void deleteTestEntity();
+    protected abstract void deleteTestEntities();
 
     @Before
     public void setup() {
@@ -199,12 +199,12 @@ public abstract class BaseExtractAcceptanceTests {
     }
 
     protected void buildTestFixture() {
-        createTestEntity();
+        createTestEntities();
         ensureStatusEmpty();
     }
 
     protected void clearUpTestFixure() {
-        deleteTestEntity();
+        deleteTestEntities();
         ensureStatusEmpty();
     }
 

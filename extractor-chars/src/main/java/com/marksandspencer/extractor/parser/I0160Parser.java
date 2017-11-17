@@ -41,7 +41,7 @@ public class I0160Parser {
 
             nodeCharacteristics.setGiftReceipt(isNodeWithGiftReceipt(node));
             nodeCharacteristics.setStaffDiscount(isNodeWithStaffDiscount(node));
-            nodeCharacteristics.setWasteDiscountPerc(setNodeWasteDiscountPerc(node));
+            nodeCharacteristics.setWasteDiscountPerc(getNodeWasteDiscountPerc(node));
 
             logger.debug("Setting attributes for node: " + nodeId);
 
@@ -66,7 +66,10 @@ public class I0160Parser {
 
     private boolean isNodeWithStaffDiscountWithMatchingValues(final I0160Message.ArtHierNodeAttributes nodeAttributes) {
 
-        return ((nodeAttributes.getAttGroup().equals(GRD01) && nodeAttributes.getAttValue().charAt(0) == 'S') || (nodeAttributes.getAttGroup().equals(FRD01) && nodeAttributes.getAttValue().charAt(0) == 'Y'));
+        String nodeAttributeGroup = nodeAttributes.getAttGroup();
+        char nodeAttributeValue = nodeAttributes.getAttValue().charAt(0);
+
+        return (nodeAttributeGroup.equals(GRD01) && nodeAttributeValue == 'S') || (nodeAttributeGroup.equals(FRD01) && nodeAttributeValue == 'Y');
     }
 
     private boolean isNodeWithGiftReceipt(final I0160Message.ArtHierNode node) {
@@ -75,7 +78,7 @@ public class I0160Parser {
                 && ( x.getAttValue().length() >= 2 && x.getAttValue().charAt(1) == 'Y')));
     }
 
-    private String setNodeWasteDiscountPerc(final I0160Message.ArtHierNode node) {
+    private String getNodeWasteDiscountPerc(final I0160Message.ArtHierNode node) {
 
         final I0160Message.ArtHierNodeAttributes nodeAttributes = node.getArtHierNodeAttributes().stream().filter(f -> f.getAttGroup() != null && f.getAttValue() != null).filter(x -> x.getAttGroup().equals(FRD01)).findFirst().orElse(null);
 
@@ -93,9 +96,12 @@ public class I0160Parser {
         String percent = null;
 
         if (nodeAttributes.getAttValue().length() >= 3) {
-            if (nodeAttributes.getAttValue().charAt(2) == 'A') {
+
+            char nodeAttributeValue = nodeAttributes.getAttValue().charAt(2);
+
+            if (nodeAttributeValue == 'A') {
                 percent = WasteDiscountPercent.FIFTY_PERCENT.getPercent();
-            } else if (nodeAttributes.getAttValue().charAt(2) == 'B') {
+            } else if (nodeAttributeValue == 'B') {
                 percent = WasteDiscountPercent.SEVENTY_FIVE_PERCENT.getPercent();
             }
         }
