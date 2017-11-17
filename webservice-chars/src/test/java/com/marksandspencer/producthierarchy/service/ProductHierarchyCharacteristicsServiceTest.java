@@ -14,9 +14,12 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 public class ProductHierarchyCharacteristicsServiceTest {
-    private final String NODE_ID = "F8-FD";
+    private static final String NODE_ID = "F8-FD";
+
     private final ProductHierarchyCharacteristicsRepository productHierarchyCharacteristicsRepository = mock(ProductHierarchyCharacteristicsRepository.class);
+
     private final NodeCharacteristics nodeCharacteristics = NodeCharacteristicsFactory.getNodeCharacteristics();
+
     private ProductHierarchyCharacteristicsService productHierarchyCharacteristicsService;
 
     @Before
