@@ -73,6 +73,8 @@ spring:
       authentication-database: admin
 
 mq:
+  host: dev-eun-mqqm-es-pip-0001.northeurope.cloudapp.azure.com
+  port: 9414
   queue: MS_AZ.PRODHIER_CHR_CDF_I160.ERQ
 
 security:
@@ -93,6 +95,8 @@ spring:
       authentication-database: admin
 
 mq:
+  host: dev-eun-mqqm-es-pip-0001.northeurope.cloudapp.azure.com
+  port: 9414
   queue: MS_AZ.PRODHIER_CHR_CDF_I160.STAGE.ERQ
 
 security:
@@ -117,6 +121,8 @@ security:
   azureConn: true
 
 mq:
+  host: prod-eun-mqqm-es-pip-0001.northeurope.cloudapp.azure.com
+  port: 9414
   queue: MS_AZ.PRODHIER_CHR_CDF_I160.ERQ
 
 
