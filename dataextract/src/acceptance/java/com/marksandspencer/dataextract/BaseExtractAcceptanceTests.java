@@ -35,7 +35,7 @@ import static org.springframework.boot.test.context.SpringBootTest.WebEnvironmen
 
 @RunWith(SpringRunner.class)
 @SpringBootTest(webEnvironment = RANDOM_PORT)
-@ActiveProfiles("dev")  //TODO - once the concourse pipeline is updated then this line should be removed and the profile will be taken from the pipeline
+@ActiveProfiles("test")
 @TestPropertySource(properties = {"security.basic.enabled = false"})
 public abstract class BaseExtractAcceptanceTests {
 
@@ -83,9 +83,9 @@ public abstract class BaseExtractAcceptanceTests {
 
     protected abstract void assertContentValues(ValidatableResponse blobContent);
 
-    protected abstract void createTestEntity();
+    protected abstract void createTestEntities();
 
-    protected abstract void deleteTestEntity();
+    protected abstract void deleteTestEntities();
 
     @Before
     public void setup() {
@@ -199,12 +199,12 @@ public abstract class BaseExtractAcceptanceTests {
     }
 
     protected void buildTestFixture() {
-        createTestEntity();
+        createTestEntities();
         ensureStatusEmpty();
     }
 
     protected void clearUpTestFixure() {
-        deleteTestEntity();
+        deleteTestEntities();
         ensureStatusEmpty();
     }
 

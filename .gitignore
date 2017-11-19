@@ -33,6 +33,9 @@ npm-debug.log
 /keystore.p12
 /infra/concourse/gpg-public.key
 /infra/concourse/gpg_private.key
+/infra/helm/producthierarchy-service-jmsbridge/credentials_dev.yaml
+/infra/helm/producthierarchy-service-jmsbridge/credentials_prod.yaml
+/infra/helm/producthierarchy-service-jmsbridge/credentials_stage.yaml
 /extractor/gradle.properties
 /dataextract/build/*
 /stackTest/build/
