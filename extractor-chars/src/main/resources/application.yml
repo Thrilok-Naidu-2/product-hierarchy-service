@@ -66,11 +66,15 @@ spring:
   profiles: dev
   data:
     mongodb:
-      host: registry-account-01.documents.azure.com
-      port: 10250
-      username: registry-account-01
+      host: dev-es-azure-eun-0001-shard-00-00-o2trl.azure.mongodb.net
+      port: 27017
+      username: botman
+      database: dev-es-0001
+      authentication-database: admin
 
 mq:
+  host: dev-eun-mqqm-es-pip-0001.northeurope.cloudapp.azure.com
+  port: 9414
   queue: MS_AZ.PRODHIER_CHR_CDF_I160.ERQ
 
 security:
@@ -84,11 +88,15 @@ spring:
   profiles: stage
   data:
     mongodb:
-      host: staging-account-01.documents.azure.com
-      port: 10255
-      username: staging-account-01
+      host: dev-es-azure-eun-0001-shard-00-00-o2trl.azure.mongodb.net
+      port: 27017
+      username: botman
+      database: stage-es-0001
+      authentication-database: admin
 
 mq:
+  host: dev-eun-mqqm-es-pip-0001.northeurope.cloudapp.azure.com
+  port: 9414
   queue: MS_AZ.PRODHIER_CHR_CDF_I160.STAGE.ERQ
 
 security:
@@ -113,6 +121,8 @@ security:
   azureConn: true
 
 mq:
+  host: prod-eun-mqqm-es-pip-0001.northeurope.cloudapp.azure.com
+  port: 9414
   queue: MS_AZ.PRODHIER_CHR_CDF_I160.ERQ
 
 
