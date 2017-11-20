@@ -1,12 +1,32 @@
 package com.marksandspencer.stack.domain.characteristics;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
 import com.marksandspencer.stack.domain.Placeholder;
 import org.springframework.data.mongodb.core.mapping.Document;
 
 import java.util.List;
 
 @Document(collection = "#{applicationConfig.getCharacteristicsCollectionName()}")
+@JsonInclude(JsonInclude.Include.NON_NULL)
 public class NodeCharacteristicsPlaceholder extends Placeholder {
+
+    private boolean staffDiscount;
+
+    private boolean giftReceipt;
+
+    private String wasteDiscountPerc;
+
+    public boolean getStaffDiscount() {
+        return staffDiscount;
+    }
+
+    public boolean getGiftReceipt() {
+        return giftReceipt;
+    }
+
+    public String getWasteDiscountPerc() {
+        return wasteDiscountPerc;
+    }
 
     private List<NodeAttributePlaceholder> attributes;
 
