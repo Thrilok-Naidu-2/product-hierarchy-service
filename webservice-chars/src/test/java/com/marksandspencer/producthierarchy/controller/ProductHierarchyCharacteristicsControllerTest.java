@@ -44,9 +44,9 @@ public class ProductHierarchyCharacteristicsControllerTest {
 
         given()
                 .accept(APPLICATION_JSON_VALUE)
-                .when()
+        .when()
                 .get(ENDPOINT)
-                .then()
+        .then()
                 .statusCode(SC_OK)
                 .body(matchesJsonSchemaInClasspath(NODE_CHARACTERISTICS_JSON_SCHEMA));
     }
