@@ -1,0 +1,16 @@
+dockerImage: registry.pulp.devops.mnscorp.net/services/producthierarchy-chars-service-webservice
+replicas: 0
+ingress:
+  name: producthierarchy-chars-service-stage
+  domain: dev.platform.mnscorp.net
+  ssl: false
+  access_policy: 'public'
+namespace: centralservices-staging
+pullsecret: servicesimagepullsecret
+svcPort: http
+resources:
+  requests:
+    memory: 1536Mi
+    cpu: 300m
+jvm: 1024m
+profile: stage
