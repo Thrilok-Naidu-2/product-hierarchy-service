@@ -1,0 +1,23 @@
+{
+  "$schema": "http://json-schema.org/draft-04/schema#",
+  "properties": {
+    "nodeID": {
+      "type": "string"
+    },
+    "staffDiscount": {
+      "type": "boolean"
+    },
+    "giftReceipt": {
+      "type": "boolean"
+    },
+    "wasteDiscountPerc": {
+      "type": "string",
+      "enum": [ "50", "75"]
+    }
+  },
+  "required": [
+    "nodeID",
+    "staffDiscount"
+  ],
+  "type": "object"
+}

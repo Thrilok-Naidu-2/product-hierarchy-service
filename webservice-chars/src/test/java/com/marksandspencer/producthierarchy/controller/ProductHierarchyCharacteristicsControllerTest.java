@@ -29,7 +29,7 @@ public class ProductHierarchyCharacteristicsControllerTest {
 
     private static final String ENDPOINT = "/api/producthierarchy/v1/characteristics/" + NODE_ID;
 
-    private static final String NODE_CHARACTERISTICS_JSON_SCHEMA = "contract/raml/responses/get-node-characteristics.schema.json";
+    private static final String NODE_CHARACTERISTICS_JSON_SCHEMA = "raml/responses/get-node-characteristics.schema.json";
 
     @Before
     public void setup() {
