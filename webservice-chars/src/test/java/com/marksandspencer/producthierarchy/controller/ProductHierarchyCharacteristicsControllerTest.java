@@ -1,6 +1,7 @@
 package com.marksandspencer.producthierarchy.controller;
 
 import com.marksandspencer.producthierarchy.domain.NodeCharacteristics;
+import com.marksandspencer.producthierarchy.exception.handler.RestResponseEntityExceptionHandler;
 import com.marksandspencer.producthierarchy.factory.NodeCharacteristicsFactory;
 import com.marksandspencer.producthierarchy.service.ProductHierarchyCharacteristicsService;
 import io.restassured.module.mockmvc.RestAssuredMockMvc;
@@ -33,7 +34,7 @@ public class ProductHierarchyCharacteristicsControllerTest {
 
     @Before
     public void setup() {
-        final MockMvcBuilder mockMvcBuilder = MockMvcBuilders.standaloneSetup(new ProductHierarchyCharacteristicsController(productHierarchyCharacteristicsService));
+        final MockMvcBuilder mockMvcBuilder = MockMvcBuilders.standaloneSetup(new ProductHierarchyCharacteristicsController(productHierarchyCharacteristicsService)).setControllerAdvice(new RestResponseEntityExceptionHandler());
 
         RestAssuredMockMvc.standaloneSetup(mockMvcBuilder);
     }
