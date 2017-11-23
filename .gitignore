@@ -48,3 +48,4 @@ npm-debug.log
 /webservice/src/main/resources/application-credentials.yml
 /stackTest/src/stackTest/resources/application-credentials.yml
 /dataextract/src/main/resources/application-credentials.yml
+/webservice-chars/src/main/resources/application-credentials.yml
