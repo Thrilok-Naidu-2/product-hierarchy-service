@@ -65,7 +65,7 @@ integrationTest {
 dependencies {
     compile "org.javers:javers-core:3.1.0"
     compile "com.thoughtworks.xstream:xstream:1.4.9"
-    compile "org.springframework.boot:spring-boot-starter-data-mongodb:1.4.3.RELEASE"
+    compile "org.springframework.boot:spring-boot-starter-data-mongodb:1.4.7.RELEASE"
     compile "com.fasterxml.jackson.dataformat:jackson-dataformat-csv:2.8.6"
     compile "org.springframework.boot:spring-boot-starter-test"
     compile "net.logstash.logback:logstash-logback-encoder:4.8"
@@ -82,6 +82,8 @@ dependencies {
     testCompile "io.rest-assured:spring-mock-mvc:3.0.2"
     testCompile "io.rest-assured:json-schema-validator:3.0.2"
     testCompile "org.springframework.boot:spring-boot-starter-test"
+
+    acceptanceTestCompile "de.flapdoodle.embed:de.flapdoodle.embed.mongo:2.0.0"
 }
 
 mongo {

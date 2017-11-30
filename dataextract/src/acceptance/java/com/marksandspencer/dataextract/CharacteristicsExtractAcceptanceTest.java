@@ -11,9 +11,11 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 
 import java.net.URI;
+import java.util.ArrayList;
+import java.util.List;
 
 import static java.util.Arrays.asList;
-import static org.hamcrest.Matchers.greaterThanOrEqualTo;
+import static org.hamcrest.Matchers.equalTo;
 import static org.junit.Assert.assertThat;
 import static org.junit.Assert.assertTrue;
 
@@ -45,7 +47,7 @@ public class CharacteristicsExtractAcceptanceTest extends BaseExtractAcceptanceT
     @Value("${storage.blob.resourceContext.nodeCharacteristicsExtract.blobName}")
     private String blobName;
 
-    private NodeCharacteristics testEntity;
+    private List<NodeCharacteristics> testEntities = new ArrayList<>();
 
     @Override
     protected String getExtractName() {
@@ -83,14 +85,17 @@ public class CharacteristicsExtractAcceptanceTest extends BaseExtractAcceptanceT
     }
 
     @Override
-    protected void createTestEntity() {
-        testEntity = NodeCharacteristicsDataFactory.createDefaultTestNode();
-        nodeCharacteristicsRepository.save(testEntity);
+    protected void createTestEntities() {
+        testEntities.add(NodeCharacteristicsDataFactory.createDefaultTestNode());
+        testEntities.add(NodeCharacteristicsDataFactory. createTestNodeWithWasteDiscountPercentage());
+        testEntities.forEach(entity -> nodeCharacteristicsRepository.save(entity));
+
     }
 
     @Override
-    protected void deleteTestEntity() {
-        nodeCharacteristicsRepository.delete(testEntity.getId());
+    protected void deleteTestEntities() {
+        testEntities.forEach(entity -> nodeCharacteristicsRepository.delete(entity.getId()));
+
     }
 
     @Override
@@ -100,8 +105,10 @@ public class CharacteristicsExtractAcceptanceTest extends BaseExtractAcceptanceT
                         .defaultParser(Parser.JSON) //need to specify the parser explicitly because the response comes back as application/octet-stream
                         .extract().as(NodeCharacteristics[].class);
 
-        assertThat(nodes.length, greaterThanOrEqualTo(1));
-        assertTrue((asList(nodes).contains(testEntity)));
+        assertThat(nodes.length, equalTo(testEntities.size()));
+
+        List<NodeCharacteristics> extractedNodes = asList(nodes);
+        testEntities.forEach(testEntity -> assertTrue(extractedNodes.contains(testEntity)));
     }
 
 }
