@@ -15,6 +15,7 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 import static io.restassured.module.jsv.JsonSchemaValidator.matchesJsonSchemaInClasspath;
 import static io.restassured.module.mockmvc.RestAssuredMockMvc.given;
+import static org.apache.http.HttpStatus.SC_NOT_FOUND;
 import static org.apache.http.HttpStatus.SC_OK;
 import static org.mockito.Mockito.when;
 import static org.springframework.http.MediaType.APPLICATION_JSON_VALUE;
@@ -50,5 +51,17 @@ public class ProductHierarchyCharacteristicsControllerTest {
         .then()
                 .statusCode(SC_OK)
                 .body(matchesJsonSchemaInClasspath(NODE_CHARACTERISTICS_JSON_SCHEMA));
+    }
+
+    @Test
+    public void shouldReturn404IfNodeCharacteristicsNotAvailable() {
+        when(productHierarchyCharacteristicsService.getNodeCharacteristicsByID(NODE_ID)).thenReturn(null);
+
+        given()
+                .accept(APPLICATION_JSON_VALUE)
+                .when()
+                .get(ENDPOINT)
+                .then()
+                .statusCode(SC_NOT_FOUND);
     }
 }
