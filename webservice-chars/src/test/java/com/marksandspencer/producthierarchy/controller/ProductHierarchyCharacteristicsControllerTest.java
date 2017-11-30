@@ -1,6 +1,7 @@
 package com.marksandspencer.producthierarchy.controller;
 
 import com.marksandspencer.producthierarchy.domain.NodeCharacteristics;
+import com.marksandspencer.producthierarchy.exception.handler.RestResponseEntityExceptionHandler;
 import com.marksandspencer.producthierarchy.factory.NodeCharacteristicsFactory;
 import com.marksandspencer.producthierarchy.service.ProductHierarchyCharacteristicsService;
 import io.restassured.module.mockmvc.RestAssuredMockMvc;
@@ -14,6 +15,7 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 import static io.restassured.module.jsv.JsonSchemaValidator.matchesJsonSchemaInClasspath;
 import static io.restassured.module.mockmvc.RestAssuredMockMvc.given;
+import static org.apache.http.HttpStatus.SC_NOT_FOUND;
 import static org.apache.http.HttpStatus.SC_OK;
 import static org.mockito.Mockito.when;
 import static org.springframework.http.MediaType.APPLICATION_JSON_VALUE;
@@ -33,7 +35,7 @@ public class ProductHierarchyCharacteristicsControllerTest {
 
     @Before
     public void setup() {
-        final MockMvcBuilder mockMvcBuilder = MockMvcBuilders.standaloneSetup(new ProductHierarchyCharacteristicsController(productHierarchyCharacteristicsService));
+        final MockMvcBuilder mockMvcBuilder = MockMvcBuilders.standaloneSetup(new ProductHierarchyCharacteristicsController(productHierarchyCharacteristicsService)).setControllerAdvice(new RestResponseEntityExceptionHandler());
 
         RestAssuredMockMvc.standaloneSetup(mockMvcBuilder);
     }
@@ -49,5 +51,17 @@ public class ProductHierarchyCharacteristicsControllerTest {
         .then()
                 .statusCode(SC_OK)
                 .body(matchesJsonSchemaInClasspath(NODE_CHARACTERISTICS_JSON_SCHEMA));
+    }
+
+    @Test
+    public void shouldReturn404IfNodeCharacteristicsNotAvailable() {
+        when(productHierarchyCharacteristicsService.getNodeCharacteristicsByID(NODE_ID)).thenReturn(null);
+
+        given()
+                .accept(APPLICATION_JSON_VALUE)
+                .when()
+                .get(ENDPOINT)
+                .then()
+                .statusCode(SC_NOT_FOUND);
     }
 }
