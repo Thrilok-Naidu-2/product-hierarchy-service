@@ -2,13 +2,14 @@
 * Trigger for new cluster/infra changes
 * Added staging env params
 * cpu/mem changes
-* trigger to deploy in new cluster. 
+* trigger to deploy in new cluster.
 * kubeconfig deploy
 * trigger to test updated extractor-chars pipeline
 * domain changes for prod env
 * dev cluster changes
-* memory units change 
+* memory units change
 * stack test update
 * added prometheus
 * trigger new build * 4
 * Trigger for azure concourse
+* trigger for dev cluster v3
