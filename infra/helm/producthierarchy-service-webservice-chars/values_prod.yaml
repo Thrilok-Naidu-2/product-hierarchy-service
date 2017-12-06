@@ -1,5 +1,5 @@
 dockerImage: registry.pulp.devops.mnscorp.net/services/producthierarchy-service-webservice-chars
-replicas: 0
+replicas: 2
 ingress:
   name: producthierarchy-chars-service
   domain: prod.services.mnscorp.net
