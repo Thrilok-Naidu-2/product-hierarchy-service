@@ -8,7 +8,7 @@
 * domain changes for prod env
 * dev cluster changes
 * memory units change
-* stack test update
+* stack test update 
 * added prometheus
 * trigger new build * 4
 * Trigger for azure concourse

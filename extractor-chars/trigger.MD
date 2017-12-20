@@ -4,7 +4,7 @@
 * altered kubeconfig , need to deploy to new cluster
 * triggered product update with productextractor_06
 * cpu/mem values
-* changed kubeconfig for the new cluster
+* changed kubeconfig for the new cluster 
 * increased CPU to process load
 * altered cpu - 2
 * altered cpu - 2
