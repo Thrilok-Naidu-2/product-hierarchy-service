@@ -2,10 +2,6 @@ package com.marksandspencer.producthierarchy.configuration;
 
 import ch.qos.logback.access.tomcat.LogbackValve;
 import com.marksandspencer.producthierarchy.logging.LoggingFilter;
-import com.marksandspencer.producthierarchy.service.ProductHierarchyService;
-import com.marksandspencer.producthierarchy.service.impl.NodeQueryServiceSelector;
-import com.marksandspencer.producthierarchy.service.impl.ProductHierarchyServiceImpl;
-import com.marksandspencer.producthierarchy.service.impl.ProductHierarchyServiceMockImpl;
 import com.mongodb.MongoClientOptions;
 import io.prometheus.client.exporter.MetricsServlet;
 import io.prometheus.client.hotspot.DefaultExports;
@@ -24,7 +20,6 @@ import org.springframework.core.annotation.Order;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.web.PageableHandlerMethodArgumentResolver;
 import org.springframework.data.web.config.EnableSpringDataWebSupport;
-import org.springframework.oxm.jaxb.Jaxb2Marshaller;
 import org.springframework.web.method.support.HandlerMethodArgumentResolver;
 import org.springframework.web.servlet.config.annotation.EnableWebMvc;
 import org.springframework.web.servlet.config.annotation.ResourceHandlerRegistry;
@@ -72,20 +67,6 @@ public class ApplicationConfig extends WebMvcConfigurerAdapter {
 		}
 	}
 
-	/**
-	 * In order to correctly return the XML from requests, the Jaxb2Marshaller needs to read the classes that have XML notation, that are creating objects.
-	 *
-	 * @return customised Jaxb2Marshaller
-	 * @throws Exception
-	 * 		if the XML is faulty
-	 */
-	@Bean
-	public static Jaxb2Marshaller jaxb2Marshaller() throws Exception {
-		final Jaxb2Marshaller marshaller = new Jaxb2Marshaller();
-		marshaller.setPackagesToScan("com.marksandspencer.producthierarchy.domain");
-		return marshaller;
-	}
-
 	@Bean(name = "templateResolver")
 	public ClassLoaderTemplateResolver getTemplateResolver() {
 		final ClassLoaderTemplateResolver templateResolver = new ClassLoaderTemplateResolver();
@@ -127,24 +108,12 @@ public class ApplicationConfig extends WebMvcConfigurerAdapter {
 		return tomcat;
 	}
 
-
-	@Bean
-	public ProductHierarchyService productHierarchyService(final MockConfig mockConfig, final NodeQueryServiceSelector nodeQueryServiceSelector) {
-		if (!mockConfig.getData()) {
-			return new ProductHierarchyServiceImpl(nodeQueryServiceSelector);
-		} else {
-			return new ProductHierarchyServiceMockImpl();
-		}
-	}
-
-
 	@Bean
 	SpringBootMetricsCollector springBootMetricsCollector(final Collection<PublicMetrics> publicMetrics) {
 		final SpringBootMetricsCollector springBootMetricsCollector = new SpringBootMetricsCollector(publicMetrics);
 		springBootMetricsCollector.register();
 		return springBootMetricsCollector;
 	}
-
 
 	/**
 	 * Servlet registration bean.

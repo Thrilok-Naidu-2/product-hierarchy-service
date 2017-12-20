@@ -1,10 +1,14 @@
 #%RAML 1.0
 title: producthierarchy-service
 version: v1
+baseUri: http://{host}/api/producthierarchy/v{apiversion}
 #baseUri: https://mocksvc.mulesoft.com/mocks/65d25d27-e2be-4af7-90c7-66d92165018a/api/producthierarchy/{apiversion}
-baseUri: http://api.marksandspencer.com/api/producthierarchy/{apiversion}
 description: This is the parent resource for all enterprise services on the producthierarchy
 baseUriParameters:
+  host:
+   displayName: URI for the service
+   type: string
+   enum: [ "producthierarchy-service.dev.platform.mnscorp.net", "producthierarchy-service-stage.dev.platform.mnscorp.net", "producthierarchy-service.prod.services.mnscorp.net" ]
  apiversion:
    displayName: ApiVersion
    type: string
@@ -103,3 +107,67 @@ traits: !include common/common-traits.yaml
           application/json:
             schema: !include responses/get-child-nodes.schema.json
             example: !include responses/get-child-nodes.example.json
+
+/characteristics/{nodeID}:
+  displayName: Get parent node at level for child node
+  description: Getting the parent node at a specified level for a given child node
+  type: general-types
+  uriParameters:
+    nodeID:
+      displayName: Node ID
+      description: The ID of the node which is being queried upon.
+      example: "F8-FD"
+      required: true
+  get:
+    displayName: GET_node_characteristics
+    description: Get the characteristics of a given node.
+    securedBy: basic
+    is: [with-common-error-responses-json]
+    responses:
+      200:
+        body:
+          application/json:
+            schema: !include responses/get-node-characteristics.schema.json
+            example: !include responses/get-node-characteristics.example.json
+
+/dataextract:
+  displayName: Extract_full_product_hierarchy
+  description: Extracting the full product hierarchy
+  type: general-types
+  get:
+    displayName: GET_full_product_hierarchy_extract
+    description: Getting the full product hierarchy extract
+    securedBy: basic
+    is: [with-common-error-responses-json]
+    responses:
+      201:
+        body:
+          application/json:
+            schema: !include responses/get-dataextract-completed-response.schema.json
+            example: !include responses/get-dataextract-completed-response.example.json
+      202:
+        body:
+          application/json:
+            schema: !include responses/get-dataextract-ongoing-response.schema.json
+            example: !include responses/get-dataextract-ongoing-response.example.json
+
+/characteristics/dataextract:
+  displayName: Extract_node_characteristics
+  description: Extracting product hierarchy node characteristics
+  type: general-types
+  get:
+    displayName: GET_node_characteristics_extract
+    description: Getting the hierarchy node characteristics extract
+    securedBy: basic
+    is: [with-common-error-responses-json]
+    responses:
+      201:
+        body:
+          application/json:
+            schema: !include responses/get-dataextract-completed-response.schema.json
+            example: !include responses/get-dataextract-completed-response.example.json
+      202:
+        body:
+          application/json:
+            schema: !include responses/get-dataextract-ongoing-response.schema.json
+            example: !include responses/get-dataextract-ongoing-response.example.json
