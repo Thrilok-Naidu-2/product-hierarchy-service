@@ -1,0 +1,179 @@
+package com.marksandspencer.extractor.parser;
+
+import com.github.fge.jsonschema.core.exceptions.ProcessingException;
+import com.marksandspencer.extractor.domain.mq.I0160Message;
+import com.marksandspencer.extractor.domain.persistence.ProductHierarchy;
+import com.marksandspencer.utils.json.util.ValidationJsonUtils;
+import com.marksandspencer.utils.logging.LoggingConstants;
+import com.marksandspencer.utils.xstream.CommonUtils;
+import org.junit.Before;
+import org.junit.Test;
+import org.springframework.test.util.ReflectionTestUtils;
+
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.List;
+
+import static junit.framework.TestCase.assertTrue;
+import static org.junit.Assert.assertEquals;
+
+public class I0160ValidateParserTest {
+
+	private ValidationJsonUtils validationJsonUtils = new ValidationJsonUtils("resource:/contract/raml/responses/node-data.schema.json");
+
+	private I0160Parser i0160UpdateParser = new I0160Parser(1, 3);
+
+	@Before
+	public void setUp() {
+		ReflectionTestUtils.setField(i0160UpdateParser, "commonUtils", new CommonUtils());
+	}
+
+	@Test
+	public void testValidatedProductHierarchy() throws IOException, ProcessingException {
+		final I0160Message sapMessage = createI0160Message();
+		final List<ProductHierarchy> resultProductHierarchyList = i0160UpdateParser.parse(sapMessage);
+
+		assertTrue(validationJsonUtils.getJsonValidationReport(resultProductHierarchyList.get(0)).isSuccess());
+		assertTrue(validationJsonUtils.getJsonValidationReport(resultProductHierarchyList.get(0).getParents().get(0)).isSuccess());
+		assertTrue(validationJsonUtils.getJsonValidationReport(resultProductHierarchyList.get(0).getParents().get(1)).isSuccess());
+	}
+
+	/*
+	For each node, the level, value and description are required.
+	 */
+
+	/**
+	 * If the level is null, set it to the NotDefined constant.
+	 *
+	 */
+	@Test
+	public void testRequiredParentLevelValidationProductHierarchy() {
+		final I0160Message sapMessage = createI0160Message();
+		// this is the top most node, aka the final parent in the resulting list
+		sapMessage.getPayload().getArtHierId().getArtHierNode().get(0).setHierLevel(null);
+
+		final List<ProductHierarchy> resultProductHierarchyList = i0160UpdateParser.parse(sapMessage);
+
+		assertEquals(LoggingConstants.STRING_NOT_DEFINED, resultProductHierarchyList.get(0).getParents().get(1).getLevel());
+		// The current schema has set an array of specific levels which does not include the NotDefined constant.
+		// This is because the schema is for the outwards bound of results, and if the level never matches it shouldn't be saved into the database in the first place.
+		// assertTrue(validationJsonUtils.getJsonValidationReport(resultProductHierarchyList.get(0).getParents().get(1)).isSuccess());
+	}
+
+	/**
+	 * If the level is null, set it to the NotDefined constant.
+	 * Due to the parser logic, if the child most level does not match any parent, it does not make a hierarchy.
+	 * This is expected behaviour.
+	 *
+	 */
+	@Test
+	public void testRequiredChildLevelValidationProductHierarchy() {
+		final I0160Message sapMessage = createI0160Message();
+		// this is the lowest node, aka the child in the resulting list
+		sapMessage.getPayload().getArtHierId().getArtHierNode().get(2).setHierLevel(null);
+
+		final List<ProductHierarchy> resultProductHierarchyList = i0160UpdateParser.parse(sapMessage);
+
+		assertEquals(0, resultProductHierarchyList.size());
+	}
+
+	/**
+	 * This test shows that if a parent is missing the node value it is ignored and not applied to the hierarchy.
+	 *
+	 * @throws IOException file not found
+	 * @throws ProcessingException json error
+	 */
+	@Test
+	public void testRequiredParentValueValidationProductHierarchy() throws IOException, ProcessingException {
+		final I0160Message sapMessage = createI0160Message();
+		// this is the top most node, aka the final parent in the resulting list
+		sapMessage.getPayload().getArtHierId().getArtHierNode().get(0).setHierNode(null);
+
+		final List<ProductHierarchy> resultProductHierarchyList = i0160UpdateParser.parse(sapMessage);
+
+		assertEquals(1, resultProductHierarchyList.get(0).getParents().size());
+		assertTrue(validationJsonUtils.getJsonValidationReport(resultProductHierarchyList.get(0)).isSuccess());
+	}
+
+	/**
+	 * This test shows that if a parent is missing the node value it is ignored and not applied to the hierarchy.
+	 *
+	 * @throws IOException file not found
+	 * @throws ProcessingException json error
+	 */
+	@Test
+	public void testRequiredChildValueValidationProductHierarchy() throws IOException, ProcessingException {
+		final I0160Message sapMessage = createI0160Message();
+		// this is the lowest node, aka the child in the resulting list
+		sapMessage.getPayload().getArtHierId().getArtHierNode().get(2).setHierNode(null);
+
+		final List<ProductHierarchy> resultProductHierarchyList = i0160UpdateParser.parse(sapMessage);
+
+		assertEquals(LoggingConstants.STRING_NOT_DEFINED, resultProductHierarchyList.get(0).getValue());
+		assertTrue(validationJsonUtils.getJsonValidationReport(resultProductHierarchyList.get(0)).isSuccess());
+	}
+
+	@Test
+	public void testRequiredParentDescriptionValidationProductHierarchy() throws IOException, ProcessingException {
+		final I0160Message sapMessage = createI0160Message();
+		// this is the top most node, aka the final parent in the resulting list
+		sapMessage.getPayload().getArtHierId().getArtHierNode().get(2).getArtHierNodeText().setLongText(null);
+
+		final List<ProductHierarchy> resultProductHierarchyList = i0160UpdateParser.parse(sapMessage);
+
+		assertEquals(LoggingConstants.STRING_NOT_DEFINED, resultProductHierarchyList.get(0).getDescription());
+		assertTrue(validationJsonUtils.getJsonValidationReport(resultProductHierarchyList.get(0)).isSuccess());
+	}
+
+	@Test
+	public void testRequiredChildDescriptionValidationProductHierarchy() throws IOException, ProcessingException {
+		final I0160Message sapMessage = createI0160Message();
+		// this is the lowest node, aka the child in the resulting list
+		sapMessage.getPayload().getArtHierId().getArtHierNode().get(0).getArtHierNodeText().setLongText(null);
+
+		final List<ProductHierarchy> resultProductHierarchyList = i0160UpdateParser.parse(sapMessage);
+
+		assertEquals(LoggingConstants.STRING_NOT_DEFINED, resultProductHierarchyList.get(0).getParents().get(1).getDescription());
+		assertTrue(validationJsonUtils.getJsonValidationReport(resultProductHierarchyList.get(0).getParents().get(1)).isSuccess());
+	}
+
+	private static I0160Message createI0160Message() {
+		final I0160Message i0160Message = new I0160Message();
+		final I0160Message.Payload payload = new I0160Message.Payload();
+		final I0160Message.ArtHierId artHierId = new I0160Message.ArtHierId();
+		artHierId.setHierId("MS");
+
+		final I0160Message.ArtHierNode artHierNode1 = new I0160Message.ArtHierNode();
+		artHierNode1.setHierLevel("01");
+		artHierNode1.setHierNode("MS");
+		final I0160Message.ArtHierNodeText artHierNodeText1 = new I0160Message.ArtHierNodeText();
+		artHierNodeText1.setLongText("Marks and Spencer");
+		artHierNode1.setArtHierNodeText(artHierNodeText1);
+
+		final I0160Message.ArtHierNode artHierNode2 = new I0160Message.ArtHierNode();
+		artHierNode2.setHierLevel("02");
+		artHierNode2.setHierNode("F2-FD");
+		artHierNode2.setParentNode("MS");
+		final I0160Message.ArtHierNodeText artHierNodeText2 = new I0160Message.ArtHierNodeText();
+		artHierNodeText2.setLongText("Food");
+		artHierNode2.setArtHierNodeText(artHierNodeText2);
+		
+		final I0160Message.ArtHierNode artHierNode3 = new I0160Message.ArtHierNode();
+		artHierNode3.setHierLevel("03");
+		artHierNode3.setHierNode("F3-EX01");
+		artHierNode3.setParentNode("F2-FD");
+		final I0160Message.ArtHierNodeText artHierNodeText3 = new I0160Message.ArtHierNodeText();
+		artHierNodeText3.setLongText("Meat Fish & Deli");
+		artHierNode3.setArtHierNodeText(artHierNodeText3);
+
+		final List<I0160Message.ArtHierNode> artHierNodeList = new ArrayList<>(3);
+		artHierNodeList.add(artHierNode1);
+		artHierNodeList.add(artHierNode2);
+		artHierNodeList.add(artHierNode3);
+
+		artHierId.setArtHierNode(artHierNodeList);
+		payload.setArtHierId(artHierId);
+		i0160Message.setPayload(payload);
+		return i0160Message;
+	}
+}

@@ -4,6 +4,9 @@ subprojects {
 
     repositories {
         mavenCentral()
+        flatDir {
+            dirs "$rootDir/gradle/dependencies"
+        }
     }
 
     dependencies {

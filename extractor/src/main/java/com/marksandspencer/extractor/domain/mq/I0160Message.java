@@ -80,7 +80,7 @@ public class I0160Message {
         }
     }
 
-    public class ArtHierNode {
+    public static class ArtHierNode {
 
         @XStreamAlias("HierLevel")
         private String hierLevel;
@@ -102,7 +102,7 @@ public class I0160Message {
             return hierNode;
         }
 
-        public void setHierLevel(final String nodeLevel) {
+        public void setHierLevel(final String hierLevel) {
             this.hierLevel = hierLevel;
         }
 
@@ -111,7 +111,7 @@ public class I0160Message {
         }
 
         public void setParentNode(final String parentNode) {
-            this.parentNode = getParentNode();
+            this.parentNode = parentNode;
         }
 
         public String getParentNode() {
@@ -128,7 +128,7 @@ public class I0160Message {
         }
     }
 
-    public class ArtHierNodeText {
+    public static class ArtHierNodeText {
         @XStreamAlias("LongText")
         private String longText;
 

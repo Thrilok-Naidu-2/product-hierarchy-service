@@ -78,6 +78,7 @@ dependencies {
     compile "ch.qos.logback:logback-access:1.2.1"
     compile "org.javers:javers-core:3.1.0"
     compile "com.thoughtworks.xstream:xstream:1.4.9"
+    compile "com.marksandspencer:common-utils:0.4"
 
     compile "javax.jms:javax.jms-api:2.0.1"
     compile "javax.jms:jms-api:1.1-rev-1"
