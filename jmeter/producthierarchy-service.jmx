@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<jmeterTestPlan version="1.2" properties="3.1" jmeter="3.1 r1770033">
+<jmeterTestPlan version="1.2" properties="3.2" jmeter="3.3 r1808647">
   <hashTree>
     <TestPlan guiclass="TestPlanGui" testclass="TestPlan" testname="producthierarchy-service" enabled="true">
       <stringProp name="TestPlan.comments"></stringProp>
@@ -24,7 +24,7 @@
           </elementProp>
           <elementProp name="maxErrors" elementType="Argument">
             <stringProp name="Argument.name">maxErrors</stringProp>
-            <stringProp name="Argument.value">40</stringProp>
+            <stringProp name="Argument.value">10</stringProp>
             <stringProp name="Argument.metadata">=</stringProp>
           </elementProp>
           <elementProp name="failures" elementType="Argument">
@@ -38,7 +38,7 @@
     </TestPlan>
     <hashTree>
       <ThreadGroup guiclass="ThreadGroupGui" testclass="ThreadGroup" testname="GET CHILDREN AT LEVEL FOR NODE" enabled="true">
-        <stringProp name="ThreadGroup.on_sample_error">stopthread</stringProp>
+        <stringProp name="ThreadGroup.on_sample_error">continue</stringProp>
         <elementProp name="ThreadGroup.main_controller" elementType="LoopController" guiclass="LoopControlPanel" testclass="LoopController" testname="Loop Controller" enabled="true">
           <boolProp name="LoopController.continue_forever">false</boolProp>
           <stringProp name="LoopController.loops">200</stringProp>
@@ -71,8 +71,6 @@
           </elementProp>
           <stringProp name="HTTPSampler.domain">${host}</stringProp>
           <stringProp name="HTTPSampler.port"></stringProp>
-          <stringProp name="HTTPSampler.connect_timeout"></stringProp>
-          <stringProp name="HTTPSampler.response_timeout"></stringProp>
           <stringProp name="HTTPSampler.protocol">http</stringProp>
           <stringProp name="HTTPSampler.contentEncoding"></stringProp>
           <stringProp name="HTTPSampler.path">/api/producthierarchy/v1/nodes/levels/05/F5-F01/children/levels/08</stringProp>
@@ -81,8 +79,9 @@
           <boolProp name="HTTPSampler.auto_redirects">false</boolProp>
           <boolProp name="HTTPSampler.use_keepalive">true</boolProp>
           <boolProp name="HTTPSampler.DO_MULTIPART_POST">false</boolProp>
-          <boolProp name="HTTPSampler.monitor">false</boolProp>
           <stringProp name="HTTPSampler.embedded_url_re"></stringProp>
+          <stringProp name="HTTPSampler.connect_timeout"></stringProp>
+          <stringProp name="HTTPSampler.response_timeout"></stringProp>
         </HTTPSamplerProxy>
         <hashTree/>
         <ResponseAssertion guiclass="AssertionGui" testclass="ResponseAssertion" testname="assert status 200" enabled="true">
@@ -112,24 +111,29 @@
           <intProp name="Assertion.test_type">16</intProp>
         </ResponseAssertion>
         <hashTree/>
-        <BeanShellAssertion guiclass="BeanShellAssertionGui" testclass="BeanShellAssertion" testname="BeanShell Assertion" enabled="false">
+        <BeanShellAssertion guiclass="BeanShellAssertionGui" testclass="BeanShellAssertion" testname="assert response time" enabled="true">
           <stringProp name="BeanShellAssertion.query">long elapsed = SampleResult.getTime();
-
 long threshold = Long.parseLong(vars.get(&quot;threshold&quot;));
+String threadMessage = &quot;Thread: &quot; + SampleResult.getThreadName() + &quot;. &quot;;
 
 if (elapsed &gt; threshold) {
-
-    int failureCount = Integer.parseInt(vars.get(&quot;failures&quot;));
+    String slowResponseMessage = &quot;The request is failed to finish in &quot; + threshold + &quot; ms. It took &quot; + elapsed + &quot; ms to complete&quot;;
+    SampleResult.setResponseMessage(slowResponseMessage);
+    log.warn(threadMessage + slowResponseMessage);
+    
+    String failuresVariableName = &quot;failures&quot;;
+    long failureCount = Integer.parseInt(vars.get(failuresVariableName));
     failureCount++;
-
+    vars.put(failuresVariableName, String.valueOf(failureCount));
+    log.debug(threadMessage + &quot;FailureCount: &quot; + failureCount);
+    
     int maxErrors = Integer.parseInt(vars.get(&quot;maxErrors&quot;));
-
-    if (failureCount &gt;= maxErrors) {
+    
+    if (failureCount &gt; maxErrors) {
         SampleResult.setSuccessful(false);
-        SampleResult.setResponseMessage(failureCount + &quot; requests failed to finish in &quot; + threshold + &quot; ms&quot;);
-        SampleResult.setStopTest(true);
-    } else {
-        vars.put(&quot;failures&quot;, String.valueOf(failureCount));
+        Failure = true;
+        FailureMessage = &quot;Slow response above the allowance, specified in %.&quot;;
+        log.error(threadMessage + FailureMessage);
     }
 }</stringProp>
           <stringProp name="BeanShellAssertion.filename"></stringProp>
@@ -255,13 +259,9 @@ if (elapsed &gt; threshold) {
           </collectionProp>
         </AuthManager>
         <hashTree/>
-        <DurationAssertion guiclass="DurationAssertionGui" testclass="DurationAssertion" testname="Duration Assertion" enabled="true">
-          <stringProp name="DurationAssertion.duration">999</stringProp>
-        </DurationAssertion>
-        <hashTree/>
       </hashTree>
       <ThreadGroup guiclass="ThreadGroupGui" testclass="ThreadGroup" testname="GET PARENTS AT LEVEL FOR NODE" enabled="true">
-        <stringProp name="ThreadGroup.on_sample_error">stopthread</stringProp>
+        <stringProp name="ThreadGroup.on_sample_error">continue</stringProp>
         <elementProp name="ThreadGroup.main_controller" elementType="LoopController" guiclass="LoopControlPanel" testclass="LoopController" testname="Loop Controller" enabled="true">
           <boolProp name="LoopController.continue_forever">false</boolProp>
           <stringProp name="LoopController.loops">200</stringProp>
@@ -288,14 +288,12 @@ if (elapsed &gt; threshold) {
           </collectionProp>
         </HeaderManager>
         <hashTree/>
-        <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="getChildren" enabled="true">
+        <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="getParents" enabled="true">
           <elementProp name="HTTPsampler.Arguments" elementType="Arguments" guiclass="HTTPArgumentsPanel" testclass="Arguments" testname="User Defined Variables" enabled="true">
             <collectionProp name="Arguments.arguments"/>
           </elementProp>
           <stringProp name="HTTPSampler.domain">${host}</stringProp>
           <stringProp name="HTTPSampler.port"></stringProp>
-          <stringProp name="HTTPSampler.connect_timeout"></stringProp>
-          <stringProp name="HTTPSampler.response_timeout"></stringProp>
           <stringProp name="HTTPSampler.protocol">http</stringProp>
           <stringProp name="HTTPSampler.contentEncoding"></stringProp>
           <stringProp name="HTTPSampler.path">/api/producthierarchy/v1/nodes/levels/08/F8-F0113/parents/levels/05</stringProp>
@@ -304,8 +302,9 @@ if (elapsed &gt; threshold) {
           <boolProp name="HTTPSampler.auto_redirects">false</boolProp>
           <boolProp name="HTTPSampler.use_keepalive">true</boolProp>
           <boolProp name="HTTPSampler.DO_MULTIPART_POST">false</boolProp>
-          <boolProp name="HTTPSampler.monitor">false</boolProp>
           <stringProp name="HTTPSampler.embedded_url_re"></stringProp>
+          <stringProp name="HTTPSampler.connect_timeout"></stringProp>
+          <stringProp name="HTTPSampler.response_timeout"></stringProp>
         </HTTPSamplerProxy>
         <hashTree/>
         <ResponseAssertion guiclass="AssertionGui" testclass="ResponseAssertion" testname="assert status 200" enabled="true">
@@ -335,6 +334,36 @@ if (elapsed &gt; threshold) {
           <intProp name="Assertion.test_type">16</intProp>
         </ResponseAssertion>
         <hashTree/>
+        <BeanShellAssertion guiclass="BeanShellAssertionGui" testclass="BeanShellAssertion" testname="assert response time" enabled="true">
+          <stringProp name="BeanShellAssertion.query">long elapsed = SampleResult.getTime();
+long threshold = Long.parseLong(vars.get(&quot;threshold&quot;));
+String threadMessage = &quot;Thread: &quot; + SampleResult.getThreadName() + &quot;. &quot;;
+
+if (elapsed &gt; threshold) {
+    String slowResponseMessage = &quot;The request is failed to finish in &quot; + threshold + &quot; ms. It took &quot; + elapsed + &quot; ms to complete&quot;;
+    SampleResult.setResponseMessage(slowResponseMessage);
+    log.warn(threadMessage + slowResponseMessage);
+    
+    String failuresVariableName = &quot;failures&quot;;
+    long failureCount = Integer.parseInt(vars.get(failuresVariableName));
+    failureCount++;
+    vars.put(failuresVariableName, String.valueOf(failureCount));
+    log.debug(threadMessage + &quot;FailureCount: &quot; + failureCount);
+    
+    int maxErrors = Integer.parseInt(vars.get(&quot;maxErrors&quot;));
+    
+    if (failureCount &gt; maxErrors) {
+        SampleResult.setSuccessful(false);
+        Failure = true;
+        FailureMessage = &quot;Slow response above the allowance, specified in %.&quot;;
+        log.error(threadMessage + FailureMessage);
+    }
+}</stringProp>
+          <stringProp name="BeanShellAssertion.filename"></stringProp>
+          <stringProp name="BeanShellAssertion.parameters"></stringProp>
+          <boolProp name="BeanShellAssertion.resetInterpreter">false</boolProp>
+        </BeanShellAssertion>
+        <hashTree/>
         <BeanShellAssertion guiclass="BeanShellAssertionGui" testclass="BeanShellAssertion" testname="BeanShell Assertion" enabled="false">
           <stringProp name="BeanShellAssertion.query">long elapsed = SampleResult.getTime();
 
@@ -477,10 +506,6 @@ if (elapsed &gt; threshold) {
             </elementProp>
           </collectionProp>
         </AuthManager>
-        <hashTree/>
-        <DurationAssertion guiclass="DurationAssertionGui" testclass="DurationAssertion" testname="Duration Assertion" enabled="true">
-          <stringProp name="DurationAssertion.duration">999</stringProp>
-        </DurationAssertion>
         <hashTree/>
       </hashTree>
     </hashTree>
