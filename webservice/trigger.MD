@@ -1,2 +1,4 @@
 * triggering new concourse build * 4
-* dev cluster v3 trigger 
+* dev cluster v3 trigger
+* trigger JMeter tests * 2
+ 
