@@ -5,10 +5,7 @@ import com.marksandspencer.extractor.domain.mq.I0160Message;
 import com.marksandspencer.extractor.domain.persistence.NodeCharacteristics;
 import com.marksandspencer.utils.json.util.ValidationJsonUtils;
 import com.marksandspencer.utils.logging.LoggingConstants;
-import com.marksandspencer.utils.xstream.CommonUtils;
-import org.junit.Before;
 import org.junit.Test;
-import org.springframework.test.util.ReflectionTestUtils;
 
 import java.io.IOException;
 import java.util.ArrayList;
@@ -23,11 +20,6 @@ public class I0160CharsValidateParserTest {
 	private ValidationJsonUtils validationJsonUtils = new ValidationJsonUtils("resource:/contract/raml/responses/get-node-characteristics.schema.json");
 
 	private I0160Parser i0160UpdateParser = new I0160Parser();
-
-	@Before
-	public void setUp() {
-		ReflectionTestUtils.setField(i0160UpdateParser, "commonUtils", new CommonUtils());
-	}
 
 	/**
 	 * If no attributes are set for the node it is still a valid characteristic node, the required values are set to false by default.
