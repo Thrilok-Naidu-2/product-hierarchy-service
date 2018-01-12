@@ -82,7 +82,7 @@ public class NodeCharacteristicsDeletionHandler extends NodeCharacteristicsHandl
     }
 
     private List<String> getNodeIdsFromCharacteristicsList(final List<NodeCharacteristics> nodeCharacteristicsList) {
-        return nodeCharacteristicsList.stream().map(nodeCharacteristics -> nodeCharacteristics.getId()).collect(toList());
+        return nodeCharacteristicsList.stream().map(nodeCharacteristics -> nodeCharacteristics.getNodeID()).collect(toList());
     }
 
     private <T> List<T> getListElementsNotPresentInList(final List<T> list, final List<T> filterList) {
