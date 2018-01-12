@@ -6,7 +6,6 @@ import com.marksandspencer.extractor.domain.persistence.ProductHierarchy;
 import com.marksandspencer.utils.xstream.CommonUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -17,21 +16,20 @@ public class I0160Parser {
 
     private final Logger logger = LoggerFactory.getLogger(this.getClass());
 
-    @Autowired
-    private CommonUtils commonUtils;
+    private final int maxNodeLevel;
 
-    private static int MAX_NODE_LEVEL;
+    private final int minNodeLevel;
 
-    private static int MIN_NODE_LEVEL;
+    private final CommonUtils commonUtils;
 
-    public I0160Parser(int minNodeLevel, int maxNodeLevel) {
-        MIN_NODE_LEVEL = minNodeLevel;
-        MAX_NODE_LEVEL = maxNodeLevel;
+    public I0160Parser(int minNodeLevel, int maxNodeLevel, CommonUtils commonUtils) {
+        this.minNodeLevel = minNodeLevel;
+        this.maxNodeLevel = maxNodeLevel;
+        this.commonUtils = commonUtils;
     }
 
-
     public List<ProductHierarchy> parse(final I0160Message i0160Message) {
-        String childNodeLevel = "0" + String.valueOf(MAX_NODE_LEVEL);
+        String childNodeLevel = "0" + String.valueOf(maxNodeLevel);
 
         final List<I0160Message.ArtHierNode> completeList = i0160Message.getPayload().getArtHierId().getArtHierNode();
         logger.info("Number of all parsed nodes: " + completeList.size());
@@ -50,8 +48,8 @@ public class I0160Parser {
 
         final ArrayList<NodeData> parentNodes = new ArrayList<>();
         I0160Message.ArtHierNode parentNode = node;
-        int lowestParentNodeLevel = MIN_NODE_LEVEL - 1 ;
-        int highestParentNodeLevel = MAX_NODE_LEVEL - 2 ;
+        int lowestParentNodeLevel = minNodeLevel - 1 ;
+        int highestParentNodeLevel = maxNodeLevel - 2 ;
 
         for (int i = lowestParentNodeLevel ; i <= highestParentNodeLevel; i++) {
             parentNode = getParent(completeList,  parentNode.getParentNode());
