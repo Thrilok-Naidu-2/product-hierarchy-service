@@ -27,7 +27,7 @@ public class CharacteristicsExtractAcceptanceTest extends BaseExtractAcceptanceT
 
     private static final String RESOURCE_URL_HEAD = "https://devdataextractblob.blob.core.windows.net";
 
-    private static final String EXTRACT_CONTENT_SCHEMA_JSON = "contract/blob/characteristics/node-characteristics.schema.json";
+    private static final String EXTRACT_CONTENT_SCHEMA_JSON = "contract/raml/responses/dataextract-node-characteristics.schema.json";
 
     @Autowired
     private ProductHierarchyConfig productHierarchyConfig;

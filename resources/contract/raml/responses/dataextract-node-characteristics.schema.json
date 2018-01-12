@@ -27,7 +27,7 @@
         "attributes": {
         "type": "array",
         "items": {
-          "$ref": "node-attribute.schema.json"
+          "$ref": "dataextract-node-attribute.schema.json"
         }
       }
     },

@@ -16,7 +16,7 @@
       "parents": {
         "type": "array",
         "items": {
-          "$ref": "node-data.schema.json"
+          "$ref": "dataextract-node-data.schema.json"
         }
       }
     },

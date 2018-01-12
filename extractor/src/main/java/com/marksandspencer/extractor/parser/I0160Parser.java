@@ -3,6 +3,7 @@ package com.marksandspencer.extractor.parser;
 import com.marksandspencer.extractor.domain.mq.I0160Message;
 import com.marksandspencer.extractor.domain.persistence.NodeData;
 import com.marksandspencer.extractor.domain.persistence.ProductHierarchy;
+import com.marksandspencer.utils.xstream.CommonUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -15,23 +16,25 @@ public class I0160Parser {
 
     private final Logger logger = LoggerFactory.getLogger(this.getClass());
 
-    private static int MAX_NODE_LEVEL;
+    private final int maxNodeLevel;
 
-    private static int MIN_NODE_LEVEL;
+    private final int minNodeLevel;
 
-    public I0160Parser(int minNodeLevel, int maxNodeLevel) {
-        MIN_NODE_LEVEL = minNodeLevel;
-        MAX_NODE_LEVEL = maxNodeLevel;
+    private final CommonUtils commonUtils;
+
+    public I0160Parser(int minNodeLevel, int maxNodeLevel, CommonUtils commonUtils) {
+        this.minNodeLevel = minNodeLevel;
+        this.maxNodeLevel = maxNodeLevel;
+        this.commonUtils = commonUtils;
     }
 
-
     public List<ProductHierarchy> parse(final I0160Message i0160Message) {
-        String childNodeLevel = "0" + String.valueOf(MAX_NODE_LEVEL);
+        String childNodeLevel = "0" + String.valueOf(maxNodeLevel);
 
         final List<I0160Message.ArtHierNode> completeList = i0160Message.getPayload().getArtHierId().getArtHierNode();
         logger.info("Number of all parsed nodes: " + completeList.size());
 
-        final List<I0160Message.ArtHierNode> childNodeList = i0160Message.getPayload().getArtHierId().getArtHierNode().stream().filter(ph -> ph.getHierLevel().equalsIgnoreCase(childNodeLevel)).collect(Collectors.toList());
+        final List<I0160Message.ArtHierNode> childNodeList = i0160Message.getPayload().getArtHierId().getArtHierNode().stream().filter(ph -> getRequiredHierLevel(ph).equalsIgnoreCase(childNodeLevel)).collect(Collectors.toList());
         logger.info("Number of parsed level " + childNodeLevel + " child nodes: " + childNodeList.size());
 
         final List<ProductHierarchy>  productHierarchyList = childNodeList.stream().map(x -> createProductHierarchyForChild(x, completeList)).collect(Collectors.toList());
@@ -45,20 +48,20 @@ public class I0160Parser {
 
         final ArrayList<NodeData> parentNodes = new ArrayList<>();
         I0160Message.ArtHierNode parentNode = node;
-        int lowestParentNodeLevel = MIN_NODE_LEVEL - 1 ;
-        int highestParentNodeLevel = MAX_NODE_LEVEL - 2 ;
+        int lowestParentNodeLevel = minNodeLevel - 1 ;
+        int highestParentNodeLevel = maxNodeLevel - 2 ;
 
         for (int i = lowestParentNodeLevel ; i <= highestParentNodeLevel; i++) {
             parentNode = getParent(completeList,  parentNode.getParentNode());
             if (parentNode == null) {
                 break;  // no parent found so hierarchy cannot complete
             }
-            parentNodes.add(new NodeData(parentNode.getHierNode(), parentNode.getHierLevel(), parentNode.getArtHierNodeText().getLongText()));
+            parentNodes.add(new NodeData(getRequiredHierNode(parentNode), getRequiredHierLevel(parentNode), getRequiredHierDesc(parentNode)));
         }
         final ProductHierarchy productHierarchy = new ProductHierarchy();
-        productHierarchy.setDescription(node.getArtHierNodeText().getLongText());
-        productHierarchy.setValue(node.getHierNode());
-        productHierarchy.setLevel(node.getHierLevel());
+        productHierarchy.setDescription(getRequiredHierDesc(node));
+        productHierarchy.setValue(getRequiredHierNode(node));
+        productHierarchy.setLevel(getRequiredHierLevel(node));
         productHierarchy.setParents(parentNodes);
 
         logger.debug("Created product hierarchy model node: " + productHierarchy.getValue());
@@ -66,8 +69,19 @@ public class I0160Parser {
     }
 
     private I0160Message.ArtHierNode getParent(final List<I0160Message.ArtHierNode> completeList,  final String parentId) {
-        final Optional<I0160Message.ArtHierNode> parentNode = completeList.stream().filter(n -> n.getHierNode().equalsIgnoreCase(parentId)).findFirst();
+        final Optional<I0160Message.ArtHierNode> parentNode = completeList.stream().filter(n -> getRequiredHierNode(n).equalsIgnoreCase(parentId)).findFirst();
         return parentNode.orElse(null);
     }
 
+    private String getRequiredHierLevel(final I0160Message.ArtHierNode artHierNode) {
+        return (String) commonUtils.requiredFieldConversion(artHierNode.getHierLevel(), "HierarchyLevel");
+    }
+
+    private String getRequiredHierNode(final I0160Message.ArtHierNode artHierNode) {
+        return (String) commonUtils.requiredFieldConversion(artHierNode.getHierNode(), "HierarchyNode");
+    }
+
+    private String getRequiredHierDesc(final I0160Message.ArtHierNode artHierNode) {
+        return (String) commonUtils.requiredFieldConversion(artHierNode.getArtHierNodeText().getLongText(), "HierarchyText");
+    }
 }

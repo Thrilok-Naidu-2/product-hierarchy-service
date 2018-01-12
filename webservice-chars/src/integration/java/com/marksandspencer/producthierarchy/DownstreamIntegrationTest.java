@@ -25,7 +25,7 @@ public class DownstreamIntegrationTest {
 
     private static final String PARAM_NODE_ID = "nodeID";
 
-    private static final String GET_NODE_CHARACTERISTICS_SCHEMA_JSON = "raml/responses/get-node-characteristics.schema.json";
+    private static final String GET_NODE_CHARACTERISTICS_SCHEMA_JSON = "contract/raml/responses/get-node-characteristics.schema.json";
 
     @Autowired
     private ProductHierarchyCharacteristicsRepository productHierarchyCharacteristicsRepository;

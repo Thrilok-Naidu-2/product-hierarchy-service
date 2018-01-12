@@ -25,7 +25,7 @@ public class HierarchyExtractAcceptanceTest extends BaseExtractAcceptanceTests {
 
     private static final String RESOURCE_URL_HEAD = "https://devdataextractblob.blob.core.windows.net";
 
-    private static final String EXTRACT_CONTENT_SCHEMA_JSON = "contract/blob/hierarchy/nodes-with-parents.schema.json";
+    private static final String EXTRACT_CONTENT_SCHEMA_JSON = "contract/raml/responses/dataextract-nodes-with-parents.schema.json";
 
     @Autowired
     private ProductHierarchyConfig productHierarchyConfig;

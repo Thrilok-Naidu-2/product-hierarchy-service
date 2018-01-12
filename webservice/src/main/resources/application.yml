@@ -22,11 +22,9 @@ spring:
   jackson:
     serialization:
       write-dates-as-timestamps: false
-mocked:
-  data: false
 logging:
-  level: debug
-logging.level.org.springframework: INFO
+  level.root: ERROR
+logging.level.com.marksandspencer: INFO
 # This port needs to be 8080 for the webservice to be exposed in the production clusters.
 server:
   port: 8080
@@ -37,9 +35,6 @@ spring:
   data:
     mongodb:
       port: 27027
-
-mocked:
-  data: false
 
 ---
 spring:
@@ -55,9 +50,6 @@ spring:
 security:
   azureConn: true
 
-mocked:
-  data: false
-
 ---
 spring:
   profiles: dev
@@ -72,8 +64,6 @@ spring:
 security:
   azureConn: true
 
-mocked:
-  data: false
 ---
 spring:
   profiles: prod
@@ -89,6 +79,4 @@ security:
   user.name: prod
   azureConn: true
 
-mocked:
-  data: false
 ---

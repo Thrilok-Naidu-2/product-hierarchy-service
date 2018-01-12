@@ -1,6 +1,8 @@
 package com.marksandspencer.extractor.configuration;
 
 import com.marksandspencer.extractor.parser.I0160Parser;
+import com.marksandspencer.utils.json.util.ValidationJsonUtils;
+import com.marksandspencer.utils.xstream.CommonUtils;
 import com.mongodb.MongoClientOptions;
 import io.prometheus.client.exporter.MetricsServlet;
 import io.prometheus.client.hotspot.DefaultExports;
@@ -34,9 +36,16 @@ public class ApplicationConfig  extends WebMvcConfigurerAdapter {
     }
 
     @Bean
+    CommonUtils commonUtils() {
+        return new CommonUtils();
+    }
+
+    @Bean
     I0160Parser parser(@Value("${producthierarchy.hierarchyMaxLevel}") final Integer hierarchyMaxLevel,
-                        @Value("${producthierarchy.hierarchyMinLevel}" ) final Integer hierarchyMinLevel) {
-        return new I0160Parser(hierarchyMinLevel, hierarchyMaxLevel);
+                        @Value("${producthierarchy.hierarchyMinLevel}" ) final Integer hierarchyMinLevel,
+                       CommonUtils commonUtils
+                       ) {
+        return new I0160Parser(hierarchyMinLevel, hierarchyMaxLevel, commonUtils);
     }
 
 
@@ -59,4 +68,8 @@ public class ApplicationConfig  extends WebMvcConfigurerAdapter {
         return new ServletRegistrationBean(new MetricsServlet(), "/metrics");
     }
 
+    @Bean
+    ValidationJsonUtils validationJsonUtils() {
+        return new ValidationJsonUtils("resource:/contract/raml/responses/node-data.schema.json");
+    }
 }

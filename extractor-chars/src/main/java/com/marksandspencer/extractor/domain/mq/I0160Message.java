@@ -80,7 +80,7 @@ public class I0160Message {
         }
     }
 
-    public class ArtHierNode {
+    public static class ArtHierNode {
 
         @XStreamAlias("HierNode")
         private String hierNode;
@@ -105,7 +105,7 @@ public class I0160Message {
         }
     }
 
-    public class ArtHierNodeAttributes {
+    public static class ArtHierNodeAttributes {
 
         @XStreamAlias("AttGroup")
         private String attGroup;

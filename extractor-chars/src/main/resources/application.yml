@@ -28,11 +28,9 @@ security:
     name: mfs
   azureConn: false
   ignored: /metrics
-mocked:
-  data: false
 logging:
-  level: debug
-logging.level.org.springframework: INFO
+  level.root: ERROR
+logging.level.com.marksandspencer: INFO
 mq:
   host: dev-eun-mqqm-es-pip-0001.northeurope.cloudapp.azure.com
   port: 9414
@@ -80,9 +78,6 @@ mq:
 security:
   azureConn: true
 
-mocked:
-  data: false
-
 ---
 spring:
   profiles: stage
@@ -101,9 +96,6 @@ mq:
 
 security:
   azureConn: true
-
-mocked:
-  data: false
 
 ---
 spring:
@@ -126,7 +118,4 @@ mq:
   port: 9414
   queue: MS_AZ.PRODHIER_CHR_CDF_I160.ERQ
 
-
-mocked:
-  data: false
 ---

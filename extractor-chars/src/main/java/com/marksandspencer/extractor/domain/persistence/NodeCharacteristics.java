@@ -12,7 +12,7 @@ import java.util.List;
 
 @JsonInclude(JsonInclude.Include.NON_NULL)
 @JsonPropertyOrder({
-        "id",
+        "nodeID",
         "staffDiscount",
         "giftReceipt",
         "wasteDiscountPerc",
@@ -22,7 +22,7 @@ public class NodeCharacteristics {
 
     @Id
     @JsonProperty
-    private String id;
+    private String nodeID;
 
     @JsonProperty
     private boolean staffDiscount;
@@ -36,12 +36,12 @@ public class NodeCharacteristics {
     @JsonProperty
     private List<NodeAttribute> attributes;
 
-    public String getId() {
-        return id;
+    public String getNodeID() {
+        return nodeID;
     }
 
-    public void setId(String id) {
-        this.id = id;
+    public void setNodeID(String nodeID) {
+        this.nodeID = nodeID;
     }
 
     public boolean getStaffDiscount() {
@@ -85,7 +85,7 @@ public class NodeCharacteristics {
         NodeCharacteristics that = (NodeCharacteristics) o;
 
         return new EqualsBuilder()
-                .append(id, that.id)
+                .append(nodeID, that.nodeID)
                 .append(staffDiscount, that.staffDiscount)
                 .append(giftReceipt, that.giftReceipt)
                 .append(wasteDiscountPerc, that.wasteDiscountPerc)
@@ -96,7 +96,7 @@ public class NodeCharacteristics {
     @Override
     public int hashCode() {
         return new HashCodeBuilder(17, 37)
-                .append(id)
+                .append(nodeID)
                 .append(staffDiscount)
                 .append(giftReceipt)
                 .append(wasteDiscountPerc)
@@ -107,7 +107,7 @@ public class NodeCharacteristics {
     @Override
     public String toString() {
         return "NodeCharacteristics{"
-                + "id='" + id + '\''
+                + "nodeID='" + nodeID + '\''
                 + ", staffDiscount=" + staffDiscount
                 + ", giftReceipt=" + giftReceipt
                 + ", wasteDiscountPerc='" + wasteDiscountPerc

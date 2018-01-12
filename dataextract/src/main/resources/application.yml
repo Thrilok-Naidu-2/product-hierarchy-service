@@ -23,11 +23,9 @@ spring:
   jackson:
     serialization:
       write-dates-as-timestamps: false
-mocked:
-  data: false
 logging:
-  level: debug
-logging.level.org.springframework: INFO
+  level.root: ERROR
+logging.level.com.marksandspencer: INFO
 storage:
   blob:
     account:
@@ -65,9 +63,6 @@ storage:
       nodeCharacteristicsExtract:
         estimatedTimeToCreateInSec: 1
 
-mocked:
-  data: true
-
 ---
 spring:
   profiles: stage
@@ -81,9 +76,6 @@ spring:
 
 security:
   azureConn: true
-
-mocked:
-  data: false
 
 storage:
   blob:
@@ -109,9 +101,6 @@ spring:
 security:
   azureConn: true
 
-mocked:
-  data: false
-
 storage:
   blob:
     resourceContext:
@@ -136,9 +125,6 @@ spring:
 security:
   user.name: prod
   azureConn: true
-
-mocked:
-  data: false
 
 storage:
   blob:

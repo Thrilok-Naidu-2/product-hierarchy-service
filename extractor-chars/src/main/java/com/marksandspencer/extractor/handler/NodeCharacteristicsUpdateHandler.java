@@ -33,7 +33,7 @@ public class NodeCharacteristicsUpdateHandler extends NodeCharacteristicsHandler
     }
 
     private void save(NodeCharacteristics nodeCharacteristics) {
-        String traceMessage = "Saving characteristics node: " + nodeCharacteristics.getId();
+        String traceMessage = "Saving characteristics node: " + nodeCharacteristics.getNodeID();
 
         try {
             tracer.debugStart(traceMessage);

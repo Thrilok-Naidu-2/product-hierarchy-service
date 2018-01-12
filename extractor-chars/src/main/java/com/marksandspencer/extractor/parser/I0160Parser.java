@@ -12,6 +12,9 @@ import java.util.List;
 import static java.util.stream.Collectors.toList;
 import static org.springframework.util.Assert.notNull;
 
+/**
+ * If curious about where the mapping constants come from look at the get-node-characteristics.schema.json.
+ */
 public class I0160Parser {
 
     private final Logger logger = LoggerFactory.getLogger(this.getClass());
@@ -35,7 +38,7 @@ public class I0160Parser {
     private NodeCharacteristics buildNodeCharacteristicsFromNode(I0160Message.ArtHierNode node) {
         String nodeId = node.getHierNode();
         NodeCharacteristics nodeCharacteristics = new NodeCharacteristics();
-        nodeCharacteristics.setId(nodeId);
+        nodeCharacteristics.setNodeID(nodeId);
 
         if (node.getArtHierNodeAttributes() != null) {
 
@@ -93,21 +96,18 @@ public class I0160Parser {
 
     private String getPercentFromAttValue(final I0160Message.ArtHierNodeAttributes nodeAttributes) {
 
-        String percent = null;
-
         if (nodeAttributes.getAttValue().length() >= 3) {
 
             char nodeAttributeValue = nodeAttributes.getAttValue().charAt(2);
 
-            if (nodeAttributeValue == 'A') {
-                percent = WasteDiscountPercent.FIFTY_PERCENT.getPercent();
-            } else if (nodeAttributeValue == 'B') {
-                percent = WasteDiscountPercent.SEVENTY_FIVE_PERCENT.getPercent();
+            switch (nodeAttributeValue) {
+                case 'A': return WasteDiscountPercent.FIFTY_PERCENT.getPercent();
+                case 'B': return WasteDiscountPercent.SEVENTY_FIVE_PERCENT.getPercent();
+                default: return WasteDiscountPercent.NOT_DEFINED.getPercent();
             }
         }
 
-        return percent;
+        return null;
     }
-
 
 }

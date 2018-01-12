@@ -1,11 +1,14 @@
 package com.marksandspencer.extractor.domain.persistence;
 
+import com.marksandspencer.utils.logging.LoggingConstants;
+
 import static java.util.Arrays.stream;
 
 public enum WasteDiscountPercent {
 
     FIFTY_PERCENT("50"),
-    SEVENTY_FIVE_PERCENT("75");
+    SEVENTY_FIVE_PERCENT("75"),
+    NOT_DEFINED(LoggingConstants.STRING_NOT_DEFINED);
 
     private final String percent;
 
