@@ -59,7 +59,7 @@ integrationTest {
 dependencies {
     compile "org.springframework.boot:spring-boot-starter-thymeleaf"
     compile "com.marksandspencer:mands-springboot-logging:1.0.0"
-    compile "com.marksandspencer:mands-springboot-hystrix:1.0.0"
+//    compile "com.marksandspencer:mands-springboot-hystrix:1.0.0"
     compile "org.springframework.boot:spring-boot-starter-data-mongodb:1.4.7.RELEASE"
     compile "com.github.fge:json-schema-validator:2.2.6"
     compile "io.springfox:springfox-swagger2:2.5.0"
