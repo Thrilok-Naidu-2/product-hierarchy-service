@@ -5,7 +5,6 @@ import com.marksandspencer.producthierarchy.configuration.SecurityConfig;
 import com.marksandspencer.producthierarchy.domain.ProductHierarchyNode;
 import com.marksandspencer.producthierarchy.repository.ProductHierarchyRepository;
 import com.marksandspencer.producthierarchy.testutils.ProductHierarchyFactory;
-import com.netflix.hystrix.Hystrix;
 import io.restassured.RestAssured;
 import org.junit.After;
 import org.junit.Before;
@@ -14,7 +13,6 @@ import org.junit.runner.RunWith;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.context.embedded.LocalServerPort;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.junit4.SpringRunner;
 
 import static io.restassured.RestAssured.basic;
@@ -25,7 +23,6 @@ import static org.springframework.boot.test.context.SpringBootTest.WebEnvironmen
 
 @RunWith(SpringRunner.class)
 @SpringBootTest(webEnvironment = RANDOM_PORT)
-@ActiveProfiles("test")
 public class DownstreamIntegrationTest {
 
     private static final String PARAM_NODE_LEVEL = "nodeLevel";
@@ -62,7 +59,6 @@ public class DownstreamIntegrationTest {
     public void setup() {
         final SecurityConfig.User user = securityConfig.getUser();
         RestAssured.authentication = basic(user.getName(), user.getPassword());
-        Hystrix.reset();
         buildTestFixture();
     }
 
