@@ -3,23 +3,40 @@ package com.marksandspencer.extractor.parser;
 import com.github.fge.jsonschema.core.exceptions.ProcessingException;
 import com.marksandspencer.extractor.domain.mq.I0160Message;
 import com.marksandspencer.extractor.domain.persistence.NodeCharacteristics;
+import com.marksandspencer.helper.date.LocalDateTimeConverter;
 import com.marksandspencer.utils.json.util.ValidationJsonUtils;
 import com.marksandspencer.utils.logging.LoggingConstants;
+import com.marksandspencer.utils.xstream.CommonUtils;
 import org.junit.Test;
 
 import java.io.IOException;
+import java.time.Instant;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
 import static junit.framework.TestCase.assertTrue;
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNull;
 
 public class I0160CharsValidateParserTest {
 
 	private ValidationJsonUtils validationJsonUtils = new ValidationJsonUtils("resource:/contract/raml/responses/get-node-characteristics.schema.json");
 
-	private I0160Parser i0160UpdateParser = new I0160Parser();
+	private I0160Parser i0160UpdateParser = new I0160Parser(new CommonUtils());
+
+	public static final String LAST_UPDATED_SOURCE = "2016-12-07T17:41:36";
+
+	public static final String MESSAGE_ID = "66426b1cbca411e68d9600001a66643e01";
+
+	public static final String SOURCE_TRANSACTION_ID = "0000000636165327";
+
+	public static final String NOT_DEFINED_MESSAGE_ID = "NotDefined";
+
+	public static final String NOT_DEFINED_LAST_UPDATED_SOURCE = "1970-01-01T00:00:00";
+
+	public static final String NOT_DEFINED_SOURCE_TRANSACTION_ID = "NotDefined";
 
 	/**
 	 * If no attributes are set for the node it is still a valid characteristic node, the required values are set to false by default.
@@ -64,6 +81,35 @@ public class I0160CharsValidateParserTest {
 		assertTrue(LoggingConstants.STRING_NOT_DEFINED.equals(nodeCharacteristics.get(0).getWasteDiscountPerc()));
 	}
 
+	@Test
+	public void testParseWhenHeaderAuditDataIsPresent() throws IOException, ProcessingException {
+		final I0160Message sapMessage = createI0160Message();
+		final I0160Message.Header header = buildHeaderWithAuditData();
+		sapMessage.setHeader(header);
+		final List<NodeCharacteristics> nodeCharacteristics = i0160UpdateParser.parse(sapMessage);
+
+		assertHeaderAuditData(nodeCharacteristics.get(0), MESSAGE_ID, LAST_UPDATED_SOURCE, SOURCE_TRANSACTION_ID);
+	}
+
+	@Test
+	public void testParseWhenHeaderAuditDataIsMissing() throws IOException, ProcessingException {
+		final I0160Message sapMessage = createI0160Message();
+		final I0160Message.Header header = buildHeaderWithoutAuditData();
+		sapMessage.setHeader(header);
+		final List<NodeCharacteristics> nodeCharacteristics = i0160UpdateParser.parse(sapMessage);
+
+		assertHeaderAuditData(nodeCharacteristics.get(0), NOT_DEFINED_MESSAGE_ID, NOT_DEFINED_LAST_UPDATED_SOURCE, NOT_DEFINED_SOURCE_TRANSACTION_ID);
+	}
+
+	public void assertHeaderAuditData(NodeCharacteristics nodeCharacteristics, String messageId, String lastUpdatedSource, String sourceTransactionId) {
+
+		assertEquals(nodeCharacteristics.getMessageId(), messageId);
+		assertEquals(nodeCharacteristics.getLastUpdatedSource(), Instant.parse(lastUpdatedSource + "Z"));
+		assertEquals(nodeCharacteristics.getSourceTransactionId(), sourceTransactionId);
+		assertNull(nodeCharacteristics.getLastUpdated());
+	}
+
+
 	private static I0160Message createI0160Message() {
 		final I0160Message i0160Message = new I0160Message();
 		final I0160Message.Payload payload = new I0160Message.Payload();
@@ -81,5 +127,27 @@ public class I0160CharsValidateParserTest {
 		payload.setArtHierId(artHierId);
 		i0160Message.setPayload(payload);
 		return i0160Message;
+	}
+
+	public static I0160Message.Header buildHeaderWithAuditData() {
+		final I0160Message.Header header = new I0160Message.Header();
+		final I0160Message.IntegrationExtension integrationExtension = new I0160Message.IntegrationExtension();
+		integrationExtension.setiDocNum(SOURCE_TRANSACTION_ID);
+		header.setIntegrationExtension(integrationExtension);
+		final LocalDateTimeConverter dateTimeConverter = new LocalDateTimeConverter();
+		header.setCreatedAt((LocalDateTime) dateTimeConverter.fromString(LAST_UPDATED_SOURCE));
+		header.setMessageId(MESSAGE_ID);
+		header.getIntegrationExtension().setiDocNum(SOURCE_TRANSACTION_ID);
+		return header;
+	}
+
+	public static I0160Message.Header buildHeaderWithoutAuditData() {
+		final I0160Message.Header header = new I0160Message.Header();
+		header.setCreatedAt(null);
+		header.setMessageId(null);
+		final I0160Message.IntegrationExtension integrationExtension = new I0160Message.IntegrationExtension();
+		integrationExtension.setiDocNum(null);
+		header.setIntegrationExtension(integrationExtension);
+		return header;
 	}
 }

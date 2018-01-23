@@ -13,10 +13,10 @@ public class ProductHierarchyFactory {
 
     private static final String i0160Message_deleteMessage = "partial_extract_delete.xml";
 
+    private static final String i0160Message_insertMessageWithoutAuditParams = "partial_extract_without_audit_params.xml";
+
     public static String getI0160Message_CompleteMessage() {
-
         return  FileUtils.readFile(i0160Message_insertMessage);
-
     }
 
     public static String getI0160Message_updateMessage() {
@@ -26,4 +26,14 @@ public class ProductHierarchyFactory {
     public static String getI0160Message_deleteMessage() {
         return FileUtils.readFile(i0160Message_deleteMessage);
     }
+
+    public static String getI0160Message_CompleteMessageWithoutAuditParams() {
+        return FileUtils.readFile(i0160Message_insertMessageWithoutAuditParams);
+    }
+
+
+
+
+
+
 }

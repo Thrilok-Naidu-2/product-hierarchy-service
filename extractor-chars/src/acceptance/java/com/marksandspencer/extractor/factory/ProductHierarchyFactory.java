@@ -8,6 +8,8 @@ import org.springframework.stereotype.Component;
 public class ProductHierarchyFactory {
     private static final String i0160Message_insertMessage = "partial_extract.xml";
 
+    private static final String i0160Message_insertMessageWithoutAuditParams = "partial_extract_without_audit_params.xml";
+
     private static final String i0160Message_updateMessage = "sample-producthierarchy.xml";
 
     private static final String i0160Message_deleteMessage = "partial_extract_delete.xml";
@@ -17,6 +19,12 @@ public class ProductHierarchyFactory {
     public static String getI0160Message_CompleteMessage() {
 
         return  FileUtils.readFile(i0160Message_insertMessage);
+
+    }
+
+    public static String getI0160Message_CompleteMessageWithoutAuditParams() {
+
+        return  FileUtils.readFile(i0160Message_insertMessageWithoutAuditParams);
 
     }
 

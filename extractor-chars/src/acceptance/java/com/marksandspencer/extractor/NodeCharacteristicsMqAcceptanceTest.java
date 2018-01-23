@@ -26,10 +26,13 @@ import org.springframework.test.context.junit4.SpringRunner;
 
 import javax.annotation.Resource;
 import javax.inject.Inject;
+import java.time.Instant;
 import java.util.concurrent.TimeUnit;
 
+import static junit.framework.TestCase.assertNotNull;
 import static org.awaitility.Awaitility.await;
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 import static org.springframework.boot.test.context.SpringBootTest.WebEnvironment.RANDOM_PORT;
@@ -55,6 +58,8 @@ public class NodeCharacteristicsMqAcceptanceTest {
     private String queue;
 
     private static final String nodeCharacteristicsCompleteMessage = ProductHierarchyFactory.getI0160Message_CompleteMessage();
+
+    private static final String nodeCharacteristicsCompleteMessageWithoutAuditFields = ProductHierarchyFactory.getI0160Message_CompleteMessageWithoutAuditParams();
 
     private final String nodeCharacteristicsUpdateMessage = ProductHierarchyFactory.getI0160Message_updateMessage();
 
@@ -87,6 +92,18 @@ public class NodeCharacteristicsMqAcceptanceTest {
     private static final NodeAttribute NODE_ATTRIBUTE_2 = new NodeAttribute("FRD01", null, "YNB2Y");
 
     private static final int TOTAL_NODE_CHARACTERISTICS = 124;
+
+    public static final String LAST_UPDATED_SOURCE = "2016-12-07T17:41:36";
+
+    public static final String MESSAGE_ID = "66426b1cbca411e68d9600001a66643e01";
+
+    public static final String SOURCE_TRANSACTION_ID = "0000000636165327";
+
+    public static final String NOT_DEFINED_MESSAGE_ID = "NotDefined";
+
+    public static final String NOT_DEFINED_LAST_UPDATED_SOURCE = "1970-01-01T00:00:00";
+
+    public static final String NOT_DEFINED_SOURCE_TRANSACTION_ID = "NotDefined";
 
 
     @Before
@@ -194,6 +211,29 @@ public class NodeCharacteristicsMqAcceptanceTest {
         assertNodeCharactesristicsNotContainWasteDiscount();
     }
 
+    @Test
+    public void shouldSetHeaderAuditDataFromMessage() throws Exception {
+        processFile(nodeCharacteristicsCompleteMessage);
+        assertHeaderAuditValues(MESSAGE_ID, LAST_UPDATED_SOURCE, SOURCE_TRANSACTION_ID);
+
+    }
+
+    @Test
+    public void shouldSetHeaderAuditDataNotPresentInMessage() throws Exception {
+        processFile(nodeCharacteristicsCompleteMessageWithoutAuditFields);
+        assertHeaderAuditValues(NOT_DEFINED_MESSAGE_ID, NOT_DEFINED_LAST_UPDATED_SOURCE, NOT_DEFINED_SOURCE_TRANSACTION_ID);
+
+    }
+
+    @Test
+    public void shouldSetLastUpdatedAuditFieldWhenRecordCreated() throws Exception {
+        Instant startTime = Instant.now();
+        processFile(nodeCharacteristicsCompleteMessage);
+        Instant endTime = Instant.now();
+        Instant lastUpdated = nodeCharacteristicsRepository.findOne(NODE_CHARACTERISTICS_ID).getLastUpdated();
+        assertTimeBetween(lastUpdated, startTime, endTime);
+    }
+
     @After
     public void tearDown() throws Exception {
         nodeCharacteristicsRepository.delete(nodeCharacteristicsRepository.findAll());
@@ -257,6 +297,21 @@ public class NodeCharacteristicsMqAcceptanceTest {
 
     private void assertNodeCharactesristicsNotContainWasteDiscount() {
         assertNull(nodeCharacteristics.getWasteDiscountPerc());
+    }
+
+    public void assertHeaderAuditValues(String messageId, String lastUpdatedSource, String sourceTrandactionId) {
+        NodeCharacteristics nodeCharacteristics = nodeCharacteristicsRepository.findOne(NODE_CHARACTERISTICS_ID);
+
+        assertEquals(nodeCharacteristics.getMessageId(), messageId);
+        assertEquals(nodeCharacteristics.getLastUpdatedSource(), Instant.parse(lastUpdatedSource + "Z"));
+        assertEquals(nodeCharacteristics.getSourceTransactionId(), sourceTrandactionId);
+        assertNotNull(nodeCharacteristics.getLastUpdated());
+    }
+
+    private void assertTimeBetween(Instant time, Instant startTime, Instant endTime) {
+        assertNotNull(time);
+        assertFalse(time.isBefore(startTime));
+        assertFalse(time.isAfter(endTime));
     }
 }
 

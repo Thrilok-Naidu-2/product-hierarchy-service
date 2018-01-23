@@ -4,10 +4,13 @@ import com.marksandspencer.extractor.domain.mq.I0160Message;
 import com.marksandspencer.extractor.domain.persistence.NodeAttribute;
 import com.marksandspencer.extractor.domain.persistence.NodeCharacteristics;
 import com.marksandspencer.extractor.domain.persistence.WasteDiscountPercent;
+import com.marksandspencer.utils.xstream.CommonUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.time.Instant;
 import java.util.List;
+import java.util.stream.Collectors;
 
 import static java.util.stream.Collectors.toList;
 import static org.springframework.util.Assert.notNull;
@@ -23,22 +26,37 @@ public class I0160Parser {
 
     private static final String FRD01 = "FRD01";
 
+    private final CommonUtils commonUtils;
+
+    public I0160Parser(CommonUtils commonUtils) {
+        this.commonUtils = commonUtils;
+    }
+
     public List<NodeCharacteristics> parse(final I0160Message i0160Message) {
         notNull(i0160Message);
+
+        String messageId = retrieveMessageId(i0160Message);
+
+        Instant lastUpdatedSource = retrieveLastUpdatedSource(i0160Message);
+
+        String sourceTransactionId = retrieveSourceTransactionId(i0160Message);
 
         final List<I0160Message.ArtHierNode> nodeList = i0160Message.getPayload().getArtHierId().getArtHierNode();
         logger.info("Number of parsed message nodes: " + nodeList.size());
 
-        List<NodeCharacteristics> characteristicsNodes = nodeList.stream().map(this::buildNodeCharacteristicsFromNode).collect(toList());
+        List<NodeCharacteristics> characteristicsNodes = nodeList.stream().map(x -> buildNodeCharacteristicsFromNode(x, messageId, lastUpdatedSource, sourceTransactionId)).collect(Collectors.toList());
         logger.info("Number of created model nodes: " + characteristicsNodes.size());
 
         return characteristicsNodes;
     }
 
-    private NodeCharacteristics buildNodeCharacteristicsFromNode(I0160Message.ArtHierNode node) {
+    private NodeCharacteristics buildNodeCharacteristicsFromNode(I0160Message.ArtHierNode node, String messageId, Instant lastUpdatedSource, String sourceTransactionId) {
         String nodeId = node.getHierNode();
         NodeCharacteristics nodeCharacteristics = new NodeCharacteristics();
         nodeCharacteristics.setNodeID(nodeId);
+        nodeCharacteristics.setMessageId(messageId);
+        nodeCharacteristics.setLastUpdatedSource(lastUpdatedSource);
+        nodeCharacteristics.setSourceTransactionId(sourceTransactionId);
 
         if (node.getArtHierNodeAttributes() != null) {
 
@@ -108,6 +126,27 @@ public class I0160Parser {
         }
 
         return null;
+    }
+
+    private String retrieveMessageId(final I0160Message i0160Message) {
+        I0160Message.Header header = i0160Message.getHeader();
+        String messageId = header != null ? header.getMessageId() : null;
+        if (i0160Message.getHeader() != null) {
+            messageId = i0160Message.getHeader().getMessageId();
+        }
+        return (String) commonUtils.requiredFieldConversion(messageId, "MessageId");
+    }
+
+    private Instant retrieveLastUpdatedSource(final I0160Message i0160Message) {
+        I0160Message.Header header = i0160Message.getHeader();
+        String lastUpdatedSource = header != null && header.getCreatedAt() != null ? header.getCreatedAt().toString() : null;
+        return (Instant) commonUtils.requiredFieldConversion(lastUpdatedSource, "CreatedTimestamp", Instant.class);
+    }
+
+    private String retrieveSourceTransactionId(final I0160Message i0160Message) {
+        I0160Message.Header header = i0160Message.getHeader();
+        String iDocNum = (header != null && header.getIntegrationExtension() != null) ? i0160Message.getHeader().getIntegrationExtension().getiDocNum() : null;
+        return (String) commonUtils.requiredFieldConversion(iDocNum, "IDocNum");
     }
 
 }

@@ -4,9 +4,11 @@ import com.marksandspencer.extractor.domain.mq.I0160Message;
 import com.marksandspencer.extractor.domain.persistence.NodeData;
 import com.marksandspencer.extractor.domain.persistence.ProductHierarchy;
 import com.marksandspencer.utils.xstream.CommonUtils;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -34,16 +36,23 @@ public class I0160Parser {
         final List<I0160Message.ArtHierNode> completeList = i0160Message.getPayload().getArtHierId().getArtHierNode();
         logger.info("Number of all parsed nodes: " + completeList.size());
 
+        String messageId = retrieveMessageId(i0160Message);
+
+        Instant lastUpdatedSource = retrieveLastUpdatedSource(i0160Message);
+
+        String sourceTransactionId = retrieveSourceTransactionId(i0160Message);
+
+
         final List<I0160Message.ArtHierNode> childNodeList = i0160Message.getPayload().getArtHierId().getArtHierNode().stream().filter(ph -> getRequiredHierLevel(ph).equalsIgnoreCase(childNodeLevel)).collect(Collectors.toList());
         logger.info("Number of parsed level " + childNodeLevel + " child nodes: " + childNodeList.size());
 
-        final List<ProductHierarchy>  productHierarchyList = childNodeList.stream().map(x -> createProductHierarchyForChild(x, completeList)).collect(Collectors.toList());
+        final List<ProductHierarchy>  productHierarchyList = childNodeList.stream().map(x -> createProductHierarchyForChild(x, completeList, messageId, lastUpdatedSource, sourceTransactionId)).collect(Collectors.toList());
         logger.info("Number of created model nodes: " + productHierarchyList.size());
 
         return productHierarchyList;
     }
 
-    private ProductHierarchy createProductHierarchyForChild(final I0160Message.ArtHierNode node, final List<I0160Message.ArtHierNode> completeList) {
+    private ProductHierarchy createProductHierarchyForChild(final I0160Message.ArtHierNode node, final List<I0160Message.ArtHierNode> completeList, String messageId, Instant lastUpdatedSource, String sourceTransactionId) {
         logger.debug("Creating product hierarchy model node for SAP node: " + node.getHierNode());
 
         final ArrayList<NodeData> parentNodes = new ArrayList<>();
@@ -62,6 +71,9 @@ public class I0160Parser {
         productHierarchy.setDescription(getRequiredHierDesc(node));
         productHierarchy.setValue(getRequiredHierNode(node));
         productHierarchy.setLevel(getRequiredHierLevel(node));
+        productHierarchy.setLastUpdatedSource(lastUpdatedSource);
+        productHierarchy.setMessageId(messageId);
+        productHierarchy.setSourceTransactionId(sourceTransactionId);
         productHierarchy.setParents(parentNodes);
 
         logger.debug("Created product hierarchy model node: " + productHierarchy.getValue());
@@ -83,5 +95,26 @@ public class I0160Parser {
 
     private String getRequiredHierDesc(final I0160Message.ArtHierNode artHierNode) {
         return (String) commonUtils.requiredFieldConversion(artHierNode.getArtHierNodeText().getLongText(), "HierarchyText");
+    }
+
+    private String retrieveMessageId(final I0160Message i0160Message) {
+        I0160Message.Header header = i0160Message.getHeader();
+        String messageId = header != null ? header.getMessageId() : null;
+        if (i0160Message.getHeader() != null) {
+            messageId = i0160Message.getHeader().getMessageId();
+        }
+        return (String) commonUtils.requiredFieldConversion(messageId, "MessageId");
+    }
+
+    private Instant retrieveLastUpdatedSource(final I0160Message i0160Message) {
+        I0160Message.Header header = i0160Message.getHeader();
+        String lastUpdatedSource = header != null && header.getCreatedAt() != null ? header.getCreatedAt().toString() : null;
+        return (Instant) commonUtils.requiredFieldConversion(lastUpdatedSource, "CreatedTimestamp", Instant.class);
+    }
+
+    private String retrieveSourceTransactionId(final I0160Message i0160Message) {
+        I0160Message.Header header = i0160Message.getHeader();
+        String iDocNum = (header != null && header.getIntegrationExtension() != null) ? i0160Message.getHeader().getIntegrationExtension().getiDocNum() : null;
+        return (String) commonUtils.requiredFieldConversion(iDocNum, "IDocNum");
     }
 }
