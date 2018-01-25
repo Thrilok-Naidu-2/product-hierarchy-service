@@ -84,6 +84,11 @@ public class ProductHierarchyMqAcceptanceTest {
     public static final String NOT_DEFINED_SOURCE_TRANSACTION_ID = "NotDefined";
 
 
+    @After
+    public void tearDown() throws Exception {
+        productHierarchyRepository.delete(productHierarchyRepository.findAll());
+    }
+
     @Test
     public void runTestsInSpecificOrder() throws Exception {
         insertNewHierarchies();
@@ -95,14 +100,14 @@ public class ProductHierarchyMqAcceptanceTest {
 
     @Test
     public void shouldSetHeaderAuditDataFromMessage() throws Exception {
-        sendAndProcessDefaultMessage(productHierarchyCompleteMessage);
+        sendAndProcessCompleteMessage(productHierarchyCompleteMessage);
         assertHeaderAuditValues(MESSAGE_ID, LAST_UPDATED_SOURCE, SOURCE_TRANSACTION_ID);
 
     }
 
     @Test
     public void shouldSetHeaderAuditDataNotPresentInMessage() throws Exception {
-        sendAndProcessDefaultMessage(productHierarchyCompleteMessageWithoutAuditFields);
+        sendAndProcessCompleteMessage(productHierarchyCompleteMessageWithoutAuditFields);
         assertHeaderAuditValues(NOT_DEFINED_MESSAGE_ID, NOT_DEFINED_LAST_UPDATED_SOURCE, NOT_DEFINED_SOURCE_TRANSACTION_ID);
 
     }
@@ -110,7 +115,7 @@ public class ProductHierarchyMqAcceptanceTest {
     @Test
     public void shouldSetLastUpdatedAuditFieldWhenRecordCreated() throws Exception {
         Instant startTime = Instant.now();
-        sendAndProcessDefaultMessage(productHierarchyCompleteMessage);
+        sendAndProcessCompleteMessage(productHierarchyCompleteMessage);
         Instant endTime = Instant.now();
         Instant lastUpdated = productHierarchyRepository.findOne("F8-F011088").getLastUpdated();
         assertTimeBetween(lastUpdated, startTime, endTime);
@@ -158,7 +163,7 @@ public class ProductHierarchyMqAcceptanceTest {
         assertEquals(1, productHierarchyRepository.count());
     }
 
-    public void sendAndProcessDefaultMessage(String productHierarchyMessage) throws Exception {
+    public void sendAndProcessCompleteMessage(String productHierarchyMessage) throws Exception {
         jmsTemplate.convertAndSend(queue, productHierarchyMessage);
         waitForCompletion(5000, 5000);
     }
@@ -176,12 +181,6 @@ public class ProductHierarchyMqAcceptanceTest {
         assertNotNull(time);
         assertFalse(time.isBefore(startTime));
         assertFalse(time.isAfter(endTime));
-    }
-
-
-    @After
-    public void tearDown() throws Exception {
-        productHierarchyRepository.delete(productHierarchyRepository.findAll());
     }
 
     private void waitForCompletion(int sendMessageDelay, int receiveMessageDelay ) throws InterruptedException {

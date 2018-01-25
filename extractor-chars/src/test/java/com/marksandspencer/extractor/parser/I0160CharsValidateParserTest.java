@@ -11,7 +11,6 @@ import org.junit.Test;
 
 import java.io.IOException;
 import java.time.Instant;
-import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -135,7 +134,7 @@ public class I0160CharsValidateParserTest {
 		integrationExtension.setiDocNum(SOURCE_TRANSACTION_ID);
 		header.setIntegrationExtension(integrationExtension);
 		final LocalDateTimeConverter dateTimeConverter = new LocalDateTimeConverter();
-		header.setCreatedAt((LocalDateTime) dateTimeConverter.fromString(LAST_UPDATED_SOURCE));
+		header.setCreatedAt(LAST_UPDATED_SOURCE);
 		header.setMessageId(MESSAGE_ID);
 		header.getIntegrationExtension().setiDocNum(SOURCE_TRANSACTION_ID);
 		return header;

@@ -3,7 +3,6 @@ package com.marksandspencer.extractor.domain.mq;
 import com.thoughtworks.xstream.annotations.XStreamAlias;
 import com.thoughtworks.xstream.annotations.XStreamImplicit;
 
-import java.time.LocalDateTime;
 import java.util.List;
 
 
@@ -18,7 +17,7 @@ public class I0160Message {
 
     public static class Header {
         @XStreamAlias("CreatedTimestamp")
-        private LocalDateTime createdAt;
+        private String createdAt;
 
         @XStreamAlias("MessageId")
         private String messageId;
@@ -26,11 +25,11 @@ public class I0160Message {
         @XStreamAlias("IntegrationExtension")
         private IntegrationExtension integrationExtension;
 
-        public LocalDateTime getCreatedAt() {
+        public String getCreatedAt() {
             return createdAt;
         }
 
-        public void setCreatedAt(final LocalDateTime createdAt) {
+        public void setCreatedAt(final String createdAt) {
             this.createdAt = createdAt;
         }
 
@@ -66,6 +65,9 @@ public class I0160Message {
     }
 
     public static class IntegrationExtension {
+        @XStreamAlias("IDocNum")
+        private String iDocNum;
+
         public String getiDocNum() {
             return iDocNum;
         }
@@ -73,9 +75,6 @@ public class I0160Message {
         public void setiDocNum(String iDocNum) {
             this.iDocNum = iDocNum;
         }
-
-        @XStreamAlias("IDocNum")
-        private String iDocNum;
     }
 
     public static class ArtHierId {

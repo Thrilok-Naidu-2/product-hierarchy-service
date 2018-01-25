@@ -114,6 +114,11 @@ public class NodeCharacteristicsMqAcceptanceTest {
 
     }
 
+    @After
+    public void tearDown() throws Exception {
+        nodeCharacteristicsRepository.delete(nodeCharacteristicsRepository.findAll());
+    }
+
     @Test
     public void shouldInsertCharacteristics() throws Exception {
         processFile(nodeCharacteristicsCompleteMessage);
@@ -232,11 +237,6 @@ public class NodeCharacteristicsMqAcceptanceTest {
         Instant endTime = Instant.now();
         Instant lastUpdated = nodeCharacteristicsRepository.findOne(NODE_CHARACTERISTICS_ID).getLastUpdated();
         assertTimeBetween(lastUpdated, startTime, endTime);
-    }
-
-    @After
-    public void tearDown() throws Exception {
-        nodeCharacteristicsRepository.delete(nodeCharacteristicsRepository.findAll());
     }
 
     private void processFile(final String fileName) throws InterruptedException {

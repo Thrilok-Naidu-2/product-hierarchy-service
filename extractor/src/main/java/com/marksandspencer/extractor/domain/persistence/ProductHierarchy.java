@@ -5,6 +5,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 import org.apache.commons.lang3.builder.EqualsBuilder;
 import org.apache.commons.lang3.builder.HashCodeBuilder;
+import org.apache.commons.lang3.builder.ToStringBuilder;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.annotation.LastModifiedDate;
 import org.springframework.data.mongodb.core.mapping.Document;
@@ -141,14 +142,15 @@ public class ProductHierarchy {
 
     @Override
     public String toString() {
-        return "ProductHierarchyNode{"
-                + "value='" + value + '\''
-                + ", level='" + level + '\''
-                + ", description='" + description + '\''
-                + ", messageId='" + messageId + '\''
-                + ", lastUpdatedSource='" + lastUpdatedSource + '\''
-                + ", sourceTransactionId='" + sourceTransactionId + '\''
-                + ", parents=" + parents
-                + '}';
+        return new ToStringBuilder(this)
+                .append("value", value)
+                .append("level", level)
+                .append("description", description)
+                .append("lastUpdated", lastUpdated)
+                .append("lastUpdatedSource", lastUpdatedSource)
+                .append("messageId", messageId)
+                .append("sourceTransactionId", sourceTransactionId)
+                .append("parents", parents)
+                .toString();
     }
 }

@@ -131,15 +131,12 @@ public class I0160Parser {
     private String retrieveMessageId(final I0160Message i0160Message) {
         I0160Message.Header header = i0160Message.getHeader();
         String messageId = header != null ? header.getMessageId() : null;
-        if (i0160Message.getHeader() != null) {
-            messageId = i0160Message.getHeader().getMessageId();
-        }
         return (String) commonUtils.requiredFieldConversion(messageId, "MessageId");
     }
 
     private Instant retrieveLastUpdatedSource(final I0160Message i0160Message) {
         I0160Message.Header header = i0160Message.getHeader();
-        String lastUpdatedSource = header != null && header.getCreatedAt() != null ? header.getCreatedAt().toString() : null;
+        String lastUpdatedSource = header != null ? header.getCreatedAt() : null;
         return (Instant) commonUtils.requiredFieldConversion(lastUpdatedSource, "CreatedTimestamp", Instant.class);
     }
 

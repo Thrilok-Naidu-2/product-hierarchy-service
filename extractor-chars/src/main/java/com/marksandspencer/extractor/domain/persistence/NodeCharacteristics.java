@@ -5,6 +5,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 import org.apache.commons.lang3.builder.EqualsBuilder;
 import org.apache.commons.lang3.builder.HashCodeBuilder;
+import org.apache.commons.lang3.builder.ToStringBuilder;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.annotation.LastModifiedDate;
 import org.springframework.data.mongodb.core.mapping.Document;
@@ -26,15 +27,6 @@ public class NodeCharacteristics {
     @JsonProperty
     private String nodeID;
 
-    @JsonProperty
-    private boolean staffDiscount;
-
-    @JsonProperty
-    private boolean giftReceipt;
-
-    @JsonProperty
-    private String wasteDiscountPerc;
-
     @LastModifiedDate
     private Instant lastUpdated;
 
@@ -43,6 +35,15 @@ public class NodeCharacteristics {
     private String messageId;
 
     private String sourceTransactionId;
+
+    @JsonProperty
+    private boolean staffDiscount;
+
+    @JsonProperty
+    private boolean giftReceipt;
+
+    @JsonProperty
+    private String wasteDiscountPerc;
 
     @JsonProperty
     private List<NodeAttribute> attributes;
@@ -155,16 +156,16 @@ public class NodeCharacteristics {
 
     @Override
     public String toString() {
-        return "NodeCharacteristics{"
-                + "nodeID='" + nodeID + '\''
-                + ", staffDiscount=" + staffDiscount
-                + ", giftReceipt=" + giftReceipt
-                + ", wasteDiscountPerc='" + wasteDiscountPerc
-                + ", messageId='" + messageId
-                + ", lastUpdatedSource='" + lastUpdatedSource
-                + ", sourceTransactionId='" + sourceTransactionId
-                + '\''
-                + ", attributes=" + attributes
-                + '}';
+        return new ToStringBuilder(this)
+                .append("nodeID", nodeID)
+                .append("lastUpdated", lastUpdated)
+                .append("lastUpdatedSource", lastUpdatedSource)
+                .append("messageId", messageId)
+                .append("sourceTransactionId", sourceTransactionId)
+                .append("staffDiscount", staffDiscount)
+                .append("giftReceipt", giftReceipt)
+                .append("wasteDiscountPerc", wasteDiscountPerc)
+                .append("attributes", attributes)
+                .toString();
     }
 }

@@ -4,13 +4,11 @@ import com.marksandspencer.extractor.domain.persistence.NodeCharacteristics;
 import com.marksandspencer.extractor.logging.Tracer;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.data.mongodb.config.EnableMongoAuditing;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
 
 @Component
-@EnableMongoAuditing
 public class NodeCharacteristicsUpdateHandler extends NodeCharacteristicsHandler {
 
     private final Logger logger = LoggerFactory.getLogger(this.getClass());
