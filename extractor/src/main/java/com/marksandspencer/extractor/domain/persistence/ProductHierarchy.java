@@ -5,9 +5,12 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 import org.apache.commons.lang3.builder.EqualsBuilder;
 import org.apache.commons.lang3.builder.HashCodeBuilder;
+import org.apache.commons.lang3.builder.ToStringBuilder;
 import org.springframework.data.annotation.Id;
+import org.springframework.data.annotation.LastModifiedDate;
 import org.springframework.data.mongodb.core.mapping.Document;
 
+import java.time.Instant;
 import java.util.List;
 
 @JsonInclude(JsonInclude.Include.NON_NULL)
@@ -28,6 +31,15 @@ public class ProductHierarchy {
 
     @JsonProperty
     private String description;
+
+    @LastModifiedDate
+    private Instant lastUpdated;
+
+    private Instant lastUpdatedSource;
+
+    private String messageId;
+
+    private String sourceTransactionId;
 
     @JsonProperty
     private List<NodeData> parents;
@@ -64,6 +76,38 @@ public class ProductHierarchy {
         this.parents = parents;
     }
 
+    public Instant getLastUpdated() {
+        return lastUpdated;
+    }
+
+    public void setLastUpdated(Instant lastUpdated) {
+        this.lastUpdated = lastUpdated;
+    }
+
+    public Instant getLastUpdatedSource() {
+        return lastUpdatedSource;
+    }
+
+    public void setLastUpdatedSource(Instant lastUpdatedSource) {
+        this.lastUpdatedSource = lastUpdatedSource;
+    }
+
+    public String getMessageId() {
+        return messageId;
+    }
+
+    public void setMessageId(String messageId) {
+        this.messageId = messageId;
+    }
+
+    public String getSourceTransactionId() {
+        return sourceTransactionId;
+    }
+
+    public void setSourceTransactionId(String sourceTransactionId) {
+        this.sourceTransactionId = sourceTransactionId;
+    }
+
     @Override
     public boolean equals(final Object o) {
         if (this == o) return true;
@@ -76,6 +120,9 @@ public class ProductHierarchy {
                 .append(value, productHierarchy.value)
                 .append(level, productHierarchy.level)
                 .append(description, productHierarchy.description)
+                .append(messageId, productHierarchy.messageId)
+                .append(lastUpdatedSource, productHierarchy.lastUpdatedSource)
+                .append(sourceTransactionId, productHierarchy.sourceTransactionId)
                 .append(parents, productHierarchy.parents)
                 .isEquals();
     }
@@ -86,17 +133,24 @@ public class ProductHierarchy {
                 .append(value)
                 .append(level)
                 .append(description)
+                .append(messageId)
+                .append(lastUpdatedSource)
+                .append(sourceTransactionId)
                 .append(parents)
                 .toHashCode();
     }
 
     @Override
     public String toString() {
-        return "ProductHierarchyNode{"
-                + "value='" + value + '\''
-                + ", level='" + level + '\''
-                + ", description='" + description + '\''
-                + ", parents=" + parents
-                + '}';
+        return new ToStringBuilder(this)
+                .append("value", value)
+                .append("level", level)
+                .append("description", description)
+                .append("lastUpdated", lastUpdated)
+                .append("lastUpdatedSource", lastUpdatedSource)
+                .append("messageId", messageId)
+                .append("sourceTransactionId", sourceTransactionId)
+                .append("parents", parents)
+                .toString();
     }
 }

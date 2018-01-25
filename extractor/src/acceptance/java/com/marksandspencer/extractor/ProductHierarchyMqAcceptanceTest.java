@@ -27,11 +27,14 @@ import org.springframework.test.context.junit4.SpringRunner;
 import javax.annotation.Resource;
 import javax.inject.Inject;
 
+import java.time.Instant;
 import java.util.concurrent.TimeUnit;
 
 
 import static junit.framework.TestCase.assertNull;
+import static junit.framework.TestCase.assertNotNull;
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 import static org.springframework.boot.test.context.SpringBootTest.WebEnvironment.RANDOM_PORT;
 import static org.awaitility.Awaitility.await;
@@ -62,10 +65,29 @@ public class ProductHierarchyMqAcceptanceTest {
 
     private static final String productHierarchyCompleteMessage = ProductHierarchyFactory.getI0160Message_CompleteMessage();
 
+    private static final String productHierarchyCompleteMessageWithoutAuditFields = ProductHierarchyFactory.getI0160Message_CompleteMessageWithoutAuditParams();
+
     private final String productHierarchyUpdateMessage = ProductHierarchyFactory.getI0160Message_updateMessage();
 
     private final String productHierarchyDeleteMessage = ProductHierarchyFactory.getI0160Message_deleteMessage();
 
+    public static final String LAST_UPDATED_SOURCE = "2016-12-07T17:41:36";
+
+    public static final String MESSAGE_ID = "66426b1cbca411e68d9600001a66643e01";
+
+    public static final String SOURCE_TRANSACTION_ID = "0000000636165327";
+
+    public static final String NOT_DEFINED_MESSAGE_ID = "NotDefined";
+
+    public static final String NOT_DEFINED_LAST_UPDATED_SOURCE = "1970-01-01T00:00:00";
+
+    public static final String NOT_DEFINED_SOURCE_TRANSACTION_ID = "NotDefined";
+
+
+    @After
+    public void tearDown() throws Exception {
+        productHierarchyRepository.delete(productHierarchyRepository.findAll());
+    }
 
     @Test
     public void runTestsInSpecificOrder() throws Exception {
@@ -74,6 +96,29 @@ public class ProductHierarchyMqAcceptanceTest {
         deleteThreeOldHierarchyLevel8Children();
 
         updateExistingHierarchyParentChanged();
+    }
+
+    @Test
+    public void shouldSetHeaderAuditDataFromMessage() throws Exception {
+        sendAndProcessCompleteMessage(productHierarchyCompleteMessage);
+        assertHeaderAuditValues(MESSAGE_ID, LAST_UPDATED_SOURCE, SOURCE_TRANSACTION_ID);
+
+    }
+
+    @Test
+    public void shouldSetHeaderAuditDataNotPresentInMessage() throws Exception {
+        sendAndProcessCompleteMessage(productHierarchyCompleteMessageWithoutAuditFields);
+        assertHeaderAuditValues(NOT_DEFINED_MESSAGE_ID, NOT_DEFINED_LAST_UPDATED_SOURCE, NOT_DEFINED_SOURCE_TRANSACTION_ID);
+
+    }
+
+    @Test
+    public void shouldSetLastUpdatedAuditFieldWhenRecordCreated() throws Exception {
+        Instant startTime = Instant.now();
+        sendAndProcessCompleteMessage(productHierarchyCompleteMessage);
+        Instant endTime = Instant.now();
+        Instant lastUpdated = productHierarchyRepository.findOne("F8-F011088").getLastUpdated();
+        assertTimeBetween(lastUpdated, startTime, endTime);
     }
 
     public void insertNewHierarchies() throws Exception {
@@ -118,9 +163,24 @@ public class ProductHierarchyMqAcceptanceTest {
         assertEquals(1, productHierarchyRepository.count());
     }
 
-    @After
-    public void tearDown() throws Exception {
-        productHierarchyRepository.delete(productHierarchyRepository.findAll());
+    public void sendAndProcessCompleteMessage(String productHierarchyMessage) throws Exception {
+        jmsTemplate.convertAndSend(queue, productHierarchyMessage);
+        waitForCompletion(5000, 5000);
+    }
+
+    public void assertHeaderAuditValues(String messageId, String lastUpdatedSource, String sourceTrandactionId) {
+        ProductHierarchy productHierarchy = productHierarchyRepository.findOne("F8-F011088");
+
+        assertEquals(productHierarchy.getMessageId(), messageId);
+        assertEquals(productHierarchy.getLastUpdatedSource(), Instant.parse(lastUpdatedSource + "Z"));
+        assertEquals(productHierarchy.getSourceTransactionId(), sourceTrandactionId);
+        assertNotNull(productHierarchy.getLastUpdated());
+    }
+
+    private void assertTimeBetween(Instant time, Instant startTime, Instant endTime) {
+        assertNotNull(time);
+        assertFalse(time.isBefore(startTime));
+        assertFalse(time.isAfter(endTime));
     }
 
     private void waitForCompletion(int sendMessageDelay, int receiveMessageDelay ) throws InterruptedException {

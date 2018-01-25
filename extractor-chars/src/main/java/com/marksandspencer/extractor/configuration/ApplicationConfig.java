@@ -2,6 +2,7 @@ package com.marksandspencer.extractor.configuration;
 
 import com.marksandspencer.extractor.parser.I0160Parser;
 import com.marksandspencer.utils.json.util.ValidationJsonUtils;
+import com.marksandspencer.utils.xstream.CommonUtils;
 import com.mongodb.MongoClientOptions;
 import io.prometheus.client.exporter.MetricsServlet;
 import io.prometheus.client.hotspot.DefaultExports;
@@ -12,6 +13,7 @@ import org.springframework.boot.web.servlet.ServletRegistrationBean;
 import org.springframework.cache.annotation.EnableCaching;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.data.mongodb.config.EnableMongoAuditing;
 import org.springframework.web.servlet.config.annotation.EnableWebMvc;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurerAdapter;
 
@@ -19,6 +21,7 @@ import java.util.Collection;
 
 @EnableWebMvc
 @EnableCaching
+@EnableMongoAuditing
 @Configuration
 public class ApplicationConfig extends WebMvcConfigurerAdapter {
 
@@ -35,8 +38,14 @@ public class ApplicationConfig extends WebMvcConfigurerAdapter {
     }
 
     @Bean
-    I0160Parser i0160Parser() {
-        return new I0160Parser();
+    CommonUtils commonUtils() {
+        return new CommonUtils();
+    }
+
+
+    @Bean
+    I0160Parser i0160Parser(CommonUtils commonUtils) {
+        return new I0160Parser(commonUtils);
     }
 
     @Bean
