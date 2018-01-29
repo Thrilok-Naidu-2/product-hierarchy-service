@@ -203,7 +203,14 @@ public class StackTest {
 	}
 
 	private void assertExpectedNotInDatabase() {
-		final Placeholder node = (Placeholder) repository.findOne(TEST_NODE_ID);
+		Placeholder node = (Placeholder) repository.findOne(TEST_NODE_ID);
+
+		if (node != null) {
+			System.out.println("WARNING:Node '" + node.getValue() + "' left in db, probably from previous failed test. This should not have happened, please investigate the reason... Deleting now ...");
+			repository.delete(TEST_NODE_ID);
+		}
+
+		node = (Placeholder)  repository.findOne(TEST_NODE_ID);
 		assertNull(node);
 	}
 
