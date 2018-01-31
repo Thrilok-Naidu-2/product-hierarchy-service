@@ -19,4 +19,8 @@ public abstract class AbstractNodeQueryService implements NodeQueryService {
         return new NoNodeFoundException("No level '" + childrenLevel + "' children could be found for node [value: '" + nodeValue + "', level: '" + nodeLevel + "']");
     }
 
+    protected NoNodeFoundException noNodesFoundWithParentException(String nodeLevel, String parentNodeLevel) {
+        return new NoNodeFoundException("No level '" + parentNodeLevel + "' parent could be found for the given node values and node level: '" + nodeLevel + "'");
+    }
+
 }

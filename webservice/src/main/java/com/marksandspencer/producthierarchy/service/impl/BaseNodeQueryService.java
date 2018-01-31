@@ -11,6 +11,9 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
+import java.util.ArrayList;
+import java.util.List;
+
 @Service
 public class BaseNodeQueryService extends AbstractNodeQueryService {
 
@@ -31,6 +34,19 @@ public class BaseNodeQueryService extends AbstractNodeQueryService {
     }
 
     @Override
+    public List<NodeWithParent> getNodesWithParentAtLevel(List<String> nodeValues, String nodeLevel, String parentLevel) {
+        List<ProductHierarchyNode> nodes = findNodesWithParentAtLevel(nodeValues, nodeLevel, parentLevel);
+        List<NodeWithParent> nodeWithParents = new ArrayList<>();
+
+        for (ProductHierarchyNode  productHierarchyNode :nodes) {
+            NodeData parentNode = getParent(productHierarchyNode, parentLevel);
+            nodeWithParents.add(new NodeWithParent(productHierarchyNode, parentNode));
+
+        }
+        return nodeWithParents;
+    }
+
+    @Override
     public NodeWithChildren getNodeWithChildrenAtLevel(String nodeValue, String nodeLevel, String childrenLevel, Pageable pageable) {
         Page<ProductHierarchyNode> childNodesPage = findChildNodes(nodeValue, nodeLevel, childrenLevel, pageable);
 
@@ -47,6 +63,14 @@ public class BaseNodeQueryService extends AbstractNodeQueryService {
             throw noNodeFoundWithParentException(nodeValue, nodeLevel, parentNodeLevel);
         }
         return node;
+    }
+
+    private List<ProductHierarchyNode> findNodesWithParentAtLevel(List<String> nodeValues, String nodeLevel, String parentNodeLevel) {
+        List<ProductHierarchyNode> nodes = productHierarchyRepository.findByValuesAndLevelAndParentsLevel(nodeValues, nodeLevel, parentNodeLevel);
+        if (nodes == null) {
+            throw noNodesFoundWithParentException(nodeLevel, parentNodeLevel);
+        }
+        return nodes;
     }
 
     private Page<ProductHierarchyNode> findChildNodes(String nodeValue, String nodeLevel, String childrenLevel, Pageable pageable) {
