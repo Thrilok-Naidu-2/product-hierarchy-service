@@ -17,7 +17,7 @@ import java.util.concurrent.Future;
 import static com.marksandspencer.dataextract.domain.status.ExtractStatus.COMPLETED;
 import static com.marksandspencer.dataextract.domain.status.ExtractStatus.FAILED;
 
-public class DataExtractorAsync<T> {
+public class DataExtractorAsync<T, V> {
 
     private final Logger logger = LoggerFactory.getLogger(this.getClass());
 
@@ -29,15 +29,19 @@ public class DataExtractorAsync<T> {
 
     private final DataExtractStatusHelper statusHelper;
 
+    private final PostQueryEntityProcessor<T, V> postQueryEntityProcessor;
+
     public DataExtractorAsync(
             final MongoRepository<T, ? extends Serializable> repository,
             final BlobManager blobManager,
             final ExtractUtility extractUtility,
-            final DataExtractStatusHelper statusHelper) {
+            final DataExtractStatusHelper statusHelper,
+            final PostQueryEntityProcessor<T, V> postQueryEntityProcessor) {
         this.repository = repository;
         this.blobManager = blobManager;
         this.extractUtility = extractUtility;
         this.statusHelper = statusHelper;
+        this.postQueryEntityProcessor = postQueryEntityProcessor;
     }
 
     @Async
@@ -49,8 +53,15 @@ public class DataExtractorAsync<T> {
             logger.debug("Getting all documents for extract");
             final List<T> entities = repository.findAll();
 
-            logger.debug("Creating JSON file for extract");
-            final String jsonExtract = extractUtility.createJsonFile(entities);
+            String jsonExtract = null;
+            if (postQueryEntityProcessor != null) {
+                final List<V> processedEntities = postQueryEntityProcessor.process(entities);
+                logger.debug("Creating JSON file for extract");
+                jsonExtract = extractUtility.createJsonFile(entities);
+            } else {
+                logger.debug("Creating JSON file for extract");
+                jsonExtract = extractUtility.createJsonFile(entities);
+            }
 
             logger.debug("Uploading JSON file to blob store");
             blobManager.uploadFile(jsonExtract);

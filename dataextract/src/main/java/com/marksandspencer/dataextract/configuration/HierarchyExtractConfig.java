@@ -64,12 +64,12 @@ public class HierarchyExtractConfig {
     }
 
     @Bean
-    public DataExtractorAsync<ProductHierarchyNode> productHierarchyDataExtractorAsync(
+    public DataExtractorAsync<ProductHierarchyNode, ProductHierarchyNode> productHierarchyDataExtractorAsync(
             ProductHierarchyRepository repository,
             BlobManager productHierarchyBlobManager,
             ExtractUtility productHierarchyExtractUtility,
             DataExtractStatusHelper productHierarchyDataExtractStatusHelper) {
-        return new DataExtractorAsync<>(repository, productHierarchyBlobManager, productHierarchyExtractUtility, productHierarchyDataExtractStatusHelper);
+        return new DataExtractorAsync<>(repository, productHierarchyBlobManager, productHierarchyExtractUtility, productHierarchyDataExtractStatusHelper, null);
     }
 
     @Bean

@@ -65,12 +65,12 @@ public class CharacteristicsExtractConfig {
     }
 
     @Bean
-    public DataExtractorAsync<NodeCharacteristics> nodeCharacteristicsDataExtractorAsync(
+    public DataExtractorAsync<NodeCharacteristics, NodeCharacteristics> nodeCharacteristicsDataExtractorAsync(
             NodeCharacteristicsRepository repository,
             BlobManager nodeCharacteristicsBlobManager,
             ExtractUtility nodeCharacteristicsExtractUtility,
             DataExtractStatusHelper nodeCharacteristicsDataExtractStatusHelper) {
-        return new DataExtractorAsync<>(repository, nodeCharacteristicsBlobManager, nodeCharacteristicsExtractUtility, nodeCharacteristicsDataExtractStatusHelper);
+        return new DataExtractorAsync<>(repository, nodeCharacteristicsBlobManager, nodeCharacteristicsExtractUtility, nodeCharacteristicsDataExtractStatusHelper, null);
     }
 
     @Bean
