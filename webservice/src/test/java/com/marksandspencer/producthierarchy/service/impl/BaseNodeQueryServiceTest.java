@@ -18,6 +18,8 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 import static java.util.Collections.emptyList;
@@ -55,6 +57,8 @@ public class BaseNodeQueryServiceTest {
 
     private NodeWithParent defaultNodeWithParent;
 
+    private List<NodeWithParent> defaultNodesWithParent = new ArrayList<>();
+
     private NodeWithChildren defaultNodeWithChildren;
 
     private NodeWithChildren firstRecordWithoutChildren;
@@ -68,6 +72,8 @@ public class BaseNodeQueryServiceTest {
     private List<ProductHierarchyNode> testNodes;
 
     private ProductHierarchyNode defaultNode;
+
+    private List<ProductHierarchyNode> defaultNodes = new ArrayList<>();
 
     @Mock
     private ProductHierarchyRepository productHierarchyRepository;
@@ -93,6 +99,19 @@ public class BaseNodeQueryServiceTest {
         assertThat(nodeWithParent, equalTo(defaultNodeWithParent));
     }
 
+    @Test
+    public void shouldGetNodeWithParentAtLevelForPostRequest() {
+        List<String> childValues = getDefaultBaseValues();
+        String childLevelCode = getLevelCode(CHILD_LEVEL);
+        String parentLevelCode = getLevelCode(PARENT_LEVEL);
+
+        when(productHierarchyRepository.findByValuesAndLevelAndParentsLevel(childValues, childLevelCode, parentLevelCode)).thenReturn(defaultNodes);
+
+        List<NodeWithParent> nodeWithParents = baseNodeQueryService.getNodesWithParentAtLevel(childValues, childLevelCode, parentLevelCode);
+
+        assertThat(nodeWithParents, equalTo(defaultNodesWithParent));
+    }
+
     @Test(expected = NoNodeFoundException.class)
     public void shouldGetExceptionIfNodeWithParentNotFound() {
         String childValue = getDefaultBaseValue();
@@ -102,6 +121,17 @@ public class BaseNodeQueryServiceTest {
         when(productHierarchyRepository.findByValueAndLevelAndParentsLevel(childValue, childLevelCode, parentLevelCode)).thenReturn(null);
 
         baseNodeQueryService.getNodeWithParentAtLevel(childValue, childLevelCode, parentLevelCode);
+    }
+
+    @Test(expected = NoNodeFoundException.class)
+    public void shouldGetExceptionIfNodeWithParentNotFoundForPostRequest() {
+        List<String> childValues = getDefaultBaseValues();
+        String childLevelCode = getLevelCode(CHILD_LEVEL);
+        String parentLevelCode = getLevelCode(PARENT_LEVEL);
+
+        when(productHierarchyRepository.findByValuesAndLevelAndParentsLevel(childValues, childLevelCode, parentLevelCode)).thenReturn(null);
+
+        baseNodeQueryService.getNodesWithParentAtLevel(childValues, childLevelCode, parentLevelCode);
     }
 
     @Test
@@ -150,7 +180,13 @@ public class BaseNodeQueryServiceTest {
 
         defaultNode = testNodes.get(0);
 
+        defaultNodes.add(testNodes.get(0));
+        defaultNodes.add(testNodes.get(1));
+
         defaultNodeWithParent = new NodeWithParent(defaultNode, defaultNode.getParents().get(parentIndex(PARENT_LEVEL)));
+
+        defaultNodesWithParent.add(new NodeWithParent(defaultNodes.get(0), defaultNodes.get(0).getParents().get(parentIndex(PARENT_LEVEL))));
+        defaultNodesWithParent.add(new NodeWithParent(defaultNodes.get(1), defaultNodes.get(1).getParents().get(parentIndex(PARENT_LEVEL))));
 
         List<ProductHierarchyNode> pagedNodes = testNodes.subList(0, PAGE_SIZE);
 
@@ -175,6 +211,10 @@ public class BaseNodeQueryServiceTest {
 
     private String getDefaultBaseValue() {
         return defaultNode.getValue();
+    }
+
+    private List<String> getDefaultBaseValues() {
+        return Arrays.asList(defaultNodes.get(0).getValue(), defaultNodes.get(1).getValue());
     }
 
     private String getDefaultParentValue(int level) {

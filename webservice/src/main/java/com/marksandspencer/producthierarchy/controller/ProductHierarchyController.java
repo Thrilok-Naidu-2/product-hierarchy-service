@@ -60,8 +60,8 @@ public class ProductHierarchyController {
         return new ResponseEntity(nodeWithParent, HttpStatus.OK);
     }
 
-    @RequestMapping(value = "/v1/details/nodes", method = RequestMethod.POST, consumes = {"application/json"}, produces = {"application/json"})
-    public ResponseEntity getParentsAtLevelForNodeIds(@Valid @RequestBody final NodeIds nodeIds, @RequestParam(required = true, value = "nodeLevel") final String nodeLevel, @RequestParam(required = true, value = "parentNodeLevel") final String parentNodeLevel) {
+    @RequestMapping(value = "/v1/nodes/details", method = RequestMethod.POST, consumes = {"application/json"}, produces = {"application/json"})
+    public ResponseEntity getParentsAtLevelForNodeIds(@Valid @RequestBody final NodeIds nodeIds, @RequestParam(required = true, value = "nodeLevel") final String baseLevel, @RequestParam(required = true, value = "parentLevel") final String parentNodeLevel) {
 
         final MessageResponse msg = new MessageResponse();
 
@@ -69,10 +69,11 @@ public class ProductHierarchyController {
 
             final ProcessingReport report = getJsonValidationReport(nodeIds, NodeIds.class.getResource(this.nodesSchemaUrl));
             if (report.isSuccess()) {
-                validateLevel(nodeLevel);
-                validateParentLevel(nodeLevel, parentNodeLevel);
+                validateLevel(baseLevel);
+                validateParentLevel(baseLevel, parentNodeLevel);
+                validateNodeIds(nodeIds);
 
-                final List<NodeWithParent> nodeWithParents = productHierarchyService.getNodesWithParentAtLevel(nodeIds.getNodeId(), nodeLevel, parentNodeLevel);
+                final List<NodeWithParent> nodeWithParents = productHierarchyService.getNodesWithParentAtLevel(nodeIds.getNodeId(), baseLevel, parentNodeLevel);
 
                 return new ResponseEntity<>(new NodeWithParentListWrapper(nodeWithParents), HttpStatus.OK);
             } else {
@@ -120,6 +121,13 @@ public class ProductHierarchyController {
             throw parentChildLevelException(parentNodeLevel, nodeLevel);
         }
     }
+
+    private void validateNodeIds(NodeIds nodeIds) {
+        if (nodeIds.getNodeId() == null || nodeIds.getNodeId().isEmpty()) {
+            throw new ValidationException("No Child Level Nodes are present in the request");
+        }
+    }
+
 
     private void validateChildLevel(final String nodeLevel, final String childNodeLevel) {
         validateLevel(childNodeLevel);

@@ -6,6 +6,7 @@ import com.marksandspencer.producthierarchy.domain.ProductHierarchyNode;
 import com.marksandspencer.producthierarchy.repository.ProductHierarchyRepository;
 import com.marksandspencer.producthierarchy.testutils.ProductHierarchyFactory;
 import io.restassured.RestAssured;
+import io.restassured.http.ContentType;
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
@@ -14,6 +15,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.context.embedded.LocalServerPort;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.junit4.SpringRunner;
+
+import java.util.HashMap;
+import java.util.Map;
 
 import static io.restassured.RestAssured.basic;
 import static io.restassured.RestAssured.given;
@@ -35,9 +39,13 @@ public class DownstreamIntegrationTest {
 
     private static final String GET_PARENT_AT_LEVEL_PATH = "/api/producthierarchy/v1/nodes/levels/{" + PARAM_NODE_LEVEL + "}/{" + PARAM_NODE_VALUE + "}/parents/levels/{" + PARAM_PARENT_NODE_LEVEL + "}";
 
+    private static final String GET_PARENT_AT_LEVEL_FOR_CHILD_NODES_POST_REQUEST_PATH = "/api/producthierarchy/v1/nodes/details";
+
     private static final String GET_CHILDREN_AT_LEVEL_PATH = "/api/producthierarchy/v1/nodes/levels/{" + PARAM_NODE_LEVEL + "}/{" + PARAM_NODE_VALUE + "}/children/levels/{" + PARAM_CHILDREN_NODE_LEVEL + "}";
 
     private static final String GET_PARENT_NODE_SCHEMA_JSON = "contract/raml/responses/get-parent-node.schema.json";
+
+    private static final String GET_PARENT_NODE_SCHEMA_FOR_CHILD_NODES_POST_REQUEST_JSON = "contract/raml/responses/get-parent-nodes-multiple-child-nodes.schema.json";
 
     private static final String GET_CHILD_NODES_SCHEMA_JSON = "contract/raml/responses/get-child-nodes.schema.json";
 
@@ -84,6 +92,26 @@ public class DownstreamIntegrationTest {
                 .body("parent.value", is(parentValue()))
                 .body("parent.level", is(parentLevel()))
                 .body("parent.description", is(parentDescription()));
+    }
+
+    @Test
+    public void shouldGetParentAtLevelForNodeUsingPostRequest() {
+        Map<String, String> params = new HashMap<String, String>();
+        params.put(PARAM_NODE_LEVEL, childLevel());
+        params.put(PARAM_PARENT_NODE_LEVEL, parentLevel());
+
+        given().queryParams(params).contentType(ContentType.JSON).body(buildPostBodyRequestValues(childValue()))
+                .when()
+                .post((getParentAtLevelPathForPostRequest()))
+                .then()
+                .statusCode(200)
+                .body(matchesJsonSchemaInClasspath(GET_PARENT_NODE_SCHEMA_FOR_CHILD_NODES_POST_REQUEST_JSON))
+                .body("nodeList[0].value", is(childValue()))
+                .body("nodeList[0].level", is(childLevel()))
+                .body("nodeList[0].description", is(childDescription()))
+                .body("nodeList[0].parent.value", is(parentValue()))
+                .body("nodeList[0].parent.level", is(parentLevel()))
+                .body("nodeList[0].parent.description", is(parentDescription()));
     }
 
     @Test
@@ -142,8 +170,25 @@ public class DownstreamIntegrationTest {
         return productHierarchyConfig.getEndpoint() + ":" + port + GET_PARENT_AT_LEVEL_PATH;
     }
 
+    private String getParentAtLevelPathForPostRequest() {
+        return productHierarchyConfig.getEndpoint() + ":" + port + GET_PARENT_AT_LEVEL_FOR_CHILD_NODES_POST_REQUEST_PATH;
+    }
+
     private String getChildrenAtLevelPath() {
         return productHierarchyConfig.getEndpoint() + ":" + port + GET_CHILDREN_AT_LEVEL_PATH;
+    }
+
+    private String buildPostBodyRequestValues(String ... childValues) {
+        StringBuilder s = new StringBuilder();
+        s.append("{\"nodeId\":[\"");
+
+        for (String nodeValue : childValues) {
+            s.append(nodeValue).append("\",\"");
+        }
+
+        String finalStr = s.substring(0, s.length() - 2);
+        finalStr = finalStr.concat("]}");
+        return finalStr;
     }
 
 }

@@ -67,7 +67,7 @@ public class BaseNodeQueryService extends AbstractNodeQueryService {
 
     private List<ProductHierarchyNode> findNodesWithParentAtLevel(List<String> nodeValues, String nodeLevel, String parentNodeLevel) {
         List<ProductHierarchyNode> nodes = productHierarchyRepository.findByValuesAndLevelAndParentsLevel(nodeValues, nodeLevel, parentNodeLevel);
-        if (nodes == null) {
+        if (nodes == null || nodes.isEmpty()) {
             throw noNodesFoundWithParentException(nodeLevel, parentNodeLevel);
         }
         return nodes;

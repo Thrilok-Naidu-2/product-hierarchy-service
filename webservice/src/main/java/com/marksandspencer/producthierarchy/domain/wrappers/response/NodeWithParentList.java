@@ -8,26 +8,14 @@ import com.marksandspencer.producthierarchy.domain.response.NodeWithParent;
 import org.apache.commons.lang3.builder.ToStringBuilder;
 
 import javax.xml.bind.annotation.XmlElement;
-import javax.xml.bind.annotation.XmlRootElement;
-import javax.xml.bind.annotation.XmlType;
+
 import java.util.List;
 
-/**
- * This class is used to create a list of Location objects.
- * Wrappers are used to be able to return XML responses as well as JSON.
- */
 @JsonInclude(JsonInclude.Include.NON_NULL)
 @JsonPropertyOrder( {
         "nodeList"
         })
 @JsonRootName(value = "nodeList")
-@XmlType(propOrder = {
-        "nodeList"
-        })
-// the below two lines put a wrapper around the json
-//@JsonTypeInfo(use = JsonTypeInfo.Id.NAME, include = JsonTypeInfo.As.WRAPPER_OBJECT)
-//@JsonTypeName("locations")
-@XmlRootElement(name = "nodeList")
 public class NodeWithParentList {
 
     @JsonProperty("nodeList")
