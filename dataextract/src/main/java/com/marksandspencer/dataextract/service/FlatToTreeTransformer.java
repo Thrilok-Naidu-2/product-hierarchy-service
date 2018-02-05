@@ -20,7 +20,7 @@ public class FlatToTreeTransformer implements PostQueryEntityProcessor<ProductHi
 	public List<ProductHierarchyTreeNode> process(final List<ProductHierarchyNode> entities) {
 
 		treeNodes = new HashSet<ProductHierarchyTreeNode>();
-		entities.stream().forEach(e -> processNode(e));
+		entities.parallelStream().forEach(e -> processNode(e));
 
 		ArrayList<ProductHierarchyTreeNode> topDownEntities = new ArrayList<ProductHierarchyTreeNode>(treeNodes);
 		topDownEntities.sort(Comparator.comparing(ProductHierarchyTreeNode::getLevel));
@@ -35,9 +35,9 @@ public class FlatToTreeTransformer implements PostQueryEntityProcessor<ProductHi
 
 		ArrayList<NodeData> childNodes = new ArrayList<NodeData>(bottomUpNode.getParents());
 		childNodes.sort(Comparator.comparing(NodeData::getLevel));
-		childNodes.stream().forEach(node -> updateTreeNodesSetParents(node.getValue(), node.getLevel(), node.getDescription()));
+		childNodes.parallelStream().forEach(node -> updateTreeNodesSetParents(node.getValue(), node.getLevel(), node.getDescription()));
 		childNodes.add((NodeData) topDownNodeFactory("Child", bottomUpNode.getValue(), bottomUpNode.getLevel(), bottomUpNode.getDescription()));
-		childNodes.stream().forEach(node -> updateTreeNodesSetChildren(node.getValue(), node.getLevel(), node.getDescription()));
+		childNodes.parallelStream().forEach(node -> updateTreeNodesSetChildren(node.getValue(), node.getLevel(), node.getDescription()));
 
 	}
 
@@ -59,11 +59,11 @@ public class FlatToTreeTransformer implements PostQueryEntityProcessor<ProductHi
 	}
 
 	private HashSet<Integer> getLevelsInTreeSet() {
-		return (HashSet<Integer>) treeNodes.stream().map(n -> n.getLevel()).map(n -> Integer.valueOf(n)).collect(Collectors.toSet());
+		return (HashSet<Integer>) treeNodes.parallelStream().map(n -> n.getLevel()).map(n -> Integer.valueOf(n)).collect(Collectors.toSet());
 	}
 
 	private ProductHierarchyTreeNode getNodeByLevel(int level) {
-		return treeNodes.stream().filter(n -> Integer.valueOf(n.getLevel()) == level).findFirst().get();
+		return treeNodes.parallelStream().filter(n -> Integer.valueOf(n.getLevel()) == level).findFirst().get();
 	}
 
 	private NodeInfo topDownNodeFactory(String type, String value, String level, String description) {
