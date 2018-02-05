@@ -7,6 +7,7 @@ import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
@@ -30,10 +31,11 @@ public class FlatToTreeTransformerTest {
 
 	@Test
 	public void shouldCorrectlyInvertNode() {
-		ProductHierarchyTreeNode expectedNode = new ProductHierarchyTreeNode("MS", "01", "The top of the tree", Arrays.asList(new NodeData(parentNode.getValue(), parentNode.getLevel(), parentNode.getDescription()),
-				new NodeData(childNode.getValue(), childNode.getLevel(), childNode.getDescription())));
-		List<ProductHierarchyTreeNode> topDownNode = processor.process(Arrays.asList(childNode));
-		Assert.assertEquals(topDownNode, Arrays.asList(expectedNode));
+		ProductHierarchyTreeNode firstExpectedNode = new ProductHierarchyTreeNode("MS", "01", "The top of the tree", Arrays.asList(new NodeData(parentNode.getValue(), parentNode.getLevel(), parentNode.getDescription())));
+		ProductHierarchyTreeNode secondExpectedNode = new ProductHierarchyTreeNode("MS", "02", "Level 2 child node", Arrays.asList(new NodeData(childNode.getValue(), childNode.getLevel(), childNode.getDescription())));
+		ProductHierarchyTreeNode thirdExpectedNode = new ProductHierarchyTreeNode("MS", "03", "Level 3 child node", new ArrayList<NodeData>());
+		List<ProductHierarchyTreeNode> topDownNodes = processor.process(Arrays.asList(childNode));
+		Assert.assertEquals(topDownNodes, Arrays.asList(firstExpectedNode, secondExpectedNode, thirdExpectedNode));
 	}
 
 
