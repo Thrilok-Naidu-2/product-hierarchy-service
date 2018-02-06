@@ -11,8 +11,8 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
-import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Collectors;
 
 @Service
 public class BaseNodeQueryService extends AbstractNodeQueryService {
@@ -36,13 +36,8 @@ public class BaseNodeQueryService extends AbstractNodeQueryService {
     @Override
     public List<NodeWithParent> getNodesWithParentAtLevel(List<String> nodeValues, String nodeLevel, String parentLevel) {
         List<ProductHierarchyNode> nodes = findNodesWithParentAtLevel(nodeValues, nodeLevel, parentLevel);
-        List<NodeWithParent> nodesWithParents = new ArrayList<>();
 
-        for (ProductHierarchyNode  productHierarchyNode :nodes) {
-            NodeData parentNode = getParent(productHierarchyNode, parentLevel);
-            nodesWithParents.add(new NodeWithParent(productHierarchyNode, parentNode));
-
-        }
+        List<NodeWithParent> nodesWithParents =  nodes.stream().map(x -> new NodeWithParent(x, getParent(x, parentLevel))).collect(Collectors.toList());
 
         validateRequestAndResponseNodeValues(nodeValues, nodesWithParents, nodeLevel, parentLevel);
 
