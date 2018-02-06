@@ -29,22 +29,6 @@ public class FlatToTreeTransformer implements PostQueryEntityProcessor<ProductHi
 
 	}
 
-	private void updateTopDownEntities(ArrayList<ProductHierarchyTreeNode> processedNodes) {
-		processedNodes.forEach(node -> {
-			Optional<ProductHierarchyTreeNode> duplicateNode = topDownEntities.stream().filter(e -> e.getLevel().equals(node.getLevel())).filter(e -> e.getValue().equals(node.getValue())).filter(e -> e.getDescription().equals(node.getDescription()))
-					.filter(e -> !(e.getChildren().equals(node.getChildren()))).findFirst();
-			if (duplicateNode.isPresent()) {
-
-				ProductHierarchyTreeNode combinedNode = duplicateNode.get();
-				combinedNode.getChildren().addAll(node.getChildren());
-			} else {
-				topDownEntities.add(node);
-			}
-		});
-
-
-	}
-
 	private ArrayList<ProductHierarchyTreeNode> processNode(ProductHierarchyNode bottomUpNode) {
 		treeNodes = new HashSet<ProductHierarchyTreeNode>();
 		updateTreeNodesSetParents(bottomUpNode.getValue(), bottomUpNode.getLevel(), bottomUpNode.getDescription());
@@ -58,9 +42,22 @@ public class FlatToTreeTransformer implements PostQueryEntityProcessor<ProductHi
 		ArrayList<ProductHierarchyTreeNode> topDownEntities = new ArrayList<ProductHierarchyTreeNode>(treeNodes);
 		topDownEntities.removeIf(node -> this.topDownEntities.contains(node));
 		topDownEntities.sort(Comparator.comparing(ProductHierarchyTreeNode::getLevel));
-		//treeNodes.clear();
 
 		return topDownEntities;
+	}
+
+	private void updateTopDownEntities(ArrayList<ProductHierarchyTreeNode> processedNodes) {
+		processedNodes.forEach(node -> {
+			Optional<ProductHierarchyTreeNode> duplicateNode = topDownEntities.stream().filter(e -> e.getLevel().equals(node.getLevel())).filter(e -> e.getValue().equals(node.getValue())).filter(e -> e.getDescription().equals(node.getDescription()))
+					.filter(e -> !(e.getChildren().equals(node.getChildren()))).findFirst();
+			if (duplicateNode.isPresent()) {
+
+				ProductHierarchyTreeNode combinedNode = duplicateNode.get();
+				combinedNode.getChildren().addAll(node.getChildren());
+			} else {
+				topDownEntities.add(node);
+			}
+		});
 	}
 
 	private void updateTreeNodesSetParents(String value, String level, String description) {
@@ -68,15 +65,12 @@ public class FlatToTreeTransformer implements PostQueryEntityProcessor<ProductHi
 		if (!levels.contains(Integer.valueOf(level))) {
 			treeNodes.add((ProductHierarchyTreeNode) topDownNodeFactory("Parent", value, level, description));
 		}
-
-
 	}
 
 	private void updateTreeNodesSetChildren(String value, String level, String description) {
 		if (getLevelsInTreeSet().contains(Integer.valueOf(level) - 1)) {
 			getNodeByLevel(Integer.valueOf(level) - 1).getChildren().add((NodeData) topDownNodeFactory("Child", value, level, description));
 		}
-
 	}
 
 	private HashSet<Integer> getLevelsInTreeSet() {
