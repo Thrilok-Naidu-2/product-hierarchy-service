@@ -18,7 +18,7 @@ import static org.junit.Assert.assertTrue;
 
 public class FlatToTreeTransformerTest {
 
-	private PostQueryEntityProcessor processor;
+	private FlatToTreeTransformer transformer;
 
 	private static final String LEVEL_1 = "01";
 
@@ -52,14 +52,14 @@ public class FlatToTreeTransformerTest {
 
 	@Before
 	public void setUp() {
-		processor = new FlatToTreeTransformer();
+		transformer = new FlatToTreeTransformer();
 	}
 
 	@Test
 	public void shouldnotCreateTreeNodesForNoFlatNode() {
 		List<ProductHierarchyNode> flatNodes = emptyList();
 
-		List<ProductHierarchyTreeNode> topDownNodes = processor.process(flatNodes);
+		List<ProductHierarchyTreeNode> topDownNodes = transformer.process(flatNodes);
 
 		assertTrue(topDownNodes.isEmpty());
 	}
@@ -73,7 +73,7 @@ public class FlatToTreeTransformerTest {
 				)
 		);
 
-		List<ProductHierarchyTreeNode> topDownNodes = processor.process(flatNodes);
+		List<ProductHierarchyTreeNode> topDownNodes = transformer.process(flatNodes);
 
 		List<ProductHierarchyTreeNode> expectedTreeNodes = asList(
 				treeNode_1(
@@ -97,7 +97,7 @@ public class FlatToTreeTransformerTest {
 				)
 		);
 
-		List<ProductHierarchyTreeNode> topDownNodes = processor.process(flatNodes);
+		List<ProductHierarchyTreeNode> topDownNodes = transformer.process(flatNodes);
 
 		List<ProductHierarchyTreeNode> expectedTreeNodes = asList(
 				treeNode_1_1_1(),
@@ -125,7 +125,7 @@ public class FlatToTreeTransformerTest {
 				)
 		);
 
-		List<ProductHierarchyTreeNode> topDownNodes = processor.process(flatNodes);
+		List<ProductHierarchyTreeNode> topDownNodes = transformer.process(flatNodes);
 
 		List<ProductHierarchyTreeNode> expectedTreeNodes = asList(
 				treeNode_1(
@@ -158,7 +158,7 @@ public class FlatToTreeTransformerTest {
 				)
 		);
 
-		List<ProductHierarchyTreeNode> topDownNodes = processor.process(flatNodes);
+		List<ProductHierarchyTreeNode> topDownNodes = transformer.process(flatNodes);
 
 		List<ProductHierarchyTreeNode> expectedTreeNodes = asList(
 				treeNode_1(
@@ -192,7 +192,7 @@ public class FlatToTreeTransformerTest {
 				)
 		);
 
-		List<ProductHierarchyTreeNode> topDownNodes = processor.process(flatNodes);
+		List<ProductHierarchyTreeNode> topDownNodes = transformer.process(flatNodes);
 
 		List<ProductHierarchyTreeNode> expectedTreeNodes = asList(
 				treeNode_1(
