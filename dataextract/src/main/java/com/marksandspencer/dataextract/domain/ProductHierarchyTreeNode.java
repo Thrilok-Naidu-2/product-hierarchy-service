@@ -42,6 +42,13 @@ public class ProductHierarchyTreeNode implements NodeInfo {
         this.children = children;
     }
 
+    public ProductHierarchyTreeNode(final NodeData parentNodeData, final List<NodeData> children) {
+        this.value = parentNodeData.getValue();
+        this.level = parentNodeData.getLevel();
+        this.description = parentNodeData.getDescription();
+        this.children = children;
+    }
+
     @Override
     public String getValue() {
         return value;
