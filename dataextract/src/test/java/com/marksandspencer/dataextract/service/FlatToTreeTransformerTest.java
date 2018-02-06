@@ -284,6 +284,8 @@ public class FlatToTreeTransformerTest {
 
 	private void assertResult(Collection<ProductHierarchyTreeNode> result, Collection<ProductHierarchyTreeNode> expected) {
 
+		assertEquals(expected.size(), result.size());
+
 		Set<ProductHierarchyTreeNode> unorderedResults = new HashSet<>(result);
 
 		Set<ProductHierarchyTreeNode> unorderedExpectation = new HashSet<>(expected);
