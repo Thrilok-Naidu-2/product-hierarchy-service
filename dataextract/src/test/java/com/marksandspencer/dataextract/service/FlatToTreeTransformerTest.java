@@ -3,13 +3,15 @@ package com.marksandspencer.dataextract.service;
 import com.marksandspencer.dataextract.domain.NodeData;
 import com.marksandspencer.dataextract.domain.ProductHierarchyNode;
 import com.marksandspencer.dataextract.domain.ProductHierarchyTreeNode;
-import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;
 
-import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
+
+import static java.util.Arrays.asList;
+import static java.util.Collections.emptyList;
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertTrue;
 
 public class FlatToTreeTransformerTest {
 
@@ -21,110 +23,236 @@ public class FlatToTreeTransformerTest {
 
 	private static final String LEVEL_3 = "03";
 
-	private static final String VALUE_1 = "MS1";
+	private static final String VALUE_1 = "value_1";
 
-	private static final String VALUE_2 = "MS2";
+	private static final String VALUE_1_1 = "value_1_1";
 
-	private static final String VALUE_3 = "MS3";
+	private static final String VALUE_1_1_1 = "value_1_1_1";
 
-	private static final String SECONDARY_VALUE_1 = "MS1-02";
+	private static final String VALUE_1_1_2 = "value_1_1_2";
 
-	private static final String SECONDARY_VALUE_2 = "MS2-02";
+	private static final String VALUE_1_2 = "value_1_2";
 
-	private static final String SECONDARY_VALUE_3 = "MS3-02";
+	private static final String VALUE_1_2_1 = "value_1_2_1";
 
-	private static final String DESCRIPTION_1 = "The top of the tree";
+	private static final String DESCRIPTION_1 = "description_1";
 
-	private static final String DESCRIPTION_2 = "Level 2 child node";
+	private static final String DESCRIPTION_1_1 = "description_1_1";
 
-	private static final String DESCRIPTION_3 = "Level 3 child node";
-	
-	private static final String SECONDARY_DESCRIPTION = " - 2";
+	private static final String DESCRIPTION_1_1_1 = "description_1_1_1";
 
-	private ProductHierarchyNode grandfatherNode = new ProductHierarchyNode(VALUE_1, LEVEL_1, DESCRIPTION_1, null);
+	private static final String DESCRIPTION_1_1_2 = "description_1_1_2";
 
-	private ProductHierarchyNode parentNode = new ProductHierarchyNode(VALUE_2, LEVEL_2, DESCRIPTION_2, null);
+	private static final String DESCRIPTION_1_2 = "description_1_2";
 
-	private ProductHierarchyNode childNode = new ProductHierarchyNode(VALUE_3, LEVEL_3, DESCRIPTION_3, null);
-
-	private ProductHierarchyNode secondGrandfatherNode = new ProductHierarchyNode(SECONDARY_VALUE_1, LEVEL_1, DESCRIPTION_1 + SECONDARY_DESCRIPTION, null);
-
-	private ProductHierarchyNode secondParentNode = new ProductHierarchyNode(SECONDARY_VALUE_2, LEVEL_2, DESCRIPTION_2 + SECONDARY_DESCRIPTION, null);
-
-	private ProductHierarchyNode secondChildNode = new ProductHierarchyNode(SECONDARY_VALUE_3, LEVEL_3, DESCRIPTION_3 + SECONDARY_DESCRIPTION, null);
-
-	private ProductHierarchyNode sameParentChildNode = new ProductHierarchyNode(SECONDARY_VALUE_3, LEVEL_3, DESCRIPTION_3 + " - same parent", null);
-
-	private ProductHierarchyNode sameGrandfatherChildNode = new ProductHierarchyNode(SECONDARY_VALUE_3, LEVEL_3, DESCRIPTION_3 + " - same grandfather", null);
-
-	private ProductHierarchyTreeNode firstExpectedNode;
-
-	private ProductHierarchyTreeNode secondExpectedNode;
-
-	private ProductHierarchyTreeNode thirdExpectedNode;
-
+	private static final String DESCRIPTION_1_2_1 = "description_1_2_1";
 
 	@Before
 	public void setUp() {
 		processor = new FlatToTreeTransformer();
-		parentNode.setParents(Arrays.asList(new NodeData(grandfatherNode.getValue(), grandfatherNode.getLevel(), grandfatherNode.getDescription())));
-		childNode.setParents(Arrays.asList(new NodeData(parentNode.getValue(), parentNode.getLevel(), parentNode.getDescription()), new NodeData(grandfatherNode.getValue(), grandfatherNode.getLevel(), grandfatherNode.getDescription())));
-
-
-		secondParentNode.setParents(Arrays.asList(new NodeData(secondGrandfatherNode.getValue(), secondGrandfatherNode.getLevel(), secondGrandfatherNode.getDescription())));
-		secondChildNode.setParents(Arrays.asList(new NodeData(secondParentNode.getValue(), secondParentNode.getLevel(), secondParentNode.getDescription()), new NodeData(secondGrandfatherNode.getValue(), secondGrandfatherNode.getLevel(), secondGrandfatherNode.getDescription())));
-
-		sameParentChildNode.setParents(Arrays.asList(new NodeData(parentNode.getValue(), parentNode.getLevel(), parentNode.getDescription()), new NodeData(grandfatherNode.getValue(), grandfatherNode.getLevel(), grandfatherNode.getDescription())));
-		sameGrandfatherChildNode.setParents(Arrays.asList(new NodeData(secondParentNode.getValue(), secondParentNode.getLevel(), secondParentNode.getDescription()), new NodeData(grandfatherNode.getValue(), grandfatherNode.getLevel(), grandfatherNode.getDescription())));
 	}
 
 	@Test
-	public void shouldCorrectlyInvertNode() {
-		firstExpectedNode = new ProductHierarchyTreeNode(VALUE_1, LEVEL_1, DESCRIPTION_1, Arrays.asList(new NodeData(parentNode.getValue(), parentNode.getLevel(), parentNode.getDescription())));
-		secondExpectedNode = new ProductHierarchyTreeNode(VALUE_2, LEVEL_2, DESCRIPTION_2, Arrays.asList(new NodeData(childNode.getValue(), childNode.getLevel(), childNode.getDescription())));
-		thirdExpectedNode = new ProductHierarchyTreeNode(VALUE_3, LEVEL_3, DESCRIPTION_3, new ArrayList<NodeData>());
-		List<ProductHierarchyTreeNode> topDownNodes = processor.process(Arrays.asList(childNode));
-		Assert.assertEquals(topDownNodes, Arrays.asList(firstExpectedNode, secondExpectedNode, thirdExpectedNode));
+	public void shouldnotCreateTreeNodesForNoFlatNode() {
+		List<ProductHierarchyNode> flatNodes = emptyList();
+
+		List<ProductHierarchyTreeNode> topDownNodes = processor.process(flatNodes);
+
+		assertTrue(topDownNodes.isEmpty());
 	}
 
 	@Test
-	public void shouldCorrectlyProcessMultipleNodes() {
-		ProductHierarchyTreeNode firstExpectedNode = new ProductHierarchyTreeNode(VALUE_1, LEVEL_1, DESCRIPTION_1, Arrays.asList(new NodeData(parentNode.getValue(), parentNode.getLevel(), parentNode.getDescription())));
-		ProductHierarchyTreeNode secondExpectedNode = new ProductHierarchyTreeNode(SECONDARY_VALUE_1, LEVEL_1, DESCRIPTION_1 + SECONDARY_DESCRIPTION, Arrays.asList(new NodeData(secondParentNode.getValue(), secondParentNode.getLevel(), secondParentNode.getDescription())));
-		ProductHierarchyTreeNode thirdExpectedNode = new ProductHierarchyTreeNode(VALUE_2, LEVEL_2, DESCRIPTION_2, Arrays.asList(new NodeData(childNode.getValue(), childNode.getLevel(), childNode.getDescription())));
-		ProductHierarchyTreeNode fourthExpectedNode = new ProductHierarchyTreeNode(SECONDARY_VALUE_2, LEVEL_2, DESCRIPTION_2 + SECONDARY_DESCRIPTION, Arrays.asList(new NodeData(secondChildNode.getValue(), secondChildNode.getLevel(), secondChildNode.getDescription())));
-		ProductHierarchyTreeNode fifthExpectedNode = new ProductHierarchyTreeNode(VALUE_3, LEVEL_3, DESCRIPTION_3, new ArrayList<NodeData>());
-		ProductHierarchyTreeNode sixthExpectedNode = new ProductHierarchyTreeNode(SECONDARY_VALUE_3, LEVEL_3, DESCRIPTION_3 + SECONDARY_DESCRIPTION, new ArrayList<NodeData>());
+	public void shouldCreateTreeNodesForSingleFlatNode() {
+		List<ProductHierarchyNode> flatNodes = asList(
+				flatNode_1_1_1(
+						parentNode_1_1(),
+						parentNode_1()
+				)
+		);
 
-		List<ProductHierarchyTreeNode> topDownNodes = processor.process(Arrays.asList(childNode, secondChildNode));
-		Assert.assertEquals(topDownNodes, Arrays.asList(firstExpectedNode, secondExpectedNode, thirdExpectedNode, fourthExpectedNode, fifthExpectedNode, sixthExpectedNode));
+		List<ProductHierarchyTreeNode> topDownNodes = processor.process(flatNodes);
 
+		List<ProductHierarchyTreeNode> expectedTreeNodes = asList(
+				treeNode_1(
+						childNode_1_1()
+				),
+				treeNode_1_1(
+						childNode_1_1_1()
+				),
+				treeNode_1_1_1()
+		);
+
+		assertEquals(topDownNodes, expectedTreeNodes);
 	}
 
 	@Test
-	public void shouldCorrectlyCombineDifferentNodesWithSameParent() {
-		ProductHierarchyTreeNode firstExpectedNode = new ProductHierarchyTreeNode(VALUE_1, LEVEL_1, DESCRIPTION_1, Arrays.asList(new NodeData(parentNode.getValue(), parentNode.getLevel(), parentNode.getDescription())));
-		ProductHierarchyTreeNode secondExpectedNode = new ProductHierarchyTreeNode(VALUE_2, LEVEL_2, DESCRIPTION_2, Arrays.asList(new NodeData(childNode.getValue(), childNode.getLevel(), childNode.getDescription()),
-				new NodeData(sameParentChildNode.getValue(), sameParentChildNode.getLevel(), sameParentChildNode.getDescription())));
-		ProductHierarchyTreeNode thirdExpectedNode = new ProductHierarchyTreeNode(VALUE_3, LEVEL_3, DESCRIPTION_3, new ArrayList<NodeData>());
-		ProductHierarchyTreeNode fourthExpectedNode = new ProductHierarchyTreeNode(SECONDARY_VALUE_3, LEVEL_3, DESCRIPTION_3 + " - same parent", new ArrayList<NodeData>());
-		List<ProductHierarchyTreeNode> topDownNodes = processor.process(Arrays.asList(childNode, sameParentChildNode));
-		Assert.assertEquals(topDownNodes, Arrays.asList(firstExpectedNode, secondExpectedNode, thirdExpectedNode, fourthExpectedNode));
+	public void shouldCreateTreeNodesForFlatNodesWithDifferentImmediateParent() {
+		List<ProductHierarchyNode> flatNodes = asList(
+				flatNode_1_1_1(
+						parentNode_1_1(),
+						parentNode_1()
+				),
+				flatNode_1_2_1(
+						parentNode_1_2(),
+						parentNode_1()
+				)
+		);
 
+		List<ProductHierarchyTreeNode> topDownNodes = processor.process(flatNodes);
+
+		List<ProductHierarchyTreeNode> expectedTreeNodes = asList(
+				treeNode_1(
+						childNode_1_1(),
+						childNode_1_2()
+				),
+				treeNode_1_1(
+						childNode_1_1_1()
+				),
+				treeNode_1_2(
+						childNode_1_2_1()
+				),
+				treeNode_1_1_1(),
+				treeNode_1_2_1()
+		);
+
+		assertEquals(topDownNodes, expectedTreeNodes);
 	}
 
 	@Test
-	public void shouldCorrectlyCombineDifferentNodesWithSameGrandfather() {
-		ProductHierarchyTreeNode firstExpectedNode = new ProductHierarchyTreeNode(VALUE_1, LEVEL_1, DESCRIPTION_1, Arrays.asList(new NodeData(parentNode.getValue(), parentNode.getLevel(), parentNode.getDescription()),
-				new NodeData(secondParentNode.getValue(), secondParentNode.getLevel(), secondParentNode.getDescription())));
-		ProductHierarchyTreeNode secondExpectedNode = new ProductHierarchyTreeNode(VALUE_2, LEVEL_2, DESCRIPTION_2, Arrays.asList(new NodeData(childNode.getValue(), childNode.getLevel(), childNode.getDescription())));
-		ProductHierarchyTreeNode thirdExpectedNode = new ProductHierarchyTreeNode(SECONDARY_VALUE_2, LEVEL_2, DESCRIPTION_2 + SECONDARY_DESCRIPTION, Arrays.asList(new NodeData(sameGrandfatherChildNode.getValue(), sameGrandfatherChildNode.getLevel(), sameGrandfatherChildNode.getDescription())));
-		ProductHierarchyTreeNode fourthExpectedNode = new ProductHierarchyTreeNode(VALUE_3, LEVEL_3, DESCRIPTION_3, new ArrayList<NodeData>());
-		ProductHierarchyTreeNode fifthExpectedNode = new ProductHierarchyTreeNode(SECONDARY_VALUE_3, LEVEL_3, DESCRIPTION_3 + " - same grandfather", new ArrayList<NodeData>());
-		List<ProductHierarchyTreeNode> topDownNodes = processor.process(Arrays.asList(childNode, sameGrandfatherChildNode));
-		Assert.assertEquals(topDownNodes, Arrays.asList(firstExpectedNode, secondExpectedNode, thirdExpectedNode, fourthExpectedNode, fifthExpectedNode));
+	public void shouldCreateTreeNodesForFlatNodesWithCommonImmediateParent() {
+		List<ProductHierarchyNode> flatNodes = asList(
+				flatNode_1_1_1(
+						parentNode_1_1(),
+						parentNode_1()
+				),
+				flatNode_1_1_2(
+						parentNode_1_1(),
+						parentNode_1()
+				)
+		);
 
+		List<ProductHierarchyTreeNode> topDownNodes = processor.process(flatNodes);
+
+		List<ProductHierarchyTreeNode> expectedTreeNodes = asList(
+				treeNode_1(
+						childNode_1_1()
+				),
+				treeNode_1_1(
+						childNode_1_1_1(),
+						childNode_1_1_2()
+				),
+				treeNode_1_1_1(),
+				treeNode_1_1_2()
+		);
+
+		assertEquals(topDownNodes, expectedTreeNodes);
 	}
 
+	@Test
+	public void shouldCreateTreeNodesForAllTypesOfFlatNodes2() {
+		List<ProductHierarchyNode> flatNodes = asList(
+				flatNode_1_1_1(
+						parentNode_1_1(),
+						parentNode_1()
+				),
+				flatNode_1_1_2(
+						parentNode_1_1(),
+						parentNode_1()
+				),
+				flatNode_1_2_1(
+						parentNode_1_2(),
+						parentNode_1()
+				)
+		);
+
+		List<ProductHierarchyTreeNode> topDownNodes = processor.process(flatNodes);
+
+		List<ProductHierarchyTreeNode> expectedTreeNodes = asList(
+				treeNode_1(
+						childNode_1_1(),
+						childNode_1_2()
+				),
+				treeNode_1_1(
+						childNode_1_1_1(),
+						childNode_1_1_2()
+				),
+				treeNode_1_2(
+						childNode_1_2_1()
+				),
+				treeNode_1_1_1(),
+				treeNode_1_1_2(),
+				treeNode_1_2_1()
+		);
+
+		assertEquals(topDownNodes, expectedTreeNodes);
+	}
+
+	private NodeData parentNode_1() {
+		return new NodeData(VALUE_1, LEVEL_1, DESCRIPTION_1);
+	}
+
+	private NodeData parentNode_1_1() {
+		return new NodeData(VALUE_1_1, LEVEL_2, DESCRIPTION_1_1);
+	}
+
+	private NodeData parentNode_1_2() {
+		return new NodeData(VALUE_1_2, LEVEL_2, DESCRIPTION_1_2);
+	}
+
+	private ProductHierarchyNode flatNode_1_1_1(NodeData... parents) {
+		return new ProductHierarchyNode(VALUE_1_1_1, LEVEL_3, DESCRIPTION_1_1_1, asList(parents));
+	}
+
+	private ProductHierarchyNode flatNode_1_1_2(NodeData... parents) {
+		return new ProductHierarchyNode(VALUE_1_1_2, LEVEL_3, DESCRIPTION_1_1_2, asList(parents));
+	}
+
+	private ProductHierarchyNode flatNode_1_2_1(NodeData... parents) {
+		return new ProductHierarchyNode(VALUE_1_2_1, LEVEL_3, DESCRIPTION_1_2_1, asList(parents));
+	}
+
+	private NodeData childNode_1_1() {
+		return new NodeData(VALUE_1_1, LEVEL_2, DESCRIPTION_1_1);
+	}
+
+	private NodeData childNode_1_2() {
+		return new NodeData(VALUE_1_2, LEVEL_2, DESCRIPTION_1_2);
+	}
+
+	private NodeData childNode_1_1_1() {
+		return new NodeData(VALUE_1_1_1, LEVEL_3, DESCRIPTION_1_1_1);
+	}
+
+	private NodeData childNode_1_1_2() {
+		return new NodeData(VALUE_1_1_2, LEVEL_3, DESCRIPTION_1_1_2);
+	}
+
+	private NodeData childNode_1_2_1() {
+		return new NodeData(VALUE_1_2_1, LEVEL_3, DESCRIPTION_1_2_1);
+	}
+
+	private ProductHierarchyTreeNode treeNode_1(NodeData... children) {
+		return new ProductHierarchyTreeNode(VALUE_1, LEVEL_1, DESCRIPTION_1, asList(children));
+	}
+
+	private ProductHierarchyTreeNode treeNode_1_1(NodeData... children) {
+		return new ProductHierarchyTreeNode(VALUE_1_1, LEVEL_2, DESCRIPTION_1_1, asList(children));
+	}
+
+	private ProductHierarchyTreeNode treeNode_1_2(NodeData... children) {
+		return new ProductHierarchyTreeNode(VALUE_1_2, LEVEL_2, DESCRIPTION_1_2, asList(children));
+	}
+
+	private ProductHierarchyTreeNode treeNode_1_1_1() {
+		return new ProductHierarchyTreeNode(VALUE_1_1_1, LEVEL_3, DESCRIPTION_1_1_1, emptyList());
+	}
+
+	private ProductHierarchyTreeNode treeNode_1_1_2() {
+		return  new ProductHierarchyTreeNode(VALUE_1_1_2, LEVEL_3, DESCRIPTION_1_1_2, emptyList());
+	}
+
+	private ProductHierarchyTreeNode treeNode_1_2_1() {
+		return new ProductHierarchyTreeNode(VALUE_1_2_1, LEVEL_3, DESCRIPTION_1_2_1, emptyList());
+	}
 
 }
