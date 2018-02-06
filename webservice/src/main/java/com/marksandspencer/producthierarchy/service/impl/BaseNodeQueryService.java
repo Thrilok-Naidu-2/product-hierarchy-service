@@ -36,14 +36,17 @@ public class BaseNodeQueryService extends AbstractNodeQueryService {
     @Override
     public List<NodeWithParent> getNodesWithParentAtLevel(List<String> nodeValues, String nodeLevel, String parentLevel) {
         List<ProductHierarchyNode> nodes = findNodesWithParentAtLevel(nodeValues, nodeLevel, parentLevel);
-        List<NodeWithParent> nodeWithParents = new ArrayList<>();
+        List<NodeWithParent> nodesWithParents = new ArrayList<>();
 
         for (ProductHierarchyNode  productHierarchyNode :nodes) {
             NodeData parentNode = getParent(productHierarchyNode, parentLevel);
-            nodeWithParents.add(new NodeWithParent(productHierarchyNode, parentNode));
+            nodesWithParents.add(new NodeWithParent(productHierarchyNode, parentNode));
 
         }
-        return nodeWithParents;
+
+        validateRequestAndResponseNodeValues(nodeValues, nodesWithParents, nodeLevel, parentLevel);
+
+        return nodesWithParents;
     }
 
     @Override
@@ -67,9 +70,7 @@ public class BaseNodeQueryService extends AbstractNodeQueryService {
 
     private List<ProductHierarchyNode> findNodesWithParentAtLevel(List<String> nodeValues, String nodeLevel, String parentNodeLevel) {
         List<ProductHierarchyNode> nodes = productHierarchyRepository.findByValuesAndLevelAndParentsLevel(nodeValues, nodeLevel, parentNodeLevel);
-        if (nodes == null || nodes.isEmpty()) {
-            throw noNodesFoundWithParentException(nodeLevel, parentNodeLevel);
-        }
+
         return nodes;
     }
 

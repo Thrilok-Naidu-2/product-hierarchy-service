@@ -23,7 +23,6 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
-import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import javax.validation.Valid;
@@ -59,16 +58,16 @@ public class ProductHierarchyController {
     }
 
     @RequestMapping(value = "/v1/nodes/levels/{nodeLevel}/parents/levels/{parentNodeLevel}", method = RequestMethod.POST, consumes = {"application/json"}, produces = {"application/json"})
-    public ResponseEntity<List<NodeWithParent>> getParentsAtLevelForNodeIds(@Valid @RequestBody final NodeIds nodeIds, @RequestParam(required = true, value = "nodeLevel") final String baseLevel, @RequestParam(required = true, value = "parentLevel") final String parentNodeLevel) {
+    public ResponseEntity<List<NodeWithParent>> getParentsAtLevelForNodeIds(@Valid @RequestBody final NodeIds nodeIds, @PathVariable final String nodeLevel, @PathVariable final String parentNodeLevel) {
 
         validateInputJson(nodeIds);
-        validateLevel(baseLevel);
-        validateParentLevel(baseLevel, parentNodeLevel);
+        validateLevel(nodeLevel);
+        validateParentLevel(nodeLevel, parentNodeLevel);
         validateNodeIds(nodeIds);
 
-        final List<NodeWithParent> nodeWithParents = productHierarchyService.getNodesWithParentAtLevel(nodeIds.getNodeId(), baseLevel, parentNodeLevel);
+        final List<NodeWithParent> nodesWithParents = productHierarchyService.getNodesWithParentAtLevel(nodeIds.getNodeIds(), nodeLevel, parentNodeLevel);
 
-        return new ResponseEntity<>(nodeWithParents, HttpStatus.OK);
+        return new ResponseEntity<>(nodesWithParents, HttpStatus.OK);
     }
 
     @ApiImplicitParams({
@@ -106,7 +105,7 @@ public class ProductHierarchyController {
     }
 
     private void validateNodeIds(NodeIds nodeIds) {
-        if (nodeIds.getNodeId() == null || nodeIds.getNodeId().isEmpty()) {
+        if (nodeIds.getNodeIds() == null || nodeIds.getNodeIds().isEmpty()) {
             throw new ValidationException("No Child Level Nodes are present in the request");
         }
     }
@@ -127,7 +126,7 @@ public class ProductHierarchyController {
     private void validateInputJson(final NodeIds nodeIds) {
         try {
 
-            final ProcessingReport report = getJsonValidationReport(nodeIds, getClass().getResource(this.nodesSchemaUrl));
+            final ProcessingReport report = getJsonValidationReport(nodeIds, NodeIds.class.getResource(this.nodesSchemaUrl));
             if (!report.isSuccess()) {
                 throw new ValidationException(report.toString());
             }

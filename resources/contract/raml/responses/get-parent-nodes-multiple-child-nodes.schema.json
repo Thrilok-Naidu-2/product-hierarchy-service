@@ -1,12 +1,8 @@
 {
   "$schema": "http://json-schema.org/draft-04/schema#",
-  "properties": {
-    "nodeList": {
-      "type": "array",
-      "items": {
-        "$ref": "get-parent-node.schema.json"
-      }
-    }
-  },
-  "type": "object"
+  "type": "array",
+  "items": {
+    "$ref": "get-parent-node.schema.json"
+  }
+
 }

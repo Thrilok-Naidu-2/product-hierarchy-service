@@ -45,17 +45,21 @@ public class NonBaseNodeQueryService extends AbstractNodeQueryService {
     @Override
     public List<NodeWithParent> getNodesWithParentAtLevel(List<String> nodeValues, String nodeLevel, String parentLevel) {
         List<ProductHierarchyNode> nodes = findNodesWithParentAtLevel(nodeValues, nodeLevel, parentLevel);
-        List<NodeWithParent> nodeWithParents = new ArrayList<>();
+        List<NodeWithParent> nodesWithParents = new ArrayList<>();
 
         for (ProductHierarchyNode  node : nodes) {
             NodeData childNode = getParent(node, nodeLevel);
             NodeData parent = getParent(node, parentLevel);
             NodeWithParent nodeWithParent = new NodeWithParent(childNode, parent);
-            if (!nodeWithParents.contains(nodeWithParent)) {
-                nodeWithParents.add(nodeWithParent);
+            if (!nodesWithParents.contains(nodeWithParent)) {
+                nodesWithParents.add(nodeWithParent);
             }
         }
-        return nodeWithParents;
+
+        validateRequestAndResponseNodeValues(nodeValues, nodesWithParents, nodeLevel, parentLevel);
+
+
+        return nodesWithParents;
     }
 
     @Override
@@ -83,9 +87,7 @@ public class NonBaseNodeQueryService extends AbstractNodeQueryService {
     private List<ProductHierarchyNode> findNodesWithParentAtLevel(List<String> nodeValues, String nodeLevel, String parentNodeLevel) {
 
         List<ProductHierarchyNode> productHierarchyNodes = productHierarchyRepository.findNodesHaveGivenParentsAndOtherParentAtLevel(nodeValues, nodeLevel, parentNodeLevel);
-        if (productHierarchyNodes == null || productHierarchyNodes.isEmpty()) {
-            throw noNodesFoundWithParentException(nodeLevel, parentNodeLevel);
-        }
+
         return productHierarchyNodes;
     }
 

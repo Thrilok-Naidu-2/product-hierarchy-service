@@ -24,10 +24,9 @@ import org.springframework.test.web.servlet.MockMvcBuilder;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.context.request.async.AsyncRequestTimeoutException;
 
+import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 
 import static io.restassured.module.jsv.JsonSchemaValidator.matchesJsonSchemaInClasspath;
 import static io.restassured.module.mockmvc.RestAssuredMockMvc.given;
@@ -59,7 +58,7 @@ public class ProductHierarchyControllerTest {
 
     private static final String GET_PARENT_AT_LEVEL_PATH = "/api/producthierarchy/v1/nodes/levels/{" + PARAM_NODE_LEVEL + "}/{" + PARAM_NODE_VALUE + "}/parents/levels/{" + PARAM_PARENT_NODE_LEVEL + "}";
 
-    private static final String GET_PARENT_AT_LEVEL_FOR_CHILD_NODES_POST_REQUEST_PATH = "/api/producthierarchy/v1/nodes/details";
+    private static final String GET_PARENT_AT_LEVEL_FOR_CHILD_NODES_POST_REQUEST_PATH = "/api/producthierarchy/v1/nodes/levels/{" + PARAM_NODE_LEVEL + "}/parents/levels/{" + PARAM_PARENT_NODE_LEVEL + "}";
 
     private static final String GET_CHILDREN_AT_LEVEL_PATH = "/api/producthierarchy/v1/nodes/levels/{" + PARAM_NODE_LEVEL + "}/{" + PARAM_NODE_VALUE + "}/children/levels/{" + PARAM_CHILDREN_NODE_LEVEL + "}";
 
@@ -124,25 +123,23 @@ public class ProductHierarchyControllerTest {
     }
 
     @Test
-    public void shouldGetParentAtLevelForNodeUsingPostRequest() {
+    public void shouldGetParentForChildNodesUsingPostRequest() {
         List<String> childValues = Arrays.asList(childValue());
         when(productHierarchyService.getNodesWithParentAtLevel(childValues, childLevel(), parentLevel())).thenReturn(Arrays.asList(defaultNodeWithParent));
-        Map<String, String> params = new HashMap<String, String>();;
-        params.put(PARAM_NODE_LEVEL, childLevel());
-        params.put(PARAM_PARENT_NODE_LEVEL, parentLevel());
 
-        given().queryParams(params).contentType(ContentType.JSON).body(buildPostBodyRequestValues(childValue()))
-                .when()
-                .post(GET_PARENT_AT_LEVEL_FOR_CHILD_NODES_POST_REQUEST_PATH)
-                .then()
+        given()
+                .contentType(ContentType.JSON).body(buildPostBodyRequestValues(childValue()))
+        .when()
+                .post(GET_PARENT_AT_LEVEL_FOR_CHILD_NODES_POST_REQUEST_PATH, childLevel(), parentLevel())
+        .then()
                 .statusCode(200)
                 .body(matchesJsonSchemaInClasspath(GET_PARENT_NODE_SCHEMA_FOR_CHILD_NODES_POST_REQUEST_JSON))
-                .body("nodeList[0].value", is(childValue()))
-                .body("nodeList[0].level", is(childLevel()))
-                .body("nodeList[0].description", is(childDescription()))
-                .body("nodeList[0].parent.value", is(parentValue()))
-                .body("nodeList[0].parent.level", is(parentLevel()))
-                .body("nodeList[0].parent.description", is(parentDescription()));
+                .body("[0].value", is(childValue()))
+                .body("[0].level", is(childLevel()))
+                .body("[0].description", is(childDescription()))
+                .body("[0].parent.value", is(parentValue()))
+                .body("[0].parent.level", is(parentLevel()))
+                .body("[0].parent.description", is(parentDescription()));
     }
 
     @Test
@@ -160,24 +157,21 @@ public class ProductHierarchyControllerTest {
     }
 
     @Test
-    public void shouldReturn404ErrorMessageIfParentNotFoundForChildPostRequest() {
+    public void shouldReturn200StatusCodeIfParentNotFoundForChildPostRequest() {
         List<String> childValues = Arrays.asList(childValue());
-        when(productHierarchyService.getNodesWithParentAtLevel(childValues, childLevel(), parentLevel())).thenThrow(new NoNodeFoundException(ERROR_MESSAGE_TEXT));
-        Map<String, String> params = new HashMap<String, String>();
-        params.put(PARAM_NODE_LEVEL, childLevel());
-        params.put(PARAM_PARENT_NODE_LEVEL, parentLevel());
+        when(productHierarchyService.getNodesWithParentAtLevel(childValues, childLevel(), parentLevel())).thenReturn(new ArrayList<>());
 
-        given().queryParams(params).contentType(ContentType.JSON).body(buildPostBodyRequestValues(childValue()))
-                .when()
-                .post(GET_PARENT_AT_LEVEL_FOR_CHILD_NODES_POST_REQUEST_PATH)
-                .then()
-                .statusCode(404)
-                .body(matchesJsonSchemaInClasspath(ERROR_SCHEMA_JSON))
-                .body("message", is(ERROR_MESSAGE_TEXT));
+        given()
+                .contentType(ContentType.JSON).body(buildPostBodyRequestValues(childValue()))
+        .when()
+                .post(GET_PARENT_AT_LEVEL_FOR_CHILD_NODES_POST_REQUEST_PATH, childLevel(), parentLevel())
+        .then()
+                .statusCode(200);
+
     }
 
     @Test
-    public void shouldReturn404IfChildValueNotProvidedWhenGettingParent() {
+    public void shouldReturn405IfChildValueNotProvidedWhenGettingParent() {
         final String childValue = "";
 
         given()
@@ -185,7 +179,7 @@ public class ProductHierarchyControllerTest {
         .when()
                 .get(GET_PARENT_AT_LEVEL_PATH, childLevel(), childValue, parentLevel())
         .then()
-                .statusCode(404);
+                .statusCode(405);
 
         verify(productHierarchyService, never()).getNodeWithParentAtLevel(any(), any(), any());
     }
@@ -193,47 +187,68 @@ public class ProductHierarchyControllerTest {
     @Test
     public void shouldReturn400IfChildValueNotProvidedWhenGettingParentForPostRequest() {
 
-        Map<String, String> params = new HashMap<String, String>();;
-        params.put(PARAM_NODE_LEVEL, childLevel());
-        params.put(PARAM_PARENT_NODE_LEVEL, parentLevel());
-
-        given().queryParams(params).contentType(ContentType.JSON).body("{\"nodeId\":[]"
+        given()
+               .contentType(ContentType.JSON).body("{\"nodeId\":[]"
                 + "\n}")
-                .when()
-                .post(GET_PARENT_AT_LEVEL_FOR_CHILD_NODES_POST_REQUEST_PATH)
-                .then()
+       .when()
+                .post(GET_PARENT_AT_LEVEL_FOR_CHILD_NODES_POST_REQUEST_PATH, childLevel(), parentLevel())
+       .then()
                 .statusCode(400);
 
         verify(productHierarchyService, never()).getNodesWithParentAtLevel(any(), any(), any());
     }
 
     @Test
-    public void shouldReturn400IfChildLevelNotProvidedWhenGettingParentForPostRequest() {
+    public void shouldReturn405IfChildLevelNotProvidedWhenGettingParent() {
+        final String childLevel = "";
 
-        Map<String, String> params = new HashMap<String, String>();;
-        params.put(PARAM_NODE_LEVEL, "");
-        params.put(PARAM_PARENT_NODE_LEVEL, parentLevel());
+        given()
+                .accept(APPLICATION_JSON_VALUE)
+        .when()
+                .get(GET_PARENT_AT_LEVEL_PATH, childLevel, childValue(), parentLevel())
+        .then()
+                .statusCode(405);
 
-        given().queryParams(params).contentType(ContentType.JSON).body(buildPostBodyRequestValues(childValue()))
-                .when()
-                .post(GET_PARENT_AT_LEVEL_FOR_CHILD_NODES_POST_REQUEST_PATH)
-                .then()
-                .statusCode(400);
+        verify(productHierarchyService, never()).getNodeWithParentAtLevel(any(), any(), any());
+    }
+
+    @Test
+    public void shouldReturn404IfChildLevelNotProvidedWhenGettingParentForPostRequest() {
+        final String childLevel = "";
+        given()
+                .contentType(ContentType.JSON).body(buildPostBodyRequestValues(childValue()))
+        .when()
+                .post(GET_PARENT_AT_LEVEL_FOR_CHILD_NODES_POST_REQUEST_PATH, childLevel, parentLevel())
+        .then()
+                .statusCode(404);
 
         verify(productHierarchyService, never()).getNodesWithParentAtLevel(any(), any(), any());
+    }
+
+    @Test
+    public void shouldReturn404IfParentLevelNotProvidedWhenGettingParent() {
+        final String parentLevel = "";
+
+        given()
+                .accept(APPLICATION_JSON_VALUE)
+        .when()
+                .get(GET_PARENT_AT_LEVEL_PATH, childLevel(), childValue(), parentLevel)
+        .then()
+                .statusCode(404);
+
+        verify(productHierarchyService, never()).getNodeWithParentAtLevel(any(), any(), any());
     }
 
     @Test
     public void shouldReturn404IfParentLevelNotProvidedWhenGettingParentForPostRequest() {
-        Map<String, String> params = new HashMap<String, String>();;
-        params.put(PARAM_NODE_LEVEL, childLevel());
-        params.put(PARAM_PARENT_NODE_LEVEL, "");
+        final String parentLevel = "";
 
-        given().queryParams(params).contentType(ContentType.JSON).body(buildPostBodyRequestValues(childValue()))
-                .when()
-                .post(GET_PARENT_AT_LEVEL_FOR_CHILD_NODES_POST_REQUEST_PATH)
-                .then()
-                .statusCode(400);
+        given()
+                .contentType(ContentType.JSON).body(buildPostBodyRequestValues(childValue()))
+        .when()
+                .post(GET_PARENT_AT_LEVEL_FOR_CHILD_NODES_POST_REQUEST_PATH, childLevel(), parentLevel)
+        .then()
+                .statusCode(404);
 
         verify(productHierarchyService, never()).getNodesWithParentAtLevel(any(), any(), any());
     }
@@ -256,14 +271,12 @@ public class ProductHierarchyControllerTest {
     @Test
     public void shouldReturn400IfChildLevelInvalidWhenGettingParentForPostRequest() {
         final String childLevel = INVALID_LEVEL;
-        Map<String, String> params = new HashMap<String, String>();;
-        params.put(PARAM_NODE_LEVEL, childLevel);
-        params.put(PARAM_PARENT_NODE_LEVEL, parentLevel());
 
-        given().queryParams(params).contentType(ContentType.JSON).body(buildPostBodyRequestValues(childValue()))
-                .when()
-                .post(GET_PARENT_AT_LEVEL_FOR_CHILD_NODES_POST_REQUEST_PATH).andReturn()
-                .then()
+        given()
+                .contentType(ContentType.JSON).body(buildPostBodyRequestValues(childValue()))
+        .when()
+                .post(GET_PARENT_AT_LEVEL_FOR_CHILD_NODES_POST_REQUEST_PATH, childLevel, parentLevel())
+        .then()
                 .statusCode(400)
                 .body(matchesJsonSchemaInClasspath(ERROR_SCHEMA_JSON));
 
@@ -289,14 +302,11 @@ public class ProductHierarchyControllerTest {
     public void shouldReturn400MessageIfParentLevelInvalidWhenGettingParentForPostRequest() {
         final String parentLevel = INVALID_LEVEL;
 
-        Map<String, String> params = new HashMap<String, String>();
-        params.put(PARAM_NODE_LEVEL, childLevel());
-        params.put(PARAM_PARENT_NODE_LEVEL, parentLevel);
-
-        given().queryParams(params).contentType(ContentType.JSON).body(buildPostBodyRequestValues(childValue()))
-                .when()
-                .post(GET_PARENT_AT_LEVEL_FOR_CHILD_NODES_POST_REQUEST_PATH).andReturn()
-                .then()
+        given()
+                .contentType(ContentType.JSON).body(buildPostBodyRequestValues(childValue()))
+        .when()
+                .post(GET_PARENT_AT_LEVEL_FOR_CHILD_NODES_POST_REQUEST_PATH, childLevel(), parentLevel)
+        .then()
                 .statusCode(400)
                 .body(matchesJsonSchemaInClasspath(ERROR_SCHEMA_JSON));
 
@@ -310,9 +320,9 @@ public class ProductHierarchyControllerTest {
 
         given()
                 .accept(APPLICATION_JSON_VALUE)
-                .when()
+        .when()
                 .get(GET_PARENT_AT_LEVEL_PATH, childLevel, childValue(), parentLevel)
-                .then()
+        .then()
                 .statusCode(400)
                 .body(matchesJsonSchemaInClasspath(ERROR_SCHEMA_JSON));
 
@@ -323,14 +333,12 @@ public class ProductHierarchyControllerTest {
     public void shouldReturn400MessageIfParentLevelBiggerThanChildLevelForPostRequest() {
         final String childLevel = LEVEL_5;
         final String parentLevel = LEVEL_8;
-        Map<String, String> params = new HashMap<String, String>();
-        params.put(PARAM_NODE_LEVEL, childLevel);
-        params.put(PARAM_PARENT_NODE_LEVEL, parentLevel);
 
-        given().queryParams(params).contentType(ContentType.JSON).body(buildPostBodyRequestValues(childValue()))
-                .when()
-                .post(GET_PARENT_AT_LEVEL_FOR_CHILD_NODES_POST_REQUEST_PATH).andReturn()
-                .then()
+        given()
+                .contentType(ContentType.JSON).body(buildPostBodyRequestValues(childValue()))
+        .when()
+                .post(GET_PARENT_AT_LEVEL_FOR_CHILD_NODES_POST_REQUEST_PATH, childLevel, parentLevel)
+        .then()
                 .statusCode(400)
                 .body(matchesJsonSchemaInClasspath(ERROR_SCHEMA_JSON));
 
@@ -344,9 +352,9 @@ public class ProductHierarchyControllerTest {
 
         given()
                 .accept(APPLICATION_JSON_VALUE)
-                .when()
+        .when()
                 .get(GET_PARENT_AT_LEVEL_PATH, childLevel, childValue(), parentLevel)
-                .then()
+        .then()
                 .statusCode(400)
                 .body(matchesJsonSchemaInClasspath(ERROR_SCHEMA_JSON));
 
@@ -358,14 +366,11 @@ public class ProductHierarchyControllerTest {
         final String childLevel = LEVEL_5;
         final String parentLevel = LEVEL_5;
 
-        Map<String, String> params = new HashMap<String, String>();
-        params.put(PARAM_NODE_LEVEL, childLevel);
-        params.put(PARAM_PARENT_NODE_LEVEL, parentLevel);
-
-        given().queryParams(params).contentType(ContentType.JSON).body(buildPostBodyRequestValues(childValue()))
-                .when()
-                .post(GET_PARENT_AT_LEVEL_FOR_CHILD_NODES_POST_REQUEST_PATH).andReturn()
-                .then()
+        given()
+                .contentType(ContentType.JSON).body(buildPostBodyRequestValues(childValue()))
+        .when()
+                .post(GET_PARENT_AT_LEVEL_FOR_CHILD_NODES_POST_REQUEST_PATH, childLevel, parentLevel)
+        .then()
                 .statusCode(400)
                 .body(matchesJsonSchemaInClasspath(ERROR_SCHEMA_JSON));
 
@@ -633,7 +638,7 @@ public class ProductHierarchyControllerTest {
 
     private String buildPostBodyRequestValues(String ... childValues) {
         StringBuilder s = new StringBuilder();
-        s.append("{\"nodeId\":[\"");
+        s.append("{\"nodeIds\":[\"");
 
         for (String nodeValue : childValues) {
             s.append(nodeValue).append("\",\"");

@@ -27,6 +27,7 @@ import static java.util.Arrays.asList;
 import static java.util.Collections.emptyList;
 import static java.util.stream.Collectors.toList;
 import static org.hamcrest.Matchers.equalTo;
+import static org.hamcrest.Matchers.hasSize;
 import static org.junit.Assert.assertThat;
 import static org.mockito.Mockito.when;
 
@@ -124,6 +125,18 @@ public class NonBaseNodeQueryServiceTest {
         when(productHierarchyRepository.findNodesHaveGivenParentAndOtherParentAtLevel(childValue, childLevelCode, parentLevelCode, firstRecordOnlyPageRequest)).thenReturn(emptyPage);
 
         baseNodeQueryService.getNodeWithParentAtLevel(childValue, childLevelCode, parentLevelCode);
+    }
+
+    @Test
+    public void shouldGetEmptyListIfNodeWithParentNotFoundForPostRequest() {
+        List<String> childValues = getDefaultBaseValues();
+
+        String childLevelCode = getLevelCode(CHILD_LEVEL);
+        String parentLevelCode = getLevelCode(PARENT_LEVEL);
+
+        when(productHierarchyRepository.findNodesHaveGivenParentsAndOtherParentAtLevel(childValues, childLevelCode, parentLevelCode)).thenReturn(new ArrayList<>());
+        List<NodeWithParent> nodesWithParent = baseNodeQueryService.getNodesWithParentAtLevel(childValues, childLevelCode, parentLevelCode);
+        assertThat(nodesWithParent, hasSize(0));
     }
 
     @Test

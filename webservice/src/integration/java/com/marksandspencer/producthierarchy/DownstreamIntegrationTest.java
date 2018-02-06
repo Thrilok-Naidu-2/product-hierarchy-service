@@ -16,9 +16,6 @@ import org.springframework.boot.context.embedded.LocalServerPort;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.junit4.SpringRunner;
 
-import java.util.HashMap;
-import java.util.Map;
-
 import static io.restassured.RestAssured.basic;
 import static io.restassured.RestAssured.given;
 import static io.restassured.module.jsv.JsonSchemaValidator.matchesJsonSchemaInClasspath;
@@ -39,7 +36,7 @@ public class DownstreamIntegrationTest {
 
     private static final String GET_PARENT_AT_LEVEL_PATH = "/api/producthierarchy/v1/nodes/levels/{" + PARAM_NODE_LEVEL + "}/{" + PARAM_NODE_VALUE + "}/parents/levels/{" + PARAM_PARENT_NODE_LEVEL + "}";
 
-    private static final String GET_PARENT_AT_LEVEL_FOR_CHILD_NODES_POST_REQUEST_PATH = "/api/producthierarchy/v1/nodes/details";
+    private static final String GET_PARENT_AT_LEVEL_FOR_CHILD_NODES_POST_REQUEST_PATH = "/api/producthierarchy/v1/nodes/levels/{" + PARAM_NODE_LEVEL + "}/parents/levels/{" + PARAM_PARENT_NODE_LEVEL + "}";
 
     private static final String GET_CHILDREN_AT_LEVEL_PATH = "/api/producthierarchy/v1/nodes/levels/{" + PARAM_NODE_LEVEL + "}/{" + PARAM_NODE_VALUE + "}/children/levels/{" + PARAM_CHILDREN_NODE_LEVEL + "}";
 
@@ -96,22 +93,22 @@ public class DownstreamIntegrationTest {
 
     @Test
     public void shouldGetParentAtLevelForNodeUsingPostRequest() {
-        Map<String, String> params = new HashMap<String, String>();
-        params.put(PARAM_NODE_LEVEL, childLevel());
-        params.put(PARAM_PARENT_NODE_LEVEL, parentLevel());
-
-        given().queryParams(params).contentType(ContentType.JSON).body(buildPostBodyRequestValues(childValue()))
-                .when()
+        given()
+                .pathParam(PARAM_NODE_LEVEL, childLevel())
+                .pathParam(PARAM_PARENT_NODE_LEVEL, parentLevel())
+                .contentType(ContentType.JSON)
+                .body(buildPostBodyRequestValues(childValue()))
+        .when()
                 .post((getParentAtLevelPathForPostRequest()))
-                .then()
+        .then()
                 .statusCode(200)
                 .body(matchesJsonSchemaInClasspath(GET_PARENT_NODE_SCHEMA_FOR_CHILD_NODES_POST_REQUEST_JSON))
-                .body("nodeList[0].value", is(childValue()))
-                .body("nodeList[0].level", is(childLevel()))
-                .body("nodeList[0].description", is(childDescription()))
-                .body("nodeList[0].parent.value", is(parentValue()))
-                .body("nodeList[0].parent.level", is(parentLevel()))
-                .body("nodeList[0].parent.description", is(parentDescription()));
+                .body("[0].value", is(childValue()))
+                .body("[0].level", is(childLevel()))
+                .body("[0].description", is(childDescription()))
+                .body("[0].parent.value", is(parentValue()))
+                .body("[0].parent.level", is(parentLevel()))
+                .body("[0].parent.description", is(parentDescription()));
     }
 
     @Test
@@ -167,6 +164,7 @@ public class DownstreamIntegrationTest {
     }
 
     private String getParentAtLevelPath() {
+        String s = productHierarchyConfig.getEndpoint() + ":" + port + GET_PARENT_AT_LEVEL_PATH;
         return productHierarchyConfig.getEndpoint() + ":" + port + GET_PARENT_AT_LEVEL_PATH;
     }
 
@@ -180,7 +178,7 @@ public class DownstreamIntegrationTest {
 
     private String buildPostBodyRequestValues(String ... childValues) {
         StringBuilder s = new StringBuilder();
-        s.append("{\"nodeId\":[\"");
+        s.append("{\"nodeIds\":[\"");
 
         for (String nodeValue : childValues) {
             s.append(nodeValue).append("\",\"");

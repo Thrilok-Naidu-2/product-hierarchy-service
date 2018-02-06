@@ -10,18 +10,18 @@ import java.util.List;
 
 @JsonInclude(JsonInclude.Include.NON_NULL)
 @JsonPropertyOrder({
-        "nodeId"
+        "nodeIds"
         })
 public class NodeIds {
 
-    private List<String> nodeId;
+    private List<String> nodeIds;
 
-    public List<String> getNodeId() {
-        return nodeId;
+    public List<String> getNodeIds() {
+        return nodeIds;
     }
 
-    public void setNodeId(List<String> nodeId) {
-        this.nodeId = nodeId;
+    public void setNodeIds(List<String> nodeIds) {
+        this.nodeIds = nodeIds;
     }
 
     @Override
@@ -33,21 +33,21 @@ public class NodeIds {
         final NodeIds that = (NodeIds) o;
 
         return new EqualsBuilder()
-                .append(nodeId, that.nodeId)
+                .append(nodeIds, that.nodeIds)
                 .isEquals();
     }
 
     @Override
     public int hashCode() {
         return new HashCodeBuilder(17, 37)
-                .append(nodeId)
+                .append(nodeIds)
                 .toHashCode();
     }
 
     @Override
     public String toString() {
         return new ToStringBuilder(this)
-                .append("nodeId", nodeId)
+                .append("nodeIds", nodeIds)
                 .toString();
     }
 }

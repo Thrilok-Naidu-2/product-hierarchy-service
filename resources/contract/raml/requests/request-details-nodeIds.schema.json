@@ -2,13 +2,13 @@
   "$schema": "http://json-schema.org/draft-04/schema#",
   "type": "object",
   "properties": {
-    "productId": {
+    "nodeIds": {
       "type": "array",
       "minItems": 1,
       "maxItems": 50
     }
   },
   "required": [
-    "nodeId"
+    "nodeIds"
   ]
 }

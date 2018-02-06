@@ -19,9 +19,7 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.junit4.SpringRunner;
 
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.concurrent.ThreadLocalRandom;
 
 import static io.restassured.RestAssured.basic;
@@ -69,7 +67,7 @@ public class ParentNodeQueriesAcceptanceTest {
 
     private static final String GET_PARENT_AT_LEVEL_PATH = "/api/producthierarchy/v1/nodes/levels/{" + PARAM_NODE_LEVEL + "}/{" + PARAM_NODE_VALUE + "}/parents/levels/{" + PARAM_PARENT_NODE_LEVEL + "}";
 
-    private static final String GET_PARENT_AT_LEVEL_MULTIPLE_CHILD_NODES_PATH = "/api/producthierarchy/v1/nodes/details";
+    private static final String GET_PARENT_AT_LEVEL_MULTIPLE_CHILD_NODES_PATH = "/api/producthierarchy/v1/nodes/levels/{" + PARAM_NODE_LEVEL + "}/parents/levels/{" + PARAM_PARENT_NODE_LEVEL + "}";
 
     private static final String GET_PARENT_NODE_SCHEMA_JSON = "contract/raml/responses/get-parent-node.schema.json";
 
@@ -252,20 +250,6 @@ public class ParentNodeQueriesAcceptanceTest {
                 .body(matchesJsonSchemaInClasspath(ERROR_SCHEMA_JSON));
     }
 
-    private void sendQueryAssert404(String nodeValue1, String nodeValue2, String nodeLevelCode, String parentLevelCode) {
-        Map<String, String> params = new HashMap<String, String>();
-        params.put(PARAM_NODE_LEVEL, nodeLevelCode);
-        params.put(PARAM_PARENT_NODE_LEVEL, parentLevelCode);
-
-
-        given().queryParams(params).contentType(ContentType.JSON).body(buildPostBodyRequestValues(nodeValue1, nodeValue2))
-                .when()
-                .post(getParentAtLevelForMultipleChildNodesPath())
-                .then()
-                .statusCode(404)
-                .body(matchesJsonSchemaInClasspath(ERROR_SCHEMA_JSON));
-    }
-
     @Test
     public void shouldGetAnyParentForMultipleLevel8NodesPostRequest() {
         getParentForMultipleInputChildNodes(LEVEL_8, LEVEL_1);
@@ -340,27 +324,28 @@ public class ParentNodeQueriesAcceptanceTest {
         String parentValue3 = getDefaultValue(parentLevel, 2);
         String parentDescription3 = getDefaultDescription(parentLevel, 2);
 
-        Map<String, String> params = new HashMap<String, String>();
-        params.put(PARAM_NODE_LEVEL, nodeLevelCode);
-        params.put(PARAM_PARENT_NODE_LEVEL, parentLevelCode);
 
-        given().queryParams(params).contentType(ContentType.JSON).body(buildPostBodyRequestValues(nodeValue1, nodeValue2, nodeValue3))
-                .when()
+
+        given()
+                .pathParam(PARAM_NODE_LEVEL, nodeLevelCode)
+                .pathParam(PARAM_PARENT_NODE_LEVEL, parentLevelCode)
+                .contentType(ContentType.JSON).body(buildPostBodyRequestValues(nodeValue1, nodeValue2, nodeValue3))
+        .when()
                 .post(getParentAtLevelForMultipleChildNodesPath())
-                .then()
+        .then()
                 .statusCode(200)
                 .body(matchesJsonSchemaInClasspath(GET_PARENT_NODE_SCHEMA_FOR_MULTIPLE_CHILD_NODES_JSON))
-                .body("nodeList.value", hasItems(nodeValue1, nodeValue2, nodeValue3))
-                .body("nodeList.level", hasItem(nodeLevelCode))
-                .body("nodeList.description", hasItems(nodeDescription1, nodeDescription2, nodeDescription3))
-                .body("nodeList.parent.value", hasItems(parentValue1, parentValue2, parentValue3 ))
-                .body("nodeList.parent.level", hasItem(parentLevelCode))
-                .body("nodeList.parent.description", hasItems(parentDescription1, parentDescription2, parentDescription3));
+                .body("value", hasItems(nodeValue1, nodeValue2, nodeValue3))
+                .body("level", hasItem(nodeLevelCode))
+                .body("description", hasItems(nodeDescription1, nodeDescription2, nodeDescription3))
+                .body("parent.value", hasItems(parentValue1, parentValue2, parentValue3 ))
+                .body("parent.level", hasItem(parentLevelCode))
+                .body("parent.description", hasItems(parentDescription1, parentDescription2, parentDescription3));
 
     }
 
     @Test
-    public void shouldReturnExpectedListIfAtleastOneChildNodeExist() {
+    public void shouldReturnExpectedListForOneorMoreMatchingChildNodes() {
         getParentNodesforOneorMoreMatchingChildNodes(LEVEL_8, LEVEL_7);
         getParentNodesforOneorMoreMatchingChildNodes(LEVEL_7, LEVEL_6);
         getParentNodesforOneorMoreMatchingChildNodes(LEVEL_6, LEVEL_5);
@@ -387,70 +372,23 @@ public class ParentNodeQueriesAcceptanceTest {
         String parentValue2 = getDefaultValue(parentLevel, 1);
         String parentDescription2 = getDefaultDescription(parentLevel, 1);
 
-        Map<String, String> params = new HashMap<String, String>();
-        params.put(PARAM_NODE_LEVEL, nodeLevelCode);
-        params.put(PARAM_PARENT_NODE_LEVEL, parentLevelCode);
-
-        given().queryParams(params).contentType(ContentType.JSON).body(buildPostBodyRequestValues(nodeValue, nodeValue1 , nodeValue2))
-                .when()
+        given()
+                .pathParam(PARAM_NODE_LEVEL, nodeLevelCode)
+                .pathParam(PARAM_PARENT_NODE_LEVEL, parentLevelCode)
+                .contentType(ContentType.JSON).body(buildPostBodyRequestValues(nodeValue, nodeValue1 , nodeValue2))
+        .when()
                 .post(getParentAtLevelForMultipleChildNodesPath())
-                .then()
+        .then()
                 .statusCode(200)
                 .body(matchesJsonSchemaInClasspath(GET_PARENT_NODE_SCHEMA_FOR_MULTIPLE_CHILD_NODES_JSON))
-                .body("nodeList.value", hasItems(nodeValue1, nodeValue2))
-                .body("nodeList.level", hasItem(nodeLevelCode))
-                .body("nodeList.description", hasItems(nodeDescription1, nodeDescription2))
-                .body("nodeList.parent.value", hasItems(parentValue1, parentValue2))
-                .body("nodeList.parent.level", hasItem(parentLevelCode))
-                .body("nodeList.parent.description", hasItems(parentDescription1, parentDescription2));
+                .body("value", hasItems(nodeValue1, nodeValue2))
+                .body("level", hasItem(nodeLevelCode))
+                .body("description", hasItems(nodeDescription1, nodeDescription2))
+                .body("parent.value", hasItems(parentValue1, parentValue2))
+                .body("parent.level", hasItem(parentLevelCode))
+                .body("parent.description", hasItems(parentDescription1, parentDescription2));
 
 
-    }
-
-    @Test
-    public void shouldReturn404IfChildNodesDoesNotExist() {
-        get404IfChildNodesDoesNotExist(LEVEL_8, LEVEL_7);
-        get404IfChildNodesDoesNotExist(LEVEL_7, LEVEL_6);
-        get404IfChildNodesDoesNotExist(LEVEL_6, LEVEL_5);
-        get404IfChildNodesDoesNotExist(LEVEL_7, LEVEL_6);
-        get404IfChildNodesDoesNotExist(LEVEL_5, LEVEL_4);
-        get404IfChildNodesDoesNotExist(LEVEL_7, LEVEL_6);
-        get404IfChildNodesDoesNotExist(LEVEL_4, LEVEL_3);
-        get404IfChildNodesDoesNotExist(LEVEL_7, LEVEL_6);
-        get404IfChildNodesDoesNotExist(LEVEL_3, LEVEL_2);
-        get404IfChildNodesDoesNotExist(LEVEL_7, LEVEL_6);
-        get404IfChildNodesDoesNotExist(LEVEL_2, LEVEL_1);
-    }
-
-    private void get404IfChildNodesDoesNotExist(int nodeLevel, int parentLevel) {
-        String nodeValue1 = NOT_EXISTING_NODE_VALUE;
-        String nodeValue2 = NOT_EXISTING_NODE_VALUE1;
-        String nodeLevelCode = getLevelCode(nodeLevel);
-        String parentLevelCode = getLevelCode(parentLevel);
-
-        sendQueryAssert404(nodeValue1, nodeValue2, nodeLevelCode, parentLevelCode);
-    }
-
-    @Test
-    public void shouldReturn404IfParentNodesDoesNotExist() {
-        get404IfParentNodesDoesNotExist(LEVEL_8, LEVEL_7);
-        get404IfParentNodesDoesNotExist(LEVEL_7, LEVEL_6);
-        get404IfParentNodesDoesNotExist(LEVEL_6, LEVEL_5);
-        get404IfParentNodesDoesNotExist(LEVEL_5, LEVEL_4);
-        get404IfParentNodesDoesNotExist(LEVEL_4, LEVEL_3);
-        get404IfParentNodesDoesNotExist(LEVEL_3, LEVEL_2);
-        get404IfParentNodesDoesNotExist(LEVEL_2, LEVEL_1);
-    }
-
-    private void get404IfParentNodesDoesNotExist(int nodeLevel, int parentLevel) {
-        resetTestFixtureWithoutLevel(parentLevel);
-
-        String nodeLevelCode = getLevelCode(nodeLevel);
-        String parentLevelCode = getLevelCode(parentLevel);
-        String nodeValue1 = getDefaultValue(nodeLevel, 0);
-        String nodeValue2 = getDefaultValue(nodeLevel, 1);
-
-        sendQueryAssert404(nodeValue1, nodeValue2, nodeLevelCode, parentLevelCode);
     }
 
     private void buildTestFixture() {
@@ -545,7 +483,7 @@ public class ParentNodeQueriesAcceptanceTest {
 
     private String buildPostBodyRequestValues(String ... childValues) {
         StringBuilder s = new StringBuilder();
-        s.append("{\"nodeId\":[\"");
+        s.append("{\"nodeIds\":[\"");
 
         for (String nodeValue : childValues) {
             s.append(nodeValue).append("\",\"");
