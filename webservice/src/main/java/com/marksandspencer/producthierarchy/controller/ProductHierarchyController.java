@@ -8,11 +8,9 @@ import com.github.fge.jsonschema.core.report.ProcessingReport;
 import com.github.fge.jsonschema.main.JsonSchemaFactory;
 import com.github.fge.jsonschema.main.JsonValidator;
 import com.marksandspencer.producthierarchy.domain.HierarchyLevel;
-import com.marksandspencer.producthierarchy.domain.response.MessageResponse;
 import com.marksandspencer.producthierarchy.domain.response.NodeWithChildren;
 import com.marksandspencer.producthierarchy.domain.response.NodeWithParent;
 import com.marksandspencer.producthierarchy.domain.wrappers.request.NodeIds;
-import com.marksandspencer.producthierarchy.domain.wrappers.response.NodeWithParentListWrapper;
 import com.marksandspencer.producthierarchy.exception.ValidationException;
 import com.marksandspencer.producthierarchy.service.ProductHierarchyService;
 import io.swagger.annotations.ApiImplicitParam;
@@ -60,32 +58,17 @@ public class ProductHierarchyController {
         return new ResponseEntity(nodeWithParent, HttpStatus.OK);
     }
 
-    @RequestMapping(value = "/v1/nodes/details", method = RequestMethod.POST, consumes = {"application/json"}, produces = {"application/json"})
-    public ResponseEntity getParentsAtLevelForNodeIds(@Valid @RequestBody final NodeIds nodeIds, @RequestParam(required = true, value = "nodeLevel") final String baseLevel, @RequestParam(required = true, value = "parentLevel") final String parentNodeLevel) {
+    @RequestMapping(value = "/v1/nodes/levels/{nodeLevel}/parents/levels/{parentNodeLevel}", method = RequestMethod.POST, consumes = {"application/json"}, produces = {"application/json"})
+    public ResponseEntity<List<NodeWithParent>> getParentsAtLevelForNodeIds(@Valid @RequestBody final NodeIds nodeIds, @RequestParam(required = true, value = "nodeLevel") final String baseLevel, @RequestParam(required = true, value = "parentLevel") final String parentNodeLevel) {
 
-        final MessageResponse msg = new MessageResponse();
+        validateInputJson(nodeIds);
+        validateLevel(baseLevel);
+        validateParentLevel(baseLevel, parentNodeLevel);
+        validateNodeIds(nodeIds);
 
-        try {
+        final List<NodeWithParent> nodeWithParents = productHierarchyService.getNodesWithParentAtLevel(nodeIds.getNodeId(), baseLevel, parentNodeLevel);
 
-            final ProcessingReport report = getJsonValidationReport(nodeIds, NodeIds.class.getResource(this.nodesSchemaUrl));
-            if (report.isSuccess()) {
-                validateLevel(baseLevel);
-                validateParentLevel(baseLevel, parentNodeLevel);
-                validateNodeIds(nodeIds);
-
-                final List<NodeWithParent> nodeWithParents = productHierarchyService.getNodesWithParentAtLevel(nodeIds.getNodeId(), baseLevel, parentNodeLevel);
-
-                return new ResponseEntity<>(new NodeWithParentListWrapper(nodeWithParents), HttpStatus.OK);
-            } else {
-                msg.setMessage(report.toString());
-                return new ResponseEntity<>(msg, HttpStatus.BAD_REQUEST);
-            }
-
-        } catch (IOException e) {
-            msg.setMessage("Unable to load json schema");
-            return new ResponseEntity<>(msg, HttpStatus.BAD_REQUEST);
-        }
-
+        return new ResponseEntity<>(nodeWithParents, HttpStatus.OK);
     }
 
     @ApiImplicitParams({
@@ -139,6 +122,19 @@ public class ProductHierarchyController {
 
     private ValidationException parentChildLevelException(final String parentNodeLevel, final String childNodeLevel) {
         return new ValidationException("Parent level '" + parentNodeLevel + "' needs to be smaller than child level '" + childNodeLevel + "'");
+    }
+
+    private void validateInputJson(final NodeIds nodeIds) {
+        try {
+
+            final ProcessingReport report = getJsonValidationReport(nodeIds, getClass().getResource(this.nodesSchemaUrl));
+            if (!report.isSuccess()) {
+                throw new ValidationException(report.toString());
+            }
+
+        } catch (IOException e) {
+            throw new ValidationException("Unable to load json schema", e);
+        }
     }
 
     private ProcessingReport getJsonValidationReport(final Object location, final URL schemaUrl) throws IOException {
