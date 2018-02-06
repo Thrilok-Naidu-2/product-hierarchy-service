@@ -9,6 +9,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 public class FlatToTreeTransformer implements PostQueryEntityProcessor<ProductHierarchyNode, ProductHierarchyTreeNode> {
@@ -30,18 +31,17 @@ public class FlatToTreeTransformer implements PostQueryEntityProcessor<ProductHi
 
 	private void updateTopDownEntities(ArrayList<ProductHierarchyTreeNode> processedNodes) {
 		processedNodes.forEach(node -> {
-			ArrayList<ProductHierarchyTreeNode> duplicateNodes = (ArrayList<ProductHierarchyTreeNode>) topDownEntities.stream().filter(e -> e.getLevel().equals(node.getLevel())).filter(e -> e.getValue().equals(node.getValue())).filter(e -> e.getDescription().equals(node.getDescription()))
-					.filter(e -> !(e.getChildren().equals(node.getChildren()))).collect(Collectors.toList());
-			if (!duplicateNodes.isEmpty()) {
-				ProductHierarchyTreeNode combinedNode = (ProductHierarchyTreeNode) topDownNodeFactory("Parent", duplicateNodes.get(0).getValue(), duplicateNodes.get(0).getLevel(), duplicateNodes.get(0).getDescription());
-				duplicateNodes.forEach(d -> combinedNode.getChildren().addAll(d.getChildren()));
+			Optional<ProductHierarchyTreeNode> duplicateNode = topDownEntities.stream().filter(e -> e.getLevel().equals(node.getLevel())).filter(e -> e.getValue().equals(node.getValue())).filter(e -> e.getDescription().equals(node.getDescription()))
+					.filter(e -> !(e.getChildren().equals(node.getChildren()))).findFirst();
+			if (duplicateNode.isPresent()) {
+
+				ProductHierarchyTreeNode combinedNode = duplicateNode.get();
 				combinedNode.getChildren().addAll(node.getChildren());
-				topDownEntities.removeAll(duplicateNodes);
-				topDownEntities.add(combinedNode);
 			} else {
 				topDownEntities.add(node);
 			}
 		});
+
 
 	}
 
