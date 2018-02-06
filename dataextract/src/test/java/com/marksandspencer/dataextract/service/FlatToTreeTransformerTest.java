@@ -6,7 +6,10 @@ import com.marksandspencer.dataextract.domain.ProductHierarchyTreeNode;
 import org.junit.Before;
 import org.junit.Test;
 
+import java.util.Collection;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 import static java.util.Arrays.asList;
 import static java.util.Collections.emptyList;
@@ -82,7 +85,31 @@ public class FlatToTreeTransformerTest {
 				treeNode_1_1_1()
 		);
 
-		assertEquals(topDownNodes, expectedTreeNodes);
+		assertResult(topDownNodes, expectedTreeNodes);
+	}
+
+	@Test
+	public void shouldCreateTreeNodesForSingleFlatNode_orderDoesNotMatter() {
+		List<ProductHierarchyNode> flatNodes = asList(
+				flatNode_1_1_1(
+						parentNode_1_1(),
+						parentNode_1()
+				)
+		);
+
+		List<ProductHierarchyTreeNode> topDownNodes = processor.process(flatNodes);
+
+		List<ProductHierarchyTreeNode> expectedTreeNodes = asList(
+				treeNode_1_1_1(),
+				treeNode_1(
+						childNode_1_1()
+				),
+				treeNode_1_1(
+						childNode_1_1_1()
+				)
+		);
+
+		assertResult(topDownNodes, expectedTreeNodes);
 	}
 
 	@Test
@@ -115,7 +142,7 @@ public class FlatToTreeTransformerTest {
 				treeNode_1_2_1()
 		);
 
-		assertEquals(topDownNodes, expectedTreeNodes);
+		assertResult(topDownNodes, expectedTreeNodes);
 	}
 
 	@Test
@@ -145,7 +172,7 @@ public class FlatToTreeTransformerTest {
 				treeNode_1_1_2()
 		);
 
-		assertEquals(topDownNodes, expectedTreeNodes);
+		assertResult(topDownNodes, expectedTreeNodes);
 	}
 
 	@Test
@@ -184,7 +211,7 @@ public class FlatToTreeTransformerTest {
 				treeNode_1_2_1()
 		);
 
-		assertEquals(topDownNodes, expectedTreeNodes);
+		assertResult(topDownNodes, expectedTreeNodes);
 	}
 
 	private NodeData parentNode_1() {
@@ -253,6 +280,15 @@ public class FlatToTreeTransformerTest {
 
 	private ProductHierarchyTreeNode treeNode_1_2_1() {
 		return new ProductHierarchyTreeNode(VALUE_1_2_1, LEVEL_3, DESCRIPTION_1_2_1, emptyList());
+	}
+
+	private void assertResult(Collection<ProductHierarchyTreeNode> result, Collection<ProductHierarchyTreeNode> expected) {
+
+		Set<ProductHierarchyTreeNode> unorderedResults = new HashSet<>(result);
+
+		Set<ProductHierarchyTreeNode> unorderedExpectation = new HashSet<>(expected);
+
+		assertEquals(unorderedExpectation, unorderedResults);
 	}
 
 }
