@@ -176,7 +176,7 @@ public class FlatToTreeTransformerTest {
 	}
 
 	@Test
-	public void shouldCreateTreeNodesForAllTypesOfFlatNodes2() {
+	public void shouldCreateTreeNodesForAllTypesOfFlatNodes() {
 		List<ProductHierarchyNode> flatNodes = asList(
 				flatNode_1_1_1(
 						parentNode_1_1(),
