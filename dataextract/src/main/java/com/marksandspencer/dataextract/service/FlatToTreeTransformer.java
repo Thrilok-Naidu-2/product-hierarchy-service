@@ -1,94 +1,96 @@
 package com.marksandspencer.dataextract.service;
 
 import com.marksandspencer.dataextract.domain.NodeData;
-import com.marksandspencer.dataextract.domain.NodeInfo;
 import com.marksandspencer.dataextract.domain.ProductHierarchyNode;
 import com.marksandspencer.dataextract.domain.ProductHierarchyTreeNode;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Comparator;
-import java.util.HashSet;
 import java.util.List;
-import java.util.Optional;
-import java.util.stream.Collectors;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ConcurrentMap;
+import java.util.stream.Stream;
 
 public class FlatToTreeTransformer implements PostQueryEntityProcessor<ProductHierarchyNode, ProductHierarchyTreeNode> {
 
-	//can be refactored to own class, with methods to check by level
-	private HashSet<ProductHierarchyTreeNode> treeNodes;
-
-	private ArrayList<ProductHierarchyTreeNode> topDownEntities;
-
 	@Override
-	public List<ProductHierarchyTreeNode> process(final List<ProductHierarchyNode> entities) {
-		topDownEntities = new ArrayList<ProductHierarchyTreeNode>();
-		entities.stream().forEach(e -> updateTopDownEntities(processNode(e)));
-		topDownEntities.sort(Comparator.comparing(ProductHierarchyTreeNode::getLevel));
+	public List<ProductHierarchyTreeNode> process(final List<ProductHierarchyNode> flatNodes) {
 
-		return topDownEntities;
+		ConcurrentMap<String, ProductHierarchyTreeNode> treeNodes = new ConcurrentHashMap<>();
 
+		flatNodes.parallelStream().flatMap(this::getTreeNodesFromFlatNode).forEach(treeNode -> merge(treeNodes, treeNode));
+
+		ArrayList<ProductHierarchyTreeNode> orderedTreeNodes = getOrderedTreeNodes(treeNodes.values());
+
+		return orderedTreeNodes;
 	}
 
-	private ArrayList<ProductHierarchyTreeNode> processNode(ProductHierarchyNode bottomUpNode) {
-		treeNodes = new HashSet<ProductHierarchyTreeNode>();
-		updateTreeNodesSetParents(bottomUpNode.getValue(), bottomUpNode.getLevel(), bottomUpNode.getDescription());
+	private Stream<ProductHierarchyTreeNode> getTreeNodesFromFlatNode(ProductHierarchyNode flatNode) {
 
-		ArrayList<NodeData> childNodes = new ArrayList<NodeData>(bottomUpNode.getParents());
-		childNodes.sort(Comparator.comparing(NodeData::getLevel));
-		childNodes.stream().forEach(node -> updateTreeNodesSetParents(node.getValue(), node.getLevel(), node.getDescription()));
-		childNodes.add((NodeData) topDownNodeFactory("Child", bottomUpNode.getValue(), bottomUpNode.getLevel(), bottomUpNode.getDescription()));
-		childNodes.stream().forEach(node -> updateTreeNodesSetChildren(node.getValue(), node.getLevel(), node.getDescription()));
+		List<NodeData> allNodesDataInOrder = breakUpFlatNodeToLevelOrderedNodeData(flatNode);
 
-		ArrayList<ProductHierarchyTreeNode> topDownEntities = new ArrayList<ProductHierarchyTreeNode>(treeNodes);
-		topDownEntities.removeIf(node -> this.topDownEntities.contains(node));
-		topDownEntities.sort(Comparator.comparing(ProductHierarchyTreeNode::getLevel));
+		List<ProductHierarchyTreeNode> treeNodes = new ArrayList<>();
 
-		return topDownEntities;
-	}
+		for (int i = 0; i < allNodesDataInOrder.size(); i++) {
+			NodeData parent = allNodesDataInOrder.get(i);
 
-	private void updateTopDownEntities(ArrayList<ProductHierarchyTreeNode> processedNodes) {
-		processedNodes.forEach(node -> {
-			Optional<ProductHierarchyTreeNode> duplicateNode = topDownEntities.stream().filter(e -> e.getLevel().equals(node.getLevel())).filter(e -> e.getValue().equals(node.getValue())).filter(e -> e.getDescription().equals(node.getDescription()))
-					.filter(e -> !(e.getChildren().equals(node.getChildren()))).findFirst();
-			if (duplicateNode.isPresent()) {
-
-				ProductHierarchyTreeNode combinedNode = duplicateNode.get();
-				combinedNode.getChildren().addAll(node.getChildren());
-			} else {
-				topDownEntities.add(node);
+			List<NodeData> children = new ArrayList<>();
+			if (i > 0) {
+				children.add(allNodesDataInOrder.get(i - 1));
 			}
-		});
+
+			ProductHierarchyTreeNode treeNode = new ProductHierarchyTreeNode(parent, children);
+			treeNodes.add(treeNode);
+		}
+
+		return treeNodes.parallelStream();
 	}
 
-	private void updateTreeNodesSetParents(String value, String level, String description) {
-		HashSet<Integer> levels = getLevelsInTreeSet();
-		if (!levels.contains(Integer.valueOf(level))) {
-			treeNodes.add((ProductHierarchyTreeNode) topDownNodeFactory("Parent", value, level, description));
+	private List<NodeData> breakUpFlatNodeToLevelOrderedNodeData(ProductHierarchyNode flatNode) {
+		List<NodeData> parents = flatNode.getParents();
+
+		NodeData childNode = new NodeData(flatNode);
+
+		List<NodeData> allNodesInOrder = new ArrayList<>(parents.size() + 1);
+		allNodesInOrder.add(childNode);
+		allNodesInOrder.addAll(parents);
+
+		return allNodesInOrder;
+	}
+
+	private void merge(ConcurrentMap<String, ProductHierarchyTreeNode> treeNodes, ProductHierarchyTreeNode newNode) {
+
+		ProductHierarchyTreeNode existingNode = treeNodes.putIfAbsent(getNodeKey(newNode), newNode);
+
+		if (existingNode != null) {
+			newNode.getChildren().forEach(c -> addChildSync(existingNode, c));
 		}
 	}
 
-	private void updateTreeNodesSetChildren(String value, String level, String description) {
-		if (getLevelsInTreeSet().contains(Integer.valueOf(level) - 1)) {
-			getNodeByLevel(Integer.valueOf(level) - 1).getChildren().add((NodeData) topDownNodeFactory("Child", value, level, description));
+	private void addChildSync(ProductHierarchyTreeNode targetNode, NodeData child) {
+		synchronized (targetNode) {
+			List<NodeData> children = targetNode.getChildren();
+			if (!children.contains(child)) {
+				children.add(child);
+			}
 		}
 	}
 
-	private HashSet<Integer> getLevelsInTreeSet() {
-		return (HashSet<Integer>) treeNodes.stream().map(n -> n.getLevel()).map(n -> Integer.valueOf(n)).collect(Collectors.toSet());
+	private String getNodeKey(ProductHierarchyTreeNode node) {
+		return "id:" + node.getValue() + ",level:" + node.getLevel();
 	}
 
-	private ProductHierarchyTreeNode getNodeByLevel(int level) {
-		return treeNodes.stream().filter(n -> Integer.valueOf(n.getLevel()) == level).findFirst().get();
-	}
+	private ArrayList<ProductHierarchyTreeNode> getOrderedTreeNodes(Collection<ProductHierarchyTreeNode> treeNodes) {
 
-	private NodeInfo topDownNodeFactory(String type, String value, String level, String description) {
-		if (type.equals("Parent")) {
-			return new ProductHierarchyTreeNode(value, level, description, new ArrayList<NodeData>());
-		} else if (type.equals("Child")) {
-			return new NodeData(value, level, description);
-		} else {
-			throw new IllegalStateException("Incorrect type of node passed as argument");
-		}
-	}
+		//Sorting was not a requirement at the time of development but implemented for better user experience.
 
+		ArrayList<ProductHierarchyTreeNode> orderedTreeNodes = new ArrayList<>(treeNodes);
+
+		orderedTreeNodes.sort(Comparator.comparing(ProductHierarchyTreeNode::getLevel).thenComparing(ProductHierarchyTreeNode::getValue));
+
+		orderedTreeNodes.forEach(node -> node.getChildren().sort(Comparator.comparing(NodeData::getValue)));
+
+		return orderedTreeNodes;
+	}
 }

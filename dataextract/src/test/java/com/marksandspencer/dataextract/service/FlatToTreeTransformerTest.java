@@ -54,12 +54,28 @@ public class FlatToTreeTransformerTest {
 	}
 
 	@Test
-	public void shouldnotCreateTreeNodesForNoFlatNode() {
+	public void shouldNotCreateTreeNodesForNoFlatNode() {
 		List<ProductHierarchyNode> flatNodes = emptyList();
 
 		List<ProductHierarchyTreeNode> topDownNodes = transformer.process(flatNodes);
 
 		assertTrue(topDownNodes.isEmpty());
+	}
+
+	@Test
+	public void shouldTransformSingleFlatNodeWithoutParent() {
+		List<ProductHierarchyNode> flatNodes = asList(
+				flatNode_1_1_1(
+				)
+		);
+
+		List<ProductHierarchyTreeNode> topDownNodes = transformer.process(flatNodes);
+
+		List<ProductHierarchyTreeNode> expectedTreeNodes = asList(
+				treeNode_1_1_1()
+		);
+
+		assertResult(topDownNodes, expectedTreeNodes);
 	}
 
 	@Test
