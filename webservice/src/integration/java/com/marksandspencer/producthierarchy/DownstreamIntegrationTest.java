@@ -16,6 +16,7 @@ import org.springframework.boot.context.embedded.LocalServerPort;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.junit4.SpringRunner;
 
+import static com.marksandspencer.producthierarchy.testutils.NodeValueFactory.buildPostBodyRequestValues;
 import static io.restassured.RestAssured.basic;
 import static io.restassured.RestAssured.given;
 import static io.restassured.module.jsv.JsonSchemaValidator.matchesJsonSchemaInClasspath;
@@ -174,19 +175,6 @@ public class DownstreamIntegrationTest {
 
     private String getChildrenAtLevelPath() {
         return productHierarchyConfig.getEndpoint() + ":" + port + GET_CHILDREN_AT_LEVEL_PATH;
-    }
-
-    private String buildPostBodyRequestValues(String ... childValues) {
-        StringBuilder s = new StringBuilder();
-        s.append("{\"nodeIds\":[\"");
-
-        for (String nodeValue : childValues) {
-            s.append(nodeValue).append("\",\"");
-        }
-
-        String finalStr = s.substring(0, s.length() - 2);
-        finalStr = finalStr.concat("]}");
-        return finalStr;
     }
 
 }

@@ -1,18 +1,15 @@
 package com.marksandspencer.producthierarchy.controller;
 
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.github.fge.jackson.JsonLoader;
+import com.github.fge.jsonschema.core.exceptions.ProcessingException;
 import com.github.fge.jsonschema.core.report.ProcessingReport;
-import com.github.fge.jsonschema.main.JsonSchemaFactory;
-import com.github.fge.jsonschema.main.JsonValidator;
 import com.marksandspencer.producthierarchy.domain.HierarchyLevel;
 import com.marksandspencer.producthierarchy.domain.response.NodeWithChildren;
 import com.marksandspencer.producthierarchy.domain.response.NodeWithParent;
 import com.marksandspencer.producthierarchy.domain.wrappers.request.NodeIds;
 import com.marksandspencer.producthierarchy.exception.ValidationException;
 import com.marksandspencer.producthierarchy.service.ProductHierarchyService;
+import com.marksandspencer.utils.json.util.ValidationJsonUtils;
 import io.swagger.annotations.ApiImplicitParam;
 import io.swagger.annotations.ApiImplicitParams;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -36,7 +33,9 @@ public class ProductHierarchyController {
 
     private final ProductHierarchyService productHierarchyService;
 
-    private final String nodesSchemaUrl = "/contract/raml/requests/request-details-nodeIds.schema.json";
+    private static final String NODES_SCHEMA_JSON_PATH = "/contract/raml/requests/request-details-nodeIds.schema.json";
+
+    private static final URL NODES_SCHEMA_JSON_URL  = ProductHierarchyController.class.getResource(NODES_SCHEMA_JSON_PATH);
 
     @Autowired
     public ProductHierarchyController(final ProductHierarchyService productHierarchyService) {
@@ -126,21 +125,14 @@ public class ProductHierarchyController {
     private void validateInputJson(final NodeIds nodeIds) {
         try {
 
-            final ProcessingReport report = getJsonValidationReport(nodeIds, NodeIds.class.getResource(this.nodesSchemaUrl));
+            final ProcessingReport report = ValidationJsonUtils.getJsonValidationReport(nodeIds, NODES_SCHEMA_JSON_URL.toString());
             if (!report.isSuccess()) {
                 throw new ValidationException(report.toString());
             }
 
-        } catch (IOException e) {
+        } catch (IOException | ProcessingException e) {
             throw new ValidationException("Unable to load json schema", e);
         }
     }
 
-    private ProcessingReport getJsonValidationReport(final Object location, final URL schemaUrl) throws IOException {
-        final ObjectMapper mapper = new ObjectMapper();
-        final JsonNode schema = JsonLoader.fromURL(schemaUrl);
-        final JsonNode node = mapper.valueToTree(location);
-        final JsonValidator validator = JsonSchemaFactory.byDefault().getValidator();
-        return validator.validateUnchecked(schema, node, true);
-    }
 }

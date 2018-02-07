@@ -48,6 +48,8 @@ public class BaseNodeQueryServiceTest {
 
     private static final int NUM_OF_CHILDREN = PAGE_SIZE + 1;
 
+    private static final List<String> INVALID_NODE_VALUES = Arrays.asList("INVALID_NODE1", "INVALID_NODE2");
+
     private Page<ProductHierarchyNode> defaultPagedNodes;
 
     private Page<ProductHierarchyNode> firstRecordOnlyPage;
@@ -101,7 +103,7 @@ public class BaseNodeQueryServiceTest {
     }
 
     @Test
-    public void shouldGetNodeWithParentAtLevelForPostRequest() {
+    public void shouldGetNodesWithParentForNodeList() {
         List<String> childValues = getDefaultBaseValues();
         String childLevelCode = getLevelCode(CHILD_LEVEL);
         String parentLevelCode = getLevelCode(PARENT_LEVEL);
@@ -111,6 +113,22 @@ public class BaseNodeQueryServiceTest {
         List<NodeWithParent> nodeWithParents = baseNodeQueryService.getNodesWithParentAtLevel(childValues, childLevelCode, parentLevelCode);
 
         assertThat(nodeWithParents, equalTo(defaultNodesWithParent));
+    }
+
+    @Test
+    public void shouldGetNodesWithParentForNodeListOnlyMatchingValidChildNodes() {
+        List<String> childValues = getDefaultBaseValues();
+        List<String> updatedChildValues = new ArrayList<>(childValues);
+        updatedChildValues.addAll(INVALID_NODE_VALUES);
+        String childLevelCode = getLevelCode(CHILD_LEVEL);
+        String parentLevelCode = getLevelCode(PARENT_LEVEL);
+
+        when(productHierarchyRepository.findByValuesAndLevelAndParentsLevel(updatedChildValues, childLevelCode, parentLevelCode)).thenReturn(defaultNodes);
+
+        List<NodeWithParent> nodeWithParents = baseNodeQueryService.getNodesWithParentAtLevel(updatedChildValues, childLevelCode, parentLevelCode);
+
+        assertThat(nodeWithParents, equalTo(defaultNodesWithParent));
+        assertThat(nodeWithParents, hasSize(defaultNodes.size()));
     }
 
     @Test(expected = NoNodeFoundException.class)
@@ -125,7 +143,7 @@ public class BaseNodeQueryServiceTest {
     }
 
     @Test
-    public void shouldGetEmptyListIfNodeWithParentNotFoundForPostRequest() {
+    public void shouldGetEmptyListIfNodesWithParentForNodeListNotFound() {
         List<String> childValues = getDefaultBaseValues();
         String childLevelCode = getLevelCode(CHILD_LEVEL);
         String parentLevelCode = getLevelCode(PARENT_LEVEL);
