@@ -19,7 +19,7 @@ public class FlatToTreeTransformer2 implements PostQueryEntityProcessor<ProductH
 
 		ConcurrentMap<String, ProductHierarchyTreeNode> treeNodes = new ConcurrentHashMap<>();
 
-		flatNodes.stream().parallel().flatMap(this::getTreeNodesFromFlatNode).forEach(treeNode -> merge(treeNodes, treeNode));
+		flatNodes.parallelStream().flatMap(this::getTreeNodesFromFlatNode).forEach(treeNode -> merge(treeNodes, treeNode));
 
 		ArrayList<ProductHierarchyTreeNode> orderedTreeNodes = getOrderedTreeNodes(treeNodes.values());
 
@@ -44,7 +44,7 @@ public class FlatToTreeTransformer2 implements PostQueryEntityProcessor<ProductH
 			treeNodes.add(treeNode);
 		}
 
-		return treeNodes.stream();
+		return treeNodes.parallelStream();
 	}
 
 	private List<NodeData> breakUpFlatNodeToLevelOrderedNodeData(ProductHierarchyNode flatNode) {
@@ -82,6 +82,8 @@ public class FlatToTreeTransformer2 implements PostQueryEntityProcessor<ProductH
 	}
 
 	private ArrayList<ProductHierarchyTreeNode> getOrderedTreeNodes(Collection<ProductHierarchyTreeNode> treeNodes) {
+
+		//Sorting was not a requirement at the time of development but implemented for better user experience.
 
 		ArrayList<ProductHierarchyTreeNode> orderedTreeNodes = new ArrayList<>(treeNodes);
 
