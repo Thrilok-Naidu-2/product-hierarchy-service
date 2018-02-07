@@ -57,7 +57,7 @@ public class DataExtractorAsync<T, V> {
             if (postQueryEntityProcessor != null) {
                 final List<V> processedEntities = postQueryEntityProcessor.process(entities);
                 logger.debug("Creating JSON file for extract");
-                jsonExtract = extractUtility.createJsonFile(entities);
+                jsonExtract = extractUtility.createJsonFile(processedEntities);
             } else {
                 logger.debug("Creating JSON file for extract");
                 jsonExtract = extractUtility.createJsonFile(entities);

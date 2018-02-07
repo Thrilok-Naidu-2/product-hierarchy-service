@@ -3,6 +3,7 @@ package com.marksandspencer.dataextract.service;
 import com.marksandspencer.dataextract.domain.NodeData;
 import com.marksandspencer.dataextract.domain.ProductHierarchyNode;
 import com.marksandspencer.dataextract.domain.ProductHierarchyTreeNode;
+import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -12,6 +13,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
 import java.util.stream.Stream;
 
+@Component
 public class FlatToTreeTransformer implements PostQueryEntityProcessor<ProductHierarchyNode, ProductHierarchyTreeNode> {
 
 	@Override

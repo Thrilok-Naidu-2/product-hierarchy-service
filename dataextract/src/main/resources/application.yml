@@ -39,6 +39,12 @@ storage:
         blobName: productHierarchy.json
         extractInterval:  16
         estimatedTimeToCreateInSec: 15
+      productHierarchyTreeViewExtract:
+        storageAccessPolicyName: productHierarchyTreeViewExtractSasPolicy
+        containerName:  producthierarchyextracts
+        blobName: productHierarchyTreeView.json
+        extractInterval:  16
+        estimatedTimeToCreateInSec: 15
       nodeCharacteristicsExtract:
         storageAccessPolicyName: nodeCharacteristicsExtractSasPolicy
         containerName:  producthierarchyextracts
@@ -59,6 +65,8 @@ storage:
   blob:
     resourceContext:
       productHierarchyExtract:
+        estimatedTimeToCreateInSec: 1
+      productHierarchyTreeViewExtract:
         estimatedTimeToCreateInSec: 1
       nodeCharacteristicsExtract:
         estimatedTimeToCreateInSec: 1
@@ -81,6 +89,9 @@ storage:
   blob:
     resourceContext:
       productHierarchyExtract:
+        containerName:  stage-producthierarchyextracts
+        estimatedTimeToCreateInSec: 20
+      productHierarchyTreeViewExtract:
         containerName:  stage-producthierarchyextracts
         estimatedTimeToCreateInSec: 20
       nodeCharacteristicsExtract:
@@ -107,6 +118,9 @@ storage:
       productHierarchyExtract:
         containerName:  dev-producthierarchyextracts
         estimatedTimeToCreateInSec: 20
+      productHierarchyTreeViewExtract:
+        containerName:  dev-producthierarchyextracts
+        estimatedTimeToCreateInSec: 20
       nodeCharacteristicsExtract:
         containerName:  dev-producthierarchyextracts
         estimatedTimeToCreateInSec: 20
@@ -130,6 +144,9 @@ storage:
   blob:
     resourceContext:
       productHierarchyExtract:
+        containerName:  prod-producthierarchyextracts
+        estimatedTimeToCreateInSec: 20
+      productHierarchyTreeViewExtract:
         containerName:  prod-producthierarchyextracts
         estimatedTimeToCreateInSec: 20
       nodeCharacteristicsExtract:
