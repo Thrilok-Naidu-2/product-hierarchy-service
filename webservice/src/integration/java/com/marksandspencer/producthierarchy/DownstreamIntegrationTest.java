@@ -6,6 +6,7 @@ import com.marksandspencer.producthierarchy.domain.ProductHierarchyNode;
 import com.marksandspencer.producthierarchy.repository.ProductHierarchyRepository;
 import com.marksandspencer.producthierarchy.testutils.ProductHierarchyFactory;
 import io.restassured.RestAssured;
+import io.restassured.http.ContentType;
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
@@ -15,6 +16,7 @@ import org.springframework.boot.context.embedded.LocalServerPort;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.junit4.SpringRunner;
 
+import static com.marksandspencer.producthierarchy.testutils.NodeValueFactory.buildPostBodyRequestValues;
 import static io.restassured.RestAssured.basic;
 import static io.restassured.RestAssured.given;
 import static io.restassured.module.jsv.JsonSchemaValidator.matchesJsonSchemaInClasspath;
@@ -35,9 +37,13 @@ public class DownstreamIntegrationTest {
 
     private static final String GET_PARENT_AT_LEVEL_PATH = "/api/producthierarchy/v1/nodes/levels/{" + PARAM_NODE_LEVEL + "}/{" + PARAM_NODE_VALUE + "}/parents/levels/{" + PARAM_PARENT_NODE_LEVEL + "}";
 
+    private static final String GET_PARENT_AT_LEVEL_FOR_CHILD_NODES_POST_REQUEST_PATH = "/api/producthierarchy/v1/nodes/levels/{" + PARAM_NODE_LEVEL + "}/parents/levels/{" + PARAM_PARENT_NODE_LEVEL + "}";
+
     private static final String GET_CHILDREN_AT_LEVEL_PATH = "/api/producthierarchy/v1/nodes/levels/{" + PARAM_NODE_LEVEL + "}/{" + PARAM_NODE_VALUE + "}/children/levels/{" + PARAM_CHILDREN_NODE_LEVEL + "}";
 
     private static final String GET_PARENT_NODE_SCHEMA_JSON = "contract/raml/responses/get-parent-node.schema.json";
+
+    private static final String GET_PARENT_NODE_SCHEMA_FOR_CHILD_NODES_POST_REQUEST_JSON = "contract/raml/responses/get-parent-nodes-multiple-child-nodes.schema.json";
 
     private static final String GET_CHILD_NODES_SCHEMA_JSON = "contract/raml/responses/get-child-nodes.schema.json";
 
@@ -84,6 +90,26 @@ public class DownstreamIntegrationTest {
                 .body("parent.value", is(parentValue()))
                 .body("parent.level", is(parentLevel()))
                 .body("parent.description", is(parentDescription()));
+    }
+
+    @Test
+    public void shouldGetParentAtLevelForNodeUsingPostRequest() {
+        given()
+                .pathParam(PARAM_NODE_LEVEL, childLevel())
+                .pathParam(PARAM_PARENT_NODE_LEVEL, parentLevel())
+                .contentType(ContentType.JSON)
+                .body(buildPostBodyRequestValues(childValue()))
+        .when()
+                .post((getParentAtLevelPathForPostRequest()))
+        .then()
+                .statusCode(200)
+                .body(matchesJsonSchemaInClasspath(GET_PARENT_NODE_SCHEMA_FOR_CHILD_NODES_POST_REQUEST_JSON))
+                .body("[0].value", is(childValue()))
+                .body("[0].level", is(childLevel()))
+                .body("[0].description", is(childDescription()))
+                .body("[0].parent.value", is(parentValue()))
+                .body("[0].parent.level", is(parentLevel()))
+                .body("[0].parent.description", is(parentDescription()));
     }
 
     @Test
@@ -139,7 +165,12 @@ public class DownstreamIntegrationTest {
     }
 
     private String getParentAtLevelPath() {
+        String s = productHierarchyConfig.getEndpoint() + ":" + port + GET_PARENT_AT_LEVEL_PATH;
         return productHierarchyConfig.getEndpoint() + ":" + port + GET_PARENT_AT_LEVEL_PATH;
+    }
+
+    private String getParentAtLevelPathForPostRequest() {
+        return productHierarchyConfig.getEndpoint() + ":" + port + GET_PARENT_AT_LEVEL_FOR_CHILD_NODES_POST_REQUEST_PATH;
     }
 
     private String getChildrenAtLevelPath() {
