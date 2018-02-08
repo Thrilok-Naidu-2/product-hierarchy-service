@@ -7,6 +7,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
+
 @Service
 public class ProductHierarchyServiceImpl implements ProductHierarchyService {
 
@@ -20,6 +22,11 @@ public class ProductHierarchyServiceImpl implements ProductHierarchyService {
 	@Override
 	public NodeWithParent getNodeWithParentAtLevel(String nodeValue, String nodeLevel, String parentLevel) {
 		return nodeQueryServiceSelector.getNodeQueryService(nodeLevel).getNodeWithParentAtLevel(nodeValue, nodeLevel, parentLevel);
+	}
+
+	@Override
+	public List<NodeWithParent> getNodesWithParentAtLevel(List<String> nodeIds, String nodeLevel, String parentLevel) {
+		return nodeQueryServiceSelector.getNodeQueryService(nodeLevel).getNodesWithParentAtLevel(nodeIds, nodeLevel, parentLevel);
 	}
 
 	@Override

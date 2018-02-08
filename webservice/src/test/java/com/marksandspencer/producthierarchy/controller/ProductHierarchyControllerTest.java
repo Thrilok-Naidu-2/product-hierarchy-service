@@ -8,6 +8,7 @@ import com.marksandspencer.producthierarchy.handler.exception.RestResponseEntity
 import com.marksandspencer.producthierarchy.service.ProductHierarchyService;
 import com.marksandspencer.producthierarchy.testutils.ProductHierarchyFactory;
 import com.mongodb.MongoException;
+import io.restassured.http.ContentType;
 import io.restassured.module.mockmvc.RestAssuredMockMvc;
 import org.junit.Before;
 import org.junit.Test;
@@ -23,8 +24,13 @@ import org.springframework.test.web.servlet.MockMvcBuilder;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.context.request.async.AsyncRequestTimeoutException;
 
+import java.util.ArrayList;
+
+import static com.marksandspencer.producthierarchy.testutils.NodeValueFactory.buildPostBodyRequestValues;
+import static com.marksandspencer.producthierarchy.testutils.NodeValueFactory.buildTestChildValues;
 import static io.restassured.module.jsv.JsonSchemaValidator.matchesJsonSchemaInClasspath;
 import static io.restassured.module.mockmvc.RestAssuredMockMvc.given;
+import static java.util.Arrays.asList;
 import static org.hamcrest.CoreMatchers.containsString;
 import static org.hamcrest.CoreMatchers.not;
 import static org.hamcrest.Matchers.is;
@@ -53,9 +59,13 @@ public class ProductHierarchyControllerTest {
 
     private static final String GET_PARENT_AT_LEVEL_PATH = "/api/producthierarchy/v1/nodes/levels/{" + PARAM_NODE_LEVEL + "}/{" + PARAM_NODE_VALUE + "}/parents/levels/{" + PARAM_PARENT_NODE_LEVEL + "}";
 
+    private static final String GET_PARENT_AT_LEVEL_FOR_CHILD_NODES_POST_REQUEST_PATH = "/api/producthierarchy/v1/nodes/levels/{" + PARAM_NODE_LEVEL + "}/parents/levels/{" + PARAM_PARENT_NODE_LEVEL + "}";
+
     private static final String GET_CHILDREN_AT_LEVEL_PATH = "/api/producthierarchy/v1/nodes/levels/{" + PARAM_NODE_LEVEL + "}/{" + PARAM_NODE_VALUE + "}/children/levels/{" + PARAM_CHILDREN_NODE_LEVEL + "}";
 
     private static final String GET_PARENT_NODE_SCHEMA_JSON = "contract/raml/responses/get-parent-node.schema.json";
+
+    private static final String GET_PARENT_NODE_SCHEMA_FOR_CHILD_NODES_POST_REQUEST_JSON = "contract/raml/responses/get-parent-nodes-multiple-child-nodes.schema.json";
 
     private static final String GET_CHILD_NODES_SCHEMA_JSON = "contract/raml/responses/get-child-nodes.schema.json";
 
@@ -74,6 +84,8 @@ public class ProductHierarchyControllerTest {
     private static final String LEVEL_5 = "05";
 
     private static final String LEVEL_8 = "08";
+
+    private static final int INVALID_MAX_NODE_VALUE = 51;
 
     @Mock
     private ProductHierarchyService productHierarchyService;
@@ -114,6 +126,27 @@ public class ProductHierarchyControllerTest {
     }
 
     @Test
+    public void shouldGetParentForChildNodesUsingPostRequest() {
+
+        when(productHierarchyService.getNodesWithParentAtLevel(asList(childValue()), childLevel(), parentLevel())).thenReturn(asList(defaultNodeWithParent));
+
+        given()
+                .contentType(ContentType.JSON)
+                .body(buildPostBodyRequestValues(childValue()))
+        .when()
+                .post(GET_PARENT_AT_LEVEL_FOR_CHILD_NODES_POST_REQUEST_PATH, childLevel(), parentLevel())
+        .then()
+                .statusCode(200)
+                .body(matchesJsonSchemaInClasspath(GET_PARENT_NODE_SCHEMA_FOR_CHILD_NODES_POST_REQUEST_JSON))
+                .body("[0].value", is(childValue()))
+                .body("[0].level", is(childLevel()))
+                .body("[0].description", is(childDescription()))
+                .body("[0].parent.value", is(parentValue()))
+                .body("[0].parent.level", is(parentLevel()))
+                .body("[0].parent.description", is(parentDescription()));
+    }
+
+    @Test
     public void shouldReturn404ErrorMessageIfParentNotFoundForChild() {
         when(productHierarchyService.getNodeWithParentAtLevel(childValue(), childLevel(), parentLevel())).thenThrow(new NoNodeFoundException(ERROR_MESSAGE_TEXT));
 
@@ -128,7 +161,22 @@ public class ProductHierarchyControllerTest {
     }
 
     @Test
-    public void shouldReturn404IfChildValueNotProvidedWhenGettingParent() {
+    public void shouldReturn200StatusCodeIfParentNotFoundForChildPostRequest() {
+
+        when(productHierarchyService.getNodesWithParentAtLevel(asList(childValue()), childLevel(), parentLevel())).thenReturn(new ArrayList<>());
+
+        given()
+                .contentType(ContentType.JSON)
+                .body(buildPostBodyRequestValues(childValue()))
+        .when()
+                .post(GET_PARENT_AT_LEVEL_FOR_CHILD_NODES_POST_REQUEST_PATH, childLevel(), parentLevel())
+        .then()
+                .statusCode(200);
+
+    }
+
+    @Test
+    public void shouldReturn405IfChildValueNotProvidedWhenGettingParent() {
         final String childValue = "";
 
         given()
@@ -136,13 +184,41 @@ public class ProductHierarchyControllerTest {
         .when()
                 .get(GET_PARENT_AT_LEVEL_PATH, childLevel(), childValue, parentLevel())
         .then()
-                .statusCode(404);
+                .statusCode(405);
 
         verify(productHierarchyService, never()).getNodeWithParentAtLevel(any(), any(), any());
     }
 
     @Test
-    public void shouldReturn404IfChildLevelNotProvidedWhenGettingParent() {
+    public void shouldReturn400IfChildValueNotProvidedWhenGettingParentForPostRequest() {
+
+        given()
+               .contentType(ContentType.JSON)
+                .body(buildPostBodyRequestValues(null))
+       .when()
+                .post(GET_PARENT_AT_LEVEL_FOR_CHILD_NODES_POST_REQUEST_PATH, childLevel(), parentLevel())
+       .then()
+                .statusCode(400);
+
+        verify(productHierarchyService, never()).getNodesWithParentAtLevel(any(), any(), any());
+    }
+
+    @Test
+    public void shouldReturn400IfNoOfChildNodeListExceedMaxAllowedWhenGettingParent() {
+
+        given()
+                .contentType(ContentType.JSON)
+                .body(buildPostBodyRequestValues(buildTestChildValues(INVALID_MAX_NODE_VALUE)))
+        .when()
+                .post(GET_PARENT_AT_LEVEL_FOR_CHILD_NODES_POST_REQUEST_PATH, childLevel(), parentLevel())
+        .then()
+                .statusCode(400);
+
+        verify(productHierarchyService, never()).getNodesWithParentAtLevel(any(), any(), any());
+    }
+
+    @Test
+    public void shouldReturn405IfChildLevelNotProvidedWhenGettingParent() {
         final String childLevel = "";
 
         given()
@@ -150,9 +226,23 @@ public class ProductHierarchyControllerTest {
         .when()
                 .get(GET_PARENT_AT_LEVEL_PATH, childLevel, childValue(), parentLevel())
         .then()
-                .statusCode(404);
+                .statusCode(405);
 
         verify(productHierarchyService, never()).getNodeWithParentAtLevel(any(), any(), any());
+    }
+
+    @Test
+    public void shouldReturn404IfChildLevelNotProvidedWhenGettingParentForPostRequest() {
+        final String childLevel = "";
+        given()
+                .contentType(ContentType.JSON)
+                .body(buildPostBodyRequestValues(childValue()))
+        .when()
+                .post(GET_PARENT_AT_LEVEL_FOR_CHILD_NODES_POST_REQUEST_PATH, childLevel, parentLevel())
+        .then()
+                .statusCode(404);
+
+        verify(productHierarchyService, never()).getNodesWithParentAtLevel(any(), any(), any());
     }
 
     @Test
@@ -167,6 +257,21 @@ public class ProductHierarchyControllerTest {
                 .statusCode(404);
 
         verify(productHierarchyService, never()).getNodeWithParentAtLevel(any(), any(), any());
+    }
+
+    @Test
+    public void shouldReturn404IfParentLevelNotProvidedWhenGettingParentForPostRequest() {
+        final String parentLevel = "";
+
+        given()
+                .contentType(ContentType.JSON)
+                .body(buildPostBodyRequestValues(childValue()))
+        .when()
+                .post(GET_PARENT_AT_LEVEL_FOR_CHILD_NODES_POST_REQUEST_PATH, childLevel(), parentLevel)
+        .then()
+                .statusCode(404);
+
+        verify(productHierarchyService, never()).getNodesWithParentAtLevel(any(), any(), any());
     }
 
     @Test
@@ -185,6 +290,22 @@ public class ProductHierarchyControllerTest {
     }
 
     @Test
+    public void shouldReturn400IfChildLevelInvalidWhenGettingParentForPostRequest() {
+        final String childLevel = INVALID_LEVEL;
+
+        given()
+                .contentType(ContentType.JSON)
+                .body(buildPostBodyRequestValues(childValue()))
+        .when()
+                .post(GET_PARENT_AT_LEVEL_FOR_CHILD_NODES_POST_REQUEST_PATH, childLevel, parentLevel())
+        .then()
+                .statusCode(400)
+                .body(matchesJsonSchemaInClasspath(ERROR_SCHEMA_JSON));
+
+        verify(productHierarchyService, never()).getNodesWithParentAtLevel(any(), any(), any());
+    }
+
+    @Test
     public void shouldReturn400MessageIfParentLevelInvalidWhenGettingParent() {
         final String parentLevel = INVALID_LEVEL;
 
@@ -200,19 +321,52 @@ public class ProductHierarchyControllerTest {
     }
 
     @Test
+    public void shouldReturn400MessageIfParentLevelInvalidWhenGettingParentForPostRequest() {
+        final String parentLevel = INVALID_LEVEL;
+
+        given()
+                .contentType(ContentType.JSON)
+                .body(buildPostBodyRequestValues(childValue()))
+        .when()
+                .post(GET_PARENT_AT_LEVEL_FOR_CHILD_NODES_POST_REQUEST_PATH, childLevel(), parentLevel)
+        .then()
+                .statusCode(400)
+                .body(matchesJsonSchemaInClasspath(ERROR_SCHEMA_JSON));
+
+        verify(productHierarchyService, never()).getNodesWithParentAtLevel(any(), any(), any());
+    }
+
+    @Test
     public void shouldReturn400MessageIfParentLevelBiggerThanChildLevel() {
         final String childLevel = LEVEL_5;
         final String parentLevel = LEVEL_8;
 
         given()
                 .accept(APPLICATION_JSON_VALUE)
-                .when()
+        .when()
                 .get(GET_PARENT_AT_LEVEL_PATH, childLevel, childValue(), parentLevel)
-                .then()
+        .then()
                 .statusCode(400)
                 .body(matchesJsonSchemaInClasspath(ERROR_SCHEMA_JSON));
 
         verify(productHierarchyService, never()).getNodeWithParentAtLevel(any(), any(), any());
+    }
+
+    @Test
+    public void shouldReturn400MessageIfParentLevelBiggerThanChildLevelForPostRequest() {
+        final String childLevel = LEVEL_5;
+        final String parentLevel = LEVEL_8;
+
+        given()
+                .contentType(ContentType.JSON)
+                .body(buildPostBodyRequestValues(childValue()))
+        .when()
+                .post(GET_PARENT_AT_LEVEL_FOR_CHILD_NODES_POST_REQUEST_PATH, childLevel, parentLevel)
+        .then()
+                .statusCode(400)
+                .body(matchesJsonSchemaInClasspath(ERROR_SCHEMA_JSON));
+
+        verify(productHierarchyService, never()).getNodesWithParentAtLevel(any(), any(), any());
     }
 
     @Test
@@ -222,13 +376,30 @@ public class ProductHierarchyControllerTest {
 
         given()
                 .accept(APPLICATION_JSON_VALUE)
-                .when()
+        .when()
                 .get(GET_PARENT_AT_LEVEL_PATH, childLevel, childValue(), parentLevel)
-                .then()
+        .then()
                 .statusCode(400)
                 .body(matchesJsonSchemaInClasspath(ERROR_SCHEMA_JSON));
 
         verify(productHierarchyService, never()).getNodeWithParentAtLevel(any(), any(), any());
+    }
+
+    @Test
+    public void shouldReturn400MessageIfParentLevelSameAsChildLevelForPostRequest() {
+        final String childLevel = LEVEL_5;
+        final String parentLevel = LEVEL_5;
+
+        given()
+                .contentType(ContentType.JSON)
+                .body(buildPostBodyRequestValues(childValue()))
+        .when()
+                .post(GET_PARENT_AT_LEVEL_FOR_CHILD_NODES_POST_REQUEST_PATH, childLevel, parentLevel)
+        .then()
+                .statusCode(400)
+                .body(matchesJsonSchemaInClasspath(ERROR_SCHEMA_JSON));
+
+        verify(productHierarchyService, never()).getNodesWithParentAtLevel(any(), any(), any());
     }
 
     @Test
@@ -489,5 +660,6 @@ public class ProductHierarchyControllerTest {
     private int roundUp(final int num, final int divisor) {
         return (num + divisor - 1) / divisor;
     }
+
 
 }
