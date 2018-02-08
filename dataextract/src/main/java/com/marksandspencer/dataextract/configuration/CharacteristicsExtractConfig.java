@@ -70,7 +70,7 @@ public class CharacteristicsExtractConfig {
             BlobManager nodeCharacteristicsBlobManager,
             ExtractUtility nodeCharacteristicsExtractUtility,
             DataExtractStatusHelper nodeCharacteristicsDataExtractStatusHelper) {
-        return new DataExtractorAsync<>(repository, nodeCharacteristicsBlobManager, nodeCharacteristicsExtractUtility, nodeCharacteristicsDataExtractStatusHelper, null);
+        return new DataExtractorAsync<>(repository, nodeCharacteristicsBlobManager, nodeCharacteristicsExtractUtility, nodeCharacteristicsDataExtractStatusHelper);
     }
 
     @Bean

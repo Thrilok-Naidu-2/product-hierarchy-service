@@ -35,6 +35,14 @@ public class DataExtractorAsync<T, V> {
             final MongoRepository<T, ? extends Serializable> repository,
             final BlobManager blobManager,
             final ExtractUtility extractUtility,
+            final DataExtractStatusHelper statusHelper) {
+        this(repository, blobManager, extractUtility, statusHelper, null);
+    }
+
+    public DataExtractorAsync(
+            final MongoRepository<T, ? extends Serializable> repository,
+            final BlobManager blobManager,
+            final ExtractUtility extractUtility,
             final DataExtractStatusHelper statusHelper,
             final PostQueryEntityProcessor<T, V> postQueryEntityProcessor) {
         this.repository = repository;
@@ -51,17 +59,12 @@ public class DataExtractorAsync<T, V> {
         //that would not be easily achievable if the status is set in this method.
         try {
             logger.debug("Getting all documents for extract");
-            final List<T> entities = repository.findAll();
+            List<T> entities = repository.findAll();
 
-            String jsonExtract = null;
-            if (postQueryEntityProcessor != null) {
-                final List<V> processedEntities = postQueryEntityProcessor.process(entities);
-                logger.debug("Creating JSON file for extract");
-                jsonExtract = extractUtility.createJsonFile(processedEntities);
-            } else {
-                logger.debug("Creating JSON file for extract");
-                jsonExtract = extractUtility.createJsonFile(entities);
-            }
+            List<V> processedEntities = postQueryEntityProcessor != null ? postQueryEntityProcessor.process(entities) : (List<V>) entities;
+
+            logger.debug("Creating JSON file for extract");
+            String jsonExtract = extractUtility.createJsonFile(processedEntities);
 
             logger.debug("Uploading JSON file to blob store");
             blobManager.uploadFile(jsonExtract);
