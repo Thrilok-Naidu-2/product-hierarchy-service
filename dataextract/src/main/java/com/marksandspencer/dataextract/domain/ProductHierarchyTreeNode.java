@@ -5,8 +5,8 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 import org.apache.commons.lang3.builder.EqualsBuilder;
 import org.apache.commons.lang3.builder.HashCodeBuilder;
+import org.apache.commons.lang3.builder.ToStringBuilder;
 import org.springframework.data.annotation.Id;
-import org.springframework.data.mongodb.core.mapping.Document;
 
 import java.util.List;
 
@@ -16,7 +16,6 @@ import java.util.List;
         "level",
         "description",
         "children"})
-@Document(collection = "ProductHierarchy")
 public class ProductHierarchyTreeNode implements NodeInfo {
 
     @Id
@@ -112,11 +111,11 @@ public class ProductHierarchyTreeNode implements NodeInfo {
 
     @Override
     public String toString() {
-        return "ProductHierarchyNode{"
-                + "value='" + value + '\''
-                + ", level='" + level + '\''
-                + ", description='" + description + '\''
-                + ", children=" + children
-                + '}';
+        return new ToStringBuilder(this)
+                .append("value", value)
+                .append("level", level)
+                .append("description", description)
+                .append("children", children)
+                .toString();
     }
 }
