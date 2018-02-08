@@ -258,16 +258,15 @@ public abstract class BaseExtractAcceptanceTests {
     }
 
     protected void waitForCompletion() {
-        //TODO: timing is set to an experimental value, would be good to improve it as par tof MFS-437
-
         int estimatedTimeToCreateInSec = getEstimatedTimeToCreateInSec();
         Instant start = getCurrentTime();
         int waitingTimeInsSec = estimatedTimeToCreateInSec * 3;
         Instant expired = start.plus(waitingTimeInsSec, ChronoUnit.SECONDS);
 
         while (expired.isAfter(getCurrentTime())) {
+
             try {
-                Thread.sleep(estimatedTimeToCreateInSec * 1000);
+                Thread.sleep(1000);
             } catch (InterruptedException e) {
                 e.printStackTrace();
                 fail("Waiting for extraction completion has been interrupted unexpectedly.");
@@ -279,6 +278,7 @@ public abstract class BaseExtractAcceptanceTests {
             } else if (dataExtractStatus.getExtractStatus().equals(FAILED)) {
                 fail("Extract failed");
             }
+
         }
 
         fail("Extraction has not completed within the expected time frame.");

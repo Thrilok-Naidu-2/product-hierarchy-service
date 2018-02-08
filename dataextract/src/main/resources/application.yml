@@ -65,11 +65,11 @@ storage:
   blob:
     resourceContext:
       productHierarchyExtract:
-        estimatedTimeToCreateInSec: 1
+        estimatedTimeToCreateInSec: 10
       productHierarchyTreeViewExtract:
-        estimatedTimeToCreateInSec: 1
+        estimatedTimeToCreateInSec: 10
       nodeCharacteristicsExtract:
-        estimatedTimeToCreateInSec: 1
+        estimatedTimeToCreateInSec: 10
 
 ---
 spring:
