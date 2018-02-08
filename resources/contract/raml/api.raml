@@ -62,6 +62,39 @@ traits: !include common/common-traits.yaml
             schema: !include responses/get-parent-node.schema.json
             example: !include responses/get-parent-node.example.json
 
+/nodes/levels/{nodeLevel}/parents/levels/{parentNodeLevel}:
+  displayName: Get parent node at level for list of child nodes
+  description: Getting the parent node at a specified level for a given list of child nodes
+  type: general-types
+  uriParameters:
+    nodeLevel:
+      displayName: Node Level
+      description: The level of the child node. Must be higher level than the parent node level.
+      type: string
+      enum: [ "02", "03", "04", "05", "06", "07", "08" ]
+      required: true
+    parentNodeLevel:
+      displayName: Parent Node Level
+      description: The level of the parent node. Must be lower level than the child node level.
+      enum: [ "01", "02", "03", "04", "05", "06", "07" ]
+      required: true
+  post:
+    displayName: GET_parents_at_level_for_childNodeList
+    description: Get the parent node at a specified level for a given list of child nodes
+    securedBy: basic
+    is: [with-common-error-responses-json]
+    body:
+      application/json:
+        schema: !include requests/request-details-nodeIds.schema.json
+        example: !include requests/request-details-nodeIds.example.json
+    responses:
+      200:
+        description: Successfully returns parent nodes for a detailed list of the child nodes submitted
+        body :
+          application/json:
+            schema: !include responses/get-parent-nodes-multiple-child-nodes.schema.json
+            example: !include responses/get-parent-nodes-multiple-child-nodes.example.json
+
 /nodes/levels/{nodeLevel}/{nodeValue}/children/levels/{childNodeLevel}:
   displayName: Get children nodes at level for parent node
   description: Getting the children nodes at a specified level for a given parent node
