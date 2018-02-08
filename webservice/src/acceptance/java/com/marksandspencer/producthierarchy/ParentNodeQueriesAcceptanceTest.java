@@ -410,9 +410,9 @@ public class ParentNodeQueriesAcceptanceTest {
                 .pathParam(PARAM_PARENT_NODE_LEVEL, parentLevelCode)
                 .contentType(ContentType.JSON)
                 .body(buildPostBodyRequestValues(NOT_EXISTING_NODE_VALUE, NOT_EXISTING_NODE_VALUE1))
-                .when()
+        .when()
                 .post(getParentAtLevelForMultipleChildNodesPath())
-                .then()
+        .then()
                 .statusCode(200)
                 .body("$", Matchers.hasSize(0));
 

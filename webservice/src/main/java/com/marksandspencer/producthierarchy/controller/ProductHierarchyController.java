@@ -24,7 +24,6 @@ import org.springframework.web.bind.annotation.RestController;
 
 import javax.validation.Valid;
 import java.io.IOException;
-import java.net.URL;
 import java.util.List;
 
 @RestController
@@ -35,7 +34,7 @@ public class ProductHierarchyController {
 
     private static final String NODES_SCHEMA_JSON_PATH = "/contract/raml/requests/request-details-nodeIds.schema.json";
 
-    private static final URL NODES_SCHEMA_JSON_URL  = ProductHierarchyController.class.getResource(NODES_SCHEMA_JSON_PATH);
+    private static final String NODES_SCHEMA_JSON_URL  = ProductHierarchyController.class.getResource(NODES_SCHEMA_JSON_PATH).toString();
 
     @Autowired
     public ProductHierarchyController(final ProductHierarchyService productHierarchyService) {
@@ -125,7 +124,7 @@ public class ProductHierarchyController {
     private void validateInputJson(final NodeIds nodeIds) {
         try {
 
-            final ProcessingReport report = ValidationJsonUtils.getJsonValidationReport(nodeIds, NODES_SCHEMA_JSON_URL.toString());
+            final ProcessingReport report = ValidationJsonUtils.getJsonValidationReport(nodeIds, NODES_SCHEMA_JSON_URL);
             if (!report.isSuccess()) {
                 throw new ValidationException(report.toString());
             }

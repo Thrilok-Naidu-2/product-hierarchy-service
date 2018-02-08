@@ -209,9 +209,9 @@ public class ProductHierarchyControllerTest {
         given()
                 .contentType(ContentType.JSON)
                 .body(buildPostBodyRequestValues(buildTestChildValues(INVALID_MAX_NODE_VALUE)))
-                .when()
+        .when()
                 .post(GET_PARENT_AT_LEVEL_FOR_CHILD_NODES_POST_REQUEST_PATH, childLevel(), parentLevel())
-                .then()
+        .then()
                 .statusCode(400);
 
         verify(productHierarchyService, never()).getNodesWithParentAtLevel(any(), any(), any());
