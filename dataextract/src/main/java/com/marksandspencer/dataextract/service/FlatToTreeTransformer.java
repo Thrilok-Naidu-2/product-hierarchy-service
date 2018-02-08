@@ -2,7 +2,7 @@ package com.marksandspencer.dataextract.service;
 
 import com.marksandspencer.dataextract.domain.NodeData;
 import com.marksandspencer.dataextract.domain.ProductHierarchyNode;
-import com.marksandspencer.dataextract.domain.ProductHierarchyTreeNode;
+import com.marksandspencer.dataextract.domain.NodeWithChildren;
 import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;
@@ -14,25 +14,25 @@ import java.util.concurrent.ConcurrentMap;
 import java.util.stream.Stream;
 
 @Component
-public class FlatToTreeTransformer implements PostQueryEntityProcessor<ProductHierarchyNode, ProductHierarchyTreeNode> {
+public class FlatToTreeTransformer implements PostQueryEntityProcessor<ProductHierarchyNode, NodeWithChildren> {
 
 	@Override
-	public List<ProductHierarchyTreeNode> process(final List<ProductHierarchyNode> flatNodes) {
+	public List<NodeWithChildren> process(final List<ProductHierarchyNode> flatNodes) {
 
-		ConcurrentMap<String, ProductHierarchyTreeNode> treeNodes = new ConcurrentHashMap<>();
+		ConcurrentMap<String, NodeWithChildren> treeNodes = new ConcurrentHashMap<>();
 
 		flatNodes.parallelStream().flatMap(this::getTreeNodesFromFlatNode).forEach(treeNode -> merge(treeNodes, treeNode));
 
-		ArrayList<ProductHierarchyTreeNode> orderedTreeNodes = getOrderedTreeNodes(treeNodes.values());
+		ArrayList<NodeWithChildren> orderedTreeNodes = getOrderedTreeNodes(treeNodes.values());
 
 		return orderedTreeNodes;
 	}
 
-	private Stream<ProductHierarchyTreeNode> getTreeNodesFromFlatNode(ProductHierarchyNode flatNode) {
+	private Stream<NodeWithChildren> getTreeNodesFromFlatNode(ProductHierarchyNode flatNode) {
 
 		List<NodeData> allNodesDataInOrder = breakUpFlatNodeToLevelOrderedNodeData(flatNode);
 
-		List<ProductHierarchyTreeNode> treeNodes = new ArrayList<>();
+		List<NodeWithChildren> treeNodes = new ArrayList<>();
 
 		for (int i = 0; i < allNodesDataInOrder.size(); i++) {
 			NodeData parent = allNodesDataInOrder.get(i);
@@ -42,7 +42,7 @@ public class FlatToTreeTransformer implements PostQueryEntityProcessor<ProductHi
 				children.add(allNodesDataInOrder.get(i - 1));
 			}
 
-			ProductHierarchyTreeNode treeNode = new ProductHierarchyTreeNode(parent, children);
+			NodeWithChildren treeNode = new NodeWithChildren(parent, children);
 			treeNodes.add(treeNode);
 		}
 
@@ -61,16 +61,16 @@ public class FlatToTreeTransformer implements PostQueryEntityProcessor<ProductHi
 		return allNodesInOrder;
 	}
 
-	private void merge(ConcurrentMap<String, ProductHierarchyTreeNode> treeNodes, ProductHierarchyTreeNode newNode) {
+	private void merge(ConcurrentMap<String, NodeWithChildren> treeNodes, NodeWithChildren newNode) {
 
-		ProductHierarchyTreeNode existingNode = treeNodes.putIfAbsent(getNodeKey(newNode), newNode);
+		NodeWithChildren existingNode = treeNodes.putIfAbsent(getNodeKey(newNode), newNode);
 
 		if (existingNode != null) {
 			newNode.getChildren().forEach(c -> addChildSync(existingNode, c));
 		}
 	}
 
-	private void addChildSync(ProductHierarchyTreeNode targetNode, NodeData child) {
+	private void addChildSync(NodeWithChildren targetNode, NodeData child) {
 		synchronized (targetNode) {
 			List<NodeData> children = targetNode.getChildren();
 			if (!children.contains(child)) {
@@ -79,17 +79,17 @@ public class FlatToTreeTransformer implements PostQueryEntityProcessor<ProductHi
 		}
 	}
 
-	private String getNodeKey(ProductHierarchyTreeNode node) {
+	private String getNodeKey(NodeWithChildren node) {
 		return "id:" + node.getValue() + ",level:" + node.getLevel();
 	}
 
-	private ArrayList<ProductHierarchyTreeNode> getOrderedTreeNodes(Collection<ProductHierarchyTreeNode> treeNodes) {
+	private ArrayList<NodeWithChildren> getOrderedTreeNodes(Collection<NodeWithChildren> treeNodes) {
 
 		//Sorting was not a requirement at the time of development but implemented for better user experience.
 
-		ArrayList<ProductHierarchyTreeNode> orderedTreeNodes = new ArrayList<>(treeNodes);
+		ArrayList<NodeWithChildren> orderedTreeNodes = new ArrayList<>(treeNodes);
 
-		orderedTreeNodes.sort(Comparator.comparing(ProductHierarchyTreeNode::getLevel).thenComparing(ProductHierarchyTreeNode::getValue));
+		orderedTreeNodes.sort(Comparator.comparing(NodeWithChildren::getLevel).thenComparing(NodeWithChildren::getValue));
 
 		orderedTreeNodes.forEach(node -> node.getChildren().sort(Comparator.comparing(NodeData::getValue)));
 

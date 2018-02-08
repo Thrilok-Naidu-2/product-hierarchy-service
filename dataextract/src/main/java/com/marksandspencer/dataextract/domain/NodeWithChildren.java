@@ -16,7 +16,7 @@ import java.util.List;
         "level",
         "description",
         "children"})
-public class ProductHierarchyTreeNode implements NodeInfo {
+public class NodeWithChildren implements NodeInfo {
 
     @Id
     @JsonProperty
@@ -31,17 +31,17 @@ public class ProductHierarchyTreeNode implements NodeInfo {
     @JsonProperty
     private List<NodeData> children;
 
-    public ProductHierarchyTreeNode() {
+    public NodeWithChildren() {
     }
 
-    public ProductHierarchyTreeNode(final String value, final String level, final String description, final List<NodeData> children) {
+    public NodeWithChildren(final String value, final String level, final String description, final List<NodeData> children) {
         this.value = value;
         this.level = level;
         this.description = description;
         this.children = children;
     }
 
-    public ProductHierarchyTreeNode(final NodeData parentNodeData, final List<NodeData> children) {
+    public NodeWithChildren(final NodeData parentNodeData, final List<NodeData> children) {
         this.value = parentNodeData.getValue();
         this.level = parentNodeData.getLevel();
         this.description = parentNodeData.getDescription();
@@ -89,7 +89,7 @@ public class ProductHierarchyTreeNode implements NodeInfo {
 
         if (o == null || getClass() != o.getClass()) return false;
 
-        final ProductHierarchyTreeNode node = (ProductHierarchyTreeNode) o;
+        final NodeWithChildren node = (NodeWithChildren) o;
 
         return new EqualsBuilder()
                 .append(value, node.value)

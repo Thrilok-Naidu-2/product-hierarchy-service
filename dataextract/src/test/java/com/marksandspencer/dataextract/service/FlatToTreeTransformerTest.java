@@ -2,7 +2,7 @@ package com.marksandspencer.dataextract.service;
 
 import com.marksandspencer.dataextract.domain.NodeData;
 import com.marksandspencer.dataextract.domain.ProductHierarchyNode;
-import com.marksandspencer.dataextract.domain.ProductHierarchyTreeNode;
+import com.marksandspencer.dataextract.domain.NodeWithChildren;
 import org.junit.Before;
 import org.junit.Test;
 
@@ -57,9 +57,9 @@ public class FlatToTreeTransformerTest {
 	public void shouldNotCreateTreeNodesForNoFlatNode() {
 		List<ProductHierarchyNode> flatNodes = emptyList();
 
-		List<ProductHierarchyTreeNode> topDownNodes = transformer.process(flatNodes);
+		List<NodeWithChildren> treeNodes = transformer.process(flatNodes);
 
-		assertTrue(topDownNodes.isEmpty());
+		assertTrue(treeNodes.isEmpty());
 	}
 
 	@Test
@@ -69,13 +69,13 @@ public class FlatToTreeTransformerTest {
 				)
 		);
 
-		List<ProductHierarchyTreeNode> topDownNodes = transformer.process(flatNodes);
+		List<NodeWithChildren> treeNodes = transformer.process(flatNodes);
 
-		List<ProductHierarchyTreeNode> expectedTreeNodes = asList(
+		List<NodeWithChildren> expectedTreeNodes = asList(
 				treeNode_1_1_1()
 		);
 
-		assertResult(topDownNodes, expectedTreeNodes);
+		assertResult(treeNodes, expectedTreeNodes);
 	}
 
 	@Test
@@ -87,9 +87,9 @@ public class FlatToTreeTransformerTest {
 				)
 		);
 
-		List<ProductHierarchyTreeNode> topDownNodes = transformer.process(flatNodes);
+		List<NodeWithChildren> treeNodes = transformer.process(flatNodes);
 
-		List<ProductHierarchyTreeNode> expectedTreeNodes = asList(
+		List<NodeWithChildren> expectedTreeNodes = asList(
 				treeNode_1(
 						childNode_1_1()
 				),
@@ -99,7 +99,7 @@ public class FlatToTreeTransformerTest {
 				treeNode_1_1_1()
 		);
 
-		assertResult(topDownNodes, expectedTreeNodes);
+		assertResult(treeNodes, expectedTreeNodes);
 	}
 
 	@Test
@@ -115,9 +115,9 @@ public class FlatToTreeTransformerTest {
 				)
 		);
 
-		List<ProductHierarchyTreeNode> topDownNodes = transformer.process(flatNodes);
+		List<NodeWithChildren> treeNodes = transformer.process(flatNodes);
 
-		List<ProductHierarchyTreeNode> expectedTreeNodes = asList(
+		List<NodeWithChildren> expectedTreeNodes = asList(
 				treeNode_1(
 						childNode_1_1(),
 						childNode_1_2()
@@ -132,7 +132,7 @@ public class FlatToTreeTransformerTest {
 				treeNode_1_2_1()
 		);
 
-		assertResult(topDownNodes, expectedTreeNodes);
+		assertResult(treeNodes, expectedTreeNodes);
 	}
 
 	@Test
@@ -148,9 +148,9 @@ public class FlatToTreeTransformerTest {
 				)
 		);
 
-		List<ProductHierarchyTreeNode> topDownNodes = transformer.process(flatNodes);
+		List<NodeWithChildren> treeNodes = transformer.process(flatNodes);
 
-		List<ProductHierarchyTreeNode> expectedTreeNodes = asList(
+		List<NodeWithChildren> expectedTreeNodes = asList(
 				treeNode_1(
 						childNode_1_1()
 				),
@@ -162,7 +162,7 @@ public class FlatToTreeTransformerTest {
 				treeNode_1_1_2()
 		);
 
-		assertResult(topDownNodes, expectedTreeNodes);
+		assertResult(treeNodes, expectedTreeNodes);
 	}
 
 	@Test
@@ -182,9 +182,9 @@ public class FlatToTreeTransformerTest {
 				)
 		);
 
-		List<ProductHierarchyTreeNode> topDownNodes = transformer.process(flatNodes);
+		List<NodeWithChildren> treeNodes = transformer.process(flatNodes);
 
-		List<ProductHierarchyTreeNode> expectedTreeNodes = asList(
+		List<NodeWithChildren> expectedTreeNodes = asList(
 				treeNode_1(
 						childNode_1_1(),
 						childNode_1_2()
@@ -201,7 +201,7 @@ public class FlatToTreeTransformerTest {
 				treeNode_1_2_1()
 		);
 
-		assertResult(topDownNodes, expectedTreeNodes);
+		assertResult(treeNodes, expectedTreeNodes);
 	}
 
 	private NodeData parentNode_1() {
@@ -248,31 +248,31 @@ public class FlatToTreeTransformerTest {
 		return new NodeData(VALUE_1_2_1, LEVEL_3, DESCRIPTION_1_2_1);
 	}
 
-	private ProductHierarchyTreeNode treeNode_1(NodeData... children) {
-		return new ProductHierarchyTreeNode(VALUE_1, LEVEL_1, DESCRIPTION_1, asList(children));
+	private NodeWithChildren treeNode_1(NodeData... children) {
+		return new NodeWithChildren(VALUE_1, LEVEL_1, DESCRIPTION_1, asList(children));
 	}
 
-	private ProductHierarchyTreeNode treeNode_1_1(NodeData... children) {
-		return new ProductHierarchyTreeNode(VALUE_1_1, LEVEL_2, DESCRIPTION_1_1, asList(children));
+	private NodeWithChildren treeNode_1_1(NodeData... children) {
+		return new NodeWithChildren(VALUE_1_1, LEVEL_2, DESCRIPTION_1_1, asList(children));
 	}
 
-	private ProductHierarchyTreeNode treeNode_1_2(NodeData... children) {
-		return new ProductHierarchyTreeNode(VALUE_1_2, LEVEL_2, DESCRIPTION_1_2, asList(children));
+	private NodeWithChildren treeNode_1_2(NodeData... children) {
+		return new NodeWithChildren(VALUE_1_2, LEVEL_2, DESCRIPTION_1_2, asList(children));
 	}
 
-	private ProductHierarchyTreeNode treeNode_1_1_1() {
-		return new ProductHierarchyTreeNode(VALUE_1_1_1, LEVEL_3, DESCRIPTION_1_1_1, emptyList());
+	private NodeWithChildren treeNode_1_1_1() {
+		return new NodeWithChildren(VALUE_1_1_1, LEVEL_3, DESCRIPTION_1_1_1, emptyList());
 	}
 
-	private ProductHierarchyTreeNode treeNode_1_1_2() {
-		return  new ProductHierarchyTreeNode(VALUE_1_1_2, LEVEL_3, DESCRIPTION_1_1_2, emptyList());
+	private NodeWithChildren treeNode_1_1_2() {
+		return  new NodeWithChildren(VALUE_1_1_2, LEVEL_3, DESCRIPTION_1_1_2, emptyList());
 	}
 
-	private ProductHierarchyTreeNode treeNode_1_2_1() {
-		return new ProductHierarchyTreeNode(VALUE_1_2_1, LEVEL_3, DESCRIPTION_1_2_1, emptyList());
+	private NodeWithChildren treeNode_1_2_1() {
+		return new NodeWithChildren(VALUE_1_2_1, LEVEL_3, DESCRIPTION_1_2_1, emptyList());
 	}
 
-	private void assertResult(Collection<ProductHierarchyTreeNode> result, Collection<ProductHierarchyTreeNode> expected) {
+	private void assertResult(Collection<NodeWithChildren> result, Collection<NodeWithChildren> expected) {
 
 		//The implementation sorts the both the tree nodes and the children therefore we expect the result in the given order.
 

@@ -5,7 +5,7 @@ import com.marksandspencer.blob.service.BlobManager;
 import com.marksandspencer.blob.service.CloudBlobService;
 import com.marksandspencer.dataextract.controller.ResponseBuilder;
 import com.marksandspencer.dataextract.domain.ProductHierarchyNode;
-import com.marksandspencer.dataextract.domain.ProductHierarchyTreeNode;
+import com.marksandspencer.dataextract.domain.NodeWithChildren;
 import com.marksandspencer.dataextract.helper.ExtractTimeUtils;
 import com.marksandspencer.dataextract.helper.ExtractUtility;
 import com.marksandspencer.dataextract.repository.DataExtractStatusRepository;
@@ -66,7 +66,7 @@ public class HierarchyTreeViewExtractConfig {
     }
 
     @Bean
-    public DataExtractorAsync<ProductHierarchyNode, ProductHierarchyTreeNode> productHierarchyTreeViewDataExtractorAsync(
+    public DataExtractorAsync<ProductHierarchyNode, NodeWithChildren> productHierarchyTreeViewDataExtractorAsync(
             ProductHierarchyRepository repository,
             BlobManager productHierarchyTreeViewBlobManager,
             ExtractUtility productHierarchyTreeViewExtractUtility,
