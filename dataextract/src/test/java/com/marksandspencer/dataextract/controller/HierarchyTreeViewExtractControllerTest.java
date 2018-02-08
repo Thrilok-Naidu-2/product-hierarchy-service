@@ -2,16 +2,16 @@ package com.marksandspencer.dataextract.controller;
 
 import org.mockito.InjectMocks;
 
-public class HierarchyExtractTreeViewControllerTest extends AbstractExtractControllerTest {
+public class HierarchyTreeViewExtractControllerTest extends AbstractExtractControllerTest {
 
 	private static final String PRODUCT_HIERARCHY_TREEVIEW_DATAEXTRACT_PATH = "/api/producthierarchy/v1/dataextract/treeview";
 
 	@InjectMocks
-	private HierarchyExtractTreeViewController hierarchyExtractTreeViewController;
+	private HierarchyTreeViewExtractController hierarchyTreeViewExtractController;
 
 	@Override
 	protected AbstractExtractController getController() {
-		return hierarchyExtractTreeViewController;
+		return hierarchyTreeViewExtractController;
 	}
 
 	@Override

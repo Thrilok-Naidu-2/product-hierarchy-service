@@ -11,10 +11,10 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping(value = "/api/producthierarchy/v1")
-public class HierarchyExtractTreeViewController extends AbstractExtractController {
+public class HierarchyTreeViewExtractController extends AbstractExtractController {
 
     @Autowired
-    public HierarchyExtractTreeViewController(
+    public HierarchyTreeViewExtractController(
             @Qualifier("productHierarchyTreeViewDataExtractService") DataExtractService dataExtractService,
             @Qualifier("productHierarchyTreeViewResponseBuilder") ResponseBuilder responseBuilder) {
         super(dataExtractService, responseBuilder);
