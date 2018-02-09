@@ -1,8 +1,8 @@
 package com.marksandspencer.dataextract.service;
 
 import com.marksandspencer.dataextract.domain.NodeData;
-import com.marksandspencer.dataextract.domain.ProductHierarchyNode;
 import com.marksandspencer.dataextract.domain.NodeWithChildren;
+import com.marksandspencer.dataextract.domain.ProductHierarchyNode;
 import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;
@@ -83,9 +83,11 @@ public class FlatToTreeTransformer implements PostQueryEntityProcessor<ProductHi
 		return "id:" + node.getValue() + ",level:" + node.getLevel();
 	}
 
+	/**
+	 * Sorting the nodes and children of the nodes by level and value (in this order).
+	 * This was not part of the original requirement but was added for better user experience and easier testing.
+	 */
 	private ArrayList<NodeWithChildren> getOrderedTreeNodes(Collection<NodeWithChildren> treeNodes) {
-
-		//Sorting was not a requirement at the time of development but implemented for better user experience.
 
 		ArrayList<NodeWithChildren> orderedTreeNodes = new ArrayList<>(treeNodes);
 

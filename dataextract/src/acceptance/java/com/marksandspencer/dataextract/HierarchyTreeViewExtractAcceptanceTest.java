@@ -33,7 +33,7 @@ public class HierarchyTreeViewExtractAcceptanceTest extends BaseExtractAcceptanc
 
     private static final String EXTRACT_CONTENT_SCHEMA_JSON = "contract/raml/responses/dataextract-nodes-with-children.schema.json";
 
-    public static final int BREADTH_OF_TEST_TREE = 3;
+    private static final int BREADTH_OF_TEST_TREE = 3;
 
     @Autowired
     private ProductHierarchyConfig productHierarchyConfig;

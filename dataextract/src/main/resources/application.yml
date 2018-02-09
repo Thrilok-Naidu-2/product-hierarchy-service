@@ -38,19 +38,19 @@ storage:
         containerName:  producthierarchyextracts
         blobName: productHierarchy.json
         extractInterval:  16
-        estimatedTimeToCreateInSec: 15
+        estimatedTimeToCreateInSec: 20
       productHierarchyTreeViewExtract:
         storageAccessPolicyName: productHierarchyTreeViewExtractSasPolicy
         containerName:  producthierarchyextracts
         blobName: productHierarchyTreeView.json
         extractInterval:  16
-        estimatedTimeToCreateInSec: 15
+        estimatedTimeToCreateInSec: 20
       nodeCharacteristicsExtract:
         storageAccessPolicyName: nodeCharacteristicsExtractSasPolicy
         containerName:  producthierarchyextracts
         blobName: nodeCharacteristics.json
         extractInterval:  16
-        estimatedTimeToCreateInSec: 10
+        estimatedTimeToCreateInSec: 20
 
 ---
 spring:

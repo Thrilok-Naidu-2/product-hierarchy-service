@@ -42,10 +42,12 @@ public class NodeWithChildren implements NodeInfo {
     }
 
     public NodeWithChildren(final NodeData parentNodeData, final List<NodeData> children) {
-        this.value = parentNodeData.getValue();
-        this.level = parentNodeData.getLevel();
-        this.description = parentNodeData.getDescription();
-        this.children = children;
+        this(
+                parentNodeData.getValue(),
+                parentNodeData.getLevel(),
+                parentNodeData.getDescription(),
+                children
+        );
     }
 
     @Override

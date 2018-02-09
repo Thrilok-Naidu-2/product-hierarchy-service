@@ -11,7 +11,7 @@ import java.util.List;
 import static java.util.stream.Collectors.toList;
 import static org.springframework.util.Assert.isTrue;
 
-//TODO: This class is duplicated in dataextract (as ProductHierarchyBottomUpTreeFactory). Ideally they should be extracted to a common place and reused. But at least they should maintained together.
+//TODO: This class is duplicated in dataextract (as ProductHierarchyBottomUpTreeFactory). Ideally they should be extracted to a common place and reused. But at least they should be maintained together.
 /**
  * Creates a symmetric tree of product hierarchy nodes with given topLevel, depth and breadth.<br/>
  * E.g. if topLevel = 1, depth = 3 and breadth = 2, the tree would look like this (showing only the ids):<br/>

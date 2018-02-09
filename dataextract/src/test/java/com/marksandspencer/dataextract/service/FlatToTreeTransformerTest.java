@@ -274,8 +274,7 @@ public class FlatToTreeTransformerTest {
 
 	private void assertResult(Collection<NodeWithChildren> result, Collection<NodeWithChildren> expected) {
 
-		//The implementation sorts the both the tree nodes and the children therefore we expect the result in the given order.
-
+		//The implementation sorts both the tree nodes and the children therefore we expect the result in the given order.
 		assertEquals(result, expected);
 	}
 
