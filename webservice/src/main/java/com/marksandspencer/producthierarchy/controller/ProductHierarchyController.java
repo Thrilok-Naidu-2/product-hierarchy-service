@@ -1,11 +1,15 @@
 package com.marksandspencer.producthierarchy.controller;
 
 
+import com.github.fge.jsonschema.core.exceptions.ProcessingException;
+import com.github.fge.jsonschema.core.report.ProcessingReport;
 import com.marksandspencer.producthierarchy.domain.HierarchyLevel;
 import com.marksandspencer.producthierarchy.domain.response.NodeWithChildren;
 import com.marksandspencer.producthierarchy.domain.response.NodeWithParent;
+import com.marksandspencer.producthierarchy.domain.wrappers.request.NodeIds;
 import com.marksandspencer.producthierarchy.exception.ValidationException;
 import com.marksandspencer.producthierarchy.service.ProductHierarchyService;
+import com.marksandspencer.utils.json.util.ValidationJsonUtils;
 import io.swagger.annotations.ApiImplicitParam;
 import io.swagger.annotations.ApiImplicitParams;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -13,15 +17,24 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RestController;
+
+import javax.validation.Valid;
+import java.io.IOException;
+import java.util.List;
 
 @RestController
 @RequestMapping(value = "/api/producthierarchy", produces = {"application/json"})
 public class ProductHierarchyController {
 
     private final ProductHierarchyService productHierarchyService;
+
+    private static final String NODES_SCHEMA_JSON_PATH = "/contract/raml/requests/request-details-nodeIds.schema.json";
+
+    private static final String NODES_SCHEMA_JSON_URL  = ProductHierarchyController.class.getResource(NODES_SCHEMA_JSON_PATH).toString();
 
     @Autowired
     public ProductHierarchyController(final ProductHierarchyService productHierarchyService) {
@@ -40,6 +53,19 @@ public class ProductHierarchyController {
         final NodeWithParent nodeWithParent = productHierarchyService.getNodeWithParentAtLevel(nodeValue, nodeLevel, parentNodeLevel);
 
         return new ResponseEntity(nodeWithParent, HttpStatus.OK);
+    }
+
+    @RequestMapping(value = "/v1/nodes/levels/{nodeLevel}/parents/levels/{parentNodeLevel}", method = RequestMethod.POST, consumes = {"application/json"}, produces = {"application/json"})
+    public ResponseEntity<List<NodeWithParent>> getParentsAtLevelForNodeIds(@Valid @RequestBody final NodeIds nodeIds, @PathVariable final String nodeLevel, @PathVariable final String parentNodeLevel) {
+
+        validateInputJson(nodeIds);
+        validateLevel(nodeLevel);
+        validateParentLevel(nodeLevel, parentNodeLevel);
+        validateNodeIds(nodeIds);
+
+        final List<NodeWithParent> nodesWithParents = productHierarchyService.getNodesWithParentAtLevel(nodeIds.getNodeIds(), nodeLevel, parentNodeLevel);
+
+        return new ResponseEntity<>(nodesWithParents, HttpStatus.OK);
     }
 
     @ApiImplicitParams({
@@ -76,6 +102,13 @@ public class ProductHierarchyController {
         }
     }
 
+    private void validateNodeIds(NodeIds nodeIds) {
+        if (nodeIds.getNodeIds() == null || nodeIds.getNodeIds().isEmpty()) {
+            throw new ValidationException("No Child Level Nodes are present in the request");
+        }
+    }
+
+
     private void validateChildLevel(final String nodeLevel, final String childNodeLevel) {
         validateLevel(childNodeLevel);
 
@@ -86,6 +119,19 @@ public class ProductHierarchyController {
 
     private ValidationException parentChildLevelException(final String parentNodeLevel, final String childNodeLevel) {
         return new ValidationException("Parent level '" + parentNodeLevel + "' needs to be smaller than child level '" + childNodeLevel + "'");
+    }
+
+    private void validateInputJson(final NodeIds nodeIds) {
+        try {
+
+            final ProcessingReport report = ValidationJsonUtils.getJsonValidationReport(nodeIds, NODES_SCHEMA_JSON_URL);
+            if (!report.isSuccess()) {
+                throw new ValidationException(report.toString());
+            }
+
+        } catch (IOException | ProcessingException e) {
+            throw new ValidationException("Unable to load json schema", e);
+        }
     }
 
 }

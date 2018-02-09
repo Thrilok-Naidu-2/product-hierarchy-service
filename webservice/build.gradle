@@ -6,6 +6,7 @@ plugins {
     id "java"
     id "checkstyle"
     id "com.bmuschko.docker-remote-api" version "3.0.5"
+    id "com.bmuschko.docker-java-application" version "3.0.11"
 }
 
 apply plugin: "application"
@@ -70,6 +71,7 @@ dependencies {
     compile "ch.qos.logback:logback-access:1.2.1"
     compile "com.thoughtworks.xstream:xstream:1.4.9"
     compile "org.javers:javers-core:3.1.0"
+    compile "com.marksandspencer:common-utils:0.4"
 
     testCompile "org.springframework.boot:spring-boot-starter-test"
     testCompile "io.rest-assured:spring-mock-mvc:3.0.2"

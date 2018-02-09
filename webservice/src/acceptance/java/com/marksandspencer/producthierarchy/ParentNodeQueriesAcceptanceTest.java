@@ -7,6 +7,8 @@ import com.marksandspencer.producthierarchy.domain.ProductHierarchyNode;
 import com.marksandspencer.producthierarchy.repository.ProductHierarchyRepository;
 import com.marksandspencer.producthierarchy.testutils.ProductHierarchyTreeFactory;
 import io.restassured.RestAssured;
+import io.restassured.http.ContentType;
+import org.hamcrest.Matchers;
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
@@ -17,12 +19,16 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.junit4.SpringRunner;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.ThreadLocalRandom;
 
+import static com.marksandspencer.producthierarchy.testutils.NodeValueFactory.buildPostBodyRequestValues;
 import static io.restassured.RestAssured.basic;
 import static io.restassured.RestAssured.given;
 import static io.restassured.module.jsv.JsonSchemaValidator.matchesJsonSchemaInClasspath;
+import static org.hamcrest.CoreMatchers.hasItem;
+import static org.hamcrest.CoreMatchers.hasItems;
 import static org.hamcrest.Matchers.is;
 import static org.junit.Assert.assertEquals;
 import static org.springframework.boot.test.context.SpringBootTest.WebEnvironment.RANDOM_PORT;
@@ -63,11 +69,21 @@ public class ParentNodeQueriesAcceptanceTest {
 
     private static final String GET_PARENT_AT_LEVEL_PATH = "/api/producthierarchy/v1/nodes/levels/{" + PARAM_NODE_LEVEL + "}/{" + PARAM_NODE_VALUE + "}/parents/levels/{" + PARAM_PARENT_NODE_LEVEL + "}";
 
+    private static final String GET_PARENT_AT_LEVEL_MULTIPLE_CHILD_NODES_PATH = "/api/producthierarchy/v1/nodes/levels/{" + PARAM_NODE_LEVEL + "}/parents/levels/{" + PARAM_PARENT_NODE_LEVEL + "}";
+
     private static final String GET_PARENT_NODE_SCHEMA_JSON = "contract/raml/responses/get-parent-node.schema.json";
+
+    private static final String GET_PARENT_NODE_SCHEMA_FOR_MULTIPLE_CHILD_NODES_JSON = "contract/raml/responses/get-parent-nodes-multiple-child-nodes.schema.json";
 
     private static final String ERROR_SCHEMA_JSON = "contract/raml/common/common-error-response.schema.json";
 
     private static final String NOT_EXISTING_NODE_VALUE = "mfsTestNotExistingNodeValue";
+
+    private static final String NOT_EXISTING_NODE_VALUE1 = "mfsTestNotExistingNodeValue1";
+
+    private static final int TEST_DEFAULT_NODE_SIZE = 3;
+
+    private List<ProductHierarchyNode> defaultNodes;
 
     @Autowired
     private ProductHierarchyRepository productHierarchyRepository;
@@ -236,12 +252,188 @@ public class ParentNodeQueriesAcceptanceTest {
                 .body(matchesJsonSchemaInClasspath(ERROR_SCHEMA_JSON));
     }
 
+    @Test
+    public void shouldGetAnyParentForMultipleLevel8Nodes() {
+        getParentForMultipleInputChildNodes(LEVEL_8, LEVEL_1);
+        getParentForMultipleInputChildNodes(LEVEL_8, LEVEL_2);
+        getParentForMultipleInputChildNodes(LEVEL_8, LEVEL_3);
+        getParentForMultipleInputChildNodes(LEVEL_8, LEVEL_4);
+        getParentForMultipleInputChildNodes(LEVEL_8, LEVEL_5);
+        getParentForMultipleInputChildNodes(LEVEL_8, LEVEL_6);
+        getParentForMultipleInputChildNodes(LEVEL_8, LEVEL_7);
+    }
+
+    @Test
+    public void shouldGetAnyParentForMultipleLevel7Nodes() {
+        getParentForMultipleInputChildNodes(LEVEL_7, LEVEL_1);
+        getParentForMultipleInputChildNodes(LEVEL_7, LEVEL_2);
+        getParentForMultipleInputChildNodes(LEVEL_7, LEVEL_3);
+        getParentForMultipleInputChildNodes(LEVEL_7, LEVEL_4);
+        getParentForMultipleInputChildNodes(LEVEL_7, LEVEL_5);
+        getParentForMultipleInputChildNodes(LEVEL_7, LEVEL_6);
+    }
+
+    @Test
+    public void shouldGetAnyParentForMultipleLevel6Nodes() {
+        getParentForMultipleInputChildNodes(LEVEL_6, LEVEL_1);
+        getParentForMultipleInputChildNodes(LEVEL_6, LEVEL_2);
+        getParentForMultipleInputChildNodes(LEVEL_6, LEVEL_3);
+        getParentForMultipleInputChildNodes(LEVEL_6, LEVEL_4);
+        getParentForMultipleInputChildNodes(LEVEL_6, LEVEL_5);
+    }
+
+    @Test
+    public void shouldGetAnyParentForMultipleLevel5Nodes() {
+        getParentForMultipleInputChildNodes(LEVEL_5, LEVEL_1);
+        getParentForMultipleInputChildNodes(LEVEL_5, LEVEL_2);
+        getParentForMultipleInputChildNodes(LEVEL_5, LEVEL_3);
+        getParentForMultipleInputChildNodes(LEVEL_5, LEVEL_4);
+    }
+
+    @Test
+    public void shouldGetAnyParentForMultipleLevel4Nodes() {
+        getParentForMultipleInputChildNodes(LEVEL_4, LEVEL_1);
+        getParentForMultipleInputChildNodes(LEVEL_4, LEVEL_2);
+        getParentForMultipleInputChildNodes(LEVEL_4, LEVEL_3);
+    }
+
+    @Test
+    public void shouldGetAnyParentForMultipleLevel3Nodes() {
+        getParentForMultipleInputChildNodes(LEVEL_3, LEVEL_1);
+        getParentForMultipleInputChildNodes(LEVEL_3, LEVEL_2);
+    }
+
+    @Test
+    public void shouldGetAnyParentForMultipleLevel2Nodes() {
+        getParentForMultipleInputChildNodes(LEVEL_2, LEVEL_1);
+    }
+
+    private void getParentForMultipleInputChildNodes(int nodeLevel, int parentLevel) {
+        String nodeLevelCode = getLevelCode(nodeLevel);
+        String nodeValue1 = getDefaultValue(nodeLevel, 0);
+        String nodeDescription1 = getDefaultDescription(nodeLevel, 0);
+        String nodeValue2 = getDefaultValue(nodeLevel, 1);
+        String nodeDescription2 = getDefaultDescription(nodeLevel, 1);
+        String nodeValue3 = getDefaultValue(nodeLevel, 2);
+        String nodeDescription3 = getDefaultDescription(nodeLevel, 2);
+
+        String parentLevelCode = getLevelCode(parentLevel);
+        String parentValue1 = getDefaultValue(parentLevel, 0);
+        String parentDescription1 = getDefaultDescription(parentLevel, 0);
+        String parentValue2 = getDefaultValue(parentLevel, 1);
+        String parentDescription2 = getDefaultDescription(parentLevel, 1);
+        String parentValue3 = getDefaultValue(parentLevel, 2);
+        String parentDescription3 = getDefaultDescription(parentLevel, 2);
+
+
+
+        given()
+                .pathParam(PARAM_NODE_LEVEL, nodeLevelCode)
+                .pathParam(PARAM_PARENT_NODE_LEVEL, parentLevelCode)
+                .contentType(ContentType.JSON)
+                .body(buildPostBodyRequestValues(nodeValue1, nodeValue2, nodeValue3))
+        .when()
+                .post(getParentAtLevelForMultipleChildNodesPath())
+        .then()
+                .statusCode(200)
+                .body(matchesJsonSchemaInClasspath(GET_PARENT_NODE_SCHEMA_FOR_MULTIPLE_CHILD_NODES_JSON))
+                .body("value", hasItems(nodeValue1, nodeValue2, nodeValue3))
+                .body("level", hasItem(nodeLevelCode))
+                .body("description", hasItems(nodeDescription1, nodeDescription2, nodeDescription3))
+                .body("parent.value", hasItems(parentValue1, parentValue2, parentValue3 ))
+                .body("parent.level", hasItem(parentLevelCode))
+                .body("parent.description", hasItems(parentDescription1, parentDescription2, parentDescription3));
+
+    }
+
+    @Test
+    public void shouldReturnExpectedListForOneorMoreMatchingChildNodes() {
+        getParentNodesforOneorMoreMatchingChildNodes(LEVEL_8, LEVEL_7);
+        getParentNodesforOneorMoreMatchingChildNodes(LEVEL_7, LEVEL_6);
+        getParentNodesforOneorMoreMatchingChildNodes(LEVEL_6, LEVEL_5);
+        getParentNodesforOneorMoreMatchingChildNodes(LEVEL_5, LEVEL_4);
+        getParentNodesforOneorMoreMatchingChildNodes(LEVEL_4, LEVEL_3);
+        getParentNodesforOneorMoreMatchingChildNodes(LEVEL_3, LEVEL_2);
+        getParentNodesforOneorMoreMatchingChildNodes(LEVEL_2, LEVEL_1);
+    }
+
+    private void getParentNodesforOneorMoreMatchingChildNodes(int nodeLevel, int parentLevel) {
+        String nodeLevelCode = getLevelCode(nodeLevel);
+        String nodeValue1 = getDefaultValue(nodeLevel, 0);
+        String nodeDescription1 = getDefaultDescription(nodeLevel, 0);
+        String nodeValue2 = getDefaultValue(nodeLevel, 1);
+        String nodeDescription2 = getDefaultDescription(nodeLevel, 1);
+        String parentLevelCode = getLevelCode(parentLevel);
+        String parentValue1 = getDefaultValue(parentLevel, 0);
+        String parentDescription1 = getDefaultDescription(parentLevel, 0);
+        String parentValue2 = getDefaultValue(parentLevel, 1);
+        String parentDescription2 = getDefaultDescription(parentLevel, 1);
+
+        given()
+                .pathParam(PARAM_NODE_LEVEL, nodeLevelCode)
+                .pathParam(PARAM_PARENT_NODE_LEVEL, parentLevelCode)
+                .contentType(ContentType.JSON)
+                .body(buildPostBodyRequestValues(NOT_EXISTING_NODE_VALUE, nodeValue1 , nodeValue2))
+        .when()
+                .post(getParentAtLevelForMultipleChildNodesPath())
+        .then()
+                .statusCode(200)
+                .body(matchesJsonSchemaInClasspath(GET_PARENT_NODE_SCHEMA_FOR_MULTIPLE_CHILD_NODES_JSON))
+                .body("value", hasItems(nodeValue1, nodeValue2))
+                .body("level", hasItem(nodeLevelCode))
+                .body("description", hasItems(nodeDescription1, nodeDescription2))
+                .body("parent.value", hasItems(parentValue1, parentValue2))
+                .body("parent.level", hasItem(parentLevelCode))
+                .body("parent.description", hasItems(parentDescription1, parentDescription2));
+
+
+    }
+
+    @Test
+    public void shouldReturnEmptyListIfNoParentFoundForChildNodes() {
+        getParentNodesForNotMatchingChildNodes(LEVEL_8, LEVEL_7);
+        getParentNodesForNotMatchingChildNodes(LEVEL_7, LEVEL_6);
+        getParentNodesForNotMatchingChildNodes(LEVEL_6, LEVEL_5);
+        getParentNodesForNotMatchingChildNodes(LEVEL_5, LEVEL_4);
+        getParentNodesForNotMatchingChildNodes(LEVEL_4, LEVEL_3);
+        getParentNodesForNotMatchingChildNodes(LEVEL_3, LEVEL_2);
+        getParentNodesForNotMatchingChildNodes(LEVEL_2, LEVEL_1);
+    }
+
+    private void getParentNodesForNotMatchingChildNodes(int nodeLevel, int parentLevel) {
+        String nodeLevelCode = getLevelCode(nodeLevel);
+        String parentLevelCode = getLevelCode(parentLevel);
+
+
+        given()
+                .pathParam(PARAM_NODE_LEVEL, nodeLevelCode)
+                .pathParam(PARAM_PARENT_NODE_LEVEL, parentLevelCode)
+                .contentType(ContentType.JSON)
+                .body(buildPostBodyRequestValues(NOT_EXISTING_NODE_VALUE, NOT_EXISTING_NODE_VALUE1))
+        .when()
+                .post(getParentAtLevelForMultipleChildNodesPath())
+        .then()
+                .statusCode(200)
+                .body("$", Matchers.hasSize(0));
+
+    }
+
     private void buildTestFixture() {
         testNodes = ProductHierarchyTreeFactory.buildFullTree(TEST_TREE_BREADTH);
         int defaultIndex = randomIndex(testNodes);
         defaultNode = testNodes.get(defaultIndex);
+        defaultNodes = buildDefaultNodes();
 
         productHierarchyRepository.save(testNodes);
+    }
+
+    private List<ProductHierarchyNode> buildDefaultNodes() {
+        defaultNodes = new ArrayList<>();
+        for (int i = 0 ; i <= TEST_DEFAULT_NODE_SIZE ; i++) {
+            int defaultIndex = randomIndex(testNodes);
+            defaultNodes.add(testNodes.get(defaultIndex));
+        }
+        return defaultNodes;
     }
 
     private int randomIndex(List<ProductHierarchyNode> testNodes) {
@@ -259,11 +451,16 @@ public class ParentNodeQueriesAcceptanceTest {
         testNodes.forEach(tn -> tn.getParents().remove(parentIndex(missingLevel)));
         int defaultIndex = randomIndex(testNodes);
         defaultNode = testNodes.get(defaultIndex);
+        defaultNodes = buildDefaultNodes();
         productHierarchyRepository.save(testNodes);
     }
 
     private String getParentAtLevelPath() {
         return productHierarchyConfig.getEndpoint() + ":" + port + GET_PARENT_AT_LEVEL_PATH;
+    }
+
+    private String getParentAtLevelForMultipleChildNodesPath() {
+        return productHierarchyConfig.getEndpoint() + ":" + port + GET_PARENT_AT_LEVEL_MULTIPLE_CHILD_NODES_PATH;
     }
 
     private boolean isBaseLevel(int level) {
@@ -282,6 +479,14 @@ public class ParentNodeQueriesAcceptanceTest {
         }
     }
 
+    private String getDefaultValue(int level, int index) {
+        if (isBaseLevel(level)) {
+            return defaultNodes.get(index).getValue();
+        } else {
+            return defaultNodes.get(index).getParents().get(parentIndex(level)).getValue();
+        }
+    }
+
     private String getDefaultDescription(int level) {
         if (isBaseLevel(level)) {
             return defaultNode.getDescription();
@@ -290,7 +495,16 @@ public class ParentNodeQueriesAcceptanceTest {
         }
     }
 
+    private String getDefaultDescription(int level, int index) {
+        if (isBaseLevel(level)) {
+            return defaultNodes.get(index).getDescription();
+        } else {
+            return defaultNodes.get(index).getParents().get(parentIndex(level)).getDescription();
+        }
+    }
+
     private String getLevelCode(int level) {
         return HIERARCHY_LEVELS[level - 1].getCode();
     }
+
 }

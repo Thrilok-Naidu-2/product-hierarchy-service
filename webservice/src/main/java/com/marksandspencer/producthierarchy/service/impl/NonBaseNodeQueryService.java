@@ -13,6 +13,7 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import static java.util.stream.Collectors.toList;
@@ -42,6 +43,26 @@ public class NonBaseNodeQueryService extends AbstractNodeQueryService {
     }
 
     @Override
+    public List<NodeWithParent> getNodesWithParentAtLevel(List<String> nodeValues, String nodeLevel, String parentLevel) {
+        List<ProductHierarchyNode> nodes = findNodesWithParentAtLevel(nodeValues, nodeLevel, parentLevel);
+        List<NodeWithParent> nodesWithParents = new ArrayList<>();
+
+        for (ProductHierarchyNode  node : nodes) {
+            NodeData childNode = getParent(node, nodeLevel);
+            NodeData parent = getParent(node, parentLevel);
+            NodeWithParent nodeWithParent = new NodeWithParent(childNode, parent);
+            if (!nodesWithParents.contains(nodeWithParent)) {
+                nodesWithParents.add(nodeWithParent);
+            }
+        }
+
+        validateRequestAndResponseNodeValues(nodeValues, nodesWithParents, nodeLevel, parentLevel);
+
+
+        return nodesWithParents;
+    }
+
+    @Override
     public NodeWithChildren getNodeWithChildrenAtLevel(String nodeValue, String nodeLevel, String childrenLevel, Pageable pageable) {
         List<ProductHierarchyNode> childNodes = findChildNodesCached(nodeValue, nodeLevel, childrenLevel);
 
@@ -61,6 +82,13 @@ public class NonBaseNodeQueryService extends AbstractNodeQueryService {
             throw noNodeFoundWithParentException(nodeValue, nodeLevel, parentNodeLevel);
         }
         return nodesWithParent.getContent().get(0);
+    }
+
+    private List<ProductHierarchyNode> findNodesWithParentAtLevel(List<String> nodeValues, String nodeLevel, String parentNodeLevel) {
+
+        List<ProductHierarchyNode> productHierarchyNodes = productHierarchyRepository.findNodesHaveGivenParentsAndOtherParentAtLevel(nodeValues, nodeLevel, parentNodeLevel);
+
+        return productHierarchyNodes;
     }
 
     //TODO: this is replaced by #findChildNodesCached temporarily as a workaround for performance problem
