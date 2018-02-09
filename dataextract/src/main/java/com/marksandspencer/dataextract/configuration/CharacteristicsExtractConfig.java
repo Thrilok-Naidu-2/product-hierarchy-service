@@ -65,7 +65,7 @@ public class CharacteristicsExtractConfig {
     }
 
     @Bean
-    public DataExtractorAsync<NodeCharacteristics> nodeCharacteristicsDataExtractorAsync(
+    public DataExtractorAsync<NodeCharacteristics, NodeCharacteristics> nodeCharacteristicsDataExtractorAsync(
             NodeCharacteristicsRepository repository,
             BlobManager nodeCharacteristicsBlobManager,
             ExtractUtility nodeCharacteristicsExtractUtility,
