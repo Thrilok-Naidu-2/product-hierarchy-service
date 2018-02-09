@@ -1,5 +1,6 @@
 package com.marksandspencer.dataextract.testutils;
 
+import com.marksandspencer.dataextract.domain.NodeData;
 import com.marksandspencer.dataextract.domain.NodeWithChildren;
 import org.junit.Test;
 
@@ -9,6 +10,7 @@ import java.util.stream.IntStream;
 import static com.marksandspencer.dataextract.testutils.ProductHierarchyTopDownTreeFactory.LEVELS;
 import static com.marksandspencer.dataextract.testutils.ProductHierarchyTopDownTreeFactory.NODE_DESC_BASE;
 import static com.marksandspencer.dataextract.testutils.ProductHierarchyTopDownTreeFactory.NODE_ID_BASE;
+import static java.util.Arrays.asList;
 import static org.junit.Assert.assertEquals;
 
 public class ProductHierarchyTopDownTreeFactoryTest {
@@ -30,43 +32,40 @@ public class ProductHierarchyTopDownTreeFactoryTest {
 
 		assertEquals(expectedSize, nodes.size());
 
-		assertvalueWithPostfix(nodes, 0, "_1");
-		assertvalueWithPostfix(nodes, 1, "_1_1");
-		assertvalueWithPostfix(nodes, 2, "_1_2");
-		assertvalueWithPostfix(nodes, 3, "_1_1_1");
-		assertvalueWithPostfix(nodes, 4, "_1_1_2");
-		assertvalueWithPostfix(nodes, 5, "_1_2_1");
-		assertvalueWithPostfix(nodes, 6, "_1_2_2");
+		NodeWithChildren[] expectedNodes = {
+				nodeWithChildren(1, "_1", children(child(2, "_1_1"), child(2, "_1_2"))),
+				nodeWithChildren(2, "_1_1", children(child(3, "_1_1_1"), child(3, "_1_1_2"))),
+				nodeWithChildren(2, "_1_2", children(child(3, "_1_2_1"), child(3, "_1_2_2"))),
+				nodeWithChildren(3, "_1_1_1", children()),
+				nodeWithChildren(3, "_1_1_2", children()),
+				nodeWithChildren(3, "_1_2_1", children()),
+				nodeWithChildren(3, "_1_2_2", children())
+		};
 
-		assertDescriptionWithPostfix(nodes, 0, "_1");
-		assertDescriptionWithPostfix(nodes, 1, "_1_1");
-		assertDescriptionWithPostfix(nodes, 2, "_1_2");
-		assertDescriptionWithPostfix(nodes, 3, "_1_1_1");
-		assertDescriptionWithPostfix(nodes, 4, "_1_1_2");
-		assertDescriptionWithPostfix(nodes, 5, "_1_2_1");
-		assertDescriptionWithPostfix(nodes, 6, "_1_2_2");
-
-		assertNumOfChildren(nodes, 0, 2);
-		assertNumOfChildren(nodes, 1, 2);
-		assertNumOfChildren(nodes, 2, 2);
-		assertNumOfChildren(nodes, 3, 0);
-		assertNumOfChildren(nodes, 4, 0);
-		assertNumOfChildren(nodes, 5, 0);
-		assertNumOfChildren(nodes, 6, 0);
-
-		System.out.println(nodes);
+		assertEquals(asList(expectedNodes), nodes);
 	}
 
-	private void assertvalueWithPostfix(List<NodeWithChildren> nodes, int index, String postFix) {
-		assertEquals(NODE_ID_BASE + postFix, nodes.get(index).getValue());
+	private NodeWithChildren nodeWithChildren(int level, String id, List<NodeData> children) {
+		return new NodeWithChildren(
+				node(level, id),
+				children
+		);
 	}
 
-	private void assertDescriptionWithPostfix(List<NodeWithChildren> nodes, int index, String postFix) {
-		assertEquals( NODE_DESC_BASE + postFix, nodes.get(index).getDescription());
+	private List<NodeData> children(NodeData... children) {
+		return asList(children);
 	}
 
-	private void assertNumOfChildren(List<NodeWithChildren> nodes, int index, int num) {
-		assertEquals( num, nodes.get(index).getChildren().size());
+	private NodeData child(int level, String id) {
+		return node(level, id);
+	}
+
+	private NodeData node(int level, String id) {
+		return new NodeData(
+				NODE_ID_BASE + id,
+				LEVELS[level - 1].getCode(),
+				NODE_DESC_BASE + id
+		);
 	}
 
 	private int expectedSize(int depth, int breadth) {
