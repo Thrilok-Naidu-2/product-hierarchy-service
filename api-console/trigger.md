@@ -1,4 +1,4 @@
-#### Use this to trigger the build 
+#### Use this to trigger the build
 
 * trigger against new api-console version
 * Added grunt download to dockerfile
@@ -6,6 +6,7 @@
 * Changed format of options
 * Trigger for latest deployment
 * trigger initial build * 2
-* trigger for concourse 
+* trigger for concourse
 * trigger for redeploying to production * 2
 * fixed dockerfile
+* trigger for nexus
