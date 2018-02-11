@@ -17,6 +17,7 @@ hs_err_pid*
 
 /build/
 /webservice/build/
+/webservice-chars/build
 /webservice/out/
 /out/*
 **/out
@@ -39,6 +40,8 @@ npm-debug.log
 /extractor/gradle.properties
 /dataextract/build/*
 /stackTest/build/
+/soapui/.gradle
+/soapui/output
 /dataextract/gradle.properties
 /extractor-characteristics/build/*
 /infra/k8s/staging-kubeconfig.yaml
