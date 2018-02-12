@@ -4,11 +4,12 @@ import com.marksandspencer.blob.service.BlobManager;
 import com.marksandspencer.dataextract.exception.NoExtractCreatedException;
 import com.marksandspencer.dataextract.helper.ExtractUtility;
 import com.marksandspencer.dataextract.testdata.TestData;
+import com.marksandspencer.dataextract.testdata.TestData2;
 import org.junit.Assert;
+import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.mockito.InOrder;
-import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.runners.MockitoJUnitRunner;
 import org.springframework.data.mongodb.repository.MongoRepository;
@@ -42,23 +43,39 @@ public class DataExtractorAsyncTest {
     @Mock
     private DataExtractStatusHelper statusHelper;
 
-    @InjectMocks
-    private DataExtractorAsync asyncExtractor;
+    @Mock
+    private PostQueryEntityProcessor<TestData, TestData2> postQueryEntityProcessor;
+
+    private DataExtractorAsync<TestData, TestData2> asyncExtractor;
 
     @Mock
-    private List<TestData> testDataList;
+    private List<TestData> queriedDataList;
+
+    @Mock
+    private List<TestData2> postProcessedDataList;
+
+    @Before
+    public void setUp() {
+        asyncExtractor = new DataExtractorAsync<>(repository, blobManager, extractUtility, statusHelper);
+    }
 
     @Test
-    public void startDataExtract() throws IOException {
-        when(repository.findAll()).thenReturn(testDataList);
-        when(extractUtility.createJsonFile(testDataList)).thenReturn(JSON_FILE_PATH);
+    public void shouldCreateDataExtractWithoutTransformingRetrievedEntities() throws IOException {
+        when(repository.findAll()).thenReturn(queriedDataList);
+        when(extractUtility.createJsonFile(queriedDataList)).thenReturn(JSON_FILE_PATH);
 
-        asyncExtractor.startFullDataExtractAsync();
+        createDataExtractAssertSuccess(JSON_FILE_PATH);
+    }
 
-        InOrder inOrder = inOrder(blobManager, statusHelper);
+    @Test
+    public void shouldCreateDataExtractWithTransformingRetrievedEntities() throws IOException {
+        injectPostQueryEntityProcessor(postQueryEntityProcessor);
 
-        inOrder.verify(blobManager, times(1)).uploadFile(JSON_FILE_PATH);
-        inOrder.verify(statusHelper, times(1)).setExtractionStatus(COMPLETED);
+        when(repository.findAll()).thenReturn(queriedDataList);
+        when(postQueryEntityProcessor.process(queriedDataList)).thenReturn(postProcessedDataList);
+        when(extractUtility.createJsonFile(postProcessedDataList)).thenReturn(JSON_FILE_PATH);
+
+        createDataExtractAssertSuccess(JSON_FILE_PATH);
     }
 
     @Test
@@ -74,6 +91,19 @@ public class DataExtractorAsyncTest {
 
         verify(blobManager, never()).uploadFile(anyString());
         verify(statusHelper, times(1)).setExtractionStatus(FAILED);
+    }
+
+    private void injectPostQueryEntityProcessor(final PostQueryEntityProcessor<TestData, TestData2> postQueryEntityProcessor) {
+        asyncExtractor = new DataExtractorAsync<>(repository, blobManager, extractUtility, statusHelper, postQueryEntityProcessor);
+    }
+
+    private void createDataExtractAssertSuccess(String blobFilePath) {
+        asyncExtractor.startFullDataExtractAsync();
+
+        InOrder inOrder = inOrder(blobManager, statusHelper);
+
+        inOrder.verify(blobManager, times(1)).uploadFile(blobFilePath);
+        inOrder.verify(statusHelper, times(1)).setExtractionStatus(COMPLETED);
     }
 
 }
