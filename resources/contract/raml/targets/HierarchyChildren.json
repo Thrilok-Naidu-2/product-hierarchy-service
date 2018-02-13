@@ -51,45 +51,10 @@
 					"items": {
 						"$ref": "HierarchyNode.json"
 					}
-				},
-				"totalElements": {
-					"type": "integer"
-				},
-				"totalPages": {
-					"type": "integer"
-				},
-				"last": {
-					"type": "boolean"
-				},
-				"sort": {
-					"type": [
-						"object",
-						"null"
-					]
-				},
-				"first": {
-					"type": "boolean"
-				},
-				"numberOfElements": {
-					"type": "integer"
-				},
-				"size": {
-					"type": "integer"
-				},
-				"number": {
-					"type": "integer"
 				}
 			},
 			"required": [
-				"content",
-				"totalElements",
-				"totalPages",
-				"last",
-				"sort",
-				"first",
-				"numberOfElements",
-				"size",
-				"number"
+				"content"
 			]
 		}
 	},
