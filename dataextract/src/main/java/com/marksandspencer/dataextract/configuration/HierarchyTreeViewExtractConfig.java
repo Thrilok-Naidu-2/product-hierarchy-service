@@ -13,7 +13,7 @@ import com.marksandspencer.dataextract.repository.ProductHierarchyRepository;
 import com.marksandspencer.dataextract.service.DataExtractService;
 import com.marksandspencer.dataextract.service.DataExtractStatusHelper;
 import com.marksandspencer.dataextract.service.DataExtractorAsync;
-import com.marksandspencer.dataextract.service.FlatToTreeTransformer;
+import com.marksandspencer.dataextract.transformation.FlatToTreeTransformer;
 import com.marksandspencer.dataextract.service.impl.DataExtractServiceImpl;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;

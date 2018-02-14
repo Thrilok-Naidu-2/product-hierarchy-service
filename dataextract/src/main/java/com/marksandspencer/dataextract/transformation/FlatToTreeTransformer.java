@@ -1,8 +1,9 @@
-package com.marksandspencer.dataextract.service;
+package com.marksandspencer.dataextract.transformation;
 
 import com.marksandspencer.dataextract.domain.NodeData;
 import com.marksandspencer.dataextract.domain.NodeWithChildren;
 import com.marksandspencer.dataextract.domain.ProductHierarchyNode;
+import com.marksandspencer.dataextract.service.PostQueryEntityProcessor;
 import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;

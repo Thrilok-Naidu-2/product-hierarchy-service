@@ -1,4 +1,4 @@
-package com.marksandspencer.dataextract.service;
+package com.marksandspencer.dataextract.transformation;
 
 import com.marksandspencer.dataextract.domain.NodeData;
 import com.marksandspencer.dataextract.domain.NodeWithChildReferences;
