@@ -1,0 +1,384 @@
+package com.marksandspencer.dataextract.service;
+
+import com.marksandspencer.dataextract.domain.NodeData;
+import com.marksandspencer.dataextract.domain.NodeWithChildReferences;
+import com.marksandspencer.dataextract.domain.NodeWithChildren;
+import org.junit.Test;
+
+import java.util.List;
+
+import static java.util.Arrays.asList;
+import static java.util.Collections.emptyList;
+import static org.junit.Assert.assertEquals;
+
+public class TreeStitcherTest {
+
+	private static final String LEVEL_1 = "01";
+
+	private static final String LEVEL_2 = "02";
+
+	private static final String LEVEL_3 = "03";
+
+	private static final String VALUE_1 = "value_1";
+
+	private static final String VALUE_1_1 = "value_1_1";
+
+	private static final String VALUE_1_1_1 = "value_1_1_1";
+
+	private static final String VALUE_1_1_2 = "value_1_1_2";
+
+	private static final String VALUE_1_2 = "value_1_2";
+
+	private static final String VALUE_1_3 = "value_1_3";
+
+	private static final String VALUE_1_2_1 = "value_1_2_1";
+
+	private static final String DESCRIPTION_1 = "description_1";
+
+	private static final String DESCRIPTION_1_1 = "description_1_1";
+
+	private static final String DESCRIPTION_1_1_1 = "description_1_1_1";
+
+	private static final String DESCRIPTION_1_1_2 = "description_1_1_2";
+
+	private static final String DESCRIPTION_1_2 = "description_1_2";
+
+	private static final String DESCRIPTION_1_2_1 = "description_1_2_1";
+
+	private static final String DESCRIPTION_1_3 = "description_1_3";
+
+	private TreeStitcher treeStitcher = new TreeStitcher();
+
+	@Test(expected = Exception.class)
+	public void topNodeShouldBeProvided() {
+		NodeWithChildren topNode = null;
+		List<NodeWithChildren> allNodes = emptyList();
+
+		treeStitcher.stitchTree(topNode, allNodes);
+	}
+
+	@Test(expected = Exception.class)
+	public void nodeListShouldBeProvided() {
+		NodeWithChildren topNode = treeNode_1();
+		List<NodeWithChildren> allNodes = null;
+
+		treeStitcher.stitchTree(topNode, allNodes);
+	}
+
+	@Test
+	public void shouldCreateTopNodeWithoutChildren_noOtherNodes() {
+		NodeWithChildren topNode = treeNode_1();
+		List<NodeWithChildren> allNodes = emptyList();
+
+		NodeWithChildReferences stitchedTopNode = treeStitcher.stitchTree(topNode, allNodes);
+
+		NodeWithChildReferences expectedTree = stitchedNode_1();
+
+		assertEquals(expectedTree, stitchedTopNode);
+	}
+
+	@Test
+	public void shouldCreateTopNodeWithoutChildren_otherChildrenProvided() {
+		NodeWithChildren topNode = treeNode_1();
+		List<NodeWithChildren> allNodes = asList(
+				topNode,
+				treeNode_1_1(),
+				treeNode_1_2()
+		);
+
+		NodeWithChildReferences stitchedTopNode = treeStitcher.stitchTree(topNode, allNodes);
+
+		NodeWithChildReferences expectedTree = stitchedNode_1();
+
+		assertEquals(expectedTree, stitchedTopNode);
+	}
+
+	@Test
+	public void shouldCreateTopNodeWithChildren_childrenNotProvided() {
+		NodeWithChildren topNode = treeNode_1(
+				childNode_1_1(),
+				childNode_1_2()
+		);
+		List<NodeWithChildren> allNodes = emptyList();
+
+		NodeWithChildReferences stitchedTopNode = treeStitcher.stitchTree(topNode, allNodes);
+
+		NodeWithChildReferences expectedTree = stitchedNode_1();
+
+		assertEquals(expectedTree, stitchedTopNode);
+		//Logs an ERROR that is not asserted here
+	}
+
+	@Test
+	public void shouldCreateTopNodeWithChildren_notAllChildrenProvided() {
+		NodeWithChildren topNode = treeNode_1(
+				childNode_1_1(),
+				childNode_1_2()
+		);
+		List<NodeWithChildren> allNodes = asList(
+				topNode,
+				treeNode_1_2(),
+				treeNode_1_3()
+		);
+
+		NodeWithChildReferences stitchedTopNode = treeStitcher.stitchTree(topNode, allNodes);
+
+		NodeWithChildReferences expectedTree = stitchedNode_1(
+				stitchedNode_1_2()
+		);
+
+		assertEquals(expectedTree, stitchedTopNode);
+	}
+
+	@Test
+	public void shouldCreateTopNodeWithChildren_allChildrenProvided() {
+		NodeWithChildren topNode = treeNode_1(
+				childNode_1_1(),
+				childNode_1_2()
+		);
+		List<NodeWithChildren> allNodes = asList(
+				topNode,
+				treeNode_1_1(),
+				treeNode_1_2()
+		);
+
+		NodeWithChildReferences stitchedTopNode = treeStitcher.stitchTree(topNode, allNodes);
+
+		NodeWithChildReferences expectedTree = stitchedNode_1(
+				stitchedNode_1_1(),
+				stitchedNode_1_2()
+		);
+
+		assertEquals(expectedTree, stitchedTopNode);
+	}
+
+	@Test
+	public void shouldCreateSingleBranch() {
+		NodeWithChildren topNode = treeNode_1(
+				childNode_1_1()
+		);
+		List<NodeWithChildren> allNodes = asList(
+				topNode,
+				treeNode_1_1(
+						childNode_1_1_1()
+				),
+				treeNode_1_1_1()
+		);
+
+		NodeWithChildReferences stitchedTopNode = treeStitcher.stitchTree(topNode, allNodes);
+
+		NodeWithChildReferences expectedTree = stitchedNode_1(
+				stitchedNode_1_1(
+						stitchedNode_1_1_1()
+				)
+		);
+
+		assertEquals(expectedTree, stitchedTopNode);
+	}
+
+	@Test
+	public void shouldCreateTreeForMixedCases() {
+		NodeWithChildren topNode = treeNode_1(
+				childNode_1_1(),
+				childNode_1_2(),
+				childNode_1_3()
+		);
+		List<NodeWithChildren> allNodes = asList(
+				topNode,
+				treeNode_1_1(
+						childNode_1_1_1(),
+						childNode_1_1_2()
+				),
+				treeNode_1_2(
+						childNode_1_2_1()
+				),
+				treeNode_1_3(),
+				treeNode_1_1_1(),
+				treeNode_1_1_2(),
+				treeNode_1_2_1()
+		);
+
+		NodeWithChildReferences stitchedTopNode = treeStitcher.stitchTree(topNode, allNodes);
+
+		NodeWithChildReferences expectedTree = stitchedNode_1(
+				stitchedNode_1_1(
+						stitchedNode_1_1_1(),
+						stitchedNode_1_1_2()
+				),
+				stitchedNode_1_2(
+						stitchedNode_1_2_1()
+				),
+				stitchedNode_1_3()
+		);
+
+		assertEquals(expectedTree, stitchedTopNode);
+	}
+
+	@Test
+	public void orderOfProvidedNodesDoesNotMatter() {
+		NodeWithChildren topNode = treeNode_1(
+				childNode_1_1(),
+				childNode_1_2()
+		);
+		List<NodeWithChildren> allNodes = asList(
+				treeNode_1_1_1(),
+				treeNode_1_2(),
+				topNode,
+				treeNode_1_1(
+						childNode_1_1_1(),
+						childNode_1_1_2()
+				),
+				treeNode_1_1_2()
+		);
+
+		NodeWithChildReferences stitchedTopNode = treeStitcher.stitchTree(topNode, allNodes);
+
+		NodeWithChildReferences expectedTree = stitchedNode_1(
+				stitchedNode_1_1(
+						stitchedNode_1_1_1(),
+						stitchedNode_1_1_2()
+				),
+				stitchedNode_1_2(
+				)
+		);
+
+		assertEquals(expectedTree, stitchedTopNode);
+	}
+
+	@Test
+	public void shouldFollowTheOrderOfProvidedChildren() {
+		NodeWithChildren topNode = treeNode_1(
+				childNode_1_2(),
+				childNode_1_1()
+		);
+		List<NodeWithChildren> allNodes = asList(
+				treeNode_1_1_1(),
+				treeNode_1_2(),
+				topNode,
+				treeNode_1_1(
+						childNode_1_1_2(),
+						childNode_1_1_1()
+				),
+				treeNode_1_1_2()
+		);
+
+		NodeWithChildReferences stitchedTopNode = treeStitcher.stitchTree(topNode, allNodes);
+
+		NodeWithChildReferences expectedTree = stitchedNode_1(
+				stitchedNode_1_2(
+				),
+				stitchedNode_1_1(
+						stitchedNode_1_1_2(),
+						stitchedNode_1_1_1()
+				)
+		);
+
+		assertEquals(expectedTree, stitchedTopNode);
+	}
+
+	/**
+	 * This is not requirement, more just tests that the algorithm is not sensitive for this case.
+	 * This test should be changed if a requirement is arising that it should be there.
+	 */
+	@Test
+	public void topNodeDoesNotNeedToBeInTheProvidedList() {
+		NodeWithChildren topNode = treeNode_1(
+				childNode_1_1(),
+				childNode_1_2()
+		);
+		List<NodeWithChildren> allNodes = asList(
+				treeNode_1_1(),
+				treeNode_1_2()
+		);
+
+		NodeWithChildReferences stitchedTopNode = treeStitcher.stitchTree(topNode, allNodes);
+
+		NodeWithChildReferences expectedTree = stitchedNode_1(
+				stitchedNode_1_1(),
+				stitchedNode_1_2()
+		);
+
+		assertEquals(expectedTree, stitchedTopNode);
+	}
+
+	private NodeData childNode_1_1() {
+		return new NodeData(VALUE_1_1, LEVEL_2, DESCRIPTION_1_1);
+	}
+
+	private NodeData childNode_1_2() {
+		return new NodeData(VALUE_1_2, LEVEL_2, DESCRIPTION_1_2);
+	}
+
+	private NodeData childNode_1_3() {
+		return new NodeData(VALUE_1_3, LEVEL_2, DESCRIPTION_1_3);
+	}
+
+	private NodeData childNode_1_1_1() {
+		return new NodeData(VALUE_1_1_1, LEVEL_3, DESCRIPTION_1_1_1);
+	}
+
+	private NodeData childNode_1_1_2() {
+		return new NodeData(VALUE_1_1_2, LEVEL_3, DESCRIPTION_1_1_2);
+	}
+
+	private NodeData childNode_1_2_1() {
+		return new NodeData(VALUE_1_2_1, LEVEL_3, DESCRIPTION_1_2_1);
+	}
+
+	private NodeWithChildren treeNode_1(NodeData... children) {
+		return new NodeWithChildren(VALUE_1, LEVEL_1, DESCRIPTION_1, asList(children));
+	}
+
+	private NodeWithChildren treeNode_1_1(NodeData... children) {
+		return new NodeWithChildren(VALUE_1_1, LEVEL_2, DESCRIPTION_1_1, asList(children));
+	}
+
+	private NodeWithChildren treeNode_1_2(NodeData... children) {
+		return new NodeWithChildren(VALUE_1_2, LEVEL_2, DESCRIPTION_1_2, asList(children));
+	}
+
+	private NodeWithChildren treeNode_1_3(NodeData... children) {
+		return new NodeWithChildren(VALUE_1_3, LEVEL_2, DESCRIPTION_1_3, asList(children));
+	}
+
+	private NodeWithChildren treeNode_1_1_1() {
+		return new NodeWithChildren(VALUE_1_1_1, LEVEL_3, DESCRIPTION_1_1_1, emptyList());
+	}
+
+	private NodeWithChildren treeNode_1_1_2() {
+		return  new NodeWithChildren(VALUE_1_1_2, LEVEL_3, DESCRIPTION_1_1_2, emptyList());
+	}
+
+	private NodeWithChildren treeNode_1_2_1() {
+		return new NodeWithChildren(VALUE_1_2_1, LEVEL_3, DESCRIPTION_1_2_1, emptyList());
+	}
+
+	private NodeWithChildReferences stitchedNode_1(NodeWithChildReferences... children) {
+		return new NodeWithChildReferences(VALUE_1, LEVEL_1, DESCRIPTION_1, children.length > 0 ? asList(children) : null);
+	}
+
+	private NodeWithChildReferences stitchedNode_1_1(NodeWithChildReferences... children) {
+		return new NodeWithChildReferences(VALUE_1_1, LEVEL_2, DESCRIPTION_1_1, children.length > 0 ? asList(children) : null);
+	}
+
+	private NodeWithChildReferences stitchedNode_1_2(NodeWithChildReferences... children) {
+		return new NodeWithChildReferences(VALUE_1_2, LEVEL_2, DESCRIPTION_1_2, children.length > 0 ? asList(children) : null);
+	}
+
+	private NodeWithChildReferences stitchedNode_1_3(NodeWithChildReferences... children) {
+		return new NodeWithChildReferences(VALUE_1_3, LEVEL_2, DESCRIPTION_1_3, children.length > 0 ? asList(children) : null);
+	}
+
+	private NodeWithChildReferences stitchedNode_1_1_1() {
+		return new NodeWithChildReferences(VALUE_1_1_1, LEVEL_3, DESCRIPTION_1_1_1, null);
+	}
+
+	private NodeWithChildReferences stitchedNode_1_1_2() {
+		return new NodeWithChildReferences(VALUE_1_1_2, LEVEL_3, DESCRIPTION_1_1_2, null);
+	}
+
+	private NodeWithChildReferences stitchedNode_1_2_1() {
+		return new NodeWithChildReferences(VALUE_1_2_1, LEVEL_3, DESCRIPTION_1_2_1, null);
+	}
+
+}
