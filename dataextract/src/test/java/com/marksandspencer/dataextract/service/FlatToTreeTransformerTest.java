@@ -54,6 +54,15 @@ public class FlatToTreeTransformerTest {
 	}
 
 	@Test
+	public void shouldNotCreateTreeNodesForNullFlatNode() {
+		List<ProductHierarchyNode> flatNodes = null;
+
+		List<NodeWithChildren> treeNodes = transformer.process(flatNodes);
+
+		assertTrue(treeNodes.isEmpty());
+	}
+
+	@Test
 	public void shouldNotCreateTreeNodesForNoFlatNode() {
 		List<ProductHierarchyNode> flatNodes = emptyList();
 

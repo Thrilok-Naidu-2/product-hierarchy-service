@@ -1,11 +1,18 @@
 package com.marksandspencer.dataextract.service;
 
 import com.marksandspencer.dataextract.domain.NodeWithChildReferences;
+import com.marksandspencer.dataextract.domain.NodeWithChildren;
 import com.marksandspencer.dataextract.domain.ProductHierarchyNode;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Component;
 
 import java.util.List;
+import java.util.Optional;
 
+import static com.marksandspencer.dataextract.domain.HierarchyLevel.ORGANISATION;
+import static com.marksandspencer.dataextract.domain.HierarchyLevel.fromCode;
+
+@Component
 public class TreeBuilder implements PostQueryEntityProcessor<ProductHierarchyNode, NodeWithChildReferences> {
 
 	private final FlatToTreeTransformer flatToTreeTransformer;
@@ -21,8 +28,19 @@ public class TreeBuilder implements PostQueryEntityProcessor<ProductHierarchyNod
 	@Override
 	public NodeWithChildReferences process(final List<ProductHierarchyNode> entities) {
 
+		List<NodeWithChildren> nodesWithChildren = flatToTreeTransformer.process(entities);
 
+		Optional<NodeWithChildren> topNode = getTopNode(nodesWithChildren);
 
-		return null;
+		return topNode.map(tn -> treeStitcher.stitchTree(tn, nodesWithChildren)).orElse(null);
 	}
+
+	private Optional<NodeWithChildren> getTopNode(List<NodeWithChildren> nodesWithChildren) {
+		return nodesWithChildren.stream().filter(this::isTopNode).findFirst();
+	}
+
+	private boolean isTopNode(NodeWithChildren node) {
+		return ORGANISATION == fromCode(node.getLevel());
+	}
+
 }

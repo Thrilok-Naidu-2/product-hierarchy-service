@@ -1,4 +1,4 @@
-package com.marksandspencer.dataextract.testutils;
+package com.marksandspencer.dataextract.domain;
 
 import static java.util.Arrays.stream;
 

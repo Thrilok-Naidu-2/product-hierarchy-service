@@ -13,11 +13,16 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
 import java.util.stream.Stream;
 
+import static java.util.Collections.emptyList;
+
 @Component
 public class FlatToTreeTransformer implements PostQueryEntityProcessor<ProductHierarchyNode, List<NodeWithChildren>> {
 
 	@Override
 	public List<NodeWithChildren> process(final List<ProductHierarchyNode> flatNodes) {
+		if (flatNodes == null) {
+			return emptyList();
+		}
 
 		ConcurrentMap<String, NodeWithChildren> treeNodes = new ConcurrentHashMap<>();
 
