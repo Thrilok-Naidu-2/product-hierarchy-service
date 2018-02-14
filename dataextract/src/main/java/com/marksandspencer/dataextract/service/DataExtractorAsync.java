@@ -61,7 +61,7 @@ public class DataExtractorAsync<T, V> {
             logger.debug("Getting all documents for extract");
             List<T> entities = repository.findAll();
 
-            List<V> processedEntities = postQueryEntityProcessor != null ? postQueryEntityProcessor.process(entities) : (List<V>) entities;
+            V processedEntities = postQueryEntityProcessor != null ? postQueryEntityProcessor.process(entities) : (V) entities;
 
             logger.debug("Creating JSON file for extract");
             String jsonExtract = extractUtility.createJsonFile(processedEntities);

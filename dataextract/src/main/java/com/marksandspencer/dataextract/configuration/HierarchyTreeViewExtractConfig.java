@@ -19,6 +19,8 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
+import java.util.List;
+
 @Configuration
 public class HierarchyTreeViewExtractConfig {
 
@@ -66,7 +68,7 @@ public class HierarchyTreeViewExtractConfig {
     }
 
     @Bean
-    public DataExtractorAsync<ProductHierarchyNode, NodeWithChildren> productHierarchyTreeViewDataExtractorAsync(
+    public DataExtractorAsync<ProductHierarchyNode, List<NodeWithChildren>> productHierarchyTreeViewDataExtractorAsync(
             ProductHierarchyRepository repository,
             BlobManager productHierarchyTreeViewBlobManager,
             ExtractUtility productHierarchyTreeViewExtractUtility,

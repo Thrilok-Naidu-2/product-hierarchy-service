@@ -14,7 +14,7 @@ import java.util.concurrent.ConcurrentMap;
 import java.util.stream.Stream;
 
 @Component
-public class FlatToTreeTransformer implements PostQueryEntityProcessor<ProductHierarchyNode, NodeWithChildren> {
+public class FlatToTreeTransformer implements PostQueryEntityProcessor<ProductHierarchyNode, List<NodeWithChildren>> {
 
 	@Override
 	public List<NodeWithChildren> process(final List<ProductHierarchyNode> flatNodes) {

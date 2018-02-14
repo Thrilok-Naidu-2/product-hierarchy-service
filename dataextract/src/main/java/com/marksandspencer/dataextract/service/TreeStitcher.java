@@ -20,9 +20,6 @@ public class TreeStitcher {
 
 	private final Logger logger = LoggerFactory.getLogger(this.getClass());
 
-	/**
-	 * Stitches together a hierarchical tree from a list of nodes. The input list should be sorted by level and id.
-	 */
 	public NodeWithChildReferences stitchTree(NodeWithChildren topNode, List<NodeWithChildren> allNodes) {
 		notNull(topNode);
 		notNull(allNodes);
