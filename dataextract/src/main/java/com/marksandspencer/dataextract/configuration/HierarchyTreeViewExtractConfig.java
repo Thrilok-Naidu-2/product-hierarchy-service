@@ -4,8 +4,8 @@ import com.marksandspencer.blob.model.BlobContext;
 import com.marksandspencer.blob.service.BlobManager;
 import com.marksandspencer.blob.service.CloudBlobService;
 import com.marksandspencer.dataextract.controller.ResponseBuilder;
+import com.marksandspencer.dataextract.domain.NodeWithChildReferences;
 import com.marksandspencer.dataextract.domain.ProductHierarchyNode;
-import com.marksandspencer.dataextract.domain.NodeWithChildren;
 import com.marksandspencer.dataextract.helper.ExtractTimeUtils;
 import com.marksandspencer.dataextract.helper.ExtractUtility;
 import com.marksandspencer.dataextract.repository.DataExtractStatusRepository;
@@ -13,13 +13,11 @@ import com.marksandspencer.dataextract.repository.ProductHierarchyRepository;
 import com.marksandspencer.dataextract.service.DataExtractService;
 import com.marksandspencer.dataextract.service.DataExtractStatusHelper;
 import com.marksandspencer.dataextract.service.DataExtractorAsync;
-import com.marksandspencer.dataextract.transformation.FlatToTreeTransformer;
 import com.marksandspencer.dataextract.service.impl.DataExtractServiceImpl;
+import com.marksandspencer.dataextract.transformation.TreeBuilder;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-
-import java.util.List;
 
 @Configuration
 public class HierarchyTreeViewExtractConfig {
@@ -68,13 +66,13 @@ public class HierarchyTreeViewExtractConfig {
     }
 
     @Bean
-    public DataExtractorAsync<ProductHierarchyNode, List<NodeWithChildren>> productHierarchyTreeViewDataExtractorAsync(
+    public DataExtractorAsync<ProductHierarchyNode, NodeWithChildReferences> productHierarchyTreeViewDataExtractorAsync(
             ProductHierarchyRepository repository,
             BlobManager productHierarchyTreeViewBlobManager,
             ExtractUtility productHierarchyTreeViewExtractUtility,
             DataExtractStatusHelper productHierarchyTreeViewDataExtractStatusHelper,
-            FlatToTreeTransformer flatToTreeTransformer) {
-        return new DataExtractorAsync<>(repository, productHierarchyTreeViewBlobManager, productHierarchyTreeViewExtractUtility, productHierarchyTreeViewDataExtractStatusHelper, flatToTreeTransformer);
+            TreeBuilder treeBuilder) {
+        return new DataExtractorAsync<>(repository, productHierarchyTreeViewBlobManager, productHierarchyTreeViewExtractUtility, productHierarchyTreeViewDataExtractStatusHelper, treeBuilder);
     }
 
     @Bean

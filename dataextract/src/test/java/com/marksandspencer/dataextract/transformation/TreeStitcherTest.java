@@ -3,6 +3,8 @@ package com.marksandspencer.dataextract.transformation;
 import com.marksandspencer.dataextract.domain.NodeData;
 import com.marksandspencer.dataextract.domain.NodeWithChildReferences;
 import com.marksandspencer.dataextract.domain.NodeWithChildren;
+import com.marksandspencer.dataextract.testutils.ProductHierarchyTreeGraphFactory;
+import com.marksandspencer.dataextract.testutils.ProductHierarchyTreeNodesFactory;
 import org.junit.Test;
 
 import java.util.List;
@@ -47,6 +49,8 @@ public class TreeStitcherTest {
 
 	private static final String DESCRIPTION_1_3 = "description_1_3";
 
+	private static final int BREADTH_OF_TEST_TREE = 4;
+
 	private TreeStitcher treeStitcher = new TreeStitcher();
 
 	@Test(expected = Exception.class)
@@ -70,11 +74,11 @@ public class TreeStitcherTest {
 		NodeWithChildren topNode = treeNode_1();
 		List<NodeWithChildren> allNodes = emptyList();
 
-		NodeWithChildReferences stitchedTopNode = treeStitcher.stitchTree(topNode, allNodes);
+		NodeWithChildReferences tree = treeStitcher.stitchTree(topNode, allNodes);
 
 		NodeWithChildReferences expectedTree = stitchedNode_1();
 
-		assertEquals(expectedTree, stitchedTopNode);
+		assertEquals(expectedTree, tree);
 	}
 
 	@Test
@@ -86,11 +90,11 @@ public class TreeStitcherTest {
 				treeNode_1_2()
 		);
 
-		NodeWithChildReferences stitchedTopNode = treeStitcher.stitchTree(topNode, allNodes);
+		NodeWithChildReferences tree = treeStitcher.stitchTree(topNode, allNodes);
 
 		NodeWithChildReferences expectedTree = stitchedNode_1();
 
-		assertEquals(expectedTree, stitchedTopNode);
+		assertEquals(expectedTree, tree);
 	}
 
 	@Test
@@ -101,11 +105,11 @@ public class TreeStitcherTest {
 		);
 		List<NodeWithChildren> allNodes = emptyList();
 
-		NodeWithChildReferences stitchedTopNode = treeStitcher.stitchTree(topNode, allNodes);
+		NodeWithChildReferences tree = treeStitcher.stitchTree(topNode, allNodes);
 
 		NodeWithChildReferences expectedTree = stitchedNode_1();
 
-		assertEquals(expectedTree, stitchedTopNode);
+		assertEquals(expectedTree, tree);
 		//Logs an ERROR that is not asserted here
 	}
 
@@ -121,13 +125,13 @@ public class TreeStitcherTest {
 				treeNode_1_3()
 		);
 
-		NodeWithChildReferences stitchedTopNode = treeStitcher.stitchTree(topNode, allNodes);
+		NodeWithChildReferences tree = treeStitcher.stitchTree(topNode, allNodes);
 
 		NodeWithChildReferences expectedTree = stitchedNode_1(
 				stitchedNode_1_2()
 		);
 
-		assertEquals(expectedTree, stitchedTopNode);
+		assertEquals(expectedTree, tree);
 	}
 
 	@Test
@@ -142,14 +146,14 @@ public class TreeStitcherTest {
 				treeNode_1_2()
 		);
 
-		NodeWithChildReferences stitchedTopNode = treeStitcher.stitchTree(topNode, allNodes);
+		NodeWithChildReferences tree = treeStitcher.stitchTree(topNode, allNodes);
 
 		NodeWithChildReferences expectedTree = stitchedNode_1(
 				stitchedNode_1_1(),
 				stitchedNode_1_2()
 		);
 
-		assertEquals(expectedTree, stitchedTopNode);
+		assertEquals(expectedTree, tree);
 	}
 
 	@Test
@@ -165,7 +169,7 @@ public class TreeStitcherTest {
 				treeNode_1_1_1()
 		);
 
-		NodeWithChildReferences stitchedTopNode = treeStitcher.stitchTree(topNode, allNodes);
+		NodeWithChildReferences tree = treeStitcher.stitchTree(topNode, allNodes);
 
 		NodeWithChildReferences expectedTree = stitchedNode_1(
 				stitchedNode_1_1(
@@ -173,7 +177,7 @@ public class TreeStitcherTest {
 				)
 		);
 
-		assertEquals(expectedTree, stitchedTopNode);
+		assertEquals(expectedTree, tree);
 	}
 
 	@Test
@@ -198,7 +202,7 @@ public class TreeStitcherTest {
 				treeNode_1_2_1()
 		);
 
-		NodeWithChildReferences stitchedTopNode = treeStitcher.stitchTree(topNode, allNodes);
+		NodeWithChildReferences tree = treeStitcher.stitchTree(topNode, allNodes);
 
 		NodeWithChildReferences expectedTree = stitchedNode_1(
 				stitchedNode_1_1(
@@ -211,7 +215,7 @@ public class TreeStitcherTest {
 				stitchedNode_1_3()
 		);
 
-		assertEquals(expectedTree, stitchedTopNode);
+		assertEquals(expectedTree, tree);
 	}
 
 	@Test
@@ -231,7 +235,7 @@ public class TreeStitcherTest {
 				treeNode_1_1_2()
 		);
 
-		NodeWithChildReferences stitchedTopNode = treeStitcher.stitchTree(topNode, allNodes);
+		NodeWithChildReferences tree = treeStitcher.stitchTree(topNode, allNodes);
 
 		NodeWithChildReferences expectedTree = stitchedNode_1(
 				stitchedNode_1_1(
@@ -242,7 +246,7 @@ public class TreeStitcherTest {
 				)
 		);
 
-		assertEquals(expectedTree, stitchedTopNode);
+		assertEquals(expectedTree, tree);
 	}
 
 	@Test
@@ -262,7 +266,7 @@ public class TreeStitcherTest {
 				treeNode_1_1_2()
 		);
 
-		NodeWithChildReferences stitchedTopNode = treeStitcher.stitchTree(topNode, allNodes);
+		NodeWithChildReferences tree = treeStitcher.stitchTree(topNode, allNodes);
 
 		NodeWithChildReferences expectedTree = stitchedNode_1(
 				stitchedNode_1_2(
@@ -273,7 +277,7 @@ public class TreeStitcherTest {
 				)
 		);
 
-		assertEquals(expectedTree, stitchedTopNode);
+		assertEquals(expectedTree, tree);
 	}
 
 	/**
@@ -291,14 +295,26 @@ public class TreeStitcherTest {
 				treeNode_1_2()
 		);
 
-		NodeWithChildReferences stitchedTopNode = treeStitcher.stitchTree(topNode, allNodes);
+		NodeWithChildReferences tree = treeStitcher.stitchTree(topNode, allNodes);
 
 		NodeWithChildReferences expectedTree = stitchedNode_1(
 				stitchedNode_1_1(),
 				stitchedNode_1_2()
 		);
 
-		assertEquals(expectedTree, stitchedTopNode);
+		assertEquals(expectedTree, tree);
+	}
+
+	@Test
+	public void stitchingBiggerTree() {
+		List<NodeWithChildren> allNodes = ProductHierarchyTreeNodesFactory.buildFullTree(BREADTH_OF_TEST_TREE);
+		NodeWithChildren topNode = allNodes.get(0);
+
+		NodeWithChildReferences tree = treeStitcher.stitchTree(topNode, allNodes);
+
+		NodeWithChildReferences expectedTree = ProductHierarchyTreeGraphFactory.buildFullTree(BREADTH_OF_TEST_TREE);
+
+		assertEquals(expectedTree, tree);
 	}
 
 	private NodeData childNode_1_1() {

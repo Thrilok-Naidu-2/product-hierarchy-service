@@ -26,9 +26,9 @@ import static org.springframework.util.Assert.isTrue;
  * <br/>
  * Note: Currently we really use only the topLevel = 1, depth = 7 combination (= 8 level hierarchy).
  */
-public class ProductHierarchyBottomUpTreeFactory {
+public class ProductHierarchyFlatNodesFactory {
 
-    public static final String NODE_ID_BASE = "nodeId";
+    public static final String NODE_ID_BASE = "ID";
 
     public static final String NODE_DESC_BASE = "nodeDesc";
 

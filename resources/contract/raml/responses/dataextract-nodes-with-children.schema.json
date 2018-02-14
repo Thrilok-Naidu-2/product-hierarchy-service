@@ -1,30 +1,77 @@
 {
   "$schema": "http://json-schema.org/draft-04/schema#",
-  "type": "array",
-  "items": {
-    "type": "object",
-    "properties": {
-      "value": {
-        "type": "string"
-      },
-      "level": {
-        "type": "string"
-      },
-      "description": {
-        "type": "string"
-      },
-      "children": {
-        "type": "array",
-        "items": {
-          "$ref": "dataextract-node-data.schema.json"
+  "type": "object",
+  "properties": {
+    "value": {
+      "description": "Unique ID of the node within the hierarchy (v1 tech debt, to be renamed to NodeID). Mapped from I0160 ArtHierNode/HierNode, where Level1=MS (Although only Level1 MS should exist)",
+      "type": "string",
+      "maxLength": 18
+    },
+    "level": {
+      "description": "Level of the node in the hierarchy. Mapped from I0160 ArtHierNode/HierLevel, where Level1=MS (Although only Level1 MS should exist)",
+      "type": "string",
+      "enum": [
+        "01",
+        "02",
+        "03",
+        "04",
+        "05",
+        "06",
+        "07",
+        "08",
+        "NotDefined"
+      ]
+    },
+    "description": {
+      "description": "Textual definition (Name) of the node. Mapped from I0160 ArtHierNode/ArtHierNodeText/LongText, where Level1=MS (Although only Level1 MS should exist) and language key as EN. To be replaced in V2 by the descriptions array",
+      "type": "string",
+      "maxLength": 60
+    },
+    "children": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/definitions/hierarchy"
+      }
+    }
+  },
+  "definitions": {
+    "hierarchy": {
+      "type": "object",
+      "properties": {
+        "value": {
+          "description": "Unique ID of the node within the hierarchy (v1 tech debt, to be renamed to NodeID). Mapped from I0160 ArtHierNode/HierNode, where Level1=MS (Although only Level1 MS should exist)",
+          "type": "string",
+          "maxLength": 18
+        },
+        "level": {
+          "description": "Level of the node in the hierarchy. Mapped from I0160 ArtHierNode/HierLevel, where Level1=MS (Although only Level1 MS should exist)",
+          "type": "string",
+          "enum": [
+            "01",
+            "02",
+            "03",
+            "04",
+            "05",
+            "06",
+            "07",
+            "08",
+            "NotDefined"
+          ]
+        },
+        "children": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/definitions/hierarchy"
+          }
+        },
+        "description": {
+          "description": "Textual definition (Name) of the node. Mapped from I0160 ArtHierNode/ArtHierNodeText/LongText, where Level1=MS (Although only Level1 MS should exist) and language key as EN. To be replaced in V2 by the descriptions array",
+          "type": "string",
+          "maxLength": 60
         }
       }
-    },
-    "required": [
-      "value",
-      "level",
-      "description",
-      "children"
-    ]
+    }
   }
 }
