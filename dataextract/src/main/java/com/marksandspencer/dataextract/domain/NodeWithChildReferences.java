@@ -12,14 +12,14 @@ import java.util.List;
 
 @JsonInclude(JsonInclude.Include.NON_NULL)
 @JsonPropertyOrder({
-        "value",
+        "nodeId",
         "level",
         "description",
         "children"})
 public class NodeWithChildReferences implements NodeInfo {
 
     @Id
-    @JsonProperty("nodeID")
+    @JsonProperty("nodeId")
     private String value;
 
     @JsonProperty
