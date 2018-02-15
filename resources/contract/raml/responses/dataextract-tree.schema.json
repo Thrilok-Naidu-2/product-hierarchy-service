@@ -2,8 +2,8 @@
   "$schema": "http://json-schema.org/draft-04/schema#",
   "type": "object",
   "properties": {
-    "value": {
-      "description": "Unique ID of the node within the hierarchy (v1 tech debt, to be renamed to NodeID). Mapped from I0160 ArtHierNode/HierNode, where Level1=MS (Although only Level1 MS should exist)",
+    "nodeID": {
+      "description": "Unique ID of the node within the hierarchy. Mapped from I0160 ArtHierNode/HierNode, where Level1=MS (Although only Level1 MS should exist)",
       "type": "string",
       "maxLength": 18
     },
@@ -35,12 +35,16 @@
       }
     }
   },
+  "required": [
+    "nodeID",
+    "level"
+  ],
   "definitions": {
     "hierarchy": {
       "type": "object",
       "properties": {
-        "value": {
-          "description": "Unique ID of the node within the hierarchy (v1 tech debt, to be renamed to NodeID). Mapped from I0160 ArtHierNode/HierNode, where Level1=MS (Although only Level1 MS should exist)",
+        "nodeID": {
+          "description": "Unique ID of the node within the hierarchy. Mapped from I0160 ArtHierNode/HierNode, where Level1=MS (Although only Level1 MS should exist)",
           "type": "string",
           "maxLength": 18
         },
@@ -71,7 +75,11 @@
           "type": "string",
           "maxLength": 60
         }
-      }
+      },
+      "required": [
+        "nodeID",
+        "level"
+      ]
     }
   }
 }

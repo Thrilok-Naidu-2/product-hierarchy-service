@@ -6,6 +6,7 @@ import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 import org.apache.commons.lang3.builder.EqualsBuilder;
 import org.apache.commons.lang3.builder.HashCodeBuilder;
 import org.apache.commons.lang3.builder.ToStringBuilder;
+import org.springframework.data.annotation.Id;
 
 import java.util.List;
 
@@ -15,7 +16,17 @@ import java.util.List;
         "level",
         "description",
         "children"})
-public class NodeWithChildReferences extends NodeData {
+public class NodeWithChildReferences implements NodeInfo {
+
+    @Id
+    @JsonProperty("nodeID")
+    private String value;
+
+    @JsonProperty
+    private String level;
+
+    @JsonProperty
+    private String description;
 
     @JsonProperty
     private List<NodeWithChildReferences> children;
@@ -24,7 +35,9 @@ public class NodeWithChildReferences extends NodeData {
     }
 
     public NodeWithChildReferences(final String value, final String level, final String description, final List<NodeWithChildReferences> children) {
-        super(value, level, description);
+        this.value = value;
+        this.level = level;
+        this.description = description;
         this.children = children;
     }
 
@@ -35,6 +48,33 @@ public class NodeWithChildReferences extends NodeData {
                 parentNodeData.getDescription(),
                 children
         );
+    }
+
+    @Override
+    public String getValue() {
+        return value;
+    }
+
+    public void setValue(final String value) {
+        this.value = value;
+    }
+
+    @Override
+    public String getLevel() {
+        return level;
+    }
+
+    public void setLevel(final String level) {
+        this.level = level;
+    }
+
+    @Override
+    public String getDescription() {
+        return description;
+    }
+
+    public void setDescription(final String description) {
+        this.description = description;
     }
 
     public List<NodeWithChildReferences> getChildren() {
@@ -58,7 +98,9 @@ public class NodeWithChildReferences extends NodeData {
         final NodeWithChildReferences that = (NodeWithChildReferences) o;
 
         return new EqualsBuilder()
-                .appendSuper(super.equals(o))
+                .append(value, that.value)
+                .append(level, that.level)
+                .append(description, that.description)
                 .append(children, that.children)
                 .isEquals();
     }
@@ -66,7 +108,9 @@ public class NodeWithChildReferences extends NodeData {
     @Override
     public int hashCode() {
         return new HashCodeBuilder(17, 37)
-                .appendSuper(super.hashCode())
+                .append(value)
+                .append(level)
+                .append(description)
                 .append(children)
                 .toHashCode();
     }
@@ -74,6 +118,9 @@ public class NodeWithChildReferences extends NodeData {
     @Override
     public String toString() {
         return new ToStringBuilder(this)
+                .append("value", value)
+                .append("level", level)
+                .append("description", description)
                 .append("children", children)
                 .toString();
     }
