@@ -15,7 +15,9 @@ import org.springframework.beans.factory.annotation.Value;
 import java.net.URI;
 import java.util.List;
 
+import static org.hamcrest.Matchers.equalTo;
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertThat;
 
 public class HierarchyTreeViewExtractAcceptanceTest extends BaseExtractAcceptanceTests {
 
@@ -105,7 +107,7 @@ public class HierarchyTreeViewExtractAcceptanceTest extends BaseExtractAcceptanc
 
         NodeWithChildReferences expectedTree = ProductHierarchyTreeGraphFactory.buildFullTree(BREADTH_OF_TEST_TREE);
 
-        assertEquals(expectedTree, tree);
+        assertThat(tree, equalTo(expectedTree));
     }
 
 }
