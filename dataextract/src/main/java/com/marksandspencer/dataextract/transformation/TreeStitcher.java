@@ -1,6 +1,7 @@
 package com.marksandspencer.dataextract.transformation;
 
 import com.marksandspencer.dataextract.domain.NodeData;
+import com.marksandspencer.dataextract.domain.NodeInfo;
 import com.marksandspencer.dataextract.domain.NodeWithChildReferences;
 import com.marksandspencer.dataextract.domain.NodeWithChildren;
 import org.slf4j.Logger;
@@ -48,7 +49,7 @@ public class TreeStitcher {
 		);
 	}
 
-	private String getNodeKey(NodeData node) {
+	private String getNodeKey(NodeInfo node) {
 		return "id:" + node.getValue() + ",level:" + node.getLevel();
 	}
 
