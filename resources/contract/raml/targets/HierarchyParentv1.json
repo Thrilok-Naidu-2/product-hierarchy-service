@@ -1,0 +1,64 @@
+{
+	"$schema": "http://json-schema.org/draft-04/schema#",
+	"type": "object",
+	"properties": {
+		"value": {
+			"description": "Unique ID of the node within the hierarchy. Mapped from I0160 ArtHierNode/HierNode, where Level1=MS (Although only Level1 MS should exist). to be replaced by nodeId in v2",
+			"type": "string",
+			"maxLength": 18
+		},
+		"level": {
+			"description": "Level of the node in the hierarchy. Mapped from I0160 ArtHierNode/HierLevel, where Level1=MS (Although only Level1 MS should exist)",
+			"type": "string",
+			"enum": [
+				"02",
+				"03",
+				"04",
+				"05",
+				"06",
+				"07",
+				"08",
+				"NotDefined"
+			]
+		},
+		"description": {
+			"description": "Textual definition (Name) of the node. Mapped from I0160 ArtHierNode/ArtHierNodeText/LongText, where Level1=MS (Although only Level1 MS should exist) and language key as EN. To be replaced in V2 by the descriptions array",
+			"type": "string",
+			"maxLength": 60
+		},
+		"descriptions": {
+			"description": "only in v2",
+			"type": "array",
+			"items": {
+				"type": "object",
+				"minProperties": 1,
+				"properties": {
+					"description": {
+						"description": "Textual definition (Name) of the node. Mapped from I0160 ArtHierNode/ArtHierNodeText/LongText, where Level1=MS (Although only Level1 MS should exist) and language key as defined below",
+						"type": "string",
+						"maxLength": 60
+					},
+					"language": {
+						"description": "Language ISO used for Communication or Description. Mapping LangKeyISO",
+						"type": "string",
+						"minLength": 2,
+						"maxLength": 2,
+						"default": "EN"
+					}
+				}
+			}
+		},
+		"parents": {
+			"description": "in v2 this will be parent as only a single object can exist",
+			"type": "array",
+			"items": {
+				"$ref": "HierarchyNodev1.json"
+			}
+		}
+	},
+	"required": [
+		"value",
+		"level",
+		"parents"
+	]
+}
