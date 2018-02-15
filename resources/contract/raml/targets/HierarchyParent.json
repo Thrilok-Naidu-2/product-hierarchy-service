@@ -2,7 +2,7 @@
 	"$schema": "http://json-schema.org/draft-04/schema#",
 	"type": "object",
 	"properties": {
-		"nodeID": {
+		"nodeId": {
 			"description": "Unique ID of the node within the hierarchy. Mapped from I0160 ArtHierNode/HierNode, where Level1=MS (Although only Level1 MS should exist)",
 			"type": "string",
 			"maxLength": 18
@@ -48,7 +48,7 @@
 		}
 	},
 	"required": [
-		"nodeID",
+		"nodeId",
 		"level",
 		"descriptions",
 		"parent"
