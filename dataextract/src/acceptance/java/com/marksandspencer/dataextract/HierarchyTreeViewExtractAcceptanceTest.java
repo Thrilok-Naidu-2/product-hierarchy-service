@@ -2,11 +2,11 @@ package com.marksandspencer.dataextract;
 
 import com.marksandspencer.dataextract.configuration.HierarchyTreeViewExtractConfig;
 import com.marksandspencer.dataextract.configuration.ProductHierarchyConfig;
-import com.marksandspencer.dataextract.domain.NodeWithChildren;
+import com.marksandspencer.dataextract.domain.NodeWithChildReferences;
 import com.marksandspencer.dataextract.domain.ProductHierarchyNode;
 import com.marksandspencer.dataextract.repository.ProductHierarchyRepository;
-import com.marksandspencer.dataextract.testutils.ProductHierarchyBottomUpTreeFactory;
-import com.marksandspencer.dataextract.testutils.ProductHierarchyTopDownTreeFactory;
+import com.marksandspencer.dataextract.testutils.ProductHierarchyFlatNodesFactory;
+import com.marksandspencer.dataextract.testutils.ProductHierarchyTreeGraphFactory;
 import io.restassured.parsing.Parser;
 import io.restassured.response.ValidatableResponse;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -14,13 +14,8 @@ import org.springframework.beans.factory.annotation.Value;
 
 import java.net.URI;
 import java.util.List;
-import java.util.stream.IntStream;
 
-import static com.marksandspencer.dataextract.testutils.ProductHierarchyBottomUpTreeFactory.DEFAULT_DEPTH;
-import static java.util.Arrays.asList;
 import static org.hamcrest.Matchers.equalTo;
-import static org.hamcrest.Matchers.is;
-import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertThat;
 
 public class HierarchyTreeViewExtractAcceptanceTest extends BaseExtractAcceptanceTests {
@@ -31,7 +26,7 @@ public class HierarchyTreeViewExtractAcceptanceTest extends BaseExtractAcceptanc
 
     private static final String RESOURCE_URL_HEAD = "https://devdataextractblob.blob.core.windows.net";
 
-    private static final String EXTRACT_CONTENT_SCHEMA_JSON = "contract/raml/responses/dataextract-nodes-with-children.schema.json";
+    private static final String EXTRACT_CONTENT_SCHEMA_JSON = "contract/raml/responses/dataextract-tree.schema.json";
 
     private static final int BREADTH_OF_TEST_TREE = 3;
 
@@ -92,9 +87,9 @@ public class HierarchyTreeViewExtractAcceptanceTest extends BaseExtractAcceptanc
 
     @Override
     protected void createTestEntities() {
-        testEntities = ProductHierarchyBottomUpTreeFactory.buildFullTree(BREADTH_OF_TEST_TREE);
+        testEntities = ProductHierarchyFlatNodesFactory.buildFullTree(BREADTH_OF_TEST_TREE);
         productHierarchyRepository.save(testEntities);
-        assertEquals(testEntities.size(), productHierarchyRepository.count());
+        assertThat(productHierarchyRepository.count(), equalTo((long) testEntities.size()));
     }
 
     @Override
@@ -104,22 +99,14 @@ public class HierarchyTreeViewExtractAcceptanceTest extends BaseExtractAcceptanc
 
     @Override
     protected void assertContentValues(ValidatableResponse blobContent) {
-        NodeWithChildren[] nodes =
+        NodeWithChildReferences tree =
                 blobContent
                         .defaultParser(Parser.JSON) //need to specify the parser explicitly because the response comes back as application/octet-stream
-                        .extract().as(NodeWithChildren[].class);
+                        .extract().as(NodeWithChildReferences.class);
 
-        List<NodeWithChildren> extractedNodes = asList(nodes);
+        NodeWithChildReferences expectedTree = ProductHierarchyTreeGraphFactory.buildFullTree(BREADTH_OF_TEST_TREE);
 
-        assertThat(extractedNodes.size(), is(expectedSize(DEFAULT_DEPTH, BREADTH_OF_TEST_TREE)));
-
-        List<NodeWithChildren> expectedNodes = ProductHierarchyTopDownTreeFactory.buildFullTree(BREADTH_OF_TEST_TREE);
-
-        assertThat(extractedNodes, equalTo(expectedNodes));
-    }
-
-    private int expectedSize(int depth, int breadth) {
-        return IntStream.rangeClosed(0, depth).map(i -> Double.valueOf(Math.pow(breadth, i)).intValue()).sum();
+        assertThat(tree, equalTo(expectedTree));
     }
 
 }

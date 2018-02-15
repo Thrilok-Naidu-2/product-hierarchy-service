@@ -1,0 +1,41 @@
+{
+  "nodeId": "MS",
+  "level": "01",
+  "description": "Marks and Spencer",
+  "children": [
+    {
+      "nodeId": "F2-FD",
+      "level": "02",
+      "description": "Food",
+      "children": [
+        {
+          "nodeId": "F3-EX01",
+          "level": "03",
+          "description": "Meat Fish & Deli"
+        },
+        {
+          "nodeId": "F3-EX02",
+          "level": "03",
+          "description": "Produce & Horti"
+        }
+      ]
+    },
+    {
+      "nodeId": "G2-GM",
+      "level": "02",
+      "description": "GM",
+      "children": [
+        {
+          "nodeId": "G3-01",
+          "level": "03",
+          "description": "WOMENSWEAR"
+        },
+        {
+          "nodeId": "G3-02",
+          "level": "03",
+          "description": "LINGERIE"
+        }
+      ]
+    }
+  ]
+}

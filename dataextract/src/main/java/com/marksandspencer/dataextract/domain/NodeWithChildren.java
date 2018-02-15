@@ -41,7 +41,7 @@ public class NodeWithChildren implements NodeInfo {
         this.children = children;
     }
 
-    public NodeWithChildren(final NodeData parentNodeData, final List<NodeData> children) {
+    public NodeWithChildren(final NodeInfo parentNodeData, final List<NodeData> children) {
         this(
                 parentNodeData.getValue(),
                 parentNodeData.getLevel(),

@@ -4,18 +4,18 @@ import com.marksandspencer.dataextract.configuration.HierarchyExtractConfig;
 import com.marksandspencer.dataextract.configuration.ProductHierarchyConfig;
 import com.marksandspencer.dataextract.domain.ProductHierarchyNode;
 import com.marksandspencer.dataextract.repository.ProductHierarchyRepository;
-import com.marksandspencer.dataextract.testdata.ProductHierarchyFactory;
+import com.marksandspencer.dataextract.testutils.ProductHierarchyFlatNodesFactory;
 import io.restassured.parsing.Parser;
 import io.restassured.response.ValidatableResponse;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 
 import java.net.URI;
+import java.util.List;
 
 import static java.util.Arrays.asList;
-import static org.hamcrest.Matchers.greaterThanOrEqualTo;
+import static org.hamcrest.Matchers.equalTo;
 import static org.junit.Assert.assertThat;
-import static org.junit.Assert.assertTrue;
 
 public class HierarchyExtractAcceptanceTest extends BaseExtractAcceptanceTests {
 
@@ -26,6 +26,8 @@ public class HierarchyExtractAcceptanceTest extends BaseExtractAcceptanceTests {
     private static final String RESOURCE_URL_HEAD = "https://devdataextractblob.blob.core.windows.net";
 
     private static final String EXTRACT_CONTENT_SCHEMA_JSON = "contract/raml/responses/dataextract-nodes-with-parents.schema.json";
+
+    private static final int BREADTH_OF_TEST_TREE = 3;
 
     @Autowired
     private ProductHierarchyConfig productHierarchyConfig;
@@ -45,7 +47,7 @@ public class HierarchyExtractAcceptanceTest extends BaseExtractAcceptanceTests {
     @Value("${storage.blob.resourceContext.productHierarchyExtract.blobName}")
     private String blobName;
 
-    private ProductHierarchyNode testEntity;
+    private List<ProductHierarchyNode> testEntities;
 
     @Override
     protected String getExtractName() {
@@ -84,13 +86,14 @@ public class HierarchyExtractAcceptanceTest extends BaseExtractAcceptanceTests {
 
     @Override
     protected void createTestEntities() {
-        testEntity = ProductHierarchyFactory.createDefaultTestNode();
-        productHierarchyRepository.save(testEntity);
+        testEntities = ProductHierarchyFlatNodesFactory.buildFullTree(BREADTH_OF_TEST_TREE);
+        productHierarchyRepository.save(testEntities);
+        assertThat(productHierarchyRepository.count(), equalTo((long) testEntities.size()));
     }
 
     @Override
     protected void deleteTestEntities() {
-        productHierarchyRepository.delete(testEntity.getValue());
+        productHierarchyRepository.delete(testEntities);
     }
 
     @Override
@@ -100,7 +103,6 @@ public class HierarchyExtractAcceptanceTest extends BaseExtractAcceptanceTests {
                         .defaultParser(Parser.JSON) //need to specify the parser explicitly because the response comes back as application/octet-stream
                         .extract().as(ProductHierarchyNode[].class);
 
-        assertThat(nodes.length, greaterThanOrEqualTo(1));
-        assertTrue((asList(nodes).contains(testEntity)));
+        assertThat(asList(nodes), equalTo(testEntities));
     }
 }

@@ -4,7 +4,6 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 
 import java.io.File;
 import java.io.IOException;
-import java.util.List;
 
 public class ExtractUtility {
 
@@ -17,7 +16,7 @@ public class ExtractUtility {
         this.tempDir = tempDir;
     }
 
-    public <T> String createJsonFile(List<T> items) throws IOException {
+    public <T> String createJsonFile(T items) throws IOException {
         final ObjectMapper mapper = new ObjectMapper();
 
         final File tempFile = new File(tempDir, tempFileName);

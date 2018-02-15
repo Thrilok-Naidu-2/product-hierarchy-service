@@ -12,7 +12,7 @@ import static com.marksandspencer.producthierarchy.testutils.ProductHierarchyTre
 import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
 
-//TODO: This class is duplicated in dataextract (as ProductHierarchyBottomUpTreeFactoryTest). Ideally they should be extracted to a common place and reused. But at least they should be maintained together.
+//TODO: This class is duplicated in dataextract (as ProductHierarchyFlatNodesFactoryTest). Ideally they should be extracted to a common place and reused. But at least they should be maintained together.
 /**
  * Not a usual approach to test a test utility but its implementation was complex enough that some additional tests were needed to verify correctness and the related tests left in the codebase
  * for future reuse.

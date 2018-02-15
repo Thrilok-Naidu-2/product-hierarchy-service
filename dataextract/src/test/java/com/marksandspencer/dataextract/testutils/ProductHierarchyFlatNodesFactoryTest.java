@@ -7,8 +7,8 @@ import org.junit.Test;
 import java.util.ArrayList;
 import java.util.List;
 
-import static com.marksandspencer.dataextract.testutils.ProductHierarchyBottomUpTreeFactory.NODE_DESC_BASE;
-import static com.marksandspencer.dataextract.testutils.ProductHierarchyBottomUpTreeFactory.NODE_ID_BASE;
+import static com.marksandspencer.dataextract.testutils.ProductHierarchyFlatNodesFactory.NODE_DESC_BASE;
+import static com.marksandspencer.dataextract.testutils.ProductHierarchyFlatNodesFactory.NODE_ID_BASE;
 import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
 
@@ -17,7 +17,7 @@ import static org.junit.Assert.assertEquals;
  * Not a usual approach to test a test utility but its implementation was complex enough that some additional tests were needed to verify correctness and the related tests left in the codebase
  * for future reuse.
  */
-public class ProductHierarchyBottomUpTreeFactoryTest {
+public class ProductHierarchyFlatNodesFactoryTest {
 
     @Test
     public void createIds_rightNumber() {
@@ -32,7 +32,7 @@ public class ProductHierarchyBottomUpTreeFactoryTest {
     }
 
     private void createIdsAssertNumber(int topLevel, int depth, int breadth, int expectedNumberOfLeaves) {
-        List<String[]> ids = ProductHierarchyBottomUpTreeFactory.createIds(topLevel, depth, breadth);
+        List<String[]> ids = ProductHierarchyFlatNodesFactory.createIds(topLevel, depth, breadth);
         assertEquals(expectedNumberOfLeaves, ids.size());
         int expectedIdArrayLengthPerLeaf = depth + 1;
         ids.forEach(idsa -> assertEquals(expectedIdArrayLengthPerLeaf, idsa.length));
@@ -71,7 +71,7 @@ public class ProductHierarchyBottomUpTreeFactoryTest {
     }
 
     private void createIdsAssertValues(int topLevel, int depth, int breadth, String[][] expectedIds) {
-        List<String[]> ids = ProductHierarchyBottomUpTreeFactory.createIds(topLevel, depth, breadth);
+        List<String[]> ids = ProductHierarchyFlatNodesFactory.createIds(topLevel, depth, breadth);
 
         assertEquals(expectedIds.length, ids.size());
 
@@ -87,7 +87,7 @@ public class ProductHierarchyBottomUpTreeFactoryTest {
         int depth = 2;
         int breadth = 2;
 
-        List<ProductHierarchyNode> productHierarchyNodes = ProductHierarchyBottomUpTreeFactory.buildTree(topLevel, depth  , breadth);
+        List<ProductHierarchyNode> productHierarchyNodes = ProductHierarchyFlatNodesFactory.buildTree(topLevel, depth  , breadth);
 
         List<ProductHierarchyNode> expectedNodes = new ArrayList<>();
         expectedNodes.add(createNode("_1", "_1_1", "_1_1_1"));
@@ -110,7 +110,7 @@ public class ProductHierarchyBottomUpTreeFactoryTest {
 
     @Test
     public void buildFullTree() {
-        List<ProductHierarchyNode> fullTree = ProductHierarchyBottomUpTreeFactory.buildFullTree(2);
+        List<ProductHierarchyNode> fullTree = ProductHierarchyFlatNodesFactory.buildFullTree(2);
         assertEquals(128, fullTree.size());
     }
 

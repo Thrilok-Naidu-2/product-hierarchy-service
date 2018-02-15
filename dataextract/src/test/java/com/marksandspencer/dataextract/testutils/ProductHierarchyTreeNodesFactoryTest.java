@@ -7,17 +7,17 @@ import org.junit.Test;
 import java.util.List;
 import java.util.stream.IntStream;
 
-import static com.marksandspencer.dataextract.testutils.ProductHierarchyTopDownTreeFactory.LEVELS;
-import static com.marksandspencer.dataextract.testutils.ProductHierarchyTopDownTreeFactory.NODE_DESC_BASE;
-import static com.marksandspencer.dataextract.testutils.ProductHierarchyTopDownTreeFactory.NODE_ID_BASE;
+import static com.marksandspencer.dataextract.testutils.ProductHierarchyTreeFactoryUtils.LEVELS;
+import static com.marksandspencer.dataextract.testutils.ProductHierarchyTreeFactoryUtils.NODE_DESC_BASE;
+import static com.marksandspencer.dataextract.testutils.ProductHierarchyTreeFactoryUtils.NODE_ID_BASE;
 import static java.util.Arrays.asList;
 import static org.junit.Assert.assertEquals;
 
-public class ProductHierarchyTopDownTreeFactoryTest {
+public class ProductHierarchyTreeNodesFactoryTest {
 
 	@Test
 	public void buildFullTree() {
-		List<NodeWithChildren> nodes = ProductHierarchyTopDownTreeFactory.buildFullTree(3);
+		List<NodeWithChildren> nodes = ProductHierarchyTreeNodesFactory.buildFullTree(3);
 
 		int expectedSize = expectedSize(LEVELS.length - 1, 3);
 
@@ -26,7 +26,7 @@ public class ProductHierarchyTopDownTreeFactoryTest {
 
 	@Test
 	public void buildTree() {
-		List<NodeWithChildren> nodes = ProductHierarchyTopDownTreeFactory.buildTree(1, 2, 2);
+		List<NodeWithChildren> nodes = ProductHierarchyTreeNodesFactory.buildTree(1, 2, 2);
 
 		int expectedSize = expectedSize(2, 2);
 

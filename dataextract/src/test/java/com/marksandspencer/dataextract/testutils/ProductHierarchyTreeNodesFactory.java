@@ -7,19 +7,16 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 
+import static com.marksandspencer.dataextract.testutils.ProductHierarchyTreeFactoryUtils.DEFAULT_DEPTH;
+import static com.marksandspencer.dataextract.testutils.ProductHierarchyTreeFactoryUtils.DEFAULT_TOP_LEVEL;
+import static com.marksandspencer.dataextract.testutils.ProductHierarchyTreeFactoryUtils.LEVELS;
+import static com.marksandspencer.dataextract.testutils.ProductHierarchyTreeFactoryUtils.NODE_DESC_BASE;
+import static com.marksandspencer.dataextract.testutils.ProductHierarchyTreeFactoryUtils.NODE_ID_BASE;
+import static com.marksandspencer.dataextract.testutils.ProductHierarchyTreeFactoryUtils.createNodeData;
+import static com.marksandspencer.dataextract.testutils.ProductHierarchyTreeFactoryUtils.isLeaf;
 import static org.springframework.util.Assert.isTrue;
 
-public class ProductHierarchyTopDownTreeFactory {
-
-	public static final String NODE_ID_BASE = "nodeId";
-
-	public static final String NODE_DESC_BASE = "nodeDesc";
-
-	public static final HierarchyLevel[] LEVELS = HierarchyLevel.values();
-
-	public static final int DEFAULT_TOP_LEVEL = 1;
-
-	public static final int DEFAULT_DEPTH = LEVELS.length -  1;
+public class ProductHierarchyTreeNodesFactory {
 
 	public static List<NodeWithChildren> buildFullTree(int breadth) {
 
@@ -39,12 +36,12 @@ public class ProductHierarchyTopDownTreeFactory {
 		return nodes;
 	}
 
-	private static void buildNodes(int childIndex, int currentLevel, int depth, int breadth, String parentId, String parentDesc, List<NodeWithChildren> nodes) {
+	private static void buildNodes(int currentIndex, int currentLevel, int depth, int breadth, String parentId, String parentDesc, List<NodeWithChildren> nodes) {
 
 		List<NodeData> children = new ArrayList<>();
 
 		NodeWithChildren node = new NodeWithChildren(
-				createNodeData(childIndex, currentLevel, parentId, parentDesc),
+				createNodeData(currentIndex, currentLevel, parentId, parentDesc),
 				children
 		);
 
@@ -56,18 +53,6 @@ public class ProductHierarchyTopDownTreeFactory {
 		}
 
 		nodes.add(node);
-	}
-
-	private static NodeData createNodeData(int index, int level, String parentId, String parentDesc) {
-		return new NodeData(
-				parentId + "_" + index,
-				LEVELS[level - 1].getCode(),
-				parentDesc + "_" + index
-		);
-	}
-
-	private static boolean isLeaf(int currentLevel, int depth) {
-		return (depth + 1) - currentLevel == 0;
 	}
 
 	private static void sort(List<NodeWithChildren> nodes) {

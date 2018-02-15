@@ -1,17 +1,24 @@
-package com.marksandspencer.dataextract.service;
+package com.marksandspencer.dataextract.transformation;
 
 import com.marksandspencer.dataextract.domain.NodeData;
-import com.marksandspencer.dataextract.domain.ProductHierarchyNode;
 import com.marksandspencer.dataextract.domain.NodeWithChildren;
+import com.marksandspencer.dataextract.domain.ProductHierarchyNode;
+import com.marksandspencer.dataextract.testutils.ProductHierarchyFlatNodesFactory;
+import com.marksandspencer.dataextract.testutils.ProductHierarchyTreeNodesFactory;
 import org.junit.Before;
 import org.junit.Test;
 
 import java.util.Collection;
 import java.util.List;
+import java.util.stream.IntStream;
 
+import static com.marksandspencer.dataextract.testutils.ProductHierarchyFlatNodesFactory.DEFAULT_DEPTH;
 import static java.util.Arrays.asList;
 import static java.util.Collections.emptyList;
+import static org.hamcrest.Matchers.equalTo;
+import static org.hamcrest.Matchers.is;
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertThat;
 import static org.junit.Assert.assertTrue;
 
 public class FlatToTreeTransformerTest {
@@ -48,9 +55,20 @@ public class FlatToTreeTransformerTest {
 
 	private static final String DESCRIPTION_1_2_1 = "description_1_2_1";
 
+	private static final int BREADTH_OF_TEST_TREE = 4;
+
 	@Before
 	public void setUp() {
 		transformer = new FlatToTreeTransformer();
+	}
+
+	@Test
+	public void shouldNotCreateTreeNodesForNullFlatNode() {
+		List<ProductHierarchyNode> flatNodes = null;
+
+		List<NodeWithChildren> treeNodes = transformer.process(flatNodes);
+
+		assertTrue(treeNodes.isEmpty());
 	}
 
 	@Test
@@ -204,6 +222,19 @@ public class FlatToTreeTransformerTest {
 		assertResult(treeNodes, expectedTreeNodes);
 	}
 
+	@Test
+	public void transformingBiggerTree() {
+		List<ProductHierarchyNode> flatNodes = ProductHierarchyFlatNodesFactory.buildFullTree(BREADTH_OF_TEST_TREE);
+
+		List<NodeWithChildren> treeNodes = transformer.process(flatNodes);
+
+		assertThat(treeNodes.size(), is(expectedSize(DEFAULT_DEPTH, BREADTH_OF_TEST_TREE)));
+
+		List<NodeWithChildren> expectedNodes = ProductHierarchyTreeNodesFactory.buildFullTree(BREADTH_OF_TEST_TREE);
+
+		assertThat(treeNodes, equalTo(expectedNodes));
+	}
+
 	private NodeData parentNode_1() {
 		return new NodeData(VALUE_1, LEVEL_1, DESCRIPTION_1);
 	}
@@ -276,6 +307,10 @@ public class FlatToTreeTransformerTest {
 
 		//The implementation sorts both the tree nodes and the children therefore we expect the result in the given order.
 		assertEquals(result, expected);
+	}
+
+	private int expectedSize(int depth, int breadth) {
+		return IntStream.rangeClosed(0, depth).map(i -> Double.valueOf(Math.pow(breadth, i)).intValue()).sum();
 	}
 
 }

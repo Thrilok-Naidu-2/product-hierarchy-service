@@ -44,9 +44,9 @@ public class DataExtractorAsyncTest {
     private DataExtractStatusHelper statusHelper;
 
     @Mock
-    private PostQueryEntityProcessor<TestData, TestData2> postQueryEntityProcessor;
+    private PostQueryEntityProcessor<TestData, List<TestData2>> postQueryEntityProcessor;
 
-    private DataExtractorAsync<TestData, TestData2> asyncExtractor;
+    private DataExtractorAsync<TestData, List<TestData2>> asyncExtractor;
 
     @Mock
     private List<TestData> queriedDataList;
@@ -93,7 +93,7 @@ public class DataExtractorAsyncTest {
         verify(statusHelper, times(1)).setExtractionStatus(FAILED);
     }
 
-    private void injectPostQueryEntityProcessor(final PostQueryEntityProcessor<TestData, TestData2> postQueryEntityProcessor) {
+    private void injectPostQueryEntityProcessor(final PostQueryEntityProcessor<TestData, List<TestData2>> postQueryEntityProcessor) {
         asyncExtractor = new DataExtractorAsync<>(repository, blobManager, extractUtility, statusHelper, postQueryEntityProcessor);
     }
 

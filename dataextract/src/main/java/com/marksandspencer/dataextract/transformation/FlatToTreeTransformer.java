@@ -1,8 +1,9 @@
-package com.marksandspencer.dataextract.service;
+package com.marksandspencer.dataextract.transformation;
 
 import com.marksandspencer.dataextract.domain.NodeData;
 import com.marksandspencer.dataextract.domain.NodeWithChildren;
 import com.marksandspencer.dataextract.domain.ProductHierarchyNode;
+import com.marksandspencer.dataextract.service.PostQueryEntityProcessor;
 import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;
@@ -13,11 +14,16 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
 import java.util.stream.Stream;
 
+import static java.util.Collections.emptyList;
+
 @Component
-public class FlatToTreeTransformer implements PostQueryEntityProcessor<ProductHierarchyNode, NodeWithChildren> {
+public class FlatToTreeTransformer implements PostQueryEntityProcessor<ProductHierarchyNode, List<NodeWithChildren>> {
 
 	@Override
 	public List<NodeWithChildren> process(final List<ProductHierarchyNode> flatNodes) {
+		if (flatNodes == null) {
+			return emptyList();
+		}
 
 		ConcurrentMap<String, NodeWithChildren> treeNodes = new ConcurrentHashMap<>();
 

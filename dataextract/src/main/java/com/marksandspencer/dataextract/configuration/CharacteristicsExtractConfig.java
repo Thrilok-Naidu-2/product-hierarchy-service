@@ -17,6 +17,8 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
+import java.util.List;
+
 @Configuration
 public class CharacteristicsExtractConfig {
 
@@ -65,7 +67,7 @@ public class CharacteristicsExtractConfig {
     }
 
     @Bean
-    public DataExtractorAsync<NodeCharacteristics, NodeCharacteristics> nodeCharacteristicsDataExtractorAsync(
+    public DataExtractorAsync<NodeCharacteristics, List<NodeCharacteristics>> nodeCharacteristicsDataExtractorAsync(
             NodeCharacteristicsRepository repository,
             BlobManager nodeCharacteristicsBlobManager,
             ExtractUtility nodeCharacteristicsExtractUtility,
