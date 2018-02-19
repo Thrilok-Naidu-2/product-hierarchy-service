@@ -3,12 +3,12 @@
 	"type": "object",
 	"properties": {
 		"value": {
-			"description": "Unique ID of the node within the hierarchy. Mapped from I0160 ArtHierNode/HierNode, where Level1=MS (Although only Level1 MS should exist). Initial version uses value - future version nodeId",
+			"description": "Unique ID of the node within the hierarchy. Mapped from I0160 ArtHierNode/HierNode. Initial version uses value - future version nodeId",
 			"type": "string",
 			"maxLength": 18
 		},
 		"level": {
-			"description": "Level of the node in the hierarchy. Mapped from I0160 ArtHierNode/HierLevel, where Level1=MS (Although only Level1 MS should exist)",
+			"description": "Level of the node in the hierarchy. Mapped from I0160 ArtHierNode/HierLevel",
 			"type": "string",
 			"enum": [
 				"01",
@@ -23,7 +23,7 @@
 			]
 		},
 		"description": {
-			"description": "Textual definition (Name) of the node. Mapped from I0160 ArtHierNode/ArtHierNodeText/LongText, where Level1=MS (Although only Level1 MS should exist) and language key as EN. To be replaced in V2 by the descriptions array",
+			"description": "Textual definition (Name) of the node. Mapped from I0160 ArtHierNode/ArtHierNodeText/LongText and language key as EN. To be replaced in V2 by the descriptions array",
 			"type": "string",
 			"maxLength": 60
 		},
@@ -35,7 +35,7 @@
 				"minProperties": 1,
 				"properties": {
 					"description": {
-						"description": "Textual definition (Name) of the node. Mapped from I0160 ArtHierNode/ArtHierNodeText/LongText, where Level1=MS (Although only Level1 MS should exist) and language key as defined below",
+						"description": "Textual definition (Name) of the node. Mapped from I0160 ArtHierNode/ArtHierNodeText/LongText and language key as defined below",
 						"type": "string",
 						"maxLength": 60
 					},
