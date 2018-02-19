@@ -1,52 +1,55 @@
 {
 	"$schema": "http://json-schema.org/draft-04/schema#",
-	"type": "object",
-	"properties": {
-		"nodeId": {
-			"description": "Unique ID of the node within the hierarchy. Mapped from I0160 ArtHierNode/HierNode. Only to be taken from the Org hierarchy defined by HierLevel1 = MS",
-			"type": "string",
-			"maxLength": 18
-		},
-		"level": {
-			"description": "Level of the node in the hierarchy. Mapped from I0160 ArtHierNode/HierLevel",
-			"type": "string",
-			"enum": [
-				"08",
-				"NotDefined"
-			]
-		},
-		"descriptions": {
-			"type": "array",
-			"items": {
-				"type": "object",
-				"minProperties": 1,
-				"properties": {
-					"description": {
-						"description": "Textual definition (Name) of the node. Mapped from I0160 ArtHierNode/ArtHierNodeText/LongText, and language key as defined below",
-						"type": "string",
-						"maxLength": 60
-					},
-					"language": {
-						"description": "Language ISO used for Communication or Description. Mapping LangKeyISO",
-						"type": "string",
-						"minLength": 2,
-						"maxLength": 2,
-						"default": "EN"
+	"type": "array",
+	"items": {
+		"type": "object",
+		"minProperties": 1,
+		"properties": {
+			"nodeId": {
+				"description": "Unique ID of the node within the hierarchy. Mapped from I0160 ArtHierNode/HierNode. Only to be taken from the Org hierarchy defined by HierLevel1 = MS",
+				"type": "string",
+				"maxLength": 18
+			},
+			"level": {
+				"description": "Level of the node in the hierarchy. Mapped from I0160 ArtHierNode/HierLevel",
+				"type": "string",
+				"enum": [
+					"08",
+					"NotDefined"
+				]
+			},
+			"descriptions": {
+				"type": "array",
+				"items": {
+					"type": "object",
+					"minProperties": 1,
+					"properties": {
+						"description": {
+							"description": "Textual definition (Name) of the node. Mapped from I0160 ArtHierNode/ArtHierNodeText/LongText, and language key as defined below",
+							"type": "string",
+							"maxLength": 60
+						},
+						"language": {
+							"description": "Language ISO used for Communication or Description. Mapping LangKeyISO",
+							"type": "string",
+							"minLength": 2,
+							"maxLength": 2,
+							"default": "EN"
+						}
 					}
+				}
+			},
+			"parents": {
+				"type": "array",
+				"items": {
+					"$ref": "HierarchyNode.json"
 				}
 			}
 		},
-		"parents": {
-		
-			"type": "array",
-			"items": {
-				"$ref": "HierarchyNode.json"
-			}
-		}
-	},
-	"required": [
-		"nodeId",
-		"level",
-		"parents"
-	]
+		"required": [
+			"nodeId",
+			"level",
+			"parents"
+		]
+	}
 }
