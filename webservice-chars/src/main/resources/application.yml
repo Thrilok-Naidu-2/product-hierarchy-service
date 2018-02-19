@@ -2,7 +2,6 @@ producthierarchy:
   apiKey: DummyKey
   endpoint: http://localhost
 security:
-  user.name: mfs
   azureConn: false
   ignored: /metrics
 spring.profiles.include: 'credentials'
@@ -86,7 +85,6 @@ spring:
       authentication-database: admin
 
 security:
-  user.name: prod
   azureConn: true
 
 mocked:

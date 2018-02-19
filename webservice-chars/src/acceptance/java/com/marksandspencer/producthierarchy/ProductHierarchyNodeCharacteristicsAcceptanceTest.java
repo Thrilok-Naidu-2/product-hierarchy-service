@@ -1,7 +1,7 @@
 package com.marksandspencer.producthierarchy;
 
 import com.marksandspencer.producthierarchy.configuration.ProductHierarchyConfig;
-import com.marksandspencer.producthierarchy.configuration.SecurityConfig;
+import com.marksandspencer.producthierarchy.configuration.UserConfig;
 import com.marksandspencer.producthierarchy.domain.NodeCharacteristics;
 import com.marksandspencer.producthierarchy.repository.ProductHierarchyCharacteristicsRepository;
 import io.restassured.RestAssured;
@@ -33,7 +33,7 @@ public class ProductHierarchyNodeCharacteristicsAcceptanceTest {
     private ProductHierarchyCharacteristicsRepository productHierarchyCharacteristicsRepository;
 
     @Autowired
-    private SecurityConfig securityConfig;
+    private UserConfig userConfig;
 
     @Autowired
     private ProductHierarchyConfig productHierarchyConfig;
@@ -45,7 +45,7 @@ public class ProductHierarchyNodeCharacteristicsAcceptanceTest {
 
     @Before
     public void setup() {
-        final SecurityConfig.User user = securityConfig.getUser();
+        final UserConfig.User user = userConfig.getUser();
         RestAssured.authentication = basic(user.getName(), user.getPassword());
 
         buildTestFixture();
