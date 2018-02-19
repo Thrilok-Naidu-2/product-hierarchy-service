@@ -3,7 +3,7 @@
 	"type": "object",
 	"properties": {
 		"id": {
-			"description": "Unique ID of the node within the hierarchy. Mapped from I0160 ArtHierNode/HierNode, where Level1=MS (Although only Level1 MS should exist)",
+			"description": "Unique ID of the node within the hierarchy. Mapped from I0160 ArtHierNode/HierNode",
 			"type": "string",
 			"maxLength": 18
 		},

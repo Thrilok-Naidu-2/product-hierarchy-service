@@ -3,26 +3,20 @@
 	"type": "object",
 	"properties": {
 		"value": {
-			"description": "Unique ID of the node within the hierarchy. Mapped from I0160 ArtHierNode/HierNode, where Level1=MS (Although only Level1 MS should exist). to be replaced by nodeId in v2",
+			"description": "Unique ID of the node within the hierarchy. Mapped from I0160 ArtHierNode/HierNode to be replaced by nodeId in v2. Only to be taken from the Org hierarchy defined by HierLevel1 = MS",
 			"type": "string",
 			"maxLength": 18
 		},
 		"level": {
-			"description": "Level of the node in the hierarchy. Mapped from I0160 ArtHierNode/HierLevel, where Level1=MS (Although only Level1 MS should exist)",
+			"description": "Level of the node in the hierarchy. Mapped from I0160 ArtHierNode/HierLevel",
 			"type": "string",
 			"enum": [
-				"02",
-				"03",
-				"04",
-				"05",
-				"06",
-				"07",
 				"08",
 				"NotDefined"
 			]
 		},
 		"description": {
-			"description": "Textual definition (Name) of the node. Mapped from I0160 ArtHierNode/ArtHierNodeText/LongText, where Level1=MS (Although only Level1 MS should exist) and language key as EN. To be replaced in V2 by the descriptions array",
+			"description": "Textual definition (Name) of the node. Mapped from I0160 ArtHierNode/ArtHierNodeText/LongText and language key as EN. To be replaced in V2 by the descriptions array",
 			"type": "string",
 			"maxLength": 60
 		},
