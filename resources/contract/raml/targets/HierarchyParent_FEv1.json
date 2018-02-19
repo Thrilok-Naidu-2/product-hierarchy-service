@@ -59,6 +59,7 @@
 	"required": [
 		"value",
 		"level",
+		"description",
 		"parents"
 	]
 }
