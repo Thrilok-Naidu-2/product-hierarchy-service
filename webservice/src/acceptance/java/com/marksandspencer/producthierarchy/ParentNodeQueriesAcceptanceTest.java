@@ -1,7 +1,7 @@
 package com.marksandspencer.producthierarchy;
 
 import com.marksandspencer.producthierarchy.configuration.ProductHierarchyConfig;
-import com.marksandspencer.producthierarchy.configuration.SecurityConfig;
+import com.marksandspencer.producthierarchy.configuration.UserConfig;
 import com.marksandspencer.producthierarchy.domain.HierarchyLevel;
 import com.marksandspencer.producthierarchy.domain.ProductHierarchyNode;
 import com.marksandspencer.producthierarchy.repository.ProductHierarchyRepository;
@@ -92,7 +92,7 @@ public class ParentNodeQueriesAcceptanceTest {
     private ProductHierarchyConfig productHierarchyConfig;
 
     @Autowired
-    private SecurityConfig securityConfig;
+    private UserConfig userConfig;
 
     @LocalServerPort
     private int port;
@@ -105,7 +105,7 @@ public class ParentNodeQueriesAcceptanceTest {
     public void setup() {
         assertEquals(NUM_OF_LEVELS, HIERARCHY_LEVELS.length);
 
-        final SecurityConfig.User user = securityConfig.getUser();
+        final UserConfig.User user = userConfig.getUser();
         RestAssured.authentication = basic(user.getName(), user.getPassword());
 
         buildTestFixture();
