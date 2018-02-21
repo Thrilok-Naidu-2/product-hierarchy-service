@@ -23,6 +23,10 @@
 				"75",
 				"NotDefined"
 			]
+		},
+		"vatTaxCode": {
+			"description": "Defines the tax code to be used if the product can not be identified and therefore the sale is seen as a department sale. Mapped from a table maintained in the cloud",
+			"type": "string"
 		}
 	},
 	"required": [
