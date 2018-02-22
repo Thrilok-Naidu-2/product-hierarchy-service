@@ -2,6 +2,7 @@ package com.marksandspencer.extractor.configuration;
 
 import com.marksandspencer.extractor.parser.I0160Parser;
 import com.marksandspencer.utils.json.util.ValidationJsonUtils;
+import com.marksandspencer.utils.middleware.service.DefaultTaxCodeService;
 import com.marksandspencer.utils.xstream.CommonUtils;
 import com.mongodb.MongoClientOptions;
 import io.prometheus.client.exporter.MetricsServlet;
@@ -12,6 +13,7 @@ import org.springframework.boot.actuate.endpoint.PublicMetrics;
 import org.springframework.boot.web.servlet.ServletRegistrationBean;
 import org.springframework.cache.annotation.EnableCaching;
 import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.data.mongodb.config.EnableMongoAuditing;
 import org.springframework.web.servlet.config.annotation.EnableWebMvc;
@@ -23,6 +25,7 @@ import java.util.Collection;
 @EnableCaching
 @EnableMongoAuditing
 @Configuration
+@ComponentScan(value = {"com.marksandspencer.utils"})
 public class ApplicationConfig extends WebMvcConfigurerAdapter {
 
     @Value("${spring.data.mongodb.maxConnectionIdleTimeInMs}")
@@ -44,8 +47,8 @@ public class ApplicationConfig extends WebMvcConfigurerAdapter {
 
 
     @Bean
-    I0160Parser i0160Parser(CommonUtils commonUtils) {
-        return new I0160Parser(commonUtils);
+    I0160Parser i0160Parser(CommonUtils commonUtils, DefaultTaxCodeService defaultTaxCodeService) {
+        return new I0160Parser(commonUtils, defaultTaxCodeService);
     }
 
     @Bean

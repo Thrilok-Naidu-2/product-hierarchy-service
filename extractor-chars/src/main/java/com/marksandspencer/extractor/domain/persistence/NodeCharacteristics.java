@@ -14,158 +14,173 @@ import java.time.Instant;
 import java.util.List;
 
 @JsonInclude(JsonInclude.Include.NON_NULL)
-@JsonPropertyOrder({
-        "nodeID",
-        "staffDiscount",
-        "giftReceipt",
-        "wasteDiscountPerc",
-        "attributes"})
+@JsonPropertyOrder( {
+		"nodeID",
+		"staffDiscount",
+		"giftReceipt",
+		"wasteDiscountPerc",
+		"vatTaxCode",
+		"attributes"})
 @Document(collection = "ProductHierarchyCharacteristics")
 public class NodeCharacteristics {
 
-    @Id
-    @JsonProperty
-    private String nodeID;
+	@Id
+	@JsonProperty
+	private String nodeID;
 
-    @LastModifiedDate
-    private Instant lastUpdated;
+	@LastModifiedDate
+	private Instant lastUpdated;
 
-    private Instant lastUpdatedSource;
+	private Instant lastUpdatedSource;
 
-    private String messageId;
+	private String messageId;
 
-    private String sourceTransactionId;
+	private String sourceTransactionId;
 
-    @JsonProperty
-    private boolean staffDiscount;
+	@JsonProperty
+	private boolean staffDiscount;
 
-    @JsonProperty
-    private boolean giftReceipt;
+	@JsonProperty
+	private boolean giftReceipt;
 
-    @JsonProperty
-    private String wasteDiscountPerc;
+	@JsonProperty
+	private String wasteDiscountPerc;
 
-    @JsonProperty
-    private List<NodeAttribute> attributes;
+	@JsonProperty
+	private String vatTaxCode;
 
-    public String getNodeID() {
-        return nodeID;
-    }
+	@JsonProperty
+	private List<NodeAttribute> attributes;
 
-    public void setNodeID(String nodeID) {
-        this.nodeID = nodeID;
-    }
+	public String getNodeID() {
+		return nodeID;
+	}
 
-    public boolean getStaffDiscount() {
-        return staffDiscount;
-    }
+	public void setNodeID(String nodeID) {
+		this.nodeID = nodeID;
+	}
 
-    public void setStaffDiscount(boolean staffDiscount) {
-        this.staffDiscount = staffDiscount;
-    }
+	public boolean getStaffDiscount() {
+		return staffDiscount;
+	}
 
-    public boolean getGiftReceipt() {
-        return giftReceipt;
-    }
+	public void setStaffDiscount(boolean staffDiscount) {
+		this.staffDiscount = staffDiscount;
+	}
 
-    public void setGiftReceipt(boolean giftReceipt) {
-        this.giftReceipt = giftReceipt;
-    }
+	public boolean getGiftReceipt() {
+		return giftReceipt;
+	}
 
-    public String getWasteDiscountPerc() {
-        return wasteDiscountPerc;
-    }
+	public void setGiftReceipt(boolean giftReceipt) {
+		this.giftReceipt = giftReceipt;
+	}
 
-    public void setWasteDiscountPerc(String wasteDiscountPerc) {
-        this.wasteDiscountPerc = wasteDiscountPerc;
-    }
+	public String getWasteDiscountPerc() {
+		return wasteDiscountPerc;
+	}
 
-    public Instant getLastUpdated() {
-        return lastUpdated;
-    }
+	public void setWasteDiscountPerc(String wasteDiscountPerc) {
+		this.wasteDiscountPerc = wasteDiscountPerc;
+	}
 
-    public void setLastUpdated(Instant lastUpdated) {
-        this.lastUpdated = lastUpdated;
-    }
+	public String getVatTaxCode() { return vatTaxCode; }
 
-    public Instant getLastUpdatedSource() {
-        return lastUpdatedSource;
-    }
+	public void setVatTaxCode(final String vatTaxCode) { this.vatTaxCode = vatTaxCode; }
 
-    public void setLastUpdatedSource(Instant lastUpdatedSource) {
-        this.lastUpdatedSource = lastUpdatedSource;
-    }
+	public Instant getLastUpdated() {
+		return lastUpdated;
+	}
 
-    public String getMessageId() {
-        return messageId;
-    }
+	public void setLastUpdated(Instant lastUpdated) {
+		this.lastUpdated = lastUpdated;
+	}
 
-    public void setMessageId(String messageId) {
-        this.messageId = messageId;
-    }
+	public Instant getLastUpdatedSource() {
+		return lastUpdatedSource;
+	}
 
-    public String getSourceTransactionId() {
-        return sourceTransactionId;
-    }
+	public void setLastUpdatedSource(Instant lastUpdatedSource) {
+		this.lastUpdatedSource = lastUpdatedSource;
+	}
 
-    public void setSourceTransactionId(String sourceTransactionId) {
-        this.sourceTransactionId = sourceTransactionId;
-    }
+	public String getMessageId() {
+		return messageId;
+	}
 
-    public List<NodeAttribute> getAttributes() {
-        return attributes;
-    }
+	public void setMessageId(String messageId) {
+		this.messageId = messageId;
+	}
 
-    public void setAttributes(List<NodeAttribute> attributes) {
-        this.attributes = attributes;
-    }
+	public String getSourceTransactionId() {
+		return sourceTransactionId;
+	}
 
-    @Override
-    public boolean equals(Object o) {
-        if (this == o) return true;
+	public void setSourceTransactionId(String sourceTransactionId) {
+		this.sourceTransactionId = sourceTransactionId;
+	}
 
-        if (o == null || getClass() != o.getClass()) return false;
+	public List<NodeAttribute> getAttributes() {
+		return attributes;
+	}
 
-        NodeCharacteristics that = (NodeCharacteristics) o;
+	public void setAttributes(List<NodeAttribute> attributes) {
+		this.attributes = attributes;
+	}
 
-        return new EqualsBuilder()
-                .append(nodeID, that.nodeID)
-                .append(staffDiscount, that.staffDiscount)
-                .append(giftReceipt, that.giftReceipt)
-                .append(wasteDiscountPerc, that.wasteDiscountPerc)
-                .append(messageId, that.messageId)
-                .append(lastUpdatedSource, that.lastUpdatedSource)
-                .append(sourceTransactionId, that.sourceTransactionId)
-                .append(attributes, that.attributes)
-                .isEquals();
-    }
+	@Override
+	public boolean equals(Object o) {
+		if (this == o) {
+			return true;
+		}
 
-    @Override
-    public int hashCode() {
-        return new HashCodeBuilder(17, 37)
-                .append(nodeID)
-                .append(staffDiscount)
-                .append(giftReceipt)
-                .append(wasteDiscountPerc)
-                .append(messageId)
-                .append(lastUpdatedSource)
-                .append(sourceTransactionId)
-                .append(attributes)
-                .toHashCode();
-    }
+		if (o == null || getClass() != o.getClass()) {
+			return false;
+		}
 
-    @Override
-    public String toString() {
-        return new ToStringBuilder(this)
-                .append("nodeID", nodeID)
-                .append("lastUpdated", lastUpdated)
-                .append("lastUpdatedSource", lastUpdatedSource)
-                .append("messageId", messageId)
-                .append("sourceTransactionId", sourceTransactionId)
-                .append("staffDiscount", staffDiscount)
-                .append("giftReceipt", giftReceipt)
-                .append("wasteDiscountPerc", wasteDiscountPerc)
-                .append("attributes", attributes)
-                .toString();
-    }
+		NodeCharacteristics that = (NodeCharacteristics) o;
+
+		return new EqualsBuilder()
+				.append(nodeID, that.nodeID)
+				.append(staffDiscount, that.staffDiscount)
+				.append(giftReceipt, that.giftReceipt)
+				.append(wasteDiscountPerc, that.wasteDiscountPerc)
+				.append(vatTaxCode, that.vatTaxCode)
+				.append(messageId, that.messageId)
+				.append(lastUpdatedSource, that.lastUpdatedSource)
+				.append(sourceTransactionId, that.sourceTransactionId)
+				.append(attributes, that.attributes)
+				.isEquals();
+	}
+
+	@Override
+	public int hashCode() {
+		return new HashCodeBuilder(17, 37)
+				.append(nodeID)
+				.append(staffDiscount)
+				.append(giftReceipt)
+				.append(wasteDiscountPerc)
+				.append(vatTaxCode)
+				.append(messageId)
+				.append(lastUpdatedSource)
+				.append(sourceTransactionId)
+				.append(attributes)
+				.toHashCode();
+	}
+
+	@Override
+	public String toString() {
+		return new ToStringBuilder(this)
+				.append("nodeID", nodeID)
+				.append("lastUpdated", lastUpdated)
+				.append("lastUpdatedSource", lastUpdatedSource)
+				.append("messageId", messageId)
+				.append("sourceTransactionId", sourceTransactionId)
+				.append("staffDiscount", staffDiscount)
+				.append("giftReceipt", giftReceipt)
+				.append("wasteDiscountPerc", wasteDiscountPerc)
+				.append("vatTaxCode", vatTaxCode)
+				.append("attributes", attributes)
+				.toString();
+	}
 }
