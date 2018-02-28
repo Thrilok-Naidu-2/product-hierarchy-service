@@ -32,8 +32,10 @@ public class I0160CharsValidateParserTest {
 	@Mock
 	private DefaultTaxCodeService defaultTaxCodeService;
 
+	private DefaultTaxCodeService taxCodeService;
+
 	@InjectMocks
-	private I0160Parser i0160UpdateParser = new I0160Parser(new CommonUtils(), defaultTaxCodeService);
+	private I0160Parser i0160UpdateParser = new I0160Parser(new CommonUtils());
 
 	public static final String LAST_UPDATED_SOURCE = "2016-12-07T17:41:36";
 
@@ -64,7 +66,7 @@ public class I0160CharsValidateParserTest {
 	@Test
 	public void testValidatedProductHierarchy() throws IOException, ProcessingException, Exception {
 		when(defaultTaxCodeService.contains(NODE_ID)).thenReturn(true);
-		when(defaultTaxCodeService.getTaxCodeByNodeId(NODE_ID)).thenReturn("S");
+		when(defaultTaxCodeService.getTaxCodeByNodeId(NODE_ID)).thenReturn("1");
 		final I0160Message sapMessage = createI0160Message();
 		final List<NodeCharacteristics> nodeCharacteristics = i0160UpdateParser.parse(sapMessage);
 

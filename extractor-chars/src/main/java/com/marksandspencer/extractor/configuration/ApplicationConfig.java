@@ -56,10 +56,10 @@ public class ApplicationConfig extends WebMvcConfigurerAdapter {
     	return new DefaultTaxCodeServiceImpl(taxCodeRepository, taxCodeCache);
 	}
 
-    @Bean
-    public I0160Parser i0160Parser(CommonUtils commonUtils, DefaultTaxCodeService taxCodeService) {
-        return new I0160Parser(commonUtils, taxCodeService);
-    }
+	@Bean
+	public I0160Parser i0160Parser(CommonUtils commonUtils) {
+		return new I0160Parser(commonUtils);
+	}
 
 	@Bean
     SpringBootMetricsCollector springBootMetricsCollector(final Collection<PublicMetrics> publicMetrics) {

@@ -8,6 +8,7 @@ import com.marksandspencer.utils.middleware.service.DefaultTaxCodeService;
 import com.marksandspencer.utils.xstream.CommonUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 
 import java.time.Instant;
 import java.util.List;
@@ -31,11 +32,11 @@ public class I0160Parser {
 
 	private final CommonUtils commonUtils;
 
+	@Autowired
 	private DefaultTaxCodeService defaultTaxCodeService;
 
-	public I0160Parser(CommonUtils commonUtils, DefaultTaxCodeService defaultTaxCodeService) {
+	public I0160Parser(CommonUtils commonUtils) {
 		this.commonUtils = commonUtils;
-		this.defaultTaxCodeService = defaultTaxCodeService;
 	}
 
 	public List<NodeCharacteristics> parse(final I0160Message i0160Message) {
