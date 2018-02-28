@@ -47,18 +47,18 @@ public class ApplicationConfig extends WebMvcConfigurerAdapter {
     }
 
 	@Bean
-	public LookupTableCache defaultTaxCodeCache(LookupRepositoryWrapper defaultTaxCodeRepository) {
-		return new LookupTableCache(defaultTaxCodeRepository);
+	public LookupTableCache taxCodeCache(LookupRepositoryWrapper taxCodeRepository) {
+		return new LookupTableCache(taxCodeRepository);
 	}
 
 	@Bean
-	public DefaultTaxCodeService defaultTaxCodeService(LookupRepositoryWrapper defaultTaxCodeRepository, LookupTableCache defaultTaxCodeCache) {
-    	return new DefaultTaxCodeServiceImpl(defaultTaxCodeRepository, defaultTaxCodeCache);
+	public DefaultTaxCodeService taxCodeService(LookupRepositoryWrapper taxCodeRepository, LookupTableCache taxCodeCache) {
+    	return new DefaultTaxCodeServiceImpl(taxCodeRepository, taxCodeCache);
 	}
 
     @Bean
-    public I0160Parser i0160Parser(CommonUtils commonUtils, DefaultTaxCodeService defaultTaxCodeService) {
-        return new I0160Parser(commonUtils, defaultTaxCodeService);
+    public I0160Parser i0160Parser(CommonUtils commonUtils, DefaultTaxCodeService taxCodeService) {
+        return new I0160Parser(commonUtils, taxCodeService);
     }
 
 	@Bean
