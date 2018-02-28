@@ -6,11 +6,15 @@ import com.marksandspencer.extractor.configuration.ApplicationConfig;
 import com.marksandspencer.extractor.configuration.SecurityConfig;
 import com.marksandspencer.extractor.domain.persistence.NodeAttribute;
 import com.marksandspencer.extractor.domain.persistence.NodeCharacteristics;
+import com.marksandspencer.extractor.factory.DefaultTaxCodeRecordFactory;
 import com.marksandspencer.extractor.factory.ProductHierarchyFactory;
 import com.marksandspencer.extractor.handler.NodeCharacteristicsDeletionHandler;
 import com.marksandspencer.extractor.handler.NodeCharacteristicsUpdateHandler;
 import com.marksandspencer.extractor.mq.MqListener;
+import com.marksandspencer.extractor.parser.I0160Parser;
 import com.marksandspencer.extractor.repository.NodeCharacteristicsRepository;
+import com.marksandspencer.utils.middleware.domain.DefaultTaxCode;
+import com.marksandspencer.utils.middleware.service.DefaultTaxCodeService;
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
@@ -27,6 +31,8 @@ import org.springframework.test.context.junit4.SpringRunner;
 import javax.annotation.Resource;
 import javax.inject.Inject;
 import java.time.Instant;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.concurrent.TimeUnit;
 
 import static junit.framework.TestCase.assertNotNull;
@@ -53,6 +59,9 @@ public class NodeCharacteristicsMqAcceptanceTest {
 
     @Inject
     private TestMqConfig testConfig;
+
+    @Autowired
+    private DefaultTaxCodeService defaultTaxCodeService;
 
     @Value("${mq.queue}")
     private String queue;
@@ -111,7 +120,14 @@ public class NodeCharacteristicsMqAcceptanceTest {
         //TODO Introducing to mitigate the MQ Exception which occur randomly . Need to revisit Later
         Thread.sleep(10000);
         assertRepositoryHasSize(0);
+        prepareTaxCodeRepository();
 
+    }
+
+    private void prepareTaxCodeRepository() {
+        final List<DefaultTaxCode.DefaultTaxCodeRecord> records = new ArrayList<DefaultTaxCode.DefaultTaxCodeRecord>();
+        records.add(DefaultTaxCodeRecordFactory.buildTaxCoderecord());
+        defaultTaxCodeService.save(records);
     }
 
     @After

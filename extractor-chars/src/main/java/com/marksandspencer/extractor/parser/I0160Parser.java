@@ -142,8 +142,12 @@ public class I0160Parser {
 
 	private String getNodeDefaultTaxCode(String nodeId) {
 
-		if (defaultTaxCodeService.contains(nodeId)) {
-			return defaultTaxCodeService.getTaxCodeByNodeId(nodeId);
+		try {
+			if (defaultTaxCodeService.contains(nodeId)) {
+				return defaultTaxCodeService.getTaxCodeByNodeId(nodeId);
+			}
+		} catch (Exception e) {
+			e.printStackTrace();
 		}
 		return null;
 	}
