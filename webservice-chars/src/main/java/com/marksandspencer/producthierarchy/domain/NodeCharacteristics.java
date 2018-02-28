@@ -13,7 +13,8 @@ import org.springframework.data.mongodb.core.mapping.Document;
         "nodeID",
         "staffDiscount",
         "giftReceipt",
-        "wasteDiscountPerc"})
+        "wasteDiscountPerc",
+        "vatTaxCode",})
 @Document(collection = "ProductHierarchyCharacteristics")
 public class NodeCharacteristics {
     @Id
@@ -28,6 +29,9 @@ public class NodeCharacteristics {
 
     @JsonProperty
     private String wasteDiscountPerc;
+
+    @JsonProperty
+    private String vatTaxCode;
 
     public String getNodeID() {
         return nodeID;
@@ -61,11 +65,20 @@ public class NodeCharacteristics {
         this.wasteDiscountPerc = wasteDiscountPerc;
     }
 
-    public NodeCharacteristics(final String nodeID, final boolean staffDiscount, final boolean giftReceipt, final String wasteDiscountPerc) {
+    public String getVatTaxCode() {
+        return vatTaxCode;
+    }
+
+    public void setVatTaxCode(final String vatTaxCode) {
+        this.vatTaxCode = vatTaxCode;
+    }
+
+    public NodeCharacteristics(final String nodeID, final boolean staffDiscount, final boolean giftReceipt, final String wasteDiscountPerc, final String vatTaxCode) {
         this.nodeID = nodeID;
         this.staffDiscount = staffDiscount;
         this.giftReceipt = giftReceipt;
         this.wasteDiscountPerc = wasteDiscountPerc;
+        this.vatTaxCode=vatTaxCode;
     }
 
     @Override
@@ -81,6 +94,7 @@ public class NodeCharacteristics {
                 .append(staffDiscount, node.staffDiscount)
                 .append(giftReceipt, node.giftReceipt)
                 .append(wasteDiscountPerc, node.wasteDiscountPerc)
+                .append(vatTaxCode, node.vatTaxCode)
                 .isEquals();
     }
 
@@ -91,6 +105,7 @@ public class NodeCharacteristics {
                 .append(staffDiscount)
                 .append(giftReceipt)
                 .append(wasteDiscountPerc)
+                .append(vatTaxCode)
                 .toHashCode();
     }
 
@@ -100,7 +115,8 @@ public class NodeCharacteristics {
                 + "ID='" + nodeID + '\''
                 + ", staffDiscount='" + staffDiscount + '\''
                 + ", giftReceipt='" + giftReceipt + '\''
-                + ", wasteDiscountPerc=" + wasteDiscountPerc
+                + ", wasteDiscountPerc=" + wasteDiscountPerc + '\''
+                + ", vatTaxCode=" + vatTaxCode
                 + '}';
     }
 }
