@@ -84,9 +84,13 @@ public class NodeCharacteristics {
 		this.wasteDiscountPerc = wasteDiscountPerc;
 	}
 
-	public String getVatTaxCode() { return vatTaxCode; }
+	public String getVatTaxCode() {
+		return vatTaxCode;
+	}
 
-	public void setVatTaxCode(final String vatTaxCode) { this.vatTaxCode = vatTaxCode; }
+	public void setVatTaxCode(final String vatTaxCode) {
+		this.vatTaxCode = vatTaxCode;
+	}
 
 	public Instant getLastUpdated() {
 		return lastUpdated;
