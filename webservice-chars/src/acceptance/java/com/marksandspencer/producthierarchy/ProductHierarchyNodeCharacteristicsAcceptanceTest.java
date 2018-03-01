@@ -68,7 +68,7 @@ public class ProductHierarchyNodeCharacteristicsAcceptanceTest {
     }
 
     private void buildTestFixture() {
-        testNodeCharacteristics = new NodeCharacteristics("F8-FD", true, true, "75");
+        testNodeCharacteristics = new NodeCharacteristics("F8-FD", true, true, "75", null);
         productHierarchyCharacteristicsRepository.save(testNodeCharacteristics);
     }
 

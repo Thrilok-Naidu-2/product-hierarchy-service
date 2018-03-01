@@ -66,11 +66,13 @@ public class I0160Parser {
 		nodeCharacteristics.setSourceTransactionId(sourceTransactionId);
 
 		if (node.getArtHierNodeAttributes() != null) {
-
 			nodeCharacteristics.setGiftReceipt(isNodeWithGiftReceipt(node));
 			nodeCharacteristics.setStaffDiscount(isNodeWithStaffDiscount(node));
 			nodeCharacteristics.setWasteDiscountPerc(getNodeWasteDiscountPerc(node));
-			nodeCharacteristics.setVatTaxCode(getNodeDefaultTaxCode(nodeId));
+
+			if (String.valueOf(nodeId.charAt(1)).equalsIgnoreCase("5")) {
+				nodeCharacteristics.setVatTaxCode(getNodeDefaultTaxCode(nodeId));
+			}
 
 
 			logger.debug("Setting attributes for node: " + nodeId);
