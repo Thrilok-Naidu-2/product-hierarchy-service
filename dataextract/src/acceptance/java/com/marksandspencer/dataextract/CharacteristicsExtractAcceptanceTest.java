@@ -88,6 +88,7 @@ public class CharacteristicsExtractAcceptanceTest extends BaseExtractAcceptanceT
     protected void createTestEntities() {
         testEntities.add(NodeCharacteristicsDataFactory.createDefaultTestNode());
         testEntities.add(NodeCharacteristicsDataFactory. createTestNodeWithWasteDiscountPercentage());
+        testEntities.add(NodeCharacteristicsDataFactory.createTestNodeWithVatTaxCode());
         testEntities.forEach(entity -> nodeCharacteristicsRepository.save(entity));
 
     }
