@@ -112,7 +112,8 @@ public class I0160Parser {
 
 	private String getNodeWasteDiscountPerc(final I0160Message.ArtHierNode node) {
 
-		final I0160Message.ArtHierNodeAttributes nodeAttributes = node.getArtHierNodeAttributes().stream().filter(f -> f.getAttGroup() != null && f.getAttValue() != null).filter(x -> x.getAttGroup().equals(FRD01)).findFirst().orElse(null);
+		final I0160Message.ArtHierNodeAttributes nodeAttributes = node.getArtHierNodeAttributes().stream().filter(f -> f.getAttGroup() != null && f.getAttValue() != null)
+				.filter(x -> x.getAttGroup().equals(FRD01)).findFirst().orElse(null);
 
 		String wastePercentValue = null;
 
