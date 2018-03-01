@@ -14,7 +14,7 @@ import org.springframework.data.mongodb.core.mapping.Document;
         "staffDiscount",
         "giftReceipt",
         "wasteDiscountPerc",
-        "vatTaxCode",})
+        "vatTaxCode"})
 @Document(collection = "ProductHierarchyCharacteristics")
 public class NodeCharacteristics {
     @Id
@@ -78,7 +78,7 @@ public class NodeCharacteristics {
         this.staffDiscount = staffDiscount;
         this.giftReceipt = giftReceipt;
         this.wasteDiscountPerc = wasteDiscountPerc;
-        this.vatTaxCode=vatTaxCode;
+        this.vatTaxCode = vatTaxCode;
     }
 
     @Override
