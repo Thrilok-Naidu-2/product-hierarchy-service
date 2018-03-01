@@ -16,6 +16,7 @@ import java.util.List;
         "staffDiscount",
         "giftReceipt",
         "wasteDiscountPerc",
+        "vatTaxCode",
         "attributes"})
 @Document(collection = "ProductHierarchyCharacteristics")
 public class NodeCharacteristics {
@@ -34,16 +35,20 @@ public class NodeCharacteristics {
     private String wasteDiscountPerc;
 
     @JsonProperty
+    private String vatTaxCode;
+
+    @JsonProperty
     private List<NodeAttribute> attributes;
 
     public NodeCharacteristics() {
     }
 
-    public NodeCharacteristics(String id, boolean staffDiscount, boolean giftReceipt, String wasteDiscountPerc, List<NodeAttribute> attributes) {
+    public NodeCharacteristics(String id, boolean staffDiscount, boolean giftReceipt, String wasteDiscountPerc, String vatTaxCode, List<NodeAttribute> attributes) {
         this.id = id;
         this.staffDiscount = staffDiscount;
         this.giftReceipt = giftReceipt;
         this.wasteDiscountPerc = wasteDiscountPerc;
+        this.vatTaxCode = vatTaxCode;
         this.attributes = attributes;
     }
 
@@ -87,6 +92,15 @@ public class NodeCharacteristics {
         this.wasteDiscountPerc = wasteDiscountPerc;
     }
 
+    public String getVatTaxCode() {
+        return vatTaxCode;
+    }
+
+    public void setVatTaxCode(final String vatTaxCode) {
+        this.vatTaxCode = vatTaxCode;
+    }
+
+
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
@@ -100,6 +114,7 @@ public class NodeCharacteristics {
                 .append(staffDiscount, that.staffDiscount)
                 .append(giftReceipt, that.giftReceipt)
                 .append(wasteDiscountPerc, that.wasteDiscountPerc)
+                .append(vatTaxCode, that.vatTaxCode)
                 .append(attributes, that.attributes)
                 .isEquals();
     }
@@ -111,6 +126,7 @@ public class NodeCharacteristics {
                 .append(staffDiscount)
                 .append(giftReceipt)
                 .append(wasteDiscountPerc)
+                .append(vatTaxCode)
                 .append(attributes)
                 .toHashCode();
     }
@@ -121,7 +137,8 @@ public class NodeCharacteristics {
                 + "id='" + id + '\''
                 + ", staffDiscount=" + staffDiscount
                 + ", giftReceipt=" + giftReceipt
-                + ", wasteDiscountPerc='" + wasteDiscountPerc + '\''
+                + ", wasteDiscountPerc='" + wasteDiscountPerc
+                + ", vatTaxCode='" + vatTaxCode + '\''
                 + ", attributes=" + attributes
                 + '}';
     }
