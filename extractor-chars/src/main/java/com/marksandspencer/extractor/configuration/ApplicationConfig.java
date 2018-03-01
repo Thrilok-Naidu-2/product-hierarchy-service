@@ -1,7 +1,11 @@
 package com.marksandspencer.extractor.configuration;
 
 import com.marksandspencer.extractor.parser.I0160Parser;
+import com.marksandspencer.extractor.repository.LookupRepositoryWrapper;
 import com.marksandspencer.utils.json.util.ValidationJsonUtils;
+import com.marksandspencer.utils.middleware.cache.LookupTableCache;
+import com.marksandspencer.utils.middleware.service.DefaultTaxCodeService;
+import com.marksandspencer.utils.middleware.service.impl.DefaultTaxCodeServiceImpl;
 import com.marksandspencer.utils.xstream.CommonUtils;
 import com.mongodb.MongoClientOptions;
 import io.prometheus.client.exporter.MetricsServlet;
@@ -38,17 +42,26 @@ public class ApplicationConfig extends WebMvcConfigurerAdapter {
     }
 
     @Bean
-    CommonUtils commonUtils() {
+    public CommonUtils commonUtils() {
         return new CommonUtils();
     }
 
+	@Bean
+	public LookupTableCache taxCodeCache(LookupRepositoryWrapper taxCodeRepository) {
+		return new LookupTableCache(taxCodeRepository);
+	}
 
-    @Bean
-    I0160Parser i0160Parser(CommonUtils commonUtils) {
-        return new I0160Parser(commonUtils);
-    }
+	@Bean
+	public DefaultTaxCodeService taxCodeService(LookupRepositoryWrapper taxCodeRepository, LookupTableCache taxCodeCache) {
+    	return new DefaultTaxCodeServiceImpl(taxCodeRepository, taxCodeCache);
+	}
 
-    @Bean
+	@Bean
+	public I0160Parser i0160Parser(CommonUtils commonUtils) {
+		return new I0160Parser(commonUtils);
+	}
+
+	@Bean
     SpringBootMetricsCollector springBootMetricsCollector(final Collection<PublicMetrics> publicMetrics) {
         final SpringBootMetricsCollector springBootMetricsCollector = new SpringBootMetricsCollector(publicMetrics);
         springBootMetricsCollector.register();

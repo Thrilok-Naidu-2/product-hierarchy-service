@@ -4,9 +4,11 @@ import com.marksandspencer.extractor.domain.mq.I0160Message;
 import com.marksandspencer.extractor.domain.persistence.NodeAttribute;
 import com.marksandspencer.extractor.domain.persistence.NodeCharacteristics;
 import com.marksandspencer.extractor.domain.persistence.WasteDiscountPercent;
+import com.marksandspencer.utils.middleware.service.DefaultTaxCodeService;
 import com.marksandspencer.utils.xstream.CommonUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 
 import java.time.Instant;
 import java.util.List;
@@ -18,132 +20,157 @@ import static org.springframework.util.Assert.notNull;
 /**
  * If curious about where the mapping constants come from look at the get-node-characteristics.schema.json.
  */
+
+
 public class I0160Parser {
 
-    private final Logger logger = LoggerFactory.getLogger(this.getClass());
+	private final Logger logger = LoggerFactory.getLogger(this.getClass());
 
-    private static final String GRD01 = "GRD01";
+	private static final String GRD01 = "GRD01";
 
-    private static final String FRD01 = "FRD01";
+	private static final String FRD01 = "FRD01";
 
-    private final CommonUtils commonUtils;
+	private final CommonUtils commonUtils;
 
-    public I0160Parser(CommonUtils commonUtils) {
-        this.commonUtils = commonUtils;
-    }
+	@Autowired
+	private DefaultTaxCodeService defaultTaxCodeService;
 
-    public List<NodeCharacteristics> parse(final I0160Message i0160Message) {
-        notNull(i0160Message);
+	public I0160Parser(CommonUtils commonUtils) {
+		this.commonUtils = commonUtils;
+	}
 
-        String messageId = retrieveMessageId(i0160Message);
+	public List<NodeCharacteristics> parse(final I0160Message i0160Message) {
+		notNull(i0160Message);
 
-        Instant lastUpdatedSource = retrieveLastUpdatedSource(i0160Message);
+		String messageId = retrieveMessageId(i0160Message);
 
-        String sourceTransactionId = retrieveSourceTransactionId(i0160Message);
+		Instant lastUpdatedSource = retrieveLastUpdatedSource(i0160Message);
 
-        final List<I0160Message.ArtHierNode> nodeList = i0160Message.getPayload().getArtHierId().getArtHierNode();
-        logger.info("Number of parsed message nodes: " + nodeList.size());
+		String sourceTransactionId = retrieveSourceTransactionId(i0160Message);
 
-        List<NodeCharacteristics> characteristicsNodes = nodeList.stream().map(x -> buildNodeCharacteristicsFromNode(x, messageId, lastUpdatedSource, sourceTransactionId)).collect(Collectors.toList());
-        logger.info("Number of created model nodes: " + characteristicsNodes.size());
+		final List<I0160Message.ArtHierNode> nodeList = i0160Message.getPayload().getArtHierId().getArtHierNode();
+		logger.info("Number of parsed message nodes: " + nodeList.size());
 
-        return characteristicsNodes;
-    }
+		List<NodeCharacteristics> characteristicsNodes = nodeList.stream().map(x -> buildNodeCharacteristicsFromNode(x, messageId, lastUpdatedSource, sourceTransactionId)).collect(Collectors.toList());
+		logger.info("Number of created model nodes: " + characteristicsNodes.size());
 
-    private NodeCharacteristics buildNodeCharacteristicsFromNode(I0160Message.ArtHierNode node, String messageId, Instant lastUpdatedSource, String sourceTransactionId) {
-        String nodeId = node.getHierNode();
-        NodeCharacteristics nodeCharacteristics = new NodeCharacteristics();
-        nodeCharacteristics.setNodeID(nodeId);
-        nodeCharacteristics.setMessageId(messageId);
-        nodeCharacteristics.setLastUpdatedSource(lastUpdatedSource);
-        nodeCharacteristics.setSourceTransactionId(sourceTransactionId);
+		return characteristicsNodes;
+	}
 
-        if (node.getArtHierNodeAttributes() != null) {
+	private NodeCharacteristics buildNodeCharacteristicsFromNode(I0160Message.ArtHierNode node, String messageId, Instant lastUpdatedSource, String sourceTransactionId) {
+		String nodeId = node.getHierNode();
+		NodeCharacteristics nodeCharacteristics = new NodeCharacteristics();
+		nodeCharacteristics.setNodeID(nodeId);
+		nodeCharacteristics.setMessageId(messageId);
+		nodeCharacteristics.setLastUpdatedSource(lastUpdatedSource);
+		nodeCharacteristics.setSourceTransactionId(sourceTransactionId);
 
-            nodeCharacteristics.setGiftReceipt(isNodeWithGiftReceipt(node));
-            nodeCharacteristics.setStaffDiscount(isNodeWithStaffDiscount(node));
-            nodeCharacteristics.setWasteDiscountPerc(getNodeWasteDiscountPerc(node));
+		if (node.getArtHierNodeAttributes() != null) {
+			nodeCharacteristics.setGiftReceipt(isNodeWithGiftReceipt(node));
+			nodeCharacteristics.setStaffDiscount(isNodeWithStaffDiscount(node));
+			nodeCharacteristics.setWasteDiscountPerc(getNodeWasteDiscountPerc(node));
 
-            logger.debug("Setting attributes for node: " + nodeId);
+			if (String.valueOf(nodeId.charAt(1)).equalsIgnoreCase("5")) {
+				nodeCharacteristics.setVatTaxCode(getNodeDefaultTaxCode(nodeId));
+			}
 
-            List<NodeAttribute> nodeAttributes = node.getArtHierNodeAttributes().stream().map(this::buildNodeAttributeFromAttributes).collect(toList());
-            nodeCharacteristics.setAttributes(nodeAttributes);
-        } else {
-            logger.debug("No attribute for node: " + nodeId);
-            nodeCharacteristics.setGiftReceipt(false);
-            nodeCharacteristics.setStaffDiscount(false);
-        }
-        return nodeCharacteristics;
-    }
 
-    private NodeAttribute buildNodeAttributeFromAttributes(I0160Message.ArtHierNodeAttributes attributes) {
-        return new NodeAttribute(attributes.getAttGroup(), attributes.getAttName(), attributes.getAttValue());
-    }
+			logger.debug("Setting attributes for node: " + nodeId);
 
-    private boolean isNodeWithStaffDiscount(final I0160Message.ArtHierNode node) {
+			List<NodeAttribute> nodeAttributes = node.getArtHierNodeAttributes().stream().map(this::buildNodeAttributeFromAttributes).collect(toList());
+			nodeCharacteristics.setAttributes(nodeAttributes);
+		} else {
+			logger.debug("No attribute for node: " + nodeId);
+			nodeCharacteristics.setGiftReceipt(false);
+			nodeCharacteristics.setStaffDiscount(false);
+		}
+		return nodeCharacteristics;
+	}
 
-        return node.getArtHierNodeAttributes().stream().filter(x ->  x.getAttGroup() != null && x.getAttValue() != null ).anyMatch(this::isNodeWithStaffDiscountWithMatchingValues);
-    }
+	private NodeAttribute buildNodeAttributeFromAttributes(I0160Message.ArtHierNodeAttributes attributes) {
+		return new NodeAttribute(attributes.getAttGroup(), attributes.getAttName(), attributes.getAttValue());
+	}
 
-    private boolean isNodeWithStaffDiscountWithMatchingValues(final I0160Message.ArtHierNodeAttributes nodeAttributes) {
+	private boolean isNodeWithStaffDiscount(final I0160Message.ArtHierNode node) {
 
-        String nodeAttributeGroup = nodeAttributes.getAttGroup();
-        char nodeAttributeValue = nodeAttributes.getAttValue().charAt(0);
+		return node.getArtHierNodeAttributes().stream().filter(x -> x.getAttGroup() != null && x.getAttValue() != null).anyMatch(this::isNodeWithStaffDiscountWithMatchingValues);
+	}
 
-        return (nodeAttributeGroup.equals(GRD01) && nodeAttributeValue == 'S') || (nodeAttributeGroup.equals(FRD01) && nodeAttributeValue == 'Y');
-    }
+	private boolean isNodeWithStaffDiscountWithMatchingValues(final I0160Message.ArtHierNodeAttributes nodeAttributes) {
 
-    private boolean isNodeWithGiftReceipt(final I0160Message.ArtHierNode node) {
+		String nodeAttributeGroup = nodeAttributes.getAttGroup();
+		char nodeAttributeValue = nodeAttributes.getAttValue().charAt(0);
 
-        return (node.getArtHierNodeAttributes().stream().filter(x -> x.getAttGroup() != null && x.getAttValue() != null).anyMatch(x -> (x.getAttGroup().equals(GRD01) || x.getAttGroup().equals(FRD01))
-                && ( x.getAttValue().length() >= 2 && x.getAttValue().charAt(1) == 'Y')));
-    }
+		return (nodeAttributeGroup.equals(GRD01) && nodeAttributeValue == 'S') || (nodeAttributeGroup.equals(FRD01) && nodeAttributeValue == 'Y');
+	}
 
-    private String getNodeWasteDiscountPerc(final I0160Message.ArtHierNode node) {
+	private boolean isNodeWithGiftReceipt(final I0160Message.ArtHierNode node) {
 
-        final I0160Message.ArtHierNodeAttributes nodeAttributes = node.getArtHierNodeAttributes().stream().filter(f -> f.getAttGroup() != null && f.getAttValue() != null).filter(x -> x.getAttGroup().equals(FRD01)).findFirst().orElse(null);
+		return (node.getArtHierNodeAttributes().stream().filter(x -> x.getAttGroup() != null && x.getAttValue() != null).anyMatch(x -> (x.getAttGroup().equals(GRD01) || x.getAttGroup().equals(FRD01))
+				&& (x.getAttValue().length() >= 2 && x.getAttValue().charAt(1) == 'Y')));
+	}
 
-        String wastePercentValue = null;
+	private String getNodeWasteDiscountPerc(final I0160Message.ArtHierNode node) {
 
-        if (nodeAttributes != null) {
-            wastePercentValue = getPercentFromAttValue(nodeAttributes);
-        }
+		final I0160Message.ArtHierNodeAttributes nodeAttributes = node.getArtHierNodeAttributes().stream().filter(f -> f.getAttGroup() != null && f.getAttValue() != null)
+				.filter(x -> x.getAttGroup().equals(FRD01)).findFirst().orElse(null);
 
-        return wastePercentValue;
-    }
+		String wastePercentValue = null;
 
-    private String getPercentFromAttValue(final I0160Message.ArtHierNodeAttributes nodeAttributes) {
+		if (nodeAttributes != null) {
+			wastePercentValue = getPercentFromAttValue(nodeAttributes);
+		}
 
-        if (nodeAttributes.getAttValue().length() >= 3) {
+		return wastePercentValue;
+	}
 
-            char nodeAttributeValue = nodeAttributes.getAttValue().charAt(2);
+	private String getPercentFromAttValue(final I0160Message.ArtHierNodeAttributes nodeAttributes) {
 
-            switch (nodeAttributeValue) {
-                case 'A': return WasteDiscountPercent.FIFTY_PERCENT.getPercent();
-                case 'B': return WasteDiscountPercent.SEVENTY_FIVE_PERCENT.getPercent();
-                default: return WasteDiscountPercent.NOT_DEFINED.getPercent();
-            }
-        }
+		if (nodeAttributes.getAttValue().length() >= 3) {
 
-        return null;
-    }
+			char nodeAttributeValue = nodeAttributes.getAttValue().charAt(2);
 
-    private String retrieveMessageId(final I0160Message i0160Message) {
-        I0160Message.Header header = i0160Message.getHeader();
-        String messageId = header != null ? header.getMessageId() : null;
-        return (String) commonUtils.requiredFieldConversion(messageId, "MessageId");
-    }
+			switch (nodeAttributeValue) {
+				case 'A':
+					return WasteDiscountPercent.FIFTY_PERCENT.getPercent();
+				case 'B':
+					return WasteDiscountPercent.SEVENTY_FIVE_PERCENT.getPercent();
+				default:
+					return WasteDiscountPercent.NOT_DEFINED.getPercent();
+			}
+		}
 
-    private Instant retrieveLastUpdatedSource(final I0160Message i0160Message) {
-        I0160Message.Header header = i0160Message.getHeader();
-        String lastUpdatedSource = header != null ? header.getCreatedAt() : null;
-        return (Instant) commonUtils.requiredFieldConversion(lastUpdatedSource, "CreatedTimestamp", Instant.class);
-    }
+		return null;
+	}
 
-    private String retrieveSourceTransactionId(final I0160Message i0160Message) {
-        I0160Message.Header header = i0160Message.getHeader();
-        String iDocNum = (header != null && header.getIntegrationExtension() != null) ? i0160Message.getHeader().getIntegrationExtension().getiDocNum() : null;
-        return (String) commonUtils.requiredFieldConversion(iDocNum, "IDocNum");
-    }
+	private String getNodeDefaultTaxCode(String nodeId) {
+
+		try {
+			if (defaultTaxCodeService.contains(nodeId)) {
+				return defaultTaxCodeService.getTaxCodeByNodeId(nodeId);
+			}
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+		return null;
+	}
+
+	private String retrieveMessageId(final I0160Message i0160Message) {
+		I0160Message.Header header = i0160Message.getHeader();
+		String messageId = header != null ? header.getMessageId() : null;
+		return (String) commonUtils.requiredFieldConversion(messageId, "MessageId");
+	}
+
+	private Instant retrieveLastUpdatedSource(final I0160Message i0160Message) {
+		I0160Message.Header header = i0160Message.getHeader();
+		String lastUpdatedSource = header != null ? header.getCreatedAt() : null;
+		return (Instant) commonUtils.requiredFieldConversion(lastUpdatedSource, "CreatedTimestamp", Instant.class);
+	}
+
+	private String retrieveSourceTransactionId(final I0160Message i0160Message) {
+		I0160Message.Header header = i0160Message.getHeader();
+		String iDocNum = (header != null && header.getIntegrationExtension() != null) ? i0160Message.getHeader().getIntegrationExtension().getiDocNum() : null;
+		return (String) commonUtils.requiredFieldConversion(iDocNum, "IDocNum");
+	}
 
 }

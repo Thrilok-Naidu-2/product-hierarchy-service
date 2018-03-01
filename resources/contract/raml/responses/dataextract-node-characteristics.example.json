@@ -19,6 +19,7 @@
     "id": "G5-T01",
     "staffDiscount": true,
     "giftReceipt": false,
+    "vatTaxCode": "1",
     "attributes": [
       {
         "group": "GEN02",

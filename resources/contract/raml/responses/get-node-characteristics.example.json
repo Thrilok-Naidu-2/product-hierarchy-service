@@ -2,5 +2,7 @@
   "nodeID": "F8-FD",
   "staffDiscount": true,
   "giftReceipt": true,
-  "wasteDiscountPerc": "75"
+  "wasteDiscountPerc": "75",
+  "vatTaxCode": "1"
+
 }

@@ -6,8 +6,13 @@ import com.marksandspencer.extractor.domain.persistence.NodeCharacteristics;
 import com.marksandspencer.helper.date.LocalDateTimeConverter;
 import com.marksandspencer.utils.json.util.ValidationJsonUtils;
 import com.marksandspencer.utils.logging.LoggingConstants;
+import com.marksandspencer.utils.middleware.service.DefaultTaxCodeService;
 import com.marksandspencer.utils.xstream.CommonUtils;
+import org.junit.Before;
 import org.junit.Test;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.MockitoAnnotations;
 
 import java.io.IOException;
 import java.time.Instant;
@@ -18,11 +23,16 @@ import java.util.List;
 import static junit.framework.TestCase.assertTrue;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNull;
+import static org.mockito.Mockito.when;
 
 public class I0160CharsValidateParserTest {
 
 	private ValidationJsonUtils validationJsonUtils = new ValidationJsonUtils("resource:/contract/raml/responses/get-node-characteristics.schema.json");
 
+	@Mock
+	private DefaultTaxCodeService defaultTaxCodeService;
+
+	@InjectMocks
 	private I0160Parser i0160UpdateParser = new I0160Parser(new CommonUtils());
 
 	public static final String LAST_UPDATED_SOURCE = "2016-12-07T17:41:36";
@@ -37,6 +47,14 @@ public class I0160CharsValidateParserTest {
 
 	public static final String NOT_DEFINED_SOURCE_TRANSACTION_ID = "NotDefined";
 
+	public static final String NODE_ID = "MS";
+
+
+	@Before
+	public void setup() {
+		MockitoAnnotations.initMocks(this);
+	}
+
 	/**
 	 * If no attributes are set for the node it is still a valid characteristic node, the required values are set to false by default.
 	 *
@@ -44,7 +62,9 @@ public class I0160CharsValidateParserTest {
 	 * @throws ProcessingException invalid json
 	 */
 	@Test
-	public void testValidatedProductHierarchy() throws IOException, ProcessingException {
+	public void testValidatedProductHierarchy() throws IOException, ProcessingException, Exception {
+		when(defaultTaxCodeService.contains(NODE_ID)).thenReturn(true);
+		when(defaultTaxCodeService.getTaxCodeByNodeId(NODE_ID)).thenReturn("1");
 		final I0160Message sapMessage = createI0160Message();
 		final List<NodeCharacteristics> nodeCharacteristics = i0160UpdateParser.parse(sapMessage);
 

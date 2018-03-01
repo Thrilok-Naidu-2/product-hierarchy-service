@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ns0:MnSDocument xmlns:ns0="marksspencer.com/is/2009/schemas/envelope/">
+	<ns0:Header>
+		<MessageId>66426b1cbca411e68d9600001a66643e01</MessageId>
+		<CorrelationId>0000000636165327</CorrelationId>
+		<CreatedTimestamp>2016-12-07T17:41:36</CreatedTimestamp>
+		<SourceApplicationName>SAP</SourceApplicationName>
+		<InterfaceId>I160</InterfaceId>
+		<InterfaceName>Active &amp; Planned Article Hierarchy Distribution</InterfaceName>
+		<PayloadName>Article Hierarchy Update</PayloadName>
+		<BatchMessageCount>1</BatchMessageCount>
+		<BatchRecordCount>1</BatchRecordCount>
+		<ns0:IntegrationExtension>
+			<TableName>EDI_DC40</TableName>
+			<Client>400</Client>
+			<IDocNum>0000000636165327</IDocNum>
+			<SAPIDocRel>731</SAPIDocRel>
+			<IDocStatus>30</IDocStatus>
+			<Direction>1</Direction>
+			<OutputMode>2</OutputMode>
+			<BasicTypeName>WMATGRP01</BasicTypeName>
+			<MessageType>ZMD_WMATGRP01</MessageType>
+			<EDIMessageType>ZMD_WM</EDIMessageType>
+			<SenderPort>SAPFCL</SenderPort>
+			<SenderPartnerType>LS</SenderPartnerType>
+			<SenderPartnerNum>FCLCLNT400</SenderPartnerNum>
+			<ReceiverPort>SAPFQL</ReceiverPort>
+			<ReceiverPartnerType>LS</ReceiverPartnerType>
+			<ReceiverPartnerNum>FXLCLNT470</ReceiverPartnerNum>
+			<CreationDate>20161207</CreationDate>
+			<CreationTime>174129</CreationTime>
+			<Serialization>20161119071022</Serialization>
+		</ns0:IntegrationExtension>
+	</ns0:Header>
+	<ns0:Payload>
+		<ns0:ArtHierId>
+			<Function>I</Function>
+			<HierId>MS</HierId>
+			<MsgSeqNo>000001</MsgSeqNo>
+			<LstMsgInd>X</LstMsgInd>
+			<ArtHierText>
+				<LangKeyInd>E</LangKeyInd>
+				<LongText>M&amp;S Product Hierarchy</LongText>
+				<LangKeyISO>EN</LangKeyISO>
+			</ArtHierText>
+			<ArtHierNode>
+				<ChangeType>CRE_KNT</ChangeType>
+				<HierNode>G5-T01</HierNode>
+				<ParentNode>G4-11</ParentNode>
+				<HierLevel>05</HierLevel>
+				<ArtHierNodeAttributes>
+					<AttGroup>FRD01</AttGroup>
+					<AttValue>06</AttValue>
+				</ArtHierNodeAttributes>
+				<ArtHierNodeText>
+					<LangKey>E</LangKey>
+					<LongText>International Brands</LongText>
+					<LangKeyISO>EN</LangKeyISO>
+				</ArtHierNodeText>
+			</ArtHierNode>
+		</ns0:ArtHierId>
+	</ns0:Payload>
+</ns0:MnSDocument>

@@ -16,6 +16,8 @@ public class NodeCharacteristicsPlaceholder extends Placeholder {
 
     private String wasteDiscountPerc;
 
+    private String vatTaxCode;
+
     public boolean getStaffDiscount() {
         return staffDiscount;
     }
@@ -26,6 +28,10 @@ public class NodeCharacteristicsPlaceholder extends Placeholder {
 
     public String getWasteDiscountPerc() {
         return wasteDiscountPerc;
+    }
+
+    public String getVatTaxCode() {
+        return vatTaxCode;
     }
 
     private List<NodeAttributePlaceholder> attributes;
