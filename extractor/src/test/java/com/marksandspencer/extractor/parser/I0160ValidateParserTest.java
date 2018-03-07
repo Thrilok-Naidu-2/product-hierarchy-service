@@ -192,6 +192,7 @@ public class I0160ValidateParserTest {
 		artHierNode2.setParentNode("MS");
 		final I0160Message.ArtHierNodeText artHierNodeText2 = new I0160Message.ArtHierNodeText();
 		artHierNodeText2.setLongText("Food");
+		artHierNodeText2.setLangKeyIso("EN");
 		artHierNode2.setArtHierNodeText(artHierNodeText2);
 		
 		final I0160Message.ArtHierNode artHierNode3 = new I0160Message.ArtHierNode();
@@ -200,6 +201,7 @@ public class I0160ValidateParserTest {
 		artHierNode3.setParentNode("F2-FD");
 		final I0160Message.ArtHierNodeText artHierNodeText3 = new I0160Message.ArtHierNodeText();
 		artHierNodeText3.setLongText("Meat Fish & Deli");
+		artHierNodeText3.setLangKeyIso("EN");
 		artHierNode3.setArtHierNodeText(artHierNodeText3);
 
 		final List<I0160Message.ArtHierNode> artHierNodeList = new ArrayList<>(3);

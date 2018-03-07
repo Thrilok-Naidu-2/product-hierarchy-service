@@ -4,6 +4,7 @@ package com.marksandspencer.extractor;
 import com.marksandspencer.extractor.configuration.ApplicationConfig;
 import com.marksandspencer.extractor.configuration.SecurityConfig;
 import com.marksandspencer.extractor.configuration.TestMqConfig;
+import com.marksandspencer.extractor.domain.persistence.LanguageDescription;
 import com.marksandspencer.extractor.domain.persistence.NodeData;
 import com.marksandspencer.extractor.domain.persistence.ProductHierarchy;
 import com.marksandspencer.extractor.factory.ProductHierarchyFactory;
@@ -28,6 +29,8 @@ import javax.annotation.Resource;
 import javax.inject.Inject;
 
 import java.time.Instant;
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.concurrent.TimeUnit;
 
 
@@ -132,7 +135,7 @@ public class ProductHierarchyMqAcceptanceTest {
 
         //check parent for product that will be updated in later test
         ProductHierarchy productHierarchy = productHierarchyRepository.findOne("F8-F011088");
-        assertTrue(productHierarchy.getParents().contains(new NodeData("F7-F011103", "07" , "Eggs" )));
+        assertTrue(productHierarchy.getParents().contains(new NodeData("F7-F011103", "07" , "Eggs", Arrays.asList(new LanguageDescription("Eggs", "EN")))));
     }
 
 
@@ -157,7 +160,7 @@ public class ProductHierarchyMqAcceptanceTest {
 
         // check that new parent has been updated
         ProductHierarchy updatedProductHierarchy = productHierarchyRepository.findOne("F8-F011088");
-        assertTrue(updatedProductHierarchy.getParents().contains(new NodeData("G7-T35319", "07" , "Design Bedsets" )));
+        assertTrue(updatedProductHierarchy.getParents().contains(new NodeData("G7-T35319", "07" , "Design Bedsets", Arrays.asList(new LanguageDescription("Design Bedsets", "EN")) )));
 
         // The update file only has one child node of level 8, as we do a complete refresh there should only be one doc in mongo
         assertEquals(1, productHierarchyRepository.count());
