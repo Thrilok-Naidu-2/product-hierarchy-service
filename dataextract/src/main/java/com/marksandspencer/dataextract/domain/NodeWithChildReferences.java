@@ -15,6 +15,7 @@ import java.util.List;
         "nodeId",
         "level",
         "description",
+        "descriptions",
         "children"})
 public class NodeWithChildReferences implements NodeInfo {
 
@@ -29,15 +30,19 @@ public class NodeWithChildReferences implements NodeInfo {
     private String description;
 
     @JsonProperty
+    private List<LanguageDescription> descriptions;
+
+    @JsonProperty
     private List<NodeWithChildReferences> children;
 
     public NodeWithChildReferences() {
     }
 
-    public NodeWithChildReferences(final String value, final String level, final String description, final List<NodeWithChildReferences> children) {
+    public NodeWithChildReferences(final String value, final String level, final String description, final List<LanguageDescription> descriptions, final List<NodeWithChildReferences> children) {
         this.value = value;
         this.level = level;
         this.description = description;
+        this.descriptions=descriptions;
         this.children = children;
     }
 
@@ -46,6 +51,7 @@ public class NodeWithChildReferences implements NodeInfo {
                 parentNodeData.getValue(),
                 parentNodeData.getLevel(),
                 parentNodeData.getDescription(),
+                parentNodeData.getDescriptions(),
                 children
         );
     }
@@ -77,6 +83,15 @@ public class NodeWithChildReferences implements NodeInfo {
         this.description = description;
     }
 
+    @Override
+    public List<LanguageDescription> getDescriptions() {
+        return descriptions;
+    }
+
+    public void setDescriptions(final List<LanguageDescription> descriptions) {
+        this.descriptions = descriptions;
+    }
+
     public List<NodeWithChildReferences> getChildren() {
         return children;
     }
@@ -101,6 +116,7 @@ public class NodeWithChildReferences implements NodeInfo {
                 .append(value, that.value)
                 .append(level, that.level)
                 .append(description, that.description)
+                .append(descriptions, that.descriptions)
                 .append(children, that.children)
                 .isEquals();
     }
@@ -111,6 +127,7 @@ public class NodeWithChildReferences implements NodeInfo {
                 .append(value)
                 .append(level)
                 .append(description)
+                .append(descriptions)
                 .append(children)
                 .toHashCode();
     }
@@ -121,6 +138,7 @@ public class NodeWithChildReferences implements NodeInfo {
                 .append("value", value)
                 .append("level", level)
                 .append("description", description)
+                .append("descriptions", descriptions)
                 .append("children", children)
                 .toString();
     }

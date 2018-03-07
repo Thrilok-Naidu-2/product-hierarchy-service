@@ -1,5 +1,7 @@
 package com.marksandspencer.dataextract.domain;
 
+import java.util.List;
+
 public interface NodeInfo {
 
     String getValue();
@@ -7,5 +9,7 @@ public interface NodeInfo {
     String getLevel();
 
     String getDescription();
+
+    List<LanguageDescription> getDescriptions();
 
 }
