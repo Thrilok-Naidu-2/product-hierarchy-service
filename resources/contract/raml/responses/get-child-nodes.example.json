@@ -7,12 +7,24 @@
       {
         "value": "G8-T3542V",
         "level": "08",
-        "description": "2 Packet Bedset"
+        "description": "2 Packet Bedset",
+        "descriptions" : [
+          {
+            "description" : "2 Packet Bedset",
+            "language" : "EN"
+          }
+        ]
       },
       {
         "value": "G8-T3543V",
         "level": "08",
-        "description": "4 Packet Bedset"
+        "description": "4 Packet Bedset",
+        "descriptions" : [
+          {
+            "description" : "4 Packet Bedset",
+            "language" : "EN"
+          }
+        ]
       }
     ],
     "totalElements": 2,
