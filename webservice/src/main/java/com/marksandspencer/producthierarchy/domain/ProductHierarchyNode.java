@@ -15,6 +15,7 @@ import java.util.List;
         "value",
         "level",
         "description",
+		"descriptions",
         "parents"})
 @Document(collection = "ProductHierarchy")
 public class ProductHierarchyNode implements NodeInfo {
@@ -29,16 +30,20 @@ public class ProductHierarchyNode implements NodeInfo {
     @JsonProperty
     private String description;
 
+	@JsonProperty
+	private List<LanguageDescription> descriptions;
+
     @JsonProperty
     private List<NodeData> parents;
 
     public ProductHierarchyNode() {
     }
 
-    public ProductHierarchyNode(final String value, final String level, final String description, final List<NodeData> parents) {
+    public ProductHierarchyNode(final String value, final String level, final String description, final List<LanguageDescription> descriptions, final List<NodeData> parents) {
         this.value = value;
         this.level = level;
         this.description = description;
+		this.descriptions = descriptions;
         this.parents = parents;
     }
 
@@ -69,7 +74,16 @@ public class ProductHierarchyNode implements NodeInfo {
         this.description = description;
     }
 
-    public List<NodeData> getParents() {
+	@Override
+	public List<LanguageDescription> getDescriptions() {
+		return descriptions;
+	}
+
+	public void setDescriptions(final List<LanguageDescription> descriptions) {
+		this.descriptions = descriptions;
+	}
+
+	public List<NodeData> getParents() {
         return parents;
     }
 
@@ -89,6 +103,7 @@ public class ProductHierarchyNode implements NodeInfo {
                 .append(value, node.value)
                 .append(level, node.level)
                 .append(description, node.description)
+				.append(descriptions, node.descriptions)
                 .append(parents, node.parents)
                 .isEquals();
     }
@@ -99,6 +114,7 @@ public class ProductHierarchyNode implements NodeInfo {
                 .append(value)
                 .append(level)
                 .append(description)
+				.append(descriptions)
                 .append(parents)
                 .toHashCode();
     }
@@ -109,6 +125,7 @@ public class ProductHierarchyNode implements NodeInfo {
                 + "value='" + value + '\''
                 + ", level='" + level + '\''
                 + ", description='" + description + '\''
+				+ ", descriptions='" + descriptions + '\''
                 + ", parents=" + parents
                 + '}';
     }
