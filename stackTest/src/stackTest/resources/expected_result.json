@@ -5,6 +5,12 @@
   "parent": {
     "value": "TEST_F3-EX01",
     "level": "03",
-    "description": "Meat Fish and Deli"
+    "description": "Meat Fish and Deli",
+    "descriptions" : [
+      {
+        "description" : "Meat Fish and Deli",
+        "language" : "EN"
+      }
+    ]
   }
 }
