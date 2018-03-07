@@ -70,7 +70,7 @@ public class I0160Parser {
 			nodeCharacteristics.setStaffDiscount(isNodeWithStaffDiscount(node));
 			nodeCharacteristics.setWasteDiscountPerc(getNodeWasteDiscountPerc(node));
 
-			if (String.valueOf(nodeId.charAt(1)).equalsIgnoreCase("5")) {
+			if (nodeId.substring(0, 2).equalsIgnoreCase("G5")) {
 				nodeCharacteristics.setVatTaxCode(getNodeDefaultTaxCode(nodeId));
 			}
 
@@ -146,9 +146,7 @@ public class I0160Parser {
 	private String getNodeDefaultTaxCode(String nodeId) {
 
 		try {
-			if (defaultTaxCodeService.contains(nodeId)) {
-				return defaultTaxCodeService.getTaxCodeByNodeId(nodeId);
-			}
+			return defaultTaxCodeService.getTaxCodeByNodeId(nodeId);
 		} catch (Exception e) {
 			e.printStackTrace();
 		}
