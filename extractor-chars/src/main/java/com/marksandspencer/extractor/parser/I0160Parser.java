@@ -65,10 +65,6 @@ public class I0160Parser {
 		nodeCharacteristics.setLastUpdatedSource(lastUpdatedSource);
 		nodeCharacteristics.setSourceTransactionId(sourceTransactionId);
 
-		if(nodeId.equalsIgnoreCase("G5-T01")){
-			System.out.println("break here");
-		}
-
 		if (node.getArtHierNodeAttributes() != null) {
 			nodeCharacteristics.setGiftReceipt(isNodeWithGiftReceipt(node));
 			nodeCharacteristics.setStaffDiscount(isNodeWithStaffDiscount(node));
