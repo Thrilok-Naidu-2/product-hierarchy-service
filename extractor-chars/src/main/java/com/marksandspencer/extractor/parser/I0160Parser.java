@@ -65,12 +65,16 @@ public class I0160Parser {
 		nodeCharacteristics.setLastUpdatedSource(lastUpdatedSource);
 		nodeCharacteristics.setSourceTransactionId(sourceTransactionId);
 
+		if(nodeId.equalsIgnoreCase("G5-T01")){
+			System.out.println("break here");
+		}
+
 		if (node.getArtHierNodeAttributes() != null) {
 			nodeCharacteristics.setGiftReceipt(isNodeWithGiftReceipt(node));
 			nodeCharacteristics.setStaffDiscount(isNodeWithStaffDiscount(node));
 			nodeCharacteristics.setWasteDiscountPerc(getNodeWasteDiscountPerc(node));
 
-			if (String.valueOf(nodeId.charAt(1)).equalsIgnoreCase("5")) {
+			if (nodeId.substring(0,2).equalsIgnoreCase("G5")) {
 				nodeCharacteristics.setVatTaxCode(getNodeDefaultTaxCode(nodeId));
 			}
 
@@ -146,9 +150,7 @@ public class I0160Parser {
 	private String getNodeDefaultTaxCode(String nodeId) {
 
 		try {
-			if (defaultTaxCodeService.contains(nodeId)) {
-				return defaultTaxCodeService.getTaxCodeByNodeId(nodeId);
-			}
+			return defaultTaxCodeService.getTaxCodeByNodeId(nodeId);
 		} catch (Exception e) {
 			e.printStackTrace();
 		}
