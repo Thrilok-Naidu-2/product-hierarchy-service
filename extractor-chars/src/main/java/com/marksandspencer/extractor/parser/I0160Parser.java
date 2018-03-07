@@ -70,7 +70,7 @@ public class I0160Parser {
 			nodeCharacteristics.setStaffDiscount(isNodeWithStaffDiscount(node));
 			nodeCharacteristics.setWasteDiscountPerc(getNodeWasteDiscountPerc(node));
 
-			if (nodeId.substring(0,2).equalsIgnoreCase("G5")) {
+			if (nodeId.substring(0, 2).equalsIgnoreCase("G5")) {
 				nodeCharacteristics.setVatTaxCode(getNodeDefaultTaxCode(nodeId));
 			}
 
