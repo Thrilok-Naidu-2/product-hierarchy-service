@@ -13,6 +13,12 @@
       "description": {
         "type": "string"
       },
+      "descriptions": {
+        "type": "array",
+        "items": {
+          "$ref": "dataextract-node-data.schema.json"
+         }
+      },
       "parents": {
         "type": "array",
         "items": {

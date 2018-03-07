@@ -11,6 +11,7 @@
     "description": {
       "type": "string"
     },
+
     "parent": {
       "type": "object",
       "$ref": "node-data.schema.json"
