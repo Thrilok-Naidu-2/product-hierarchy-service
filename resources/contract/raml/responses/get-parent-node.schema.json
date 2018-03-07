@@ -11,7 +11,12 @@
     "description": {
       "type": "string"
     },
-
+    "descriptions": {
+      "type": "array",
+      "items": {
+        "$ref": "node-data.schema.json"
+      }
+    },
     "parent": {
       "type": "object",
       "$ref": "node-data.schema.json"
@@ -21,6 +26,7 @@
     "value",
     "level",
     "description",
+    "descriptions",
     "parent"
   ],
   "type": "object"
