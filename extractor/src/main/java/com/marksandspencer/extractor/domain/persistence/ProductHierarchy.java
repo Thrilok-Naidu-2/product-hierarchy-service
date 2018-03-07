@@ -6,6 +6,7 @@ import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 import org.apache.commons.lang3.builder.EqualsBuilder;
 import org.apache.commons.lang3.builder.HashCodeBuilder;
 import org.apache.commons.lang3.builder.ToStringBuilder;
+import org.javers.common.collections.Pair;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.annotation.LastModifiedDate;
 import org.springframework.data.mongodb.core.mapping.Document;
@@ -18,6 +19,7 @@ import java.util.List;
         "value",
         "level",
         "description",
+        "descriptions",
         "parents"})
 @Document(collection = "ProductHierarchy")
 public class ProductHierarchy {
@@ -31,6 +33,9 @@ public class ProductHierarchy {
 
     @JsonProperty
     private String description;
+
+    @JsonProperty
+    private List<LanguageDescription> descriptions;
 
     @LastModifiedDate
     private Instant lastUpdated;
@@ -66,6 +71,14 @@ public class ProductHierarchy {
 
     public void setDescription(final String description) {
         this.description = description;
+    }
+
+    public List<LanguageDescription> getDescriptions() {
+        return descriptions;
+    }
+
+    public void setDescriptions(final List<LanguageDescription> descriptions) {
+        this.descriptions = descriptions;
     }
 
     public List<NodeData> getParents() {
@@ -120,6 +133,7 @@ public class ProductHierarchy {
                 .append(value, productHierarchy.value)
                 .append(level, productHierarchy.level)
                 .append(description, productHierarchy.description)
+                .append(descriptions, productHierarchy.descriptions)
                 .append(messageId, productHierarchy.messageId)
                 .append(lastUpdatedSource, productHierarchy.lastUpdatedSource)
                 .append(sourceTransactionId, productHierarchy.sourceTransactionId)
@@ -133,6 +147,7 @@ public class ProductHierarchy {
                 .append(value)
                 .append(level)
                 .append(description)
+                .append(descriptions)
                 .append(messageId)
                 .append(lastUpdatedSource)
                 .append(sourceTransactionId)
@@ -146,6 +161,7 @@ public class ProductHierarchy {
                 .append("value", value)
                 .append("level", level)
                 .append("description", description)
+                .append("descriptions", descriptions)
                 .append("lastUpdated", lastUpdated)
                 .append("lastUpdatedSource", lastUpdatedSource)
                 .append("messageId", messageId)

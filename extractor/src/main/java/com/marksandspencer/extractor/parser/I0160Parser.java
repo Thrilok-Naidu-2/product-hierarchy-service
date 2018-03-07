@@ -1,6 +1,7 @@
 package com.marksandspencer.extractor.parser;
 
 import com.marksandspencer.extractor.domain.mq.I0160Message;
+import com.marksandspencer.extractor.domain.persistence.LanguageDescription;
 import com.marksandspencer.extractor.domain.persistence.NodeData;
 import com.marksandspencer.extractor.domain.persistence.ProductHierarchy;
 import com.marksandspencer.utils.xstream.CommonUtils;
@@ -65,10 +66,11 @@ public class I0160Parser {
             if (parentNode == null) {
                 break;  // no parent found so hierarchy cannot complete
             }
-            parentNodes.add(new NodeData(getRequiredHierNode(parentNode), getRequiredHierLevel(parentNode), getRequiredHierDesc(parentNode)));
+            parentNodes.add(new NodeData(getRequiredHierNode(parentNode), getRequiredHierLevel(parentNode), getRequiredHierDesc(parentNode),getRequiredHierDescs(parentNode) ));
         }
         final ProductHierarchy productHierarchy = new ProductHierarchy();
         productHierarchy.setDescription(getRequiredHierDesc(node));
+        productHierarchy.setDescriptions(getRequiredHierDescs(node));
         productHierarchy.setValue(getRequiredHierNode(node));
         productHierarchy.setLevel(getRequiredHierLevel(node));
         productHierarchy.setLastUpdatedSource(lastUpdatedSource);
@@ -95,6 +97,23 @@ public class I0160Parser {
 
     private String getRequiredHierDesc(final I0160Message.ArtHierNode artHierNode) {
         return (String) commonUtils.requiredFieldConversion(artHierNode.getArtHierNodeText().getLongText(), "HierarchyText");
+    }
+
+    private List<LanguageDescription> getRequiredHierDescs(final I0160Message.ArtHierNode artHierNode) {
+        List<LanguageDescription> descriptions = new ArrayList<LanguageDescription>();
+        descriptions.add(new LanguageDescription((String) commonUtils.requiredFieldConversion(artHierNode.getArtHierNodeText().getLongText(), "HierarchyText"), getLangKeyISO(artHierNode)));
+
+        return descriptions;
+    }
+
+    private String getLangKeyISO(final I0160Message.ArtHierNode artHierNode) {
+       String langKeyISO =  artHierNode.getArtHierNodeText().getLangKeyIso();
+       if(langKeyISO != null){
+           return langKeyISO;
+       } else {
+           return "EN";
+       }
+
     }
 
     private String retrieveMessageId(final I0160Message i0160Message) {

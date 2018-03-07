@@ -6,7 +6,13 @@
     "parent": {
       "value": "F2-FD",
       "level": "02",
-      "description": "Food"
+      "description": "Food",
+      "descriptions" : [
+        {
+          "description" : "Food",
+          "language" : "EN"
+        }
+      ]
     }
   },
   {
@@ -16,7 +22,13 @@
     "parent": {
       "value": "F2-FD",
       "level": "02",
-      "description": "Food"
+      "description": "Food",
+      "descriptions" : [
+        {
+          "description" : "Food",
+          "language" : "EN"
+        }
+      ]
     }
   }
 ]
