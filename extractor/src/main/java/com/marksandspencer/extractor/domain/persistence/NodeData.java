@@ -2,7 +2,6 @@ package com.marksandspencer.extractor.domain.persistence;
 
 import org.apache.commons.lang3.builder.EqualsBuilder;
 import org.apache.commons.lang3.builder.HashCodeBuilder;
-import org.javers.common.collections.Pair;
 
 import java.util.List;
 
@@ -56,9 +55,13 @@ public class NodeData {
 
 	@Override
 	public boolean equals(final Object o) {
-		if (this == o) return true;
+		if (this == o) {
+			return true;
+		}
 
-		if (o == null || getClass() != o.getClass()) return false;
+		if (o == null || getClass() != o.getClass()) {
+			return false;
+		}
 
 		final NodeData nodeData = (NodeData) o;
 

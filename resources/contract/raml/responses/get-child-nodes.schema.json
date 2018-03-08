@@ -14,7 +14,26 @@
     "descriptions": {
       "type": "array",
       "items": {
-        "$ref": "dataextract-node-data.schema.json"
+        "type": "object",
+        "minProperties": 1,
+        "properties": {
+          "description": {
+            "description": "Textual definition (Name) of the node. Mapped from I0160 ArtHierNode/ArtHierNodeText/LongText, and language key as defined below",
+            "type": "string",
+            "maxLength": 60
+          },
+          "language": {
+            "description": "Language ISO used for Communication or Description. Mapping LangKeyISO",
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 2,
+            "default": "EN"
+          }
+        },
+        "required": [
+          "description",
+          "language"
+        ]
       }
     },
     "children": {

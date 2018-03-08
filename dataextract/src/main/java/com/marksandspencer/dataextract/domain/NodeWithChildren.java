@@ -38,6 +38,13 @@ public class NodeWithChildren implements NodeInfo {
     public NodeWithChildren() {
     }
 
+    public NodeWithChildren(final String value, final String level, final String description, final List<NodeData> children) {
+        this.value = value;
+        this.level = level;
+        this.description = description;
+        this.children = children;
+    }
+
     public NodeWithChildren(final String value, final String level, final String description, final List<LanguageDescription> descriptions, final List<NodeData> children) {
         this.value = value;
         this.level = level;

@@ -31,6 +31,13 @@ public class NodeData implements NodeInfo {
     public NodeData() {
     }
 
+    public NodeData(final String value, final String level, final String description) {
+        this.value = value;
+        this.level = level;
+        this.description = description;
+        this.descriptions = descriptions;
+    }
+
     public NodeData(final String value, final String level, final String description, final List<LanguageDescription> descriptions) {
         this.value = value;
         this.level = level;

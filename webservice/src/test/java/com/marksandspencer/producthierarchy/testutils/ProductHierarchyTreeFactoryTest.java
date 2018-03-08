@@ -1,10 +1,12 @@
 package com.marksandspencer.producthierarchy.testutils;
 
+import com.marksandspencer.producthierarchy.domain.LanguageDescription;
 import com.marksandspencer.producthierarchy.domain.NodeData;
 import com.marksandspencer.producthierarchy.domain.ProductHierarchyNode;
 import org.junit.Test;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 import static com.marksandspencer.producthierarchy.testutils.ProductHierarchyTreeFactory.NODE_DESC_BASE;
@@ -100,10 +102,13 @@ public class ProductHierarchyTreeFactoryTest {
 
     private ProductHierarchyNode createNode(String idParent1, String idParent2, String idNode) {
         List<NodeData> parents = new ArrayList<>();
-        parents.add(new NodeData(NODE_ID_BASE + idParent2, "02", NODE_DESC_BASE + idParent2));
-        parents.add(new NodeData(NODE_ID_BASE + idParent1, "01", NODE_DESC_BASE + idParent1));
+        parents.add(new NodeData(NODE_ID_BASE + idParent2, "02", NODE_DESC_BASE + idParent2,
+                Arrays.asList(new LanguageDescription(NODE_DESC_BASE + idParent2, "EN"))));
+        parents.add(new NodeData(NODE_ID_BASE + idParent1, "01", NODE_DESC_BASE + idParent1,
+                Arrays.asList(new LanguageDescription(NODE_DESC_BASE + idParent1, "EN"))));
 
-        ProductHierarchyNode node =  new ProductHierarchyNode(NODE_ID_BASE + idNode, "03", NODE_DESC_BASE + idNode, parents);
+        ProductHierarchyNode node =  new ProductHierarchyNode(NODE_ID_BASE + idNode, "03", NODE_DESC_BASE + idNode,
+                Arrays.asList(new LanguageDescription(NODE_DESC_BASE + idNode, "EN")), parents);
 
         return node;
     }

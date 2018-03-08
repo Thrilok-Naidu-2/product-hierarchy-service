@@ -39,6 +39,14 @@ public class ProductHierarchyNode implements NodeInfo {
     public ProductHierarchyNode() {
     }
 
+    public ProductHierarchyNode(final String value, final String level, final String description, final List<NodeData> parents) {
+        this.value = value;
+        this.level = level;
+        this.description = description;
+        this.descriptions = descriptions;
+        this.parents = parents;
+    }
+
     public ProductHierarchyNode(final String value, final String level, final String description, final List<LanguageDescription> descriptions, final List<NodeData> parents) {
         this.value = value;
         this.level = level;
