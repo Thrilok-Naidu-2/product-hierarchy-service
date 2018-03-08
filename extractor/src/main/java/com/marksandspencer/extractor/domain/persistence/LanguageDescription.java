@@ -46,4 +46,9 @@ public class LanguageDescription {
 		}
 		return true;
 	}
+
+	@Override
+	public String toString() {
+		return "Description: " + description + ", Language: " + language;
+	}
 }
