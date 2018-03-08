@@ -2,6 +2,12 @@
   "value": "TEST_NODE_ID",
   "level": "08",
   "description": "Organic British",
+  "descriptions" : [
+    {
+      "description" : "Organic British",
+      "language" : "EN"
+    }
+  ],
   "parent": {
     "value": "TEST_F3-EX01",
     "level": "03",
