@@ -3,6 +3,12 @@
     "value": "F8-F0113",
     "level": "08",
     "description": "Whole Chickens",
+    "descriptions" : [
+      {
+        "description" : "Whole Chickens",
+        "language" : "EN"
+      }
+    ],
     "parents": [
       {
         "value": "F7-F011193",

@@ -1,35 +1,16 @@
 {
-  "$schema": "http://json-schema.org/draft-04/schema#",
+  "$schema": "http://json-schema.org/draft-06/schema#",
   "type": "array",
   "items": {
     "type": "object",
-    "properties": {
-      "value": {
-        "type": "string"
-      },
-      "level": {
-        "type": "string"
-      },
-      "description": {
-        "type": "string"
-      },
-      "descriptions": {
-        "type": "array",
-        "items": {
-          "$ref": "dataextract-node-data.schema.json"
-         }
-      },
-      "parents": {
-        "type": "array",
-        "items": {
-          "$ref": "dataextract-node-data.schema.json"
-        }
+    "$ref": "../responses/node-data.schema.json#/properties/node",
+    "parents": {
+      "type": "array",
+      "items": {
+        "$ref": "../responses/node-data.schema.json#/properties/node"
       }
     },
     "required": [
-      "value",
-      "level",
-      "description",
       "parents"
     ]
   }

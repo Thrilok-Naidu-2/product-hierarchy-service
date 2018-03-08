@@ -1,95 +1,56 @@
 {
   "$schema": "http://json-schema.org/draft-04/schema#",
-  "properties": {
-    "value": {
-      "type": "string"
-    },
-    "level": {
-      "type": "string",
-      "enum": [ "01", "02", "03", "04", "05", "06", "07" ]
-    },
-    "description": {
-      "type": "string"
-    },
-    "descriptions": {
-      "type": "array",
-      "items": {
-        "type": "object",
-        "minProperties": 1,
-        "properties": {
-          "description": {
-            "description": "Textual definition (Name) of the node. Mapped from I0160 ArtHierNode/ArtHierNodeText/LongText, and language key as defined below",
-            "type": "string",
-            "maxLength": 60
-          },
-          "language": {
-            "description": "Language ISO used for Communication or Description. Mapping LangKeyISO",
-            "type": "string",
-            "minLength": 2,
-            "maxLength": 2,
-            "default": "EN"
-          }
-        },
-        "required": [
-          "description",
-          "language"
-        ]
-      }
-    },
-    "children": {
-      "type": "object",
-      "properties": {
-        "content": {
-          "type": "array",
-          "items": {
-            "$ref": "node-data.schema.json"
-          }
-        },
-        "totalElements": {
-          "type": "integer"
-        },
-        "totalPages": {
-          "type": "integer"
-        },
-        "last": {
-          "type": "boolean"
-        },
-        "sort": {
-          "type": [
-            "object",
-            "null"
-          ]
-        },
-        "first": {
-          "type": "boolean"
-        },
-        "numberOfElements": {
-          "type": "integer"
-        },
-        "size": {
-          "type": "integer"
-        },
-        "number": {
-          "type": "integer"
+  "$ref": "../responses/node-data.schema.json#/properties/node",
+  "children": {
+    "type": "object",
+    "properties": {
+      "content": {
+        "type": "array",
+        "items": {
+          "$ref": "../responses/node-data.schema.json#/properties/node"
         }
       },
-      "required": [
-        "content",
-        "totalElements",
-        "totalPages",
-        "last",
-        "sort",
-        "first",
-        "numberOfElements",
-        "size",
-        "number"
-      ]
-    }
+      "totalElements": {
+        "type": "integer"
+      },
+      "totalPages": {
+        "type": "integer"
+      },
+      "last": {
+        "type": "boolean"
+      },
+      "sort": {
+        "type": [
+          "object",
+          "null"
+        ]
+      },
+      "first": {
+        "type": "boolean"
+      },
+      "numberOfElements": {
+        "type": "integer"
+      },
+      "size": {
+        "type": "integer"
+      },
+      "number": {
+        "type": "integer"
+      }
+    },
+    "required": [
+      "content",
+      "totalElements",
+      "totalPages",
+      "last",
+      "sort",
+      "first",
+      "numberOfElements",
+      "size",
+      "number"
+    ]
   },
   "required": [
-    "value",
-    "level",
-    "description",
     "children"
   ],
   "type": "object"

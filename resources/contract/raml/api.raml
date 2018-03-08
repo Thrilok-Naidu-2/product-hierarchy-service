@@ -173,6 +173,11 @@ traits: !include common/common-traits.yaml
     securedBy: basic
     is: [with-common-error-responses-json]
     responses:
+      200:
+        body:
+          application/json:
+            schema: !include responses/dataextract-nodes-with-parents.schema.json
+            example: !include responses/dataextract-nodes-with-parents.example.json
       201:
         body:
           application/json:
@@ -194,6 +199,11 @@ traits: !include common/common-traits.yaml
     securedBy: basic
     is: [with-common-error-responses-json]
     responses:
+      200:
+        body:
+          application/json:
+            schema: !include responses/dataextract-tree.schema.json
+            example: !include responses/dataextract-tree.example.json
       201:
         body:
           application/json:
@@ -215,6 +225,11 @@ traits: !include common/common-traits.yaml
     securedBy: basic
     is: [with-common-error-responses-json]
     responses:
+      200:
+        body:
+          application/json:
+            schema: !include responses/dataextract-node-characteristics.schema.json
+            example: !include responses/dataextract-node-characteristics.example.json
       201:
         body:
           application/json:

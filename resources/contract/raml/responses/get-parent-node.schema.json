@@ -1,52 +1,9 @@
 {
-  "$schema": "http://json-schema.org/draft-04/schema#",
-  "properties": {
-    "value": {
-      "type": "string"
-    },
-    "level": {
-      "type": "string",
-      "enum": [ "02", "03", "04", "05", "06", "07", "08" ]
-    },
-    "description": {
-      "type": "string"
-    },
-    "descriptions": {
-      "type": "array",
-      "items": {
-        "type": "object",
-        "minProperties": 1,
-        "properties": {
-          "description": {
-            "description": "Textual definition (Name) of the node. Mapped from I0160 ArtHierNode/ArtHierNodeText/LongText, and language key as defined below",
-            "type": "string",
-            "maxLength": 60
-          },
-          "language": {
-            "description": "Language ISO used for Communication or Description. Mapping LangKeyISO",
-            "type": "string",
-            "minLength": 2,
-            "maxLength": 2,
-            "default": "EN"
-          }
-        },
-        "required": [
-          "description",
-          "language"
-        ]
-      }
-    },
-    "parent": {
-      "type": "object",
-      "$ref": "node-data.schema.json"
-    }
+  "$schema": "http://json-schema.org/draft-06/schema#",
+  "$ref": "../responses/node-data.schema.json#/properties/node",
+  "parent": {
+    "type": "object",
+    "$ref": "../responses/node-data.schema.json#/properties/node"
   },
-  "required": [
-    "value",
-    "level",
-    "description",
-    "descriptions",
-    "parent"
-  ],
   "type": "object"
 }

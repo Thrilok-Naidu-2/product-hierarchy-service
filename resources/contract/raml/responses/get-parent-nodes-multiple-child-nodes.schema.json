@@ -1,8 +1,8 @@
 {
-  "$schema": "http://json-schema.org/draft-04/schema#",
+  "$schema": "http://json-schema.org/draft-06/schema#",
   "type": "array",
   "items": {
-    "$ref": "get-parent-node.schema.json"
+    "$ref": "../responses/get-parent-node.schema.json"
   }
 
 }

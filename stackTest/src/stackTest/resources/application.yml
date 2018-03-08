@@ -14,6 +14,9 @@ mq:
   broker: dev-eun-mqqm-es-pip-0001.northeurope.cloudapp.azure.com
   queueManager: AZMQES01
   channel: CONNECT.SVRCONN
+  queue:
+    nodes: MS_AZ.PRODHIER_CDF_I160.ERQ
+    characteristics: MS_AZ.PRODHIER_CHR_CDF_I160.ERQ
 wait:
   time: 600
 ---
