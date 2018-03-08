@@ -34,7 +34,7 @@ logging.level.com.marksandspencer: INFO
 mq:
   host: dev-eun-mqqm-es-pip-0001.northeurope.cloudapp.azure.com
   port: 9414
-  queue: MS_AZ.PRODHIER_CDF_I160.ERQ
+  queue: MS_AZ.PRODHIER_CHR_CDF_I160.ERQ
   queue-manager: AZMQES01
   channel: CONNECT.SVRCONN
   username: admin

@@ -2,6 +2,12 @@
   "value": "G5-T35",
   "level": "05",
   "description": "Bedding",
+  "descriptions" : [
+    {
+      "description" : "Bedding",
+      "language" : "EN"
+    }
+  ],
   "children": {
     "content": [
       {

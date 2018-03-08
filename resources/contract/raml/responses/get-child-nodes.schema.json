@@ -1,76 +1,56 @@
 {
   "$schema": "http://json-schema.org/draft-04/schema#",
-  "properties": {
-    "value": {
-      "type": "string"
-    },
-    "level": {
-      "type": "string",
-      "enum": [ "01", "02", "03", "04", "05", "06", "07" ]
-    },
-    "description": {
-      "type": "string"
-    },
-    "descriptions": {
-      "type": "array",
-      "items": {
-        "$ref": "dataextract-node-data.schema.json"
-      }
-    },
-    "children": {
-      "type": "object",
-      "properties": {
-        "content": {
-          "type": "array",
-          "items": {
-            "$ref": "node-data.schema.json"
-          }
-        },
-        "totalElements": {
-          "type": "integer"
-        },
-        "totalPages": {
-          "type": "integer"
-        },
-        "last": {
-          "type": "boolean"
-        },
-        "sort": {
-          "type": [
-            "object",
-            "null"
-          ]
-        },
-        "first": {
-          "type": "boolean"
-        },
-        "numberOfElements": {
-          "type": "integer"
-        },
-        "size": {
-          "type": "integer"
-        },
-        "number": {
-          "type": "integer"
+  "$ref": "../responses/node-data.schema.json#/properties/node",
+  "children": {
+    "type": "object",
+    "properties": {
+      "content": {
+        "type": "array",
+        "items": {
+          "$ref": "../responses/node-data.schema.json#/properties/node"
         }
       },
-      "required": [
-        "content",
-        "totalElements",
-        "totalPages",
-        "last",
-        "sort",
-        "first",
-        "numberOfElements",
-        "size",
-        "number"
-      ]
-    }
+      "totalElements": {
+        "type": "integer"
+      },
+      "totalPages": {
+        "type": "integer"
+      },
+      "last": {
+        "type": "boolean"
+      },
+      "sort": {
+        "type": [
+          "object",
+          "null"
+        ]
+      },
+      "first": {
+        "type": "boolean"
+      },
+      "numberOfElements": {
+        "type": "integer"
+      },
+      "size": {
+        "type": "integer"
+      },
+      "number": {
+        "type": "integer"
+      }
+    },
+    "required": [
+      "content",
+      "totalElements",
+      "totalPages",
+      "last",
+      "sort",
+      "first",
+      "numberOfElements",
+      "size",
+      "number"
+    ]
   },
   "required": [
-    "value",
-    "level",
-    "description",
     "children"
   ],
   "type": "object"
