@@ -1,9 +1,11 @@
 package com.marksandspencer.dataextract.testutils;
 
+import com.marksandspencer.dataextract.domain.LanguageDescription;
 import com.marksandspencer.dataextract.domain.NodeData;
 import com.marksandspencer.dataextract.domain.NodeWithChildren;
 import org.junit.Test;
 
+import java.util.Arrays;
 import java.util.List;
 import java.util.stream.IntStream;
 
@@ -64,7 +66,8 @@ public class ProductHierarchyTreeNodesFactoryTest {
 		return new NodeData(
 				NODE_ID_BASE + id,
 				LEVELS[level - 1].getCode(),
-				NODE_DESC_BASE + id
+				NODE_DESC_BASE + id,
+				Arrays.asList(new LanguageDescription(NODE_DESC_BASE + id, "EN"))
 		);
 	}
 

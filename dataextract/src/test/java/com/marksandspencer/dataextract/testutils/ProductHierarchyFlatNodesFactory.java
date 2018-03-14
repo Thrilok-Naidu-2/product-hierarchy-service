@@ -1,6 +1,7 @@
 package com.marksandspencer.dataextract.testutils;
 
 import com.marksandspencer.dataextract.domain.HierarchyLevel;
+import com.marksandspencer.dataextract.domain.LanguageDescription;
 import com.marksandspencer.dataextract.domain.NodeData;
 import com.marksandspencer.dataextract.domain.ProductHierarchyNode;
 
@@ -149,7 +150,8 @@ public class ProductHierarchyFlatNodesFactory {
     }
 
     private static NodeData createParent(int level, String id) {
-        return new NodeData(NODE_ID_BASE + id, LEVELS[level - 1].getCode(), NODE_DESC_BASE + id);
+        return new NodeData(NODE_ID_BASE + id, LEVELS[level - 1].getCode(), NODE_DESC_BASE + id,
+                Arrays.asList(new LanguageDescription(NODE_DESC_BASE + id, "EN")));
     }
 
     private static ProductHierarchyNode createBaseNode(int topLevel, String[] ids, List<NodeData> parents) {
@@ -161,7 +163,9 @@ public class ProductHierarchyFlatNodesFactory {
     }
 
     private static ProductHierarchyNode createBaseNode(int level, String id, List<NodeData> parents) {
-        return new ProductHierarchyNode(NODE_ID_BASE + id, LEVELS[level - 1].getCode(), NODE_DESC_BASE + id, parents);
+        return new ProductHierarchyNode(NODE_ID_BASE + id, LEVELS[level - 1].getCode(), NODE_DESC_BASE + id,
+                Arrays.asList(new LanguageDescription(NODE_DESC_BASE + id, "EN")),
+                parents);
     }
 
 }

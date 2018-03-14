@@ -1,9 +1,11 @@
 package com.marksandspencer.dataextract.testutils;
 
+import com.marksandspencer.dataextract.domain.LanguageDescription;
 import com.marksandspencer.dataextract.domain.NodeData;
 import com.marksandspencer.dataextract.domain.NodeWithChildReferences;
 import org.junit.Test;
 
+import java.util.Arrays;
 import java.util.List;
 
 import static com.marksandspencer.dataextract.testutils.ProductHierarchyTreeFactoryUtils.LEVELS;
@@ -53,7 +55,9 @@ public class ProductHierarchyTreeGraphFactoryTest {
 		return new NodeData(
 				NODE_ID_BASE + id,
 				LEVELS[level - 1].getCode(),
-				NODE_DESC_BASE + id
+				NODE_DESC_BASE + id,
+				Arrays.asList(new LanguageDescription(NODE_DESC_BASE + id, "EN"))
+
 		);
 	}
 

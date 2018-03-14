@@ -1,5 +1,8 @@
 package com.marksandspencer.producthierarchy.domain;
 
+import org.apache.commons.lang3.builder.EqualsBuilder;
+import org.apache.commons.lang3.builder.HashCodeBuilder;
+
 public class LanguageDescription {
 
 	private String description;
@@ -28,27 +31,36 @@ public class LanguageDescription {
 	}
 
 	@Override
-	public boolean equals(final Object obj) {
-		if (obj == null) {
-			return false;
+	public boolean equals(final Object o) {
+		if (this == o) {
+			return true;
 		}
-		if (!LanguageDescription.class.isAssignableFrom(obj.getClass())) {
-			return false;
-		}
-		final LanguageDescription other = (LanguageDescription) obj;
 
-		if ((this.description == null) ? (other.description != null) :
-				!this.description.equals(other.description)) {
+		if (o == null || getClass() != o.getClass()) {
 			return false;
 		}
-		if (!this.language.equals(other.language)) {
-			return false;
-		}
-		return true;
+
+		final LanguageDescription that = (LanguageDescription) o;
+
+		return new EqualsBuilder()
+				.append(description, that.description)
+				.append(language, that.language)
+				.isEquals();
+	}
+
+	@Override
+	public int hashCode() {
+		return new HashCodeBuilder(17, 37)
+				.append(description)
+				.append(language)
+				.toHashCode();
 	}
 
 	@Override
 	public String toString() {
-		return "Description: " + description + ", Language: " + language;
+		return "LanguageDescription{"
+				+ "description='" + description + '\''
+				+ ", language='" + language + '\''
+				+ '}';
 	}
 }

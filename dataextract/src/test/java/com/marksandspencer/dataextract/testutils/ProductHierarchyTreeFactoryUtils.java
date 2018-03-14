@@ -1,7 +1,10 @@
 package com.marksandspencer.dataextract.testutils;
 
 import com.marksandspencer.dataextract.domain.HierarchyLevel;
+import com.marksandspencer.dataextract.domain.LanguageDescription;
 import com.marksandspencer.dataextract.domain.NodeData;
+
+import java.util.Arrays;
 
 public class ProductHierarchyTreeFactoryUtils {
 
@@ -13,13 +16,14 @@ public class ProductHierarchyTreeFactoryUtils {
 
 	public static final int DEFAULT_TOP_LEVEL = 1;
 
-	public static final int DEFAULT_DEPTH = LEVELS.length -  1;
+	public static final int DEFAULT_DEPTH = LEVELS.length - 1;
 
 	public static NodeData createNodeData(int index, int level, String parentId, String parentDesc) {
 		return new NodeData(
 				parentId + "_" + index,
 				LEVELS[level - 1].getCode(),
-				parentDesc + "_" + index
+				parentDesc + "_" + index,
+				Arrays.asList(new LanguageDescription(parentDesc + "_" + index, "EN"))
 		);
 	}
 
