@@ -40,8 +40,6 @@ public class ProductHierarchyFactory {
 
     private static final String DEPARTMENT_DESCRIPTION_TEST_BASE = "DepartmentDescription";
 
-    private static final List<LanguageDescription> DEPARTMENT_DESCRIPTIONS_TEST_BASE = Arrays.asList(new LanguageDescription("DepartmentDescription", "EN"));
-
     public static ProductHierarchyNode createDefaultItemWithDepartment() {
 
         final NodeData department = createDefaultDepartmentData();
@@ -77,11 +75,13 @@ public class ProductHierarchyFactory {
                 indexed(ITEM_VALUE_TEST_BASE, departmentIndex, itemIndex),
                 ITEM_LEVEL,
                 indexed(ITEM_DESCRIPTION_TEST_BASE, departmentIndex, itemIndex),
+                Arrays.asList(new LanguageDescription(ITEM_DESCRIPTION_TEST_BASE + "_" + departmentIndex + "_" + itemIndex, "EN")),
                 asList(department));
     }
 
     public static NodeData createTestDepartmentData(final int index) {
-        return new NodeData(DEPARTMENT_VALUE_TEST_BASE + index, DEPARTMENT_LEVEL, DEPARTMENT_DESCRIPTION_TEST_BASE + index);
+        return new NodeData(DEPARTMENT_VALUE_TEST_BASE + index, DEPARTMENT_LEVEL, DEPARTMENT_DESCRIPTION_TEST_BASE + index,
+                Arrays.asList(new LanguageDescription(DEPARTMENT_DESCRIPTION_TEST_BASE + index, "EN")));
     }
 
     public static NodeWithParent createNodeWithParentFor(final ProductHierarchyNode node) {
