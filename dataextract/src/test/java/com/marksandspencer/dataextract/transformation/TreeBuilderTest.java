@@ -1,5 +1,6 @@
 package com.marksandspencer.dataextract.transformation;
 
+import com.marksandspencer.dataextract.domain.LanguageDescription;
 import com.marksandspencer.dataextract.domain.NodeData;
 import com.marksandspencer.dataextract.domain.NodeWithChildReferences;
 import com.marksandspencer.dataextract.domain.NodeWithChildren;
@@ -10,6 +11,7 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.runners.MockitoJUnitRunner;
 
+import java.util.Arrays;
 import java.util.List;
 
 import static java.util.Arrays.asList;
@@ -26,6 +28,8 @@ public class TreeBuilderTest {
 	private static final String VALUE_1 = "value_1";
 
 	private static final String DESCRIPTION_1 = "description_1";
+
+	private static final List<LanguageDescription> DESCRIPTIONS_1 = Arrays.asList(new LanguageDescription(DESCRIPTION_1, "EN"));
 
 	@Mock
 	private FlatToTreeTransformer flatToTreeTransformer;
@@ -69,7 +73,7 @@ public class TreeBuilderTest {
 	}
 
 	private NodeWithChildren treeNode_1(NodeData... children) {
-		return new NodeWithChildren(VALUE_1, LEVEL_1, DESCRIPTION_1, asList(children));
+		return new NodeWithChildren(VALUE_1, LEVEL_1, DESCRIPTION_1, DESCRIPTIONS_1, asList(children));
 	}
 
 }

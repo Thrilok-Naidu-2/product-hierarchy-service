@@ -17,8 +17,6 @@ import org.springframework.boot.context.embedded.LocalServerPort;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.junit4.SpringRunner;
 
-import java.util.List;
-
 import static com.marksandspencer.producthierarchy.testutils.NodeValueFactory.buildPostBodyRequestValues;
 import static io.restassured.RestAssured.basic;
 import static io.restassured.RestAssured.given;
@@ -163,7 +161,7 @@ public class DownstreamIntegrationTest {
 
 	private String[] childDescriptions() {
 		LanguageDescription en = testNode.getDescriptions().get(0);
-		String result[] = {en.getDescription(), en.getLanguage()};
+		String[] result = {en.getDescription(), en.getLanguage()};
 		return result;
 	}
 
@@ -181,7 +179,7 @@ public class DownstreamIntegrationTest {
 
 	private String[] parentDescriptions() {
 		LanguageDescription en = testNode.getParents().get(0).getDescriptions().get(0);
-		String result[] = {en.getDescription(), en.getLanguage()};
+		String[] result = {en.getDescription(), en.getLanguage()};
 		return result;
 	}
 

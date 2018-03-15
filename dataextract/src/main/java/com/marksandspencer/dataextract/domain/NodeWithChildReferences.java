@@ -38,14 +38,6 @@ public class NodeWithChildReferences implements NodeInfo {
 	public NodeWithChildReferences() {
 	}
 
-	public NodeWithChildReferences(final String value, final String level, final String description, final List<NodeWithChildReferences> children) {
-		this.value = value;
-		this.level = level;
-		this.description = description;
-		this.descriptions = descriptions;
-		this.children = children;
-	}
-
 	public NodeWithChildReferences(final String value, final String level, final String description, final List<LanguageDescription> descriptions, final List<NodeWithChildReferences> children) {
 		this.value = value;
 		this.level = level;
