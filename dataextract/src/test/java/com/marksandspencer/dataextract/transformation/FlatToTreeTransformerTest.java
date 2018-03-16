@@ -332,7 +332,7 @@ public class FlatToTreeTransformerTest {
 		return IntStream.rangeClosed(0, depth).map(i -> Double.valueOf(Math.pow(breadth, i)).intValue()).sum();
 	}
 
-	private static List<LanguageDescription> descriptions(String description, String language){
+	private static List<LanguageDescription> descriptions(String description, String language) {
 		return asList(new LanguageDescription(description, language));
 	}
 }
