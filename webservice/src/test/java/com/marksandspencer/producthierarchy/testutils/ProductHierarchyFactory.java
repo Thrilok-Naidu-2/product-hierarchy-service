@@ -75,7 +75,7 @@ public class ProductHierarchyFactory {
                 indexed(ITEM_VALUE_TEST_BASE, departmentIndex, itemIndex),
                 ITEM_LEVEL,
                 indexed(ITEM_DESCRIPTION_TEST_BASE, departmentIndex, itemIndex),
-                Arrays.asList(new LanguageDescription(ITEM_DESCRIPTION_TEST_BASE + "_" + departmentIndex + "_" + itemIndex, "EN")),
+                Arrays.asList(new LanguageDescription(indexed(ITEM_DESCRIPTION_TEST_BASE, departmentIndex, itemIndex), "EN")),
                 asList(department));
     }
 
