@@ -5,5 +5,8 @@
     "type": "object",
     "$ref": "../responses/node-data.schema.json#/properties/node"
   },
+  "required": [
+    "parent"
+  ],
   "type": "object"
 }
