@@ -70,18 +70,21 @@ public class ProductHierarchyFactory {
     public static ProductHierarchyNode createTestItemWithDepartment(final int itemIndex, final int departmentIndex) {
 
         final NodeData department = createTestDepartmentData(departmentIndex);
+        String description = indexed(ITEM_DESCRIPTION_TEST_BASE, departmentIndex, itemIndex);
 
         return new ProductHierarchyNode(
                 indexed(ITEM_VALUE_TEST_BASE, departmentIndex, itemIndex),
                 ITEM_LEVEL,
-                indexed(ITEM_DESCRIPTION_TEST_BASE, departmentIndex, itemIndex),
-                Arrays.asList(new LanguageDescription(indexed(ITEM_DESCRIPTION_TEST_BASE, departmentIndex, itemIndex), "EN")),
+                description,
+                Arrays.asList(new LanguageDescription(description, "EN")),
                 asList(department));
     }
 
     public static NodeData createTestDepartmentData(final int index) {
-        return new NodeData(DEPARTMENT_VALUE_TEST_BASE + index, DEPARTMENT_LEVEL, DEPARTMENT_DESCRIPTION_TEST_BASE + index,
-                Arrays.asList(new LanguageDescription(DEPARTMENT_DESCRIPTION_TEST_BASE + index, "EN")));
+        String description = DEPARTMENT_DESCRIPTION_TEST_BASE + index;
+
+        return new NodeData(DEPARTMENT_VALUE_TEST_BASE + index, DEPARTMENT_LEVEL, description,
+                Arrays.asList(new LanguageDescription(description, "EN")));
     }
 
     public static NodeWithParent createNodeWithParentFor(final ProductHierarchyNode node) {

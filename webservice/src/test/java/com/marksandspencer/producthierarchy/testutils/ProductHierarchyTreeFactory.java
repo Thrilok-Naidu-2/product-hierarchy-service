@@ -150,8 +150,9 @@ public class ProductHierarchyTreeFactory {
     }
 
     private static NodeData createParent(int level, String id) {
-        return new NodeData(NODE_ID_BASE + id, LEVELS[level - 1].getCode(), NODE_DESC_BASE + id,
-                Arrays.asList(new LanguageDescription(NODE_DESC_BASE + id, "EN")));
+        String description = NODE_DESC_BASE + id;
+        return new NodeData(NODE_ID_BASE + id, LEVELS[level - 1].getCode(), description,
+                descriptions(description));
     }
 
     private static ProductHierarchyNode createBaseNode(int topLevel, String[] ids, List<NodeData> parents) {
@@ -163,8 +164,14 @@ public class ProductHierarchyTreeFactory {
     }
 
     private static ProductHierarchyNode createBaseNode(int level, String id, List<NodeData> parents) {
-        return new ProductHierarchyNode(NODE_ID_BASE + id, LEVELS[level - 1].getCode(), NODE_DESC_BASE + id,
-                Arrays.asList(new LanguageDescription(NODE_DESC_BASE + id, "EN")), parents);
+        String description = NODE_DESC_BASE + id;
+        return new ProductHierarchyNode(NODE_ID_BASE + id, LEVELS[level - 1].getCode(), description,
+                descriptions(description), parents);
     }
+
+    private static List<LanguageDescription> descriptions(String description) {
+        return Arrays.asList(new LanguageDescription(description, "EN"));
+    }
+
 
 }
