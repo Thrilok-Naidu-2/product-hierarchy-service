@@ -9,7 +9,6 @@ import com.marksandspencer.dataextract.testutils.ProductHierarchyTreeNodesFactor
 import org.junit.Before;
 import org.junit.Test;
 
-import java.util.Arrays;
 import java.util.Collection;
 import java.util.List;
 import java.util.stream.IntStream;
@@ -58,7 +57,7 @@ public class FlatToTreeTransformerTest {
 	private static final String DESCRIPTION_1_2_1 = "description_1_2_1";
 
 	private static final int BREADTH_OF_TEST_TREE = 4;
-	
+
 	private static final String DEFAULT_LANGUAGE = "EN";
 
 	@Before
@@ -240,87 +239,87 @@ public class FlatToTreeTransformerTest {
 
 	private NodeData parentNode_1() {
 		return new NodeData(VALUE_1, LEVEL_1, DESCRIPTION_1,
-				Arrays.asList(new LanguageDescription(DESCRIPTION_1, DEFAULT_LANGUAGE)));
+				descriptions(DESCRIPTION_1, DEFAULT_LANGUAGE));
 	}
 
 	private NodeData parentNode_1_1() {
 		return new NodeData(VALUE_1_1, LEVEL_2, DESCRIPTION_1_1,
-				Arrays.asList(new LanguageDescription(DESCRIPTION_1_1, DEFAULT_LANGUAGE)));
+				descriptions(DESCRIPTION_1_1, DEFAULT_LANGUAGE));
 	}
 
 	private NodeData parentNode_1_2() {
 		return new NodeData(VALUE_1_2, LEVEL_2, DESCRIPTION_1_2,
-				Arrays.asList(new LanguageDescription(DESCRIPTION_1_2, DEFAULT_LANGUAGE)));
+				descriptions(DESCRIPTION_1_2, DEFAULT_LANGUAGE));
 	}
 
 	private ProductHierarchyNode flatNode_1_1_1(NodeData... parents) {
 		return new ProductHierarchyNode(VALUE_1_1_1, LEVEL_3, DESCRIPTION_1_1_1,
-				Arrays.asList(new LanguageDescription(DESCRIPTION_1_1_1, DEFAULT_LANGUAGE)), asList(parents));
+				descriptions(DESCRIPTION_1_1_1, DEFAULT_LANGUAGE), asList(parents));
 	}
 
 	private ProductHierarchyNode flatNode_1_1_2(NodeData... parents) {
 		return new ProductHierarchyNode(VALUE_1_1_2, LEVEL_3, DESCRIPTION_1_1_2,
-				Arrays.asList(new LanguageDescription(DESCRIPTION_1_1_2, DEFAULT_LANGUAGE)), asList(parents));
+				descriptions(DESCRIPTION_1_1_2, DEFAULT_LANGUAGE), asList(parents));
 	}
 
 	private ProductHierarchyNode flatNode_1_2_1(NodeData... parents) {
 		return new ProductHierarchyNode(VALUE_1_2_1, LEVEL_3, DESCRIPTION_1_2_1,
-				Arrays.asList(new LanguageDescription(DESCRIPTION_1_2_1, DEFAULT_LANGUAGE)), asList(parents));
+				descriptions(DESCRIPTION_1_2_1, DEFAULT_LANGUAGE), asList(parents));
 	}
 
 	private NodeData childNode_1_1() {
 		return new NodeData(VALUE_1_1, LEVEL_2, DESCRIPTION_1_1,
-				Arrays.asList(new LanguageDescription(DESCRIPTION_1_1, DEFAULT_LANGUAGE)));
+				descriptions(DESCRIPTION_1_1, DEFAULT_LANGUAGE));
 	}
 
 	private NodeData childNode_1_2() {
 		return new NodeData(VALUE_1_2, LEVEL_2, DESCRIPTION_1_2,
-				Arrays.asList(new LanguageDescription(DESCRIPTION_1_2, DEFAULT_LANGUAGE)));
+				descriptions(DESCRIPTION_1_2, DEFAULT_LANGUAGE));
 	}
 
 	private NodeData childNode_1_1_1() {
 		return new NodeData(VALUE_1_1_1, LEVEL_3, DESCRIPTION_1_1_1,
-				Arrays.asList(new LanguageDescription(DESCRIPTION_1_1_1, DEFAULT_LANGUAGE)));
+				descriptions(DESCRIPTION_1_1_1, DEFAULT_LANGUAGE));
 	}
 
 	private NodeData childNode_1_1_2() {
 		return new NodeData(VALUE_1_1_2, LEVEL_3, DESCRIPTION_1_1_2,
-				Arrays.asList(new LanguageDescription(DESCRIPTION_1_1_2, DEFAULT_LANGUAGE)));
+				descriptions(DESCRIPTION_1_1_2, DEFAULT_LANGUAGE));
 	}
 
 	private NodeData childNode_1_2_1() {
 		return new NodeData(VALUE_1_2_1, LEVEL_3, DESCRIPTION_1_2_1,
-				Arrays.asList(new LanguageDescription(DESCRIPTION_1_2_1, DEFAULT_LANGUAGE)));
+				descriptions(DESCRIPTION_1_2_1, DEFAULT_LANGUAGE));
 	}
 
 	private NodeWithChildren treeNode_1(NodeData... children) {
 		return new NodeWithChildren(VALUE_1, LEVEL_1, DESCRIPTION_1,
-				Arrays.asList(new LanguageDescription(DESCRIPTION_1, DEFAULT_LANGUAGE)), asList(children));
+				descriptions(DESCRIPTION_1, DEFAULT_LANGUAGE), asList(children));
 	}
 
 	private NodeWithChildren treeNode_1_1(NodeData... children) {
 		return new NodeWithChildren(VALUE_1_1, LEVEL_2, DESCRIPTION_1_1,
-				Arrays.asList(new LanguageDescription(DESCRIPTION_1_1, DEFAULT_LANGUAGE)), asList(children));
+				descriptions(DESCRIPTION_1_1, DEFAULT_LANGUAGE), asList(children));
 	}
 
 	private NodeWithChildren treeNode_1_2(NodeData... children) {
 		return new NodeWithChildren(VALUE_1_2, LEVEL_2, DESCRIPTION_1_2,
-				Arrays.asList(new LanguageDescription(DESCRIPTION_1_2, DEFAULT_LANGUAGE)), asList(children));
+				descriptions(DESCRIPTION_1_2, DEFAULT_LANGUAGE), asList(children));
 	}
 
 	private NodeWithChildren treeNode_1_1_1() {
 		return new NodeWithChildren(VALUE_1_1_1, LEVEL_3, DESCRIPTION_1_1_1,
-				Arrays.asList(new LanguageDescription(DESCRIPTION_1_1_1, DEFAULT_LANGUAGE)), emptyList());
+				descriptions(DESCRIPTION_1_1_1, DEFAULT_LANGUAGE), emptyList());
 	}
 
 	private NodeWithChildren treeNode_1_1_2() {
 		return new NodeWithChildren(VALUE_1_1_2, LEVEL_3, DESCRIPTION_1_1_2,
-				Arrays.asList(new LanguageDescription(DESCRIPTION_1_1_2, DEFAULT_LANGUAGE)), emptyList());
+				descriptions(DESCRIPTION_1_1_2, DEFAULT_LANGUAGE), emptyList());
 	}
 
 	private NodeWithChildren treeNode_1_2_1() {
 		return new NodeWithChildren(VALUE_1_2_1, LEVEL_3, DESCRIPTION_1_2_1,
-				Arrays.asList(new LanguageDescription(DESCRIPTION_1_2_1, DEFAULT_LANGUAGE)), emptyList());
+				descriptions(DESCRIPTION_1_2_1, DEFAULT_LANGUAGE), emptyList());
 	}
 
 	private void assertResult(Collection<NodeWithChildren> result, Collection<NodeWithChildren> expected) {
@@ -333,4 +332,7 @@ public class FlatToTreeTransformerTest {
 		return IntStream.rangeClosed(0, depth).map(i -> Double.valueOf(Math.pow(breadth, i)).intValue()).sum();
 	}
 
+	private static List<LanguageDescription> descriptions(String description, String language){
+		return asList(new LanguageDescription(description, language));
+	}
 }

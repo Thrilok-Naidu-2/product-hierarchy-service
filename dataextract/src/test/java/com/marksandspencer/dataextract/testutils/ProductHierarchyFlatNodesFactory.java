@@ -153,7 +153,7 @@ public class ProductHierarchyFlatNodesFactory {
 
     private static NodeData createParent(int level, String id) {
         return new NodeData(NODE_ID_BASE + id, LEVELS[level - 1].getCode(), NODE_DESC_BASE + id,
-                Arrays.asList(new LanguageDescription(NODE_DESC_BASE + id, DEFAULT_LANGUAGE)));
+               Arrays.asList(new LanguageDescription(NODE_DESC_BASE + id, DEFAULT_LANGUAGE)));
     }
 
     private static ProductHierarchyNode createBaseNode(int topLevel, String[] ids, List<NodeData> parents) {
