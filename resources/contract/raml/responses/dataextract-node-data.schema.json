@@ -14,7 +14,7 @@
     "descriptions": {
       "type": "array",
       "items": {
-        "$ref": "dataextract-node-data.schema.json"
+        "$ref": "dataextract-node-data.schema.json#/properties/descriptions"
       }
     }
   },
