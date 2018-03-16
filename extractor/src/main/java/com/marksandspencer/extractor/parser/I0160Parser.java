@@ -4,6 +4,7 @@ import com.marksandspencer.extractor.domain.mq.I0160Message;
 import com.marksandspencer.extractor.domain.persistence.LanguageDescription;
 import com.marksandspencer.extractor.domain.persistence.NodeData;
 import com.marksandspencer.extractor.domain.persistence.ProductHierarchy;
+import com.marksandspencer.utils.logging.LoggingConstants;
 import com.marksandspencer.utils.xstream.CommonUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -68,8 +69,8 @@ public class I0160Parser {
 			parentNodes.add(new NodeData(getRequiredHierNode(parentNode), getRequiredHierLevel(parentNode), getRequiredHierDesc(parentNode), getRequiredHierDescs(parentNode)));
 		}
 		final ProductHierarchy productHierarchy = new ProductHierarchy();
-		productHierarchy.setDescription(getRequiredHierDesc(node));
 		productHierarchy.setDescriptions(getRequiredHierDescs(node));
+		productHierarchy.setDescription(getRequiredHierDesc(node));
 		productHierarchy.setValue(getRequiredHierNode(node));
 		productHierarchy.setLevel(getRequiredHierLevel(node));
 		productHierarchy.setLastUpdatedSource(lastUpdatedSource);
@@ -95,22 +96,36 @@ public class I0160Parser {
 	}
 
 	private String getRequiredHierDesc(final I0160Message.ArtHierNode artHierNode) {
-		return (String) commonUtils.requiredFieldConversion(artHierNode.getArtHierNodeText().getLongText(), "HierarchyText");
+		try {
+			if (artHierNode.getArtHierNodeTexts().size() == 1 && artHierNode.getArtHierNodeTexts().get(0).getLongText() != null) {
+				return artHierNode.getArtHierNodeTexts().get(0).getLongText();
+			} else {
+				Optional<I0160Message.ArtHierNodeText> enDescription = artHierNode.getArtHierNodeTexts().stream().filter(t -> t.getLangKeyIso().equals("EN")).findFirst();
+
+				if (enDescription.isPresent() && enDescription.get().getLongText() != null) {
+					return enDescription.get().getLongText();
+				}
+			}
+		} catch (NullPointerException e) {
+			return LoggingConstants.STRING_NOT_DEFINED;
+		}
+		return LoggingConstants.STRING_NOT_DEFINED;
 	}
 
 	private List<LanguageDescription> getRequiredHierDescs(final I0160Message.ArtHierNode artHierNode) {
 		List<LanguageDescription> descriptions = new ArrayList<LanguageDescription>();
-		descriptions.add(new LanguageDescription((String) commonUtils.requiredFieldConversion(artHierNode.getArtHierNodeText().getLongText(), "HierarchyText"), getLangKeyISO(artHierNode)));
-
+		for (I0160Message.ArtHierNodeText text : artHierNode.getArtHierNodeTexts()) {
+			descriptions.add(new LanguageDescription((String) commonUtils.requiredFieldConversion(text.getLongText(), "HierarchyText"), getLangKeyISO(text)));
+		}
 		return descriptions;
 	}
 
-	private String getLangKeyISO(final I0160Message.ArtHierNode artHierNode) {
-		String langKeyISO = artHierNode.getArtHierNodeText().getLangKeyIso();
+	private String getLangKeyISO(final I0160Message.ArtHierNodeText artHierNodeText) {
+		String langKeyISO = artHierNodeText.getLangKeyIso();
 		if (langKeyISO != null) {
 			return langKeyISO;
 		} else {
-			return "EN";
+			return LoggingConstants.STRING_NOT_DEFINED;
 		}
 
 	}

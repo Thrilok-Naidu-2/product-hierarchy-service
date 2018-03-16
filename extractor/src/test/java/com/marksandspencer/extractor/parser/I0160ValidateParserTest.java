@@ -12,11 +12,13 @@ import org.junit.Test;
 import java.io.IOException;
 import java.time.Instant;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 import static junit.framework.TestCase.assertTrue;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNull;
+import static org.junit.Assert.fail;
 
 public class I0160ValidateParserTest {
 
@@ -52,7 +54,6 @@ public class I0160ValidateParserTest {
 
 	/**
 	 * If the level is null, set it to the NotDefined constant.
-	 *
 	 */
 	@Test
 	public void testRequiredParentLevelValidationProductHierarchy() {
@@ -72,7 +73,6 @@ public class I0160ValidateParserTest {
 	 * If the level is null, set it to the NotDefined constant.
 	 * Due to the parser logic, if the child most level does not match any parent, it does not make a hierarchy.
 	 * This is expected behaviour.
-	 *
 	 */
 	@Test
 	public void testRequiredChildLevelValidationProductHierarchy() {
@@ -88,8 +88,10 @@ public class I0160ValidateParserTest {
 	/**
 	 * This test shows that if a parent is missing the node value it is ignored and not applied to the hierarchy.
 	 *
-	 * @throws IOException file not found
-	 * @throws ProcessingException json error
+	 * @throws IOException
+	 * 		file not found
+	 * @throws ProcessingException
+	 * 		json error
 	 */
 	@Test
 	public void testRequiredParentValueValidationProductHierarchy() throws IOException, ProcessingException {
@@ -106,8 +108,10 @@ public class I0160ValidateParserTest {
 	/**
 	 * This test shows that if a parent is missing the node value it is ignored and not applied to the hierarchy.
 	 *
-	 * @throws IOException file not found
-	 * @throws ProcessingException json error
+	 * @throws IOException
+	 * 		file not found
+	 * @throws ProcessingException
+	 * 		json error
 	 */
 	@Test
 	public void testRequiredChildValueValidationProductHierarchy() throws IOException, ProcessingException {
@@ -138,11 +142,38 @@ public class I0160ValidateParserTest {
 		final I0160Message sapMessage = createI0160Message();
 		// this is the lowest node, aka the child in the resulting list
 		sapMessage.getPayload().getArtHierId().getArtHierNode().get(0).getArtHierNodeText().setLongText(null);
+		sapMessage.getPayload().getArtHierId().getArtHierNode().get(0).getArtHierNodeTexts().get(0).setLongText(null);
 
 		final List<ProductHierarchy> resultProductHierarchyList = i0160UpdateParser.parse(sapMessage);
 
 		assertEquals(LoggingConstants.STRING_NOT_DEFINED, resultProductHierarchyList.get(0).getParents().get(1).getDescription());
 		assertTrue(validationJsonUtils.getJsonValidationReport(resultProductHierarchyList.get(0).getParents().get(1)).isSuccess());
+	}
+
+	@Test
+	public void testDescriptionsWithMultipleEntries() {
+		I0160Message sapMessage = createI0160Message();
+		final I0160Message.ArtHierNodeText artHierNodeTextEn = new I0160Message.ArtHierNodeText();
+		artHierNodeTextEn.setLongText("Meat Fish & Deli");
+		artHierNodeTextEn.setLangKeyIso("EN");
+		final I0160Message.ArtHierNodeText artHierNodeTextFr = new I0160Message.ArtHierNodeText();
+		artHierNodeTextFr.setLongText("DescriptionFr");
+		artHierNodeTextFr.setLangKeyIso("FR");
+		sapMessage.getPayload().getArtHierId().getArtHierNode().get(2).setArtHierNodeTexts(Arrays.asList(artHierNodeTextEn, artHierNodeTextFr));
+
+		final List<ProductHierarchy> resultProductHierarchyList = i0160UpdateParser.parse(sapMessage);
+		try {
+			assertTrue(validationJsonUtils.getJsonValidationReport(resultProductHierarchyList.get(0)).isSuccess());
+			assertEquals(2, resultProductHierarchyList.get(0).getDescriptions().size());
+			assertEquals(artHierNodeTextEn.getLongText(), resultProductHierarchyList.get(0).getDescriptions().get(0).getDescription());
+			assertEquals(artHierNodeTextEn.getLangKeyIso(), resultProductHierarchyList.get(0).getDescriptions().get(0).getLanguage());
+			assertEquals(artHierNodeTextFr.getLongText(), resultProductHierarchyList.get(0).getDescriptions().get(1).getDescription());
+			assertEquals(artHierNodeTextFr.getLangKeyIso(), resultProductHierarchyList.get(0).getDescriptions().get(1).getLanguage());
+		} catch (Exception e) {
+			e.printStackTrace();
+			fail();
+		}
+
 	}
 
 	@Test
@@ -185,6 +216,7 @@ public class I0160ValidateParserTest {
 		final I0160Message.ArtHierNodeText artHierNodeText1 = new I0160Message.ArtHierNodeText();
 		artHierNodeText1.setLongText("Marks and Spencer");
 		artHierNode1.setArtHierNodeText(artHierNodeText1);
+		artHierNode1.setArtHierNodeTexts(Arrays.asList(artHierNodeText1));
 
 		final I0160Message.ArtHierNode artHierNode2 = new I0160Message.ArtHierNode();
 		artHierNode2.setHierLevel("02");
@@ -194,7 +226,8 @@ public class I0160ValidateParserTest {
 		artHierNodeText2.setLongText("Food");
 		artHierNodeText2.setLangKeyIso("EN");
 		artHierNode2.setArtHierNodeText(artHierNodeText2);
-		
+		artHierNode2.setArtHierNodeTexts(Arrays.asList(artHierNodeText2));
+
 		final I0160Message.ArtHierNode artHierNode3 = new I0160Message.ArtHierNode();
 		artHierNode3.setHierLevel("03");
 		artHierNode3.setHierNode("F3-EX01");
@@ -203,6 +236,7 @@ public class I0160ValidateParserTest {
 		artHierNodeText3.setLongText("Meat Fish & Deli");
 		artHierNodeText3.setLangKeyIso("EN");
 		artHierNode3.setArtHierNodeText(artHierNodeText3);
+		artHierNode3.setArtHierNodeTexts(Arrays.asList(artHierNodeText3));
 
 		final List<I0160Message.ArtHierNode> artHierNodeList = new ArrayList<>(3);
 		artHierNodeList.add(artHierNode1);
