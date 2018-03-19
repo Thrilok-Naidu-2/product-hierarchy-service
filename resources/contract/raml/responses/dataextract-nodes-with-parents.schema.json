@@ -3,13 +3,21 @@
   "type": "array",
   "items": {
     "type": "object",
-    "$ref": "../responses/node-data.schema.json#/properties/node",
-    "parents": {
-      "type": "array",
-      "items": {
+    "allOf": [
+      {
         "$ref": "../responses/node-data.schema.json#/properties/node"
+      },
+      {
+        "properties": {
+          "parents": {
+            "type": "array",
+            "items": {
+              "$ref": "../responses/node-data.schema.json#/properties/node"
+            }
+          }
+        }
       }
-    },
+    ],
     "required": [
       "parents"
     ]

@@ -2,20 +2,20 @@
   "value": "G8-T3542V",
   "level": "08",
   "description": "2 Packet Bedset",
-  "descriptions" : [
+  "descriptions": [
     {
-      "description" : "2 Packet Bedset",
-      "language" : "EN"
+      "description": "2 Packet Bedset",
+      "language": "EN"
     }
   ],
   "parent": {
     "value": "G5-T35",
     "level": "05",
     "description": "Bedding",
-    "descriptions" : [
+    "descriptions": [
       {
-        "description" : "Bedding",
-        "language" : "EN"
+        "description": "Bedding",
+        "language": "EN"
       }
     ]
   }

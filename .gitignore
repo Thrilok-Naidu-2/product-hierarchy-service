@@ -52,3 +52,6 @@ npm-debug.log
 /stackTest/src/stackTest/resources/application-credentials.yml
 /dataextract/src/main/resources/application-credentials.yml
 /webservice-chars/src/main/resources/application-credentials.yml
+api-console/bower_components
+api-console/expanded-raml/responses
+api-console/node_modules

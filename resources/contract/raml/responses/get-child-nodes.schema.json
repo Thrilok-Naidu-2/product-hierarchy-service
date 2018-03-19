@@ -1,55 +1,63 @@
 {
   "$schema": "http://json-schema.org/draft-04/schema#",
-  "$ref": "../responses/node-data.schema.json#/properties/node",
-  "children": {
-    "type": "object",
-    "properties": {
-      "content": {
-        "type": "array",
-        "items": {
-          "$ref": "../responses/node-data.schema.json#/properties/node"
-        }
-      },
-      "totalElements": {
-        "type": "integer"
-      },
-      "totalPages": {
-        "type": "integer"
-      },
-      "last": {
-        "type": "boolean"
-      },
-      "sort": {
-        "type": [
-          "object",
-          "null"
-        ]
-      },
-      "first": {
-        "type": "boolean"
-      },
-      "numberOfElements": {
-        "type": "integer"
-      },
-      "size": {
-        "type": "integer"
-      },
-      "number": {
-        "type": "integer"
-      }
+  "allOf": [
+    {
+      "$ref": "../responses/node-data.schema.json#/properties/node"
     },
-    "required": [
-      "content",
-      "totalElements",
-      "totalPages",
-      "last",
-      "sort",
-      "first",
-      "numberOfElements",
-      "size",
-      "number"
-    ]
-  },
+    {
+      "properties": {
+        "children": {
+          "type": "object",
+          "properties": {
+            "content": {
+              "type": "array",
+              "items": {
+                "$ref": "../responses/node-data.schema.json#/properties/node"
+              }
+            },
+            "totalElements": {
+              "type": "integer"
+            },
+            "totalPages": {
+              "type": "integer"
+            },
+            "last": {
+              "type": "boolean"
+            },
+            "sort": {
+              "type": [
+                "object",
+                "null"
+              ]
+            },
+            "first": {
+              "type": "boolean"
+            },
+            "numberOfElements": {
+              "type": "integer"
+            },
+            "size": {
+              "type": "integer"
+            },
+            "number": {
+              "type": "integer"
+            }
+          },
+          "required": [
+            "content",
+            "totalElements",
+            "totalPages",
+            "last",
+            "sort",
+            "first",
+            "numberOfElements",
+            "size",
+            "number"
+          ]
+        }
+      }
+    }
+  ],
   "required": [
     "children"
   ],

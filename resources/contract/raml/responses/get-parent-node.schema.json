@@ -1,10 +1,18 @@
 {
   "$schema": "http://json-schema.org/draft-06/schema#",
-  "$ref": "../responses/node-data.schema.json#/properties/node",
-  "parent": {
-    "type": "object",
-    "$ref": "../responses/node-data.schema.json#/properties/node"
-  },
+  "allOf": [
+    {
+      "$ref": "../responses/node-data.schema.json#/properties/node"
+    },
+    {
+      "properties": {
+        "parent": {
+          "type": "object",
+          "$ref": "../responses/node-data.schema.json#/properties/node"
+        }
+      }
+    }
+  ],
   "required": [
     "parent"
   ],
