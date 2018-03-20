@@ -25,6 +25,8 @@ public class I0160Parser {
 
 	private final CommonUtils commonUtils;
 
+	private static final String DEFAULT_LANGUAGE_CODE = "EN";
+
 	public I0160Parser(int minNodeLevel, int maxNodeLevel, CommonUtils commonUtils) {
 		this.minNodeLevel = minNodeLevel;
 		this.maxNodeLevel = maxNodeLevel;
@@ -70,7 +72,7 @@ public class I0160Parser {
 		}
 		final ProductHierarchy productHierarchy = new ProductHierarchy();
 		productHierarchy.setDescriptions(getRequiredHierDescs(node));
-		productHierarchy.setDescription(getRequiredHierDesc(node));
+		productHierarchy.setDescription(getRequiredHierDesc(productHierarchy.getDescriptions()));
 		productHierarchy.setValue(getRequiredHierNode(node));
 		productHierarchy.setLevel(getRequiredHierLevel(node));
 		productHierarchy.setLastUpdatedSource(lastUpdatedSource);
@@ -100,7 +102,7 @@ public class I0160Parser {
 			if (artHierNode.getArtHierNodeTexts().size() == 1 && artHierNode.getArtHierNodeTexts().get(0).getLongText() != null) {
 				return artHierNode.getArtHierNodeTexts().get(0).getLongText();
 			} else {
-				Optional<I0160Message.ArtHierNodeText> enDescription = artHierNode.getArtHierNodeTexts().stream().filter(t -> t.getLangKeyIso().equals("EN")).findFirst();
+				Optional<I0160Message.ArtHierNodeText> enDescription = artHierNode.getArtHierNodeTexts().stream().filter(t -> t.getLangKeyIso().equals(DEFAULT_LANGUAGE_CODE)).findFirst();
 
 				if (enDescription.isPresent() && enDescription.get().getLongText() != null) {
 					return enDescription.get().getLongText();
@@ -112,22 +114,50 @@ public class I0160Parser {
 		return LoggingConstants.STRING_NOT_DEFINED;
 	}
 
+	private String getRequiredHierDesc(List<LanguageDescription> productHierarchyDescriptions) {
+		if (productHierarchyDescriptions.isEmpty()) {
+			return LoggingConstants.STRING_NOT_DEFINED;
+		}
+
+		Optional<LanguageDescription> enDescription = productHierarchyDescriptions.stream()
+				.filter(description -> description.getLanguage().equals(DEFAULT_LANGUAGE_CODE)).findFirst();
+
+		if (enDescription.isPresent()) {
+			return enDescription.get().getDescription();
+		} else {
+			return LoggingConstants.STRING_NOT_DEFINED;
+		}
+
+	}
+
 	private List<LanguageDescription> getRequiredHierDescs(final I0160Message.ArtHierNode artHierNode) {
 		List<LanguageDescription> descriptions = new ArrayList<LanguageDescription>();
 		for (I0160Message.ArtHierNodeText text : artHierNode.getArtHierNodeTexts()) {
-			descriptions.add(new LanguageDescription((String) commonUtils.requiredFieldConversion(text.getLongText(), "HierarchyText"), getLangKeyISO(text)));
+			if (verifyNotNullOrEmpty(text.getLongText())) {
+				descriptions.add(new LanguageDescription((String) commonUtils.requiredFieldConversion(text.getLongText(), "HierarchyText"), getLangKeyISO(text)));
+			} else {
+				descriptions.add(new LanguageDescription(LoggingConstants.STRING_NOT_DEFINED, getLangKeyISO(text)));
+			}
 		}
 		return descriptions;
 	}
 
 	private String getLangKeyISO(final I0160Message.ArtHierNodeText artHierNodeText) {
 		String langKeyISO = artHierNodeText.getLangKeyIso();
-		if (langKeyISO != null) {
+		if (verifyNotNullOrEmpty(langKeyISO)) {
 			return langKeyISO;
 		} else {
-			return LoggingConstants.STRING_NOT_DEFINED;
+			return LoggingConstants.STRING_SHORT_NOT_DEFINED;
 		}
 
+	}
+
+	private boolean verifyNotNullOrEmpty(String text) {
+		if (text != null && !text.trim().isEmpty()) {
+			return true;
+		} else {
+			return false;
+		}
 	}
 
 	private String retrieveMessageId(final I0160Message i0160Message) {

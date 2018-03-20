@@ -18,7 +18,6 @@ import java.util.List;
 import static junit.framework.TestCase.assertTrue;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNull;
-import static org.junit.Assert.fail;
 
 public class I0160ValidateParserTest {
 
@@ -129,8 +128,7 @@ public class I0160ValidateParserTest {
 	public void testRequiredParentDescriptionValidationProductHierarchy() throws IOException, ProcessingException {
 		final I0160Message sapMessage = createI0160Message();
 		// this is the top most node, aka the final parent in the resulting list
-		sapMessage.getPayload().getArtHierId().getArtHierNode().get(2).getArtHierNodeText().setLongText(null);
-
+		sapMessage.getPayload().getArtHierId().getArtHierNode().get(2).getArtHierNodeTexts().get(0).setLongText(null);
 		final List<ProductHierarchy> resultProductHierarchyList = i0160UpdateParser.parse(sapMessage);
 
 		assertEquals(LoggingConstants.STRING_NOT_DEFINED, resultProductHierarchyList.get(0).getDescription());
@@ -141,7 +139,6 @@ public class I0160ValidateParserTest {
 	public void testRequiredChildDescriptionValidationProductHierarchy() throws IOException, ProcessingException {
 		final I0160Message sapMessage = createI0160Message();
 		// this is the lowest node, aka the child in the resulting list
-		sapMessage.getPayload().getArtHierId().getArtHierNode().get(0).getArtHierNodeText().setLongText(null);
 		sapMessage.getPayload().getArtHierId().getArtHierNode().get(0).getArtHierNodeTexts().get(0).setLongText(null);
 
 		final List<ProductHierarchy> resultProductHierarchyList = i0160UpdateParser.parse(sapMessage);
@@ -151,7 +148,7 @@ public class I0160ValidateParserTest {
 	}
 
 	@Test
-	public void testDescriptionsWithMultipleEntries() {
+	public void testValidDescriptionsWithMultipleEntries() throws IOException, ProcessingException {
 		I0160Message sapMessage = createI0160Message();
 		final I0160Message.ArtHierNodeText artHierNodeTextEn = new I0160Message.ArtHierNodeText();
 		artHierNodeTextEn.setLongText("Meat Fish & Deli");
@@ -162,17 +159,74 @@ public class I0160ValidateParserTest {
 		sapMessage.getPayload().getArtHierId().getArtHierNode().get(2).setArtHierNodeTexts(Arrays.asList(artHierNodeTextEn, artHierNodeTextFr));
 
 		final List<ProductHierarchy> resultProductHierarchyList = i0160UpdateParser.parse(sapMessage);
-		try {
-			assertTrue(validationJsonUtils.getJsonValidationReport(resultProductHierarchyList.get(0)).isSuccess());
-			assertEquals(2, resultProductHierarchyList.get(0).getDescriptions().size());
-			assertEquals(artHierNodeTextEn.getLongText(), resultProductHierarchyList.get(0).getDescriptions().get(0).getDescription());
-			assertEquals(artHierNodeTextEn.getLangKeyIso(), resultProductHierarchyList.get(0).getDescriptions().get(0).getLanguage());
-			assertEquals(artHierNodeTextFr.getLongText(), resultProductHierarchyList.get(0).getDescriptions().get(1).getDescription());
-			assertEquals(artHierNodeTextFr.getLangKeyIso(), resultProductHierarchyList.get(0).getDescriptions().get(1).getLanguage());
-		} catch (Exception e) {
-			e.printStackTrace();
-			fail();
-		}
+
+		assertTrue(validationJsonUtils.getJsonValidationReport(resultProductHierarchyList.get(0)).isSuccess());
+		assertEquals(2, resultProductHierarchyList.get(0).getDescriptions().size());
+		assertEquals(artHierNodeTextEn.getLongText(), resultProductHierarchyList.get(0).getDescriptions().get(0).getDescription());
+		assertEquals(artHierNodeTextEn.getLangKeyIso(), resultProductHierarchyList.get(0).getDescriptions().get(0).getLanguage());
+		assertEquals(artHierNodeTextFr.getLongText(), resultProductHierarchyList.get(0).getDescriptions().get(1).getDescription());
+		assertEquals(artHierNodeTextFr.getLangKeyIso(), resultProductHierarchyList.get(0).getDescriptions().get(1).getLanguage());
+		assertEquals(artHierNodeTextEn.getLongText(), resultProductHierarchyList.get(0).getDescription());
+
+
+	}
+
+	@Test
+	public void testDescriptionsWithMissingAndNullLanguageCodes() throws IOException, ProcessingException {
+		I0160Message sapMessage = createI0160Message();
+		final I0160Message.ArtHierNodeText artHierNodeTextEn = new I0160Message.ArtHierNodeText();
+		artHierNodeTextEn.setLongText("Meat Fish & Deli");
+		artHierNodeTextEn.setLangKeyIso("   ");
+		final I0160Message.ArtHierNodeText artHierNodeTextFr = new I0160Message.ArtHierNodeText();
+		artHierNodeTextFr.setLongText("DescriptionFr");
+		artHierNodeTextFr.setLangKeyIso(null);
+		sapMessage.getPayload().getArtHierId().getArtHierNode().get(2).setArtHierNodeTexts(Arrays.asList(artHierNodeTextEn, artHierNodeTextFr));
+
+		final List<ProductHierarchy> resultProductHierarchyList = i0160UpdateParser.parse(sapMessage);
+
+		assertTrue(validationJsonUtils.getJsonValidationReport(resultProductHierarchyList.get(0)).isSuccess());
+		assertEquals(2, resultProductHierarchyList.get(0).getDescriptions().size());
+		assertEquals(artHierNodeTextEn.getLongText(), resultProductHierarchyList.get(0).getDescriptions().get(0).getDescription());
+		assertEquals(LoggingConstants.STRING_SHORT_NOT_DEFINED, resultProductHierarchyList.get(0).getDescriptions().get(0).getLanguage());
+		assertEquals(artHierNodeTextFr.getLongText(), resultProductHierarchyList.get(0).getDescriptions().get(1).getDescription());
+		assertEquals(LoggingConstants.STRING_SHORT_NOT_DEFINED, resultProductHierarchyList.get(0).getDescriptions().get(1).getLanguage());
+		assertEquals(LoggingConstants.STRING_NOT_DEFINED, resultProductHierarchyList.get(0).getDescription());
+
+	}
+
+	@Test
+	public void testDescriptionsWithEmptyDescription() throws IOException, ProcessingException {
+		I0160Message sapMessage = createI0160Message();
+		final I0160Message.ArtHierNodeText artHierNodeTextEn = new I0160Message.ArtHierNodeText();
+		artHierNodeTextEn.setLongText("  ");
+		artHierNodeTextEn.setLangKeyIso("EN");
+		sapMessage.getPayload().getArtHierId().getArtHierNode().get(2).setArtHierNodeTexts(Arrays.asList(artHierNodeTextEn));
+
+		final List<ProductHierarchy> resultProductHierarchyList = i0160UpdateParser.parse(sapMessage);
+
+		assertTrue(validationJsonUtils.getJsonValidationReport(resultProductHierarchyList.get(0)).isSuccess());
+		assertEquals(1, resultProductHierarchyList.get(0).getDescriptions().size());
+		assertEquals(LoggingConstants.STRING_NOT_DEFINED, resultProductHierarchyList.get(0).getDescriptions().get(0).getDescription());
+		assertEquals(artHierNodeTextEn.getLangKeyIso(), resultProductHierarchyList.get(0).getDescriptions().get(0).getLanguage());
+		assertEquals(LoggingConstants.STRING_NOT_DEFINED, resultProductHierarchyList.get(0).getDescription());
+
+	}
+
+	@Test
+	public void testDescriptionsWithNoDefaultLanguageCode() throws IOException, ProcessingException {
+		I0160Message sapMessage = createI0160Message();
+		final I0160Message.ArtHierNodeText artHierNodeTextFr = new I0160Message.ArtHierNodeText();
+		artHierNodeTextFr.setLongText("DescriptionFr");
+		artHierNodeTextFr.setLangKeyIso("FR");
+		sapMessage.getPayload().getArtHierId().getArtHierNode().get(2).setArtHierNodeTexts(Arrays.asList(artHierNodeTextFr));
+
+		final List<ProductHierarchy> resultProductHierarchyList = i0160UpdateParser.parse(sapMessage);
+		assertTrue(validationJsonUtils.getJsonValidationReport(resultProductHierarchyList.get(0)).isSuccess());
+		assertEquals(1, resultProductHierarchyList.get(0).getDescriptions().size());
+		assertEquals(artHierNodeTextFr.getLongText(), resultProductHierarchyList.get(0).getDescriptions().get(0).getDescription());
+		assertEquals(artHierNodeTextFr.getLangKeyIso(), resultProductHierarchyList.get(0).getDescriptions().get(0).getLanguage());
+		assertEquals(LoggingConstants.STRING_NOT_DEFINED, resultProductHierarchyList.get(0).getDescription());
+
 
 	}
 
@@ -215,7 +269,6 @@ public class I0160ValidateParserTest {
 		artHierNode1.setHierNode("MS");
 		final I0160Message.ArtHierNodeText artHierNodeText1 = new I0160Message.ArtHierNodeText();
 		artHierNodeText1.setLongText("Marks and Spencer");
-		artHierNode1.setArtHierNodeText(artHierNodeText1);
 		artHierNode1.setArtHierNodeTexts(Arrays.asList(artHierNodeText1));
 
 		final I0160Message.ArtHierNode artHierNode2 = new I0160Message.ArtHierNode();
@@ -225,7 +278,6 @@ public class I0160ValidateParserTest {
 		final I0160Message.ArtHierNodeText artHierNodeText2 = new I0160Message.ArtHierNodeText();
 		artHierNodeText2.setLongText("Food");
 		artHierNodeText2.setLangKeyIso("EN");
-		artHierNode2.setArtHierNodeText(artHierNodeText2);
 		artHierNode2.setArtHierNodeTexts(Arrays.asList(artHierNodeText2));
 
 		final I0160Message.ArtHierNode artHierNode3 = new I0160Message.ArtHierNode();
@@ -235,7 +287,6 @@ public class I0160ValidateParserTest {
 		final I0160Message.ArtHierNodeText artHierNodeText3 = new I0160Message.ArtHierNodeText();
 		artHierNodeText3.setLongText("Meat Fish & Deli");
 		artHierNodeText3.setLangKeyIso("EN");
-		artHierNode3.setArtHierNodeText(artHierNodeText3);
 		artHierNode3.setArtHierNodeTexts(Arrays.asList(artHierNodeText3));
 
 		final List<I0160Message.ArtHierNode> artHierNodeList = new ArrayList<>(3);
