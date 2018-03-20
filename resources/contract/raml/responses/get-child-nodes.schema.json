@@ -55,11 +55,11 @@
             "number"
           ]
         }
-      }
+      },
+      "required": [
+        "children"
+      ]
     }
-  ],
-  "required": [
-    "children"
   ],
   "type": "object"
 }

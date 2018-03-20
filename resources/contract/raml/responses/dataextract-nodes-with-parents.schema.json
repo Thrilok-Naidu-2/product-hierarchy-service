@@ -15,11 +15,11 @@
               "$ref": "../responses/node-data.schema.json#/properties/node"
             }
           }
-        }
+        },
+        "required": [
+          "parents"
+        ]
       }
-    ],
-    "required": [
-      "parents"
     ]
   }
 }
