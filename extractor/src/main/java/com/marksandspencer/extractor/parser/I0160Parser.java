@@ -97,23 +97,6 @@ public class I0160Parser {
 		return (String) commonUtils.requiredFieldConversion(artHierNode.getHierNode(), "HierarchyNode");
 	}
 
-	private String getRequiredHierDesc(final I0160Message.ArtHierNode artHierNode) {
-		try {
-			if (artHierNode.getArtHierNodeTexts().size() == 1 && artHierNode.getArtHierNodeTexts().get(0).getLongText() != null) {
-				return artHierNode.getArtHierNodeTexts().get(0).getLongText();
-			} else {
-				Optional<I0160Message.ArtHierNodeText> enDescription = artHierNode.getArtHierNodeTexts().stream().filter(t -> t.getLangKeyIso().equals(DEFAULT_LANGUAGE_CODE)).findFirst();
-
-				if (enDescription.isPresent() && enDescription.get().getLongText() != null) {
-					return enDescription.get().getLongText();
-				}
-			}
-		} catch (NullPointerException e) {
-			return LoggingConstants.STRING_NOT_DEFINED;
-		}
-		return LoggingConstants.STRING_NOT_DEFINED;
-	}
-
 	private String getRequiredHierDesc(List<LanguageDescription> productHierarchyDescriptions) {
 		if (productHierarchyDescriptions.isEmpty()) {
 			return LoggingConstants.STRING_NOT_DEFINED;
