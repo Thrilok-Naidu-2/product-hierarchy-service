@@ -114,9 +114,6 @@ public class I0160Message {
         @XStreamAlias("ParentNode")
         private String parentNode;
 
-        //@XStreamAlias("ArtHierNodeText")
-        private ArtHierNodeText artHierNodeText;
-
         @XStreamImplicit(itemFieldName = "ArtHierNodeText")
         private List<ArtHierNodeText> artHierNodeTexts;
 
@@ -142,15 +139,6 @@ public class I0160Message {
 
         public String getParentNode() {
             return parentNode;
-        }
-
-
-        public ArtHierNodeText getArtHierNodeText() {
-            return artHierNodeText;
-        }
-
-        public void setArtHierNodeText(final ArtHierNodeText artHierNodeText) {
-            this.artHierNodeText = artHierNodeText;
         }
 
         public List<ArtHierNodeText> getArtHierNodeTexts() {
