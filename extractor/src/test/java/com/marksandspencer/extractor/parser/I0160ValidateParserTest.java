@@ -213,6 +213,21 @@ public class I0160ValidateParserTest {
 	}
 
 	@Test
+	public void testDescriptionsWithNullList() throws IOException, ProcessingException {
+		I0160Message sapMessage = createI0160Message();
+		sapMessage.getPayload().getArtHierId().getArtHierNode().get(2).setArtHierNodeTexts(null);
+
+		final List<ProductHierarchy> resultProductHierarchyList = i0160UpdateParser.parse(sapMessage);
+
+		assertTrue(validationJsonUtils.getJsonValidationReport(resultProductHierarchyList.get(0)).isSuccess());
+		assertEquals(1, resultProductHierarchyList.get(0).getDescriptions().size());
+		assertEquals(LoggingConstants.STRING_NOT_DEFINED, resultProductHierarchyList.get(0).getDescriptions().get(0).getDescription());
+		assertEquals(LoggingConstants.STRING_SHORT_NOT_DEFINED, resultProductHierarchyList.get(0).getDescriptions().get(0).getLanguage());
+		assertEquals(LoggingConstants.STRING_NOT_DEFINED, resultProductHierarchyList.get(0).getDescription());
+
+	}
+
+	@Test
 	public void testDescriptionsWithNoDefaultLanguageCode() throws IOException, ProcessingException {
 		I0160Message sapMessage = createI0160Message();
 		final I0160Message.ArtHierNodeText artHierNodeTextFr = new I0160Message.ArtHierNodeText();
