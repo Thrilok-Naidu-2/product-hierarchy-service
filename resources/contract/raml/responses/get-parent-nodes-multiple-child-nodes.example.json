@@ -3,20 +3,44 @@
     "value": "F8-F01136",
     "level": "08",
     "description": "Organic Scottish",
+    "descriptions" : [
+      {
+        "description" : "Organic Scottish",
+        "language" : "EN"
+      }
+    ],
     "parent": {
       "value": "F2-FD",
       "level": "02",
-      "description": "Food"
+      "description": "Food",
+      "descriptions" : [
+        {
+          "description" : "Food",
+          "language" : "EN"
+        }
+      ]
     }
   },
   {
     "value": "F8-F0122",
     "level": "08",
     "description": "Standard Turkey",
+    "descriptions" : [
+      {
+        "description" : "Standard Turkey",
+        "language" : "EN"
+      }
+    ],
     "parent": {
       "value": "F2-FD",
       "level": "02",
-      "description": "Food"
+      "description": "Food",
+      "descriptions" : [
+        {
+          "description" : "Food",
+          "language" : "EN"
+        }
+      ]
     }
   }
 ]

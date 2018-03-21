@@ -1,26 +1,20 @@
 {
-  "$schema": "http://json-schema.org/draft-04/schema#",
-  "properties": {
-    "value": {
-      "type": "string"
+  "$schema": "http://json-schema.org/draft-06/schema#",
+  "allOf": [
+    {
+      "$ref": "../responses/node-data.schema.json#/properties/node"
     },
-    "level": {
-      "type": "string",
-      "enum": [ "02", "03", "04", "05", "06", "07", "08" ]
-    },
-    "description": {
-      "type": "string"
-    },
-    "parent": {
-      "type": "object",
-      "$ref": "node-data.schema.json"
+    {
+      "properties": {
+        "parent": {
+          "type": "object",
+          "$ref": "../responses/node-data.schema.json#/properties/node"
+        }
+      },
+      "required": [
+        "parent"
+      ]
     }
-  },
-  "required": [
-    "value",
-    "level",
-    "description",
-    "parent"
   ],
   "type": "object"
 }

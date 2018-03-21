@@ -1,21 +1,88 @@
 {
-  "$schema": "http://json-schema.org/draft-04/schema#",
-  "type": "object",
+  "$schema": "http://json-schema.org/draft-06/schema#",
+  "definitions": {
+    "node": {
+      "definitions": {
+        "value": {
+          "description": "Unique ID of the node within the hierarchy. Mapped from I0160 ArtHierNode/HierNode",
+          "type": "string",
+          "maxLength": 18
+        },
+        "level": {
+          "description": "Level of the node in the hierarchy. Mapped from I0160 ArtHierNode/HierLevel",
+          "type": "string",
+          "enum": [
+            "01",
+            "02",
+            "03",
+            "04",
+            "05",
+            "06",
+            "07",
+            "08",
+            "NotDefined"
+          ]
+        },
+        "description": {
+          "description": "Textual definition (Name) of the node. Mapped from I0160 ArtHierNode/ArtHierNodeText/LongText and language key as EN. To be replaced in V2 by the descriptions array",
+          "type": "string",
+          "maxLength": 60
+        },
+        "descriptions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/node/definitions/langDescription"
+          }
+        },
+        "langDescription": {
+            "type": "object",
+            "minProperties": 1,
+            "properties": {
+              "description": {
+                "description": "Textual definition (Name) of the node. Mapped from I0160 ArtHierNode/ArtHierNodeText/LongText, and language key as defined below",
+                "type": "string",
+                "maxLength": 60
+              },
+              "language": {
+                "description": "Language ISO used for Communication or Description. Mapping LangKeyISO",
+                "type": "string",
+                "minLength": 2,
+                "maxLength": 2,
+                "default": "EN"
+              }
+            },
+            "required": [
+              "description",
+              "language"
+            ]
+          }
+        }
+      }
+  },
   "properties": {
-    "value": {
-      "type": "string"
-    },
-    "level": {
-      "type": "string",
-      "enum": [ "01", "02", "03", "04", "05", "06", "07", "08" ]
-    },
-    "description": {
-      "type": "string"
+    "node": {
+      "type": "object",
+      "properties": {
+        "value": {
+          "$ref": "#/definitions/node/definitions/value"
+        },
+        "level": {
+          "$ref": "#/definitions/node/definitions/level"
+        },
+        "description": {
+          "$ref": "#/definitions/node/definitions/description"
+        },
+        "descriptions": {
+          "$ref": "#/definitions/node/definitions/descriptions"
+        }
+      },
+      "required": [
+        "value",
+        "level",
+        "description",
+        "descriptions"
+      ]
     }
   },
-  "required": [
-    "value",
-    "level",
-    "description"
-  ]
+  "type": "object"
 }

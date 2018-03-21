@@ -6,11 +6,14 @@ import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 import org.apache.commons.lang3.builder.EqualsBuilder;
 import org.apache.commons.lang3.builder.HashCodeBuilder;
 
+import java.util.List;
+
 @JsonInclude(JsonInclude.Include.NON_NULL)
 @JsonPropertyOrder({
         "value",
         "level",
-        "description"})
+        "description",
+		"descriptions"})
 public class NodeData implements NodeInfo {
 
     @JsonProperty
@@ -22,19 +25,24 @@ public class NodeData implements NodeInfo {
     @JsonProperty
     private String description;
 
+	@JsonProperty
+	private List<LanguageDescription> descriptions;
+
     public NodeData() {
     }
 
-    public NodeData(final String value, final String level, final String description) {
+    public NodeData(final String value, final String level, final String description, final List<LanguageDescription> descriptions) {
         this.value = value;
         this.level = level;
         this.description = description;
+		this.descriptions = descriptions;
     }
 
     public NodeData(final NodeInfo nodeInfo) {
         this.value = nodeInfo.getValue();
         this.level = nodeInfo.getLevel();
         this.description = nodeInfo.getDescription();
+		this.descriptions = nodeInfo.getDescriptions();
     }
 
     @Override
@@ -64,7 +72,16 @@ public class NodeData implements NodeInfo {
         this.description = description;
     }
 
-    @Override
+	@Override
+	public List<LanguageDescription> getDescriptions() {
+		return descriptions;
+	}
+
+	public void setDescriptions(final List<LanguageDescription> descriptions) {
+		this.descriptions = descriptions;
+	}
+
+	@Override
     public boolean equals(final Object o) {
         if (this == o) return true;
 
@@ -76,6 +93,7 @@ public class NodeData implements NodeInfo {
                 .append(value, nodeData.value)
                 .append(level, nodeData.level)
                 .append(description, nodeData.description)
+				.append(descriptions, nodeData.descriptions)
                 .isEquals();
     }
 
@@ -85,6 +103,7 @@ public class NodeData implements NodeInfo {
                 .append(value)
                 .append(level)
                 .append(description)
+				.append(descriptions)
                 .toHashCode();
     }
 
@@ -94,6 +113,7 @@ public class NodeData implements NodeInfo {
                 + "value='" + value + '\''
                 + ", level='" + level + '\''
                 + ", description='" + description + '\''
+				+ ", descriptions='" + descriptions + '\''
                 + '}';
     }
 }

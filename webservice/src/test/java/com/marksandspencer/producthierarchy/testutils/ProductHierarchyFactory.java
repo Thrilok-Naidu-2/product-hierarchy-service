@@ -1,5 +1,6 @@
 package com.marksandspencer.producthierarchy.testutils;
 
+import com.marksandspencer.producthierarchy.domain.LanguageDescription;
 import com.marksandspencer.producthierarchy.domain.NodeData;
 import com.marksandspencer.producthierarchy.domain.ProductHierarchyNode;
 import com.marksandspencer.producthierarchy.domain.response.NodeWithChildren;
@@ -8,6 +9,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 import static java.util.Arrays.asList;
@@ -22,13 +24,17 @@ public class ProductHierarchyFactory {
 
     private static final String ITEM_DESCRIPTION_DEFAULT = "2 Packet Bedset";
 
+    private static final List<LanguageDescription> ITEM_DESCRIPTIONS_DEFAULT = Arrays.asList(new LanguageDescription("2 Packet Bedset", "EN"));
+
     private static final String DEPARTMENT_VALUE_DEFAULT = "G5-T35";
 
     private static final String DEPARTMENT_DESCRIPTION_DEFAULT = "Bedding";
 
+    private static final List<LanguageDescription> DEPARTMENT_DESCRIPTIONS_DEFAULT = Arrays.asList(new LanguageDescription("Bedding", "EN"));
+
     private static final String ITEM_VALUE_TEST_BASE = "ItemValue";
 
-    private static final String ITEM_DESCTIPTION_TEST_BASE = "ItemDescription";
+    private static final String ITEM_DESCRIPTION_TEST_BASE = "ItemDescription";
 
     private static final String DEPARTMENT_VALUE_TEST_BASE = "DepartmentValue";
 
@@ -38,11 +44,11 @@ public class ProductHierarchyFactory {
 
         final NodeData department = createDefaultDepartmentData();
 
-        return new ProductHierarchyNode(ITEM_VALUE_DEFAULT, ITEM_LEVEL, ITEM_DESCRIPTION_DEFAULT, asList(department));
+        return new ProductHierarchyNode(ITEM_VALUE_DEFAULT, ITEM_LEVEL, ITEM_DESCRIPTION_DEFAULT, ITEM_DESCRIPTIONS_DEFAULT, asList(department));
     }
 
     public static NodeData createDefaultDepartmentData() {
-        return new NodeData(DEPARTMENT_VALUE_DEFAULT, DEPARTMENT_LEVEL, DEPARTMENT_DESCRIPTION_DEFAULT);
+        return new NodeData(DEPARTMENT_VALUE_DEFAULT, DEPARTMENT_LEVEL, DEPARTMENT_DESCRIPTION_DEFAULT, DEPARTMENT_DESCRIPTIONS_DEFAULT);
     }
 
     public static ProductHierarchyNode createDefaultTestItemWithDepartment() {
@@ -64,16 +70,21 @@ public class ProductHierarchyFactory {
     public static ProductHierarchyNode createTestItemWithDepartment(final int itemIndex, final int departmentIndex) {
 
         final NodeData department = createTestDepartmentData(departmentIndex);
+        String description = indexed(ITEM_DESCRIPTION_TEST_BASE, departmentIndex, itemIndex);
 
         return new ProductHierarchyNode(
                 indexed(ITEM_VALUE_TEST_BASE, departmentIndex, itemIndex),
                 ITEM_LEVEL,
-                indexed(ITEM_DESCTIPTION_TEST_BASE, departmentIndex, itemIndex),
+                description,
+                Arrays.asList(new LanguageDescription(description, "EN")),
                 asList(department));
     }
 
     public static NodeData createTestDepartmentData(final int index) {
-        return new NodeData(DEPARTMENT_VALUE_TEST_BASE + index, DEPARTMENT_LEVEL, DEPARTMENT_DESCRIPTION_TEST_BASE + index);
+        String description = DEPARTMENT_DESCRIPTION_TEST_BASE + index;
+
+        return new NodeData(DEPARTMENT_VALUE_TEST_BASE + index, DEPARTMENT_LEVEL, description,
+                Arrays.asList(new LanguageDescription(description, "EN")));
     }
 
     public static NodeWithParent createNodeWithParentFor(final ProductHierarchyNode node) {

@@ -1,10 +1,12 @@
 package com.marksandspencer.producthierarchy.testutils;
 
+import com.marksandspencer.producthierarchy.domain.LanguageDescription;
 import com.marksandspencer.producthierarchy.domain.NodeData;
 import com.marksandspencer.producthierarchy.domain.ProductHierarchyNode;
 import org.junit.Test;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 import static com.marksandspencer.producthierarchy.testutils.ProductHierarchyTreeFactory.NODE_DESC_BASE;
@@ -13,105 +15,113 @@ import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
 
 //TODO: This class is duplicated in dataextract (as ProductHierarchyFlatNodesFactoryTest). Ideally they should be extracted to a common place and reused. But at least they should be maintained together.
+
 /**
  * Not a usual approach to test a test utility but its implementation was complex enough that some additional tests were needed to verify correctness and the related tests left in the codebase
  * for future reuse.
  */
 public class ProductHierarchyTreeFactoryTest {
 
-    @Test
-    public void createIds_rightNumber() {
-        createIdsAssertNumber(1, 3, 1, 1);
-        createIdsAssertNumber(1, 3, 2, 8);
-        createIdsAssertNumber(1, 3, 3, 27);
+	@Test
+	public void createIds_rightNumber() {
+		createIdsAssertNumber(1, 3, 1, 1);
+		createIdsAssertNumber(1, 3, 2, 8);
+		createIdsAssertNumber(1, 3, 3, 27);
 
 
-        createIdsAssertNumber(1, 7, 1, 1);
-        createIdsAssertNumber(1, 7, 2, 128);
-        createIdsAssertNumber(1, 7, 3, 2187);
-    }
+		createIdsAssertNumber(1, 7, 1, 1);
+		createIdsAssertNumber(1, 7, 2, 128);
+		createIdsAssertNumber(1, 7, 3, 2187);
+	}
 
-    private void createIdsAssertNumber(int topLevel, int depth, int breadth, int expectedNumberOfLeaves) {
-        List<String[]> ids = ProductHierarchyTreeFactory.createIds(topLevel, depth, breadth);
-        assertEquals(expectedNumberOfLeaves, ids.size());
-        int expectedIdArrayLengthPerLeaf = depth + 1;
-        ids.forEach(idsa -> assertEquals(expectedIdArrayLengthPerLeaf, idsa.length));
-    }
+	private void createIdsAssertNumber(int topLevel, int depth, int breadth, int expectedNumberOfLeaves) {
+		List<String[]> ids = ProductHierarchyTreeFactory.createIds(topLevel, depth, breadth);
+		assertEquals(expectedNumberOfLeaves, ids.size());
+		int expectedIdArrayLengthPerLeaf = depth + 1;
+		ids.forEach(idsa -> assertEquals(expectedIdArrayLengthPerLeaf, idsa.length));
+	}
 
-    @Test
-    @SuppressWarnings("checkstyle:MultipleStringLiterals")
-    public void createIds_rightValue_breadth_1() {
-        int topLevel = 1;
-        int depth = 3;
-        int breadth = 1;
+	@Test
+	@SuppressWarnings("checkstyle:MultipleStringLiterals")
+	public void createIds_rightValue_breadth_1() {
+		int topLevel = 1;
+		int depth = 3;
+		int breadth = 1;
 
-        String[][] expectedIds = {{"_1", "_1_1", "_1_1_1", "_1_1_1_1"}};
-        createIdsAssertValues(topLevel, depth, breadth, expectedIds);
-    }
+		String[][] expectedIds = {{"_1", "_1_1", "_1_1_1", "_1_1_1_1"}};
+		createIdsAssertValues(topLevel, depth, breadth, expectedIds);
+	}
 
-    @Test
-    @SuppressWarnings("checkstyle:MultipleStringLiterals")
-    public void createIds_rightValue_breadth_3() {
-        int topLevel = 1;
-        int depth = 2;
-        int breadth = 3;
+	@Test
+	@SuppressWarnings("checkstyle:MultipleStringLiterals")
+	public void createIds_rightValue_breadth_3() {
+		int topLevel = 1;
+		int depth = 2;
+		int breadth = 3;
 
-        String[][] expectedIds = {
-                {"_1", "_1_1", "_1_1_1"},
-                {"_1", "_1_1", "_1_1_2"},
-                {"_1", "_1_1", "_1_1_3"},
-                {"_1", "_1_2", "_1_2_1"},
-                {"_1", "_1_2", "_1_2_2"},
-                {"_1", "_1_2", "_1_2_3"},
-                {"_1", "_1_3", "_1_3_1"},
-                {"_1", "_1_3", "_1_3_2"},
-                {"_1", "_1_3", "_1_3_3"}
-        };
-        createIdsAssertValues(topLevel, depth, breadth, expectedIds);
-    }
+		String[][] expectedIds = {
+				{"_1", "_1_1", "_1_1_1"},
+				{"_1", "_1_1", "_1_1_2"},
+				{"_1", "_1_1", "_1_1_3"},
+				{"_1", "_1_2", "_1_2_1"},
+				{"_1", "_1_2", "_1_2_2"},
+				{"_1", "_1_2", "_1_2_3"},
+				{"_1", "_1_3", "_1_3_1"},
+				{"_1", "_1_3", "_1_3_2"},
+				{"_1", "_1_3", "_1_3_3"}
+		};
+		createIdsAssertValues(topLevel, depth, breadth, expectedIds);
+	}
 
-    private void createIdsAssertValues(int topLevel, int depth, int breadth, String[][] expectedIds) {
-        List<String[]> ids = ProductHierarchyTreeFactory.createIds(topLevel, depth, breadth);
+	private void createIdsAssertValues(int topLevel, int depth, int breadth, String[][] expectedIds) {
+		List<String[]> ids = ProductHierarchyTreeFactory.createIds(topLevel, depth, breadth);
 
-        assertEquals(expectedIds.length, ids.size());
+		assertEquals(expectedIds.length, ids.size());
 
-        for (int index = 0; index < ids.size(); index++) {
-            assertArrayEquals(expectedIds[index], ids.get(index));
-        }
-    }
+		for (int index = 0; index < ids.size(); index++) {
+			assertArrayEquals(expectedIds[index], ids.get(index));
+		}
+	}
 
-    @Test
-    @SuppressWarnings("checkstyle:MultipleStringLiterals")
-    public void buildTree() {
-        int topLevel = 1;
-        int depth = 2;
-        int breadth = 2;
+	@Test
+	@SuppressWarnings("checkstyle:MultipleStringLiterals")
+	public void buildTree() {
+		int topLevel = 1;
+		int depth = 2;
+		int breadth = 2;
 
-        List<ProductHierarchyNode> productHierarchyNodes = ProductHierarchyTreeFactory.buildTree(topLevel, depth  , breadth);
+		List<ProductHierarchyNode> productHierarchyNodes = ProductHierarchyTreeFactory.buildTree(topLevel, depth, breadth);
 
-        List<ProductHierarchyNode> expectedNodes = new ArrayList<>();
-        expectedNodes.add(createNode("_1", "_1_1", "_1_1_1"));
-        expectedNodes.add(createNode("_1", "_1_1", "_1_1_2"));
-        expectedNodes.add(createNode("_1", "_1_2", "_1_2_1"));
-        expectedNodes.add(createNode("_1", "_1_2", "_1_2_2"));
+		List<ProductHierarchyNode> expectedNodes = new ArrayList<>();
+		expectedNodes.add(createNode("_1", "_1_1", "_1_1_1"));
+		expectedNodes.add(createNode("_1", "_1_1", "_1_1_2"));
+		expectedNodes.add(createNode("_1", "_1_2", "_1_2_1"));
+		expectedNodes.add(createNode("_1", "_1_2", "_1_2_2"));
 
-        assertEquals(expectedNodes, productHierarchyNodes);
-    }
+		assertEquals(expectedNodes, productHierarchyNodes);
+	}
 
-    private ProductHierarchyNode createNode(String idParent1, String idParent2, String idNode) {
-        List<NodeData> parents = new ArrayList<>();
-        parents.add(new NodeData(NODE_ID_BASE + idParent2, "02", NODE_DESC_BASE + idParent2));
-        parents.add(new NodeData(NODE_ID_BASE + idParent1, "01", NODE_DESC_BASE + idParent1));
+	private ProductHierarchyNode createNode(String idParent1, String idParent2, String idNode) {
+		List<NodeData> parents = new ArrayList<>();
+		parents.add(new NodeData(NODE_ID_BASE + idParent2, "02", NODE_DESC_BASE + idParent2,
+				descriptions(NODE_DESC_BASE + idParent2)));
+		parents.add(new NodeData(NODE_ID_BASE + idParent1, "01", NODE_DESC_BASE + idParent1,
+				descriptions(NODE_DESC_BASE + idParent1)));
 
-        ProductHierarchyNode node =  new ProductHierarchyNode(NODE_ID_BASE + idNode, "03", NODE_DESC_BASE + idNode, parents);
+		ProductHierarchyNode node = new ProductHierarchyNode(NODE_ID_BASE + idNode, "03", NODE_DESC_BASE + idNode,
+				descriptions(NODE_DESC_BASE + idNode), parents);
 
-        return node;
-    }
+		return node;
+	}
 
-    @Test
-    public void buildFullTree() {
-        List<ProductHierarchyNode> fullTree = ProductHierarchyTreeFactory.buildFullTree(2);
-        assertEquals(128, fullTree.size());
-    }
+	private List<LanguageDescription> descriptions(String description) {
+		return Arrays.asList(new LanguageDescription(description, "EN"));
+	}
+
+	@Test
+	public void buildFullTree() {
+		List<ProductHierarchyNode> fullTree = ProductHierarchyTreeFactory.buildFullTree(2);
+		assertEquals(128, fullTree.size());
+	}
 
 }

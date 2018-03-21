@@ -27,6 +27,31 @@
       "type": "string",
       "maxLength": 60
     },
+    "descriptions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "minProperties": 1,
+        "properties": {
+          "description": {
+            "description": "Textual definition (Name) of the node. Mapped from I0160 ArtHierNode/ArtHierNodeText/LongText, and language key as defined below",
+            "type": "string",
+            "maxLength": 60
+          },
+          "language": {
+            "description": "Language ISO used for Communication or Description. Mapping LangKeyISO",
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 2,
+            "default": "EN"
+          }
+        },
+        "required": [
+          "description",
+          "language"
+        ]
+      }
+    },
     "children": {
       "type": "array",
       "minItems": 1,
@@ -74,6 +99,31 @@
           "description": "Textual definition (Name) of the node. Mapped from I0160 ArtHierNode/ArtHierNodeText/LongText, where Level1=MS (Although only Level1 MS should exist) and language key as EN. To be replaced in V2 by the descriptions array",
           "type": "string",
           "maxLength": 60
+        },
+        "descriptions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "minProperties": 1,
+            "properties": {
+              "description": {
+                "description": "Textual definition (Name) of the node. Mapped from I0160 ArtHierNode/ArtHierNodeText/LongText, and language key as defined below",
+                "type": "string",
+                "maxLength": 60
+              },
+              "language": {
+                "description": "Language ISO used for Communication or Description. Mapping LangKeyISO",
+                "type": "string",
+                "minLength": 2,
+                "maxLength": 2,
+                "default": "EN"
+              }
+            },
+            "required": [
+              "description",
+              "language"
+            ]
+          }
         }
       },
       "required": [

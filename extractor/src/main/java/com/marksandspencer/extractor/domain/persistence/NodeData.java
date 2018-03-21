@@ -3,6 +3,8 @@ package com.marksandspencer.extractor.domain.persistence;
 import org.apache.commons.lang3.builder.EqualsBuilder;
 import org.apache.commons.lang3.builder.HashCodeBuilder;
 
+import java.util.List;
+
 public class NodeData {
 	private String value;
 
@@ -10,10 +12,13 @@ public class NodeData {
 
 	private String description;
 
-	public NodeData(final String value, final String level, final String description) {
+	private List<LanguageDescription> descriptions;
+
+	public NodeData(final String value, final String level, final String description, final List<LanguageDescription> descriptions) {
 		this.level = level;
 		this.value = value;
 		this.description = description;
+		this.descriptions = descriptions;
 	}
 
 	public String getValue() {
@@ -40,11 +45,23 @@ public class NodeData {
 		this.description = description;
 	}
 
+	public List<LanguageDescription> getDescriptions() {
+		return descriptions;
+	}
+
+	public void setDescriptions(final List<LanguageDescription> descriptions) {
+		this.descriptions = descriptions;
+	}
+
 	@Override
 	public boolean equals(final Object o) {
-		if (this == o) return true;
+		if (this == o) {
+			return true;
+		}
 
-		if (o == null || getClass() != o.getClass()) return false;
+		if (o == null || getClass() != o.getClass()) {
+			return false;
+		}
 
 		final NodeData nodeData = (NodeData) o;
 
@@ -52,6 +69,7 @@ public class NodeData {
 				.append(value, nodeData.value)
 				.append(level, nodeData.level)
 				.append(description, nodeData.description)
+				.append(descriptions, nodeData.descriptions)
 				.isEquals();
 	}
 
@@ -61,6 +79,7 @@ public class NodeData {
 				.append(value)
 				.append(level)
 				.append(description)
+				.append(descriptions)
 				.toHashCode();
 	}
 
@@ -70,6 +89,7 @@ public class NodeData {
 				+ "value='" + value + '\''
 				+ ", level='" + level + '\''
 				+ ", description='" + description + '\''
+				+ ", descriptions='" + descriptions + '\''
 				+ '}';
 	}
 

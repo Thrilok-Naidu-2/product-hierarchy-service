@@ -1,5 +1,6 @@
 package com.marksandspencer.dataextract.transformation;
 
+import com.marksandspencer.dataextract.domain.LanguageDescription;
 import com.marksandspencer.dataextract.domain.NodeData;
 import com.marksandspencer.dataextract.domain.NodeWithChildren;
 import com.marksandspencer.dataextract.domain.ProductHierarchyNode;
@@ -57,6 +58,8 @@ public class FlatToTreeTransformerTest {
 
 	private static final int BREADTH_OF_TEST_TREE = 4;
 
+	private static final String DEFAULT_LANGUAGE = "EN";
+
 	@Before
 	public void setUp() {
 		transformer = new FlatToTreeTransformer();
@@ -83,8 +86,7 @@ public class FlatToTreeTransformerTest {
 	@Test
 	public void shouldTransformSingleFlatNodeWithoutParent() {
 		List<ProductHierarchyNode> flatNodes = asList(
-				flatNode_1_1_1(
-				)
+				flatNode_1_1_1()
 		);
 
 		List<NodeWithChildren> treeNodes = transformer.process(flatNodes);
@@ -236,71 +238,88 @@ public class FlatToTreeTransformerTest {
 	}
 
 	private NodeData parentNode_1() {
-		return new NodeData(VALUE_1, LEVEL_1, DESCRIPTION_1);
+		return new NodeData(VALUE_1, LEVEL_1, DESCRIPTION_1,
+				descriptions(DESCRIPTION_1, DEFAULT_LANGUAGE));
 	}
 
 	private NodeData parentNode_1_1() {
-		return new NodeData(VALUE_1_1, LEVEL_2, DESCRIPTION_1_1);
+		return new NodeData(VALUE_1_1, LEVEL_2, DESCRIPTION_1_1,
+				descriptions(DESCRIPTION_1_1, DEFAULT_LANGUAGE));
 	}
 
 	private NodeData parentNode_1_2() {
-		return new NodeData(VALUE_1_2, LEVEL_2, DESCRIPTION_1_2);
+		return new NodeData(VALUE_1_2, LEVEL_2, DESCRIPTION_1_2,
+				descriptions(DESCRIPTION_1_2, DEFAULT_LANGUAGE));
 	}
 
 	private ProductHierarchyNode flatNode_1_1_1(NodeData... parents) {
-		return new ProductHierarchyNode(VALUE_1_1_1, LEVEL_3, DESCRIPTION_1_1_1, asList(parents));
+		return new ProductHierarchyNode(VALUE_1_1_1, LEVEL_3, DESCRIPTION_1_1_1,
+				descriptions(DESCRIPTION_1_1_1, DEFAULT_LANGUAGE), asList(parents));
 	}
 
 	private ProductHierarchyNode flatNode_1_1_2(NodeData... parents) {
-		return new ProductHierarchyNode(VALUE_1_1_2, LEVEL_3, DESCRIPTION_1_1_2, asList(parents));
+		return new ProductHierarchyNode(VALUE_1_1_2, LEVEL_3, DESCRIPTION_1_1_2,
+				descriptions(DESCRIPTION_1_1_2, DEFAULT_LANGUAGE), asList(parents));
 	}
 
 	private ProductHierarchyNode flatNode_1_2_1(NodeData... parents) {
-		return new ProductHierarchyNode(VALUE_1_2_1, LEVEL_3, DESCRIPTION_1_2_1, asList(parents));
+		return new ProductHierarchyNode(VALUE_1_2_1, LEVEL_3, DESCRIPTION_1_2_1,
+				descriptions(DESCRIPTION_1_2_1, DEFAULT_LANGUAGE), asList(parents));
 	}
 
 	private NodeData childNode_1_1() {
-		return new NodeData(VALUE_1_1, LEVEL_2, DESCRIPTION_1_1);
+		return new NodeData(VALUE_1_1, LEVEL_2, DESCRIPTION_1_1,
+				descriptions(DESCRIPTION_1_1, DEFAULT_LANGUAGE));
 	}
 
 	private NodeData childNode_1_2() {
-		return new NodeData(VALUE_1_2, LEVEL_2, DESCRIPTION_1_2);
+		return new NodeData(VALUE_1_2, LEVEL_2, DESCRIPTION_1_2,
+				descriptions(DESCRIPTION_1_2, DEFAULT_LANGUAGE));
 	}
 
 	private NodeData childNode_1_1_1() {
-		return new NodeData(VALUE_1_1_1, LEVEL_3, DESCRIPTION_1_1_1);
+		return new NodeData(VALUE_1_1_1, LEVEL_3, DESCRIPTION_1_1_1,
+				descriptions(DESCRIPTION_1_1_1, DEFAULT_LANGUAGE));
 	}
 
 	private NodeData childNode_1_1_2() {
-		return new NodeData(VALUE_1_1_2, LEVEL_3, DESCRIPTION_1_1_2);
+		return new NodeData(VALUE_1_1_2, LEVEL_3, DESCRIPTION_1_1_2,
+				descriptions(DESCRIPTION_1_1_2, DEFAULT_LANGUAGE));
 	}
 
 	private NodeData childNode_1_2_1() {
-		return new NodeData(VALUE_1_2_1, LEVEL_3, DESCRIPTION_1_2_1);
+		return new NodeData(VALUE_1_2_1, LEVEL_3, DESCRIPTION_1_2_1,
+				descriptions(DESCRIPTION_1_2_1, DEFAULT_LANGUAGE));
 	}
 
 	private NodeWithChildren treeNode_1(NodeData... children) {
-		return new NodeWithChildren(VALUE_1, LEVEL_1, DESCRIPTION_1, asList(children));
+		return new NodeWithChildren(VALUE_1, LEVEL_1, DESCRIPTION_1,
+				descriptions(DESCRIPTION_1, DEFAULT_LANGUAGE), asList(children));
 	}
 
 	private NodeWithChildren treeNode_1_1(NodeData... children) {
-		return new NodeWithChildren(VALUE_1_1, LEVEL_2, DESCRIPTION_1_1, asList(children));
+		return new NodeWithChildren(VALUE_1_1, LEVEL_2, DESCRIPTION_1_1,
+				descriptions(DESCRIPTION_1_1, DEFAULT_LANGUAGE), asList(children));
 	}
 
 	private NodeWithChildren treeNode_1_2(NodeData... children) {
-		return new NodeWithChildren(VALUE_1_2, LEVEL_2, DESCRIPTION_1_2, asList(children));
+		return new NodeWithChildren(VALUE_1_2, LEVEL_2, DESCRIPTION_1_2,
+				descriptions(DESCRIPTION_1_2, DEFAULT_LANGUAGE), asList(children));
 	}
 
 	private NodeWithChildren treeNode_1_1_1() {
-		return new NodeWithChildren(VALUE_1_1_1, LEVEL_3, DESCRIPTION_1_1_1, emptyList());
+		return new NodeWithChildren(VALUE_1_1_1, LEVEL_3, DESCRIPTION_1_1_1,
+				descriptions(DESCRIPTION_1_1_1, DEFAULT_LANGUAGE), emptyList());
 	}
 
 	private NodeWithChildren treeNode_1_1_2() {
-		return  new NodeWithChildren(VALUE_1_1_2, LEVEL_3, DESCRIPTION_1_1_2, emptyList());
+		return new NodeWithChildren(VALUE_1_1_2, LEVEL_3, DESCRIPTION_1_1_2,
+				descriptions(DESCRIPTION_1_1_2, DEFAULT_LANGUAGE), emptyList());
 	}
 
 	private NodeWithChildren treeNode_1_2_1() {
-		return new NodeWithChildren(VALUE_1_2_1, LEVEL_3, DESCRIPTION_1_2_1, emptyList());
+		return new NodeWithChildren(VALUE_1_2_1, LEVEL_3, DESCRIPTION_1_2_1,
+				descriptions(DESCRIPTION_1_2_1, DEFAULT_LANGUAGE), emptyList());
 	}
 
 	private void assertResult(Collection<NodeWithChildren> result, Collection<NodeWithChildren> expected) {
@@ -313,4 +332,7 @@ public class FlatToTreeTransformerTest {
 		return IntStream.rangeClosed(0, depth).map(i -> Double.valueOf(Math.pow(breadth, i)).intValue()).sum();
 	}
 
+	private static List<LanguageDescription> descriptions(String description, String language) {
+		return asList(new LanguageDescription(description, language));
+	}
 }

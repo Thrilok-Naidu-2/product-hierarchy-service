@@ -114,8 +114,8 @@ public class I0160Message {
         @XStreamAlias("ParentNode")
         private String parentNode;
 
-        @XStreamAlias("ArtHierNodeText")
-        private ArtHierNodeText artHierNodeText;
+        @XStreamImplicit(itemFieldName = "ArtHierNodeText")
+        private List<ArtHierNodeText> artHierNodeTexts;
 
         public void setHierNode(final String hierNode) {
             this.hierNode = hierNode;
@@ -141,13 +141,12 @@ public class I0160Message {
             return parentNode;
         }
 
-
-        public ArtHierNodeText getArtHierNodeText() {
-            return artHierNodeText;
+        public List<ArtHierNodeText> getArtHierNodeTexts() {
+            return artHierNodeTexts;
         }
 
-        public void setArtHierNodeText(final ArtHierNodeText artHierNodeText) {
-            this.artHierNodeText = artHierNodeText;
+        public void setArtHierNodeTexts(final List<ArtHierNodeText> artHierNodeTexts) {
+            this.artHierNodeTexts = artHierNodeTexts;
         }
     }
 
@@ -158,7 +157,7 @@ public class I0160Message {
         @XStreamAlias("LangKey")
         private String langKey;
 
-        @XStreamAlias("LangKeyIso")
+        @XStreamAlias("LangKeyISO")
         private String langKeyIso;
 
         public String getLongText() {

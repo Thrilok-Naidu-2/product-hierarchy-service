@@ -4,6 +4,7 @@ package com.marksandspencer.extractor;
 import com.marksandspencer.extractor.configuration.ApplicationConfig;
 import com.marksandspencer.extractor.configuration.SecurityConfig;
 import com.marksandspencer.extractor.configuration.TestMqConfig;
+import com.marksandspencer.extractor.domain.persistence.LanguageDescription;
 import com.marksandspencer.extractor.domain.persistence.NodeData;
 import com.marksandspencer.extractor.domain.persistence.ProductHierarchy;
 import com.marksandspencer.extractor.factory.ProductHierarchyFactory;
@@ -20,174 +21,171 @@ import org.springframework.boot.autoconfigure.EnableAutoConfiguration;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jms.annotation.EnableJms;
 import org.springframework.jms.core.JmsTemplate;
-
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.junit4.SpringRunner;
 
 import javax.annotation.Resource;
 import javax.inject.Inject;
-
 import java.time.Instant;
+import java.util.Arrays;
 import java.util.concurrent.TimeUnit;
 
-
-import static junit.framework.TestCase.assertNull;
 import static junit.framework.TestCase.assertNotNull;
+import static junit.framework.TestCase.assertNull;
+import static org.awaitility.Awaitility.await;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 import static org.springframework.boot.test.context.SpringBootTest.WebEnvironment.RANDOM_PORT;
-import static org.awaitility.Awaitility.await;
 
 
 @RunWith(SpringRunner.class)
-@SpringBootTest (webEnvironment = RANDOM_PORT, classes = { TestMqConfig.class, ApplicationConfig.class, SecurityConfig.class, MqListener.class, ProductHierarchyUpdateHandler.class, ProductHierarchyDeletionHandler.class}, properties = {"spring.artemis.mode=embedded"} )
+@SpringBootTest(webEnvironment = RANDOM_PORT, classes = {TestMqConfig.class, ApplicationConfig.class, SecurityConfig.class, MqListener.class, ProductHierarchyUpdateHandler.class, ProductHierarchyDeletionHandler.class}, properties = {"spring.artemis.mode=embedded"})
 @EnableAutoConfiguration
 @ActiveProfiles("test")
 @EnableJms
 public class ProductHierarchyMqAcceptanceTest {
 
-    @Autowired
-    private MqListener listener;
+	@Autowired
+	private MqListener listener;
 
-    @Resource
-    private ProductHierarchyRepository productHierarchyRepository;
+	@Resource
+	private ProductHierarchyRepository productHierarchyRepository;
 
-    @Autowired
-    private JmsTemplate jmsTemplate;
+	@Autowired
+	private JmsTemplate jmsTemplate;
 
-    @Inject
-    private TestMqConfig testConfig;
+	@Inject
+	private TestMqConfig testConfig;
 
-    @Value("${mq.queue}")
-    private String queue;
-
-
-    private static final String productHierarchyCompleteMessage = ProductHierarchyFactory.getI0160Message_CompleteMessage();
-
-    private static final String productHierarchyCompleteMessageWithoutAuditFields = ProductHierarchyFactory.getI0160Message_CompleteMessageWithoutAuditParams();
-
-    private final String productHierarchyUpdateMessage = ProductHierarchyFactory.getI0160Message_updateMessage();
-
-    private final String productHierarchyDeleteMessage = ProductHierarchyFactory.getI0160Message_deleteMessage();
-
-    public static final String LAST_UPDATED_SOURCE = "2016-12-07T17:41:36";
-
-    public static final String MESSAGE_ID = "66426b1cbca411e68d9600001a66643e01";
-
-    public static final String SOURCE_TRANSACTION_ID = "0000000636165327";
-
-    public static final String NOT_DEFINED_MESSAGE_ID = "NotDefined";
-
-    public static final String NOT_DEFINED_LAST_UPDATED_SOURCE = "1970-01-01T00:00:00";
-
-    public static final String NOT_DEFINED_SOURCE_TRANSACTION_ID = "NotDefined";
+	@Value("${mq.queue}")
+	private String queue;
 
 
-    @After
-    public void tearDown() throws Exception {
-        productHierarchyRepository.delete(productHierarchyRepository.findAll());
-    }
+	private static final String productHierarchyCompleteMessage = ProductHierarchyFactory.getI0160Message_CompleteMessage();
 
-    @Test
-    public void runTestsInSpecificOrder() throws Exception {
-        insertNewHierarchies();
+	private static final String productHierarchyCompleteMessageWithoutAuditFields = ProductHierarchyFactory.getI0160Message_CompleteMessageWithoutAuditParams();
 
-        deleteThreeOldHierarchyLevel8Children();
+	private final String productHierarchyUpdateMessage = ProductHierarchyFactory.getI0160Message_updateMessage();
 
-        updateExistingHierarchyParentChanged();
-    }
+	private final String productHierarchyDeleteMessage = ProductHierarchyFactory.getI0160Message_deleteMessage();
 
-    @Test
-    public void shouldSetHeaderAuditDataFromMessage() throws Exception {
-        sendAndProcessCompleteMessage(productHierarchyCompleteMessage);
-        assertHeaderAuditValues(MESSAGE_ID, LAST_UPDATED_SOURCE, SOURCE_TRANSACTION_ID);
+	public static final String LAST_UPDATED_SOURCE = "2016-12-07T17:41:36";
 
-    }
+	public static final String MESSAGE_ID = "66426b1cbca411e68d9600001a66643e01";
 
-    @Test
-    public void shouldSetHeaderAuditDataNotPresentInMessage() throws Exception {
-        sendAndProcessCompleteMessage(productHierarchyCompleteMessageWithoutAuditFields);
-        assertHeaderAuditValues(NOT_DEFINED_MESSAGE_ID, NOT_DEFINED_LAST_UPDATED_SOURCE, NOT_DEFINED_SOURCE_TRANSACTION_ID);
+	public static final String SOURCE_TRANSACTION_ID = "0000000636165327";
 
-    }
+	public static final String NOT_DEFINED_MESSAGE_ID = "NotDefined";
 
-    @Test
-    public void shouldSetLastUpdatedAuditFieldWhenRecordCreated() throws Exception {
-        Instant startTime = Instant.now();
-        sendAndProcessCompleteMessage(productHierarchyCompleteMessage);
-        Instant endTime = Instant.now();
-        Instant lastUpdated = productHierarchyRepository.findOne("F8-F011088").getLastUpdated();
-        assertTimeBetween(lastUpdated, startTime, endTime);
-    }
+	public static final String NOT_DEFINED_LAST_UPDATED_SOURCE = "1970-01-01T00:00:00";
 
-    public void insertNewHierarchies() throws Exception {
-        assertEquals(0, productHierarchyRepository.count());
-
-        jmsTemplate.convertAndSend(queue, productHierarchyCompleteMessage);
-
-        waitForCompletion(5000, 5000);
-
-        assertEquals(41, productHierarchyRepository.count());
-
-        //check parent for product that will be updated in later test
-        ProductHierarchy productHierarchy = productHierarchyRepository.findOne("F8-F011088");
-        assertTrue(productHierarchy.getParents().contains(new NodeData("F7-F011103", "07" , "Eggs" )));
-    }
+	public static final String NOT_DEFINED_SOURCE_TRANSACTION_ID = "NotDefined";
 
 
+	@After
+	public void tearDown() throws Exception {
+		productHierarchyRepository.delete(productHierarchyRepository.findAll());
+	}
 
-    public void deleteThreeOldHierarchyLevel8Children() throws Exception {
-        jmsTemplate.convertAndSend(queue, productHierarchyDeleteMessage);
+	@Test
+	public void runTestsInSpecificOrder() throws Exception {
+		insertNewHierarchies();
 
-        waitForCompletion(5000, 5000);
+		deleteThreeOldHierarchyLevel8Children();
 
-        assertEquals(38, productHierarchyRepository.count());
-        assertNull(productHierarchyRepository.findOne("F8-F135697"));  // this one was in the upload from the first test file but is now deleted
-        assertNull(productHierarchyRepository.findOne("F8-F138038"));  // this one was in the upload from the first test file but is now deleted
-        assertNull(productHierarchyRepository.findOne("F8-F138056"));  // this one was in the upload from the first test file but is now deleted
-    }
+		updateExistingHierarchyParentChanged();
+	}
+
+	@Test
+	public void shouldSetHeaderAuditDataFromMessage() throws Exception {
+		sendAndProcessCompleteMessage(productHierarchyCompleteMessage);
+		assertHeaderAuditValues(MESSAGE_ID, LAST_UPDATED_SOURCE, SOURCE_TRANSACTION_ID);
+
+	}
+
+	@Test
+	public void shouldSetHeaderAuditDataNotPresentInMessage() throws Exception {
+		sendAndProcessCompleteMessage(productHierarchyCompleteMessageWithoutAuditFields);
+		assertHeaderAuditValues(NOT_DEFINED_MESSAGE_ID, NOT_DEFINED_LAST_UPDATED_SOURCE, NOT_DEFINED_SOURCE_TRANSACTION_ID);
+
+	}
+
+	@Test
+	public void shouldSetLastUpdatedAuditFieldWhenRecordCreated() throws Exception {
+		Instant startTime = Instant.now();
+		sendAndProcessCompleteMessage(productHierarchyCompleteMessage);
+		Instant endTime = Instant.now();
+		Instant lastUpdated = productHierarchyRepository.findOne("F8-F011088").getLastUpdated();
+		assertTimeBetween(lastUpdated, startTime, endTime);
+	}
+
+	public void insertNewHierarchies() throws Exception {
+		assertEquals(0, productHierarchyRepository.count());
+
+		jmsTemplate.convertAndSend(queue, productHierarchyCompleteMessage);
+
+		waitForCompletion(5000, 5000);
+
+		assertEquals(41, productHierarchyRepository.count());
+
+		//check parent for product that will be updated in later test
+		ProductHierarchy productHierarchy = productHierarchyRepository.findOne("F8-F011088");
+		assertTrue(productHierarchy.getParents().contains(new NodeData("F7-F011103", "07", "Eggs", Arrays.asList(new LanguageDescription("Eggs", "EN")))));
+	}
 
 
-    public void updateExistingHierarchyParentChanged() throws Exception {
+	public void deleteThreeOldHierarchyLevel8Children() throws Exception {
+		jmsTemplate.convertAndSend(queue, productHierarchyDeleteMessage);
 
-        jmsTemplate.convertAndSend(queue, productHierarchyUpdateMessage);
+		waitForCompletion(5000, 5000);
 
-        waitForCompletion(5000, 5000);
+		assertEquals(38, productHierarchyRepository.count());
+		assertNull(productHierarchyRepository.findOne("F8-F135697"));  // this one was in the upload from the first test file but is now deleted
+		assertNull(productHierarchyRepository.findOne("F8-F138038"));  // this one was in the upload from the first test file but is now deleted
+		assertNull(productHierarchyRepository.findOne("F8-F138056"));  // this one was in the upload from the first test file but is now deleted
+	}
 
-        // check that new parent has been updated
-        ProductHierarchy updatedProductHierarchy = productHierarchyRepository.findOne("F8-F011088");
-        assertTrue(updatedProductHierarchy.getParents().contains(new NodeData("G7-T35319", "07" , "Design Bedsets" )));
 
-        // The update file only has one child node of level 8, as we do a complete refresh there should only be one doc in mongo
-        assertEquals(1, productHierarchyRepository.count());
-    }
+	public void updateExistingHierarchyParentChanged() throws Exception {
 
-    public void sendAndProcessCompleteMessage(String productHierarchyMessage) throws Exception {
-        jmsTemplate.convertAndSend(queue, productHierarchyMessage);
-        waitForCompletion(5000, 5000);
-    }
+		jmsTemplate.convertAndSend(queue, productHierarchyUpdateMessage);
 
-    public void assertHeaderAuditValues(String messageId, String lastUpdatedSource, String sourceTrandactionId) {
-        ProductHierarchy productHierarchy = productHierarchyRepository.findOne("F8-F011088");
+		waitForCompletion(5000, 5000);
 
-        assertEquals(productHierarchy.getMessageId(), messageId);
-        assertEquals(productHierarchy.getLastUpdatedSource(), Instant.parse(lastUpdatedSource + "Z"));
-        assertEquals(productHierarchy.getSourceTransactionId(), sourceTrandactionId);
-        assertNotNull(productHierarchy.getLastUpdated());
-    }
+		// check that new parent has been updated
+		ProductHierarchy updatedProductHierarchy = productHierarchyRepository.findOne("F8-F011088");
+		assertTrue(updatedProductHierarchy.getParents().contains(new NodeData("G7-T35319", "07", "Design Bedsets", Arrays.asList(new LanguageDescription("Design Bedsets", "EN")))));
 
-    private void assertTimeBetween(Instant time, Instant startTime, Instant endTime) {
-        assertNotNull(time);
-        assertFalse(time.isBefore(startTime));
-        assertFalse(time.isAfter(endTime));
-    }
+		// The update file only has one child node of level 8, as we do a complete refresh there should only be one doc in mongo
+		assertEquals(1, productHierarchyRepository.count());
+	}
 
-    private void waitForCompletion(int sendMessageDelay, int receiveMessageDelay ) throws InterruptedException {
-        await().atMost(sendMessageDelay, TimeUnit.MILLISECONDS)
-                .until(testConfig::hasReceivedMessages);
-        Thread.sleep(receiveMessageDelay);  //additional wait for messages to be processed and database populated
-    }
+	public void sendAndProcessCompleteMessage(String productHierarchyMessage) throws Exception {
+		jmsTemplate.convertAndSend(queue, productHierarchyMessage);
+		waitForCompletion(5000, 5000);
+	}
+
+	public void assertHeaderAuditValues(String messageId, String lastUpdatedSource, String sourceTrandactionId) {
+		ProductHierarchy productHierarchy = productHierarchyRepository.findOne("F8-F011088");
+
+		assertEquals(productHierarchy.getMessageId(), messageId);
+		assertEquals(productHierarchy.getLastUpdatedSource(), Instant.parse(lastUpdatedSource + "Z"));
+		assertEquals(productHierarchy.getSourceTransactionId(), sourceTrandactionId);
+		assertNotNull(productHierarchy.getLastUpdated());
+	}
+
+	private void assertTimeBetween(Instant time, Instant startTime, Instant endTime) {
+		assertNotNull(time);
+		assertFalse(time.isBefore(startTime));
+		assertFalse(time.isAfter(endTime));
+	}
+
+	private void waitForCompletion(int sendMessageDelay, int receiveMessageDelay) throws InterruptedException {
+		await().atMost(sendMessageDelay, TimeUnit.MILLISECONDS)
+				.until(testConfig::hasReceivedMessages);
+		Thread.sleep(receiveMessageDelay);  //additional wait for messages to be processed and database populated
+	}
 
 
 }

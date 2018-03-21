@@ -1,6 +1,7 @@
 package com.marksandspencer.dataextract.testutils;
 
 import com.marksandspencer.dataextract.domain.HierarchyLevel;
+import com.marksandspencer.dataextract.domain.LanguageDescription;
 import com.marksandspencer.dataextract.domain.NodeData;
 import com.marksandspencer.dataextract.domain.ProductHierarchyNode;
 
@@ -37,6 +38,8 @@ public class ProductHierarchyFlatNodesFactory {
     public static final int DEFAULT_TOP_LEVEL = 1;
 
     public static final int DEFAULT_DEPTH = LEVELS.length -  1;
+    
+    public static final String DEFAULT_LANGUAGE = "EN";
 
     public static List<ProductHierarchyNode> buildFullTree(int breadth) {
 
@@ -149,7 +152,8 @@ public class ProductHierarchyFlatNodesFactory {
     }
 
     private static NodeData createParent(int level, String id) {
-        return new NodeData(NODE_ID_BASE + id, LEVELS[level - 1].getCode(), NODE_DESC_BASE + id);
+        return new NodeData(NODE_ID_BASE + id, LEVELS[level - 1].getCode(), NODE_DESC_BASE + id,
+               Arrays.asList(new LanguageDescription(NODE_DESC_BASE + id, DEFAULT_LANGUAGE)));
     }
 
     private static ProductHierarchyNode createBaseNode(int topLevel, String[] ids, List<NodeData> parents) {
@@ -161,7 +165,9 @@ public class ProductHierarchyFlatNodesFactory {
     }
 
     private static ProductHierarchyNode createBaseNode(int level, String id, List<NodeData> parents) {
-        return new ProductHierarchyNode(NODE_ID_BASE + id, LEVELS[level - 1].getCode(), NODE_DESC_BASE + id, parents);
+        return new ProductHierarchyNode(NODE_ID_BASE + id, LEVELS[level - 1].getCode(), NODE_DESC_BASE + id,
+                Arrays.asList(new LanguageDescription(NODE_DESC_BASE + id, DEFAULT_LANGUAGE)),
+                parents);
     }
 
 }

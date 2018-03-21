@@ -1,5 +1,6 @@
 package com.marksandspencer.dataextract.transformation;
 
+import com.marksandspencer.dataextract.domain.LanguageDescription;
 import com.marksandspencer.dataextract.domain.NodeData;
 import com.marksandspencer.dataextract.domain.NodeWithChildReferences;
 import com.marksandspencer.dataextract.domain.NodeWithChildren;
@@ -48,6 +49,22 @@ public class TreeStitcherTest {
 	private static final String DESCRIPTION_1_2_1 = "description_1_2_1";
 
 	private static final String DESCRIPTION_1_3 = "description_1_3";
+
+	private static final String DEFAULT_LANGUAGE = "EN";
+
+	private static final List<LanguageDescription> DESCRIPTIONS_1 = asList(new LanguageDescription(DESCRIPTION_1, DEFAULT_LANGUAGE));
+
+	private static final List<LanguageDescription> DESCRIPTIONS_1_1 = asList(new LanguageDescription(DESCRIPTION_1_1, DEFAULT_LANGUAGE));
+
+	private static final List<LanguageDescription> DESCRIPTIONS_1_1_1 = asList(new LanguageDescription(DESCRIPTION_1_1_1, DEFAULT_LANGUAGE));
+
+	private static final List<LanguageDescription> DESCRIPTIONS_1_1_2 = asList(new LanguageDescription(DESCRIPTION_1_1_2, DEFAULT_LANGUAGE));
+
+	private static final List<LanguageDescription> DESCRIPTIONS_1_2 = asList(new LanguageDescription(DESCRIPTION_1_2, DEFAULT_LANGUAGE));
+
+	private static final List<LanguageDescription> DESCRIPTIONS_1_2_1 = asList(new LanguageDescription(DESCRIPTION_1_2_1, DEFAULT_LANGUAGE));
+
+	private static final List<LanguageDescription> DESCRIPTIONS_1_3 = asList(new LanguageDescription(DESCRIPTION_1_3, DEFAULT_LANGUAGE));
 
 	private static final int BREADTH_OF_TEST_TREE = 4;
 
@@ -318,83 +335,83 @@ public class TreeStitcherTest {
 	}
 
 	private NodeData childNode_1_1() {
-		return new NodeData(VALUE_1_1, LEVEL_2, DESCRIPTION_1_1);
+		return new NodeData(VALUE_1_1, LEVEL_2, DESCRIPTION_1_1, DESCRIPTIONS_1_1);
 	}
 
 	private NodeData childNode_1_2() {
-		return new NodeData(VALUE_1_2, LEVEL_2, DESCRIPTION_1_2);
+		return new NodeData(VALUE_1_2, LEVEL_2, DESCRIPTION_1_2, DESCRIPTIONS_1_2);
 	}
 
 	private NodeData childNode_1_3() {
-		return new NodeData(VALUE_1_3, LEVEL_2, DESCRIPTION_1_3);
+		return new NodeData(VALUE_1_3, LEVEL_2, DESCRIPTION_1_3, DESCRIPTIONS_1_3);
 	}
 
 	private NodeData childNode_1_1_1() {
-		return new NodeData(VALUE_1_1_1, LEVEL_3, DESCRIPTION_1_1_1);
+		return new NodeData(VALUE_1_1_1, LEVEL_3, DESCRIPTION_1_1_1, DESCRIPTIONS_1_1_1);
 	}
 
 	private NodeData childNode_1_1_2() {
-		return new NodeData(VALUE_1_1_2, LEVEL_3, DESCRIPTION_1_1_2);
+		return new NodeData(VALUE_1_1_2, LEVEL_3, DESCRIPTION_1_1_2, DESCRIPTIONS_1_1_2);
 	}
 
 	private NodeData childNode_1_2_1() {
-		return new NodeData(VALUE_1_2_1, LEVEL_3, DESCRIPTION_1_2_1);
+		return new NodeData(VALUE_1_2_1, LEVEL_3, DESCRIPTION_1_2_1, DESCRIPTIONS_1_2_1);
 	}
 
 	private NodeWithChildren treeNode_1(NodeData... children) {
-		return new NodeWithChildren(VALUE_1, LEVEL_1, DESCRIPTION_1, asList(children));
+		return new NodeWithChildren(VALUE_1, LEVEL_1, DESCRIPTION_1, DESCRIPTIONS_1, asList(children));
 	}
 
 	private NodeWithChildren treeNode_1_1(NodeData... children) {
-		return new NodeWithChildren(VALUE_1_1, LEVEL_2, DESCRIPTION_1_1, asList(children));
+		return new NodeWithChildren(VALUE_1_1, LEVEL_2, DESCRIPTION_1_1, DESCRIPTIONS_1_1, asList(children));
 	}
 
 	private NodeWithChildren treeNode_1_2(NodeData... children) {
-		return new NodeWithChildren(VALUE_1_2, LEVEL_2, DESCRIPTION_1_2, asList(children));
+		return new NodeWithChildren(VALUE_1_2, LEVEL_2, DESCRIPTION_1_2, DESCRIPTIONS_1_2, asList(children));
 	}
 
 	private NodeWithChildren treeNode_1_3(NodeData... children) {
-		return new NodeWithChildren(VALUE_1_3, LEVEL_2, DESCRIPTION_1_3, asList(children));
+		return new NodeWithChildren(VALUE_1_3, LEVEL_2, DESCRIPTION_1_3, DESCRIPTIONS_1_3, asList(children));
 	}
 
 	private NodeWithChildren treeNode_1_1_1() {
-		return new NodeWithChildren(VALUE_1_1_1, LEVEL_3, DESCRIPTION_1_1_1, emptyList());
+		return new NodeWithChildren(VALUE_1_1_1, LEVEL_3, DESCRIPTION_1_1_1, DESCRIPTIONS_1_1_1, emptyList());
 	}
 
 	private NodeWithChildren treeNode_1_1_2() {
-		return  new NodeWithChildren(VALUE_1_1_2, LEVEL_3, DESCRIPTION_1_1_2, emptyList());
+		return new NodeWithChildren(VALUE_1_1_2, LEVEL_3, DESCRIPTION_1_1_2, DESCRIPTIONS_1_1_2, emptyList());
 	}
 
 	private NodeWithChildren treeNode_1_2_1() {
-		return new NodeWithChildren(VALUE_1_2_1, LEVEL_3, DESCRIPTION_1_2_1, emptyList());
+		return new NodeWithChildren(VALUE_1_2_1, LEVEL_3, DESCRIPTION_1_2_1, DESCRIPTIONS_1_2_1, emptyList());
 	}
 
 	private NodeWithChildReferences stitchedNode_1(NodeWithChildReferences... children) {
-		return new NodeWithChildReferences(VALUE_1, LEVEL_1, DESCRIPTION_1, children.length > 0 ? asList(children) : null);
+		return new NodeWithChildReferences(VALUE_1, LEVEL_1, DESCRIPTION_1, DESCRIPTIONS_1, children.length > 0 ? asList(children) : null);
 	}
 
 	private NodeWithChildReferences stitchedNode_1_1(NodeWithChildReferences... children) {
-		return new NodeWithChildReferences(VALUE_1_1, LEVEL_2, DESCRIPTION_1_1, children.length > 0 ? asList(children) : null);
+		return new NodeWithChildReferences(VALUE_1_1, LEVEL_2, DESCRIPTION_1_1, DESCRIPTIONS_1_1, children.length > 0 ? asList(children) : null);
 	}
 
 	private NodeWithChildReferences stitchedNode_1_2(NodeWithChildReferences... children) {
-		return new NodeWithChildReferences(VALUE_1_2, LEVEL_2, DESCRIPTION_1_2, children.length > 0 ? asList(children) : null);
+		return new NodeWithChildReferences(VALUE_1_2, LEVEL_2, DESCRIPTION_1_2, DESCRIPTIONS_1_2, children.length > 0 ? asList(children) : null);
 	}
 
 	private NodeWithChildReferences stitchedNode_1_3(NodeWithChildReferences... children) {
-		return new NodeWithChildReferences(VALUE_1_3, LEVEL_2, DESCRIPTION_1_3, children.length > 0 ? asList(children) : null);
+		return new NodeWithChildReferences(VALUE_1_3, LEVEL_2, DESCRIPTION_1_3, DESCRIPTIONS_1_3, children.length > 0 ? asList(children) : null);
 	}
 
 	private NodeWithChildReferences stitchedNode_1_1_1() {
-		return new NodeWithChildReferences(VALUE_1_1_1, LEVEL_3, DESCRIPTION_1_1_1, null);
+		return new NodeWithChildReferences(VALUE_1_1_1, LEVEL_3, DESCRIPTION_1_1_1, DESCRIPTIONS_1_1_1, null);
 	}
 
 	private NodeWithChildReferences stitchedNode_1_1_2() {
-		return new NodeWithChildReferences(VALUE_1_1_2, LEVEL_3, DESCRIPTION_1_1_2, null);
+		return new NodeWithChildReferences(VALUE_1_1_2, LEVEL_3, DESCRIPTION_1_1_2, DESCRIPTIONS_1_1_2, null);
 	}
 
 	private NodeWithChildReferences stitchedNode_1_2_1() {
-		return new NodeWithChildReferences(VALUE_1_2_1, LEVEL_3, DESCRIPTION_1_2_1, null);
+		return new NodeWithChildReferences(VALUE_1_2_1, LEVEL_3, DESCRIPTION_1_2_1, DESCRIPTIONS_1_2_1, null);
 	}
 
 }

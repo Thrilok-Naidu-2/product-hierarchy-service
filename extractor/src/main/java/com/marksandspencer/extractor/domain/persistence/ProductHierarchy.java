@@ -14,143 +14,162 @@ import java.time.Instant;
 import java.util.List;
 
 @JsonInclude(JsonInclude.Include.NON_NULL)
-@JsonPropertyOrder({
-        "value",
-        "level",
-        "description",
-        "parents"})
+@JsonPropertyOrder( {
+		"value",
+		"level",
+		"description",
+		"descriptions",
+		"parents"})
 @Document(collection = "ProductHierarchy")
 public class ProductHierarchy {
 
-    @Id
-    @JsonProperty
-    private String value;
+	@Id
+	@JsonProperty
+	private String value;
 
-    @JsonProperty
-    private String level;
+	@JsonProperty
+	private String level;
 
-    @JsonProperty
-    private String description;
+	@JsonProperty
+	private String description;
 
-    @LastModifiedDate
-    private Instant lastUpdated;
+	@JsonProperty
+	private List<LanguageDescription> descriptions;
 
-    private Instant lastUpdatedSource;
+	@LastModifiedDate
+	private Instant lastUpdated;
 
-    private String messageId;
+	private Instant lastUpdatedSource;
 
-    private String sourceTransactionId;
+	private String messageId;
 
-    @JsonProperty
-    private List<NodeData> parents;
+	private String sourceTransactionId;
 
-    public String getValue() {
-        return value;
-    }
+	@JsonProperty
+	private List<NodeData> parents;
 
-    public void setValue(final String value) {
-        this.value = value;
-    }
+	public String getValue() {
+		return value;
+	}
 
-    public String getLevel() {
-        return level;
-    }
+	public void setValue(final String value) {
+		this.value = value;
+	}
 
-    public void setLevel(final String level) {
-        this.level = level;
-    }
+	public String getLevel() {
+		return level;
+	}
 
-    public String getDescription() {
-        return description;
-    }
+	public void setLevel(final String level) {
+		this.level = level;
+	}
 
-    public void setDescription(final String description) {
-        this.description = description;
-    }
+	public String getDescription() {
+		return description;
+	}
 
-    public List<NodeData> getParents() {
-        return parents;
-    }
+	public void setDescription(final String description) {
+		this.description = description;
+	}
 
-    public void setParents(final List<NodeData> parents) {
-        this.parents = parents;
-    }
+	public List<LanguageDescription> getDescriptions() {
+		return descriptions;
+	}
 
-    public Instant getLastUpdated() {
-        return lastUpdated;
-    }
+	public void setDescriptions(final List<LanguageDescription> descriptions) {
+		this.descriptions = descriptions;
+	}
 
-    public void setLastUpdated(Instant lastUpdated) {
-        this.lastUpdated = lastUpdated;
-    }
+	public List<NodeData> getParents() {
+		return parents;
+	}
 
-    public Instant getLastUpdatedSource() {
-        return lastUpdatedSource;
-    }
+	public void setParents(final List<NodeData> parents) {
+		this.parents = parents;
+	}
 
-    public void setLastUpdatedSource(Instant lastUpdatedSource) {
-        this.lastUpdatedSource = lastUpdatedSource;
-    }
+	public Instant getLastUpdated() {
+		return lastUpdated;
+	}
 
-    public String getMessageId() {
-        return messageId;
-    }
+	public void setLastUpdated(Instant lastUpdated) {
+		this.lastUpdated = lastUpdated;
+	}
 
-    public void setMessageId(String messageId) {
-        this.messageId = messageId;
-    }
+	public Instant getLastUpdatedSource() {
+		return lastUpdatedSource;
+	}
 
-    public String getSourceTransactionId() {
-        return sourceTransactionId;
-    }
+	public void setLastUpdatedSource(Instant lastUpdatedSource) {
+		this.lastUpdatedSource = lastUpdatedSource;
+	}
 
-    public void setSourceTransactionId(String sourceTransactionId) {
-        this.sourceTransactionId = sourceTransactionId;
-    }
+	public String getMessageId() {
+		return messageId;
+	}
 
-    @Override
-    public boolean equals(final Object o) {
-        if (this == o) return true;
+	public void setMessageId(String messageId) {
+		this.messageId = messageId;
+	}
 
-        if (o == null || getClass() != o.getClass()) return false;
+	public String getSourceTransactionId() {
+		return sourceTransactionId;
+	}
 
-        final ProductHierarchy productHierarchy = (ProductHierarchy) o;
+	public void setSourceTransactionId(String sourceTransactionId) {
+		this.sourceTransactionId = sourceTransactionId;
+	}
 
-        return new EqualsBuilder()
-                .append(value, productHierarchy.value)
-                .append(level, productHierarchy.level)
-                .append(description, productHierarchy.description)
-                .append(messageId, productHierarchy.messageId)
-                .append(lastUpdatedSource, productHierarchy.lastUpdatedSource)
-                .append(sourceTransactionId, productHierarchy.sourceTransactionId)
-                .append(parents, productHierarchy.parents)
-                .isEquals();
-    }
+	@Override
+	public boolean equals(final Object o) {
+		if (this == o) {
+			return true;
+		}
 
-    @Override
-    public int hashCode() {
-        return new HashCodeBuilder(17, 37)
-                .append(value)
-                .append(level)
-                .append(description)
-                .append(messageId)
-                .append(lastUpdatedSource)
-                .append(sourceTransactionId)
-                .append(parents)
-                .toHashCode();
-    }
+		if (o == null || getClass() != o.getClass()) {
+			return false;
+		}
 
-    @Override
-    public String toString() {
-        return new ToStringBuilder(this)
-                .append("value", value)
-                .append("level", level)
-                .append("description", description)
-                .append("lastUpdated", lastUpdated)
-                .append("lastUpdatedSource", lastUpdatedSource)
-                .append("messageId", messageId)
-                .append("sourceTransactionId", sourceTransactionId)
-                .append("parents", parents)
-                .toString();
-    }
+		final ProductHierarchy productHierarchy = (ProductHierarchy) o;
+
+		return new EqualsBuilder()
+				.append(value, productHierarchy.value)
+				.append(level, productHierarchy.level)
+				.append(description, productHierarchy.description)
+				.append(descriptions, productHierarchy.descriptions)
+				.append(messageId, productHierarchy.messageId)
+				.append(lastUpdatedSource, productHierarchy.lastUpdatedSource)
+				.append(sourceTransactionId, productHierarchy.sourceTransactionId)
+				.append(parents, productHierarchy.parents)
+				.isEquals();
+	}
+
+	@Override
+	public int hashCode() {
+		return new HashCodeBuilder(17, 37)
+				.append(value)
+				.append(level)
+				.append(description)
+				.append(descriptions)
+				.append(messageId)
+				.append(lastUpdatedSource)
+				.append(sourceTransactionId)
+				.append(parents)
+				.toHashCode();
+	}
+
+	@Override
+	public String toString() {
+		return new ToStringBuilder(this)
+				.append("value", value)
+				.append("level", level)
+				.append("description", description)
+				.append("descriptions", descriptions)
+				.append("lastUpdated", lastUpdated)
+				.append("lastUpdatedSource", lastUpdatedSource)
+				.append("messageId", messageId)
+				.append("sourceTransactionId", sourceTransactionId)
+				.append("parents", parents)
+				.toString();
+	}
 }

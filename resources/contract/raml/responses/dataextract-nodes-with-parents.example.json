@@ -3,41 +3,89 @@
     "value": "F8-F0113",
     "level": "08",
     "description": "Whole Chickens",
+    "descriptions" : [
+      {
+        "description" : "Whole Chickens",
+        "language" : "EN"
+      }
+    ],
     "parents": [
       {
         "value": "F7-F011193",
         "level": "07",
-        "description": "Whole Birds"
+        "description": "Whole Birds",
+        "descriptions" : [
+          {
+            "description" : "Whole Birds",
+            "language" : "EN"
+          }
+        ]
       },
       {
         "value": "F6-F01C",
         "level": "06",
-        "description": "Poultry"
+        "description": "Poultry",
+        "descriptions" : [
+          {
+            "description" : "Poultry",
+            "language" : "EN"
+          }
+        ]
       },
       {
         "value": "F5-F01",
         "level": "05",
-        "description": "Poultry"
+        "description": "Poultry",
+        "descriptions" : [
+          {
+            "description" : "Poultry",
+            "language" : "EN"
+          }
+        ]
       },
       {
         "value": "F4-MM01",
         "level": "04",
-        "description": "Protein"
+        "description": "Protein",
+        "descriptions" : [
+          {
+            "description" : "Protein",
+            "language" : "EN"
+          }
+        ]
       },
       {
         "value": "F3-EX01",
         "level": "03",
-        "description": "Meat Fish & Deli"
+        "description": "Meat Fish & Deli",
+        "descriptions" : [
+          {
+            "description" : "Meat Fish & Deli",
+            "language" : "EN"
+          }
+        ]
       },
       {
         "value": "F2-FD",
         "level": "02",
-        "description": "Food"
+        "description": "Food",
+        "descriptions" : [
+          {
+            "description" : "Food",
+            "language" : "EN"
+          }
+        ]
       },
       {
         "value": "MS",
         "level": "01",
-        "description": "Marks and Spencer"
+        "description": "Marks and Spencer",
+        "descriptions" : [
+          {
+            "description" : "Marks and Spencer",
+            "language" : "EN"
+          }
+        ]
       }
     ]
   },
@@ -45,41 +93,89 @@
     "value": "F8-F01141",
     "level": "08",
     "description": "Garnishes",
+    "descriptions" : [
+      {
+        "description" : "Garnishes",
+        "language" : "EN"
+      }
+    ],
     "parents": [
       {
         "value": "F7-F011001",
         "level": "07",
-        "description": "Accompaniments"
+        "description": "Accompaniments",
+        "descriptions" : [
+          {
+            "description" : "Accompaniments",
+            "language" : "EN"
+          }
+        ]
       },
       {
         "value": "F6-F01C",
         "level": "06",
-        "description": "Poultry"
+        "description": "Poultry",
+        "descriptions" : [
+          {
+            "description" : "Poultry",
+            "language" : "EN"
+          }
+        ]
       },
       {
         "value": "F5-F01",
         "level": "05",
-        "description": "Poultry"
+        "description": "Poultry",
+        "descriptions" : [
+          {
+            "description" : "Poultry",
+            "language" : "EN"
+          }
+        ]
       },
       {
         "value": "F4-MM01",
         "level": "04",
-        "description": "Protein"
+        "description": "Protein",
+        "descriptions" : [
+          {
+            "description" : "Protein",
+            "language" : "EN"
+          }
+        ]
       },
       {
         "value": "F3-EX01",
         "level": "03",
-        "description": "Meat Fish & Deli"
+        "description": "Meat Fish & Deli",
+        "descriptions" : [
+          {
+            "description" : "Meat Fish & Deli",
+            "language" : "EN"
+          }
+        ]
       },
       {
         "value": "F2-FD",
         "level": "02",
-        "description": "Food"
+        "description": "Food",
+        "descriptions" : [
+          {
+            "description" : "Food",
+            "language" : "EN"
+          }
+        ]
       },
       {
         "value": "MS",
         "level": "01",
-        "description": "Marks and Spencer"
+        "description": "Marks and Spencer",
+        "descriptions" : [
+          {
+            "description" : "Marks and Spencer",
+            "language" : "EN"
+          }
+        ]
       }
     ]
   }

@@ -2,21 +2,45 @@
   "nodeId": "MS",
   "level": "01",
   "description": "Marks and Spencer",
+  "descriptions" : [
+    {
+      "description" : "Marks and Spencer",
+      "language" : "EN"
+    }
+  ],
   "children": [
     {
       "nodeId": "F2-FD",
       "level": "02",
       "description": "Food",
+      "descriptions" : [
+        {
+          "description" : "Food",
+          "language" : "EN"
+        }
+      ],
       "children": [
         {
           "nodeId": "F3-EX01",
           "level": "03",
-          "description": "Meat Fish & Deli"
+          "description": "Meat Fish & Deli",
+          "descriptions" : [
+            {
+              "description" : "Meat Fish & Deli",
+              "language" : "EN"
+            }
+          ]
         },
         {
           "nodeId": "F3-EX02",
           "level": "03",
-          "description": "Produce & Horti"
+          "description": "Produce & Horti",
+          "descriptions" : [
+            {
+              "description" : "Produce & Horti",
+              "language" : "EN"
+            }
+          ]
         }
       ]
     },
@@ -24,16 +48,34 @@
       "nodeId": "G2-GM",
       "level": "02",
       "description": "GM",
+      "descriptions" : [
+        {
+          "description" : "GM",
+          "language" : "EN"
+        }
+      ],
       "children": [
         {
           "nodeId": "G3-01",
           "level": "03",
-          "description": "WOMENSWEAR"
+          "description": "WOMENSWEAR",
+          "descriptions" : [
+            {
+              "description" : "WOMENSWEAR",
+              "language" : "EN"
+            }
+          ]
         },
         {
           "nodeId": "G3-02",
           "level": "03",
-          "description": "LINGERIE"
+          "description": "LINGERIE",
+          "descriptions" : [
+            {
+              "description" : "LINGERIE",
+              "language" : "EN"
+            }
+          ]
         }
       ]
     }
