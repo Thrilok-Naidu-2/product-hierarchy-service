@@ -68,7 +68,8 @@ public class I0160Parser {
 			if (parentNode == null) {
 				break;  // no parent found so hierarchy cannot complete
 			}
-			parentNodes.add(new NodeData(getRequiredHierNode(parentNode), getRequiredHierLevel(parentNode), getRequiredHierDesc(parentNode), getRequiredHierDescs(parentNode)));
+			List<LanguageDescription> descriptions = getRequiredHierDescs(parentNode);
+			parentNodes.add(new NodeData(getRequiredHierNode(parentNode), getRequiredHierLevel(parentNode), getRequiredHierDesc(descriptions), descriptions));
 		}
 		final ProductHierarchy productHierarchy = new ProductHierarchy();
 		productHierarchy.setDescriptions(getRequiredHierDescs(node));
