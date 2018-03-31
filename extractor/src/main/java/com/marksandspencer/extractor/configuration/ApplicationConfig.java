@@ -1,12 +1,19 @@
 package com.marksandspencer.extractor.configuration;
 
 import com.marksandspencer.extractor.parser.I0160Parser;
+import com.marksandspencer.extractor.repository.LookupRepositoryWrapper;
 import com.marksandspencer.utils.json.util.ValidationJsonUtils;
+
+import com.marksandspencer.utils.middleware.cache.LookupTableCache;
+import com.marksandspencer.utils.middleware.service.DefaultTaxCodeService;
+import com.marksandspencer.utils.middleware.service.impl.DefaultTaxCodeServiceImpl;
 import com.marksandspencer.utils.xstream.CommonUtils;
 import com.mongodb.MongoClientOptions;
+
 import io.prometheus.client.exporter.MetricsServlet;
 import io.prometheus.client.hotspot.DefaultExports;
 import io.prometheus.client.spring.boot.SpringBootMetricsCollector;
+
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.actuate.endpoint.PublicMetrics;
 import org.springframework.boot.web.servlet.ServletRegistrationBean;
@@ -38,14 +45,24 @@ public class ApplicationConfig  extends WebMvcConfigurerAdapter {
     }
 
     @Bean
-    CommonUtils commonUtils() {
-        return new CommonUtils();
+    public LookupTableCache taxCodeCache(LookupRepositoryWrapper taxCodeRepository) {
+        return new LookupTableCache(taxCodeRepository);
     }
 
     @Bean
+    public DefaultTaxCodeService taxCodeService(LookupRepositoryWrapper taxCodeRepository, LookupTableCache taxCodeCache) {
+        return new DefaultTaxCodeServiceImpl(taxCodeRepository, taxCodeCache);
+    }
+
+    @Bean
+    CommonUtils commonUtils() {
+        return new CommonUtils();
+    }
+    
+    @Bean
     I0160Parser parser(@Value("${producthierarchy.hierarchyMaxLevel}") final Integer hierarchyMaxLevel,
                         @Value("${producthierarchy.hierarchyMinLevel}" ) final Integer hierarchyMinLevel,
-                       CommonUtils commonUtils
+                       CommonUtils commonUtils, DefaultTaxCodeService defaultTaxCodeService
                        ) {
         return new I0160Parser(hierarchyMinLevel, hierarchyMaxLevel, commonUtils);
     }

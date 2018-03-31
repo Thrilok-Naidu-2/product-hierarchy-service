@@ -6,8 +6,13 @@ import com.marksandspencer.extractor.domain.persistence.ProductHierarchy;
 import com.marksandspencer.helper.date.LocalDateTimeConverter;
 import com.marksandspencer.utils.json.util.ValidationJsonUtils;
 import com.marksandspencer.utils.logging.LoggingConstants;
+
+import com.marksandspencer.utils.middleware.service.DefaultTaxCodeService;
 import com.marksandspencer.utils.xstream.CommonUtils;
 import org.junit.Test;
+
+import org.springframework.beans.factory.annotation.Autowired;
+
 
 import java.io.IOException;
 import java.time.Instant;
@@ -20,6 +25,9 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNull;
 
 public class I0160ValidateParserTest {
+
+	@Autowired
+	private DefaultTaxCodeService defaultTaxCodeService;
 
 	private ValidationJsonUtils validationJsonUtils = new ValidationJsonUtils("resource:/contract/raml/responses/node-data.schema.json");
 

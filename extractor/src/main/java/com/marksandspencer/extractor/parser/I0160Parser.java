@@ -4,16 +4,22 @@ import com.marksandspencer.extractor.domain.mq.I0160Message;
 import com.marksandspencer.extractor.domain.persistence.LanguageDescription;
 import com.marksandspencer.extractor.domain.persistence.NodeData;
 import com.marksandspencer.extractor.domain.persistence.ProductHierarchy;
+import com.marksandspencer.utils.middleware.domain.DeptDescTranslation;
+import com.marksandspencer.utils.middleware.service.DefaultTaxCodeService;
+import com.marksandspencer.utils.middleware.service.DeptDescTranslationService;
 import com.marksandspencer.utils.xstream.CommonUtils;
 import com.marksandspencer.utils.xstream.converter.CustomStringConverter;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
+
 
 public class I0160Parser {
 
@@ -25,13 +31,24 @@ public class I0160Parser {
 
 	private final CommonUtils commonUtils;
 
+	@Autowired
+	private  DefaultTaxCodeService defaultTaxCodeService;
+
+	@Autowired
+	private DeptDescTranslationService descTranslationService;
+
+
 	private static final String DEFAULT_LANGUAGE_CODE = "EN";
 
 	public I0160Parser(int minNodeLevel, int maxNodeLevel, CommonUtils commonUtils) {
 		this.minNodeLevel = minNodeLevel;
 		this.maxNodeLevel = maxNodeLevel;
 		this.commonUtils = commonUtils;
+
+		//this.deptDescTranslationService = deptDescTranslationService;
 	}
+
+
 
 	public List<ProductHierarchy> parse(final I0160Message i0160Message) {
 		String childNodeLevel = "0" + String.valueOf(maxNodeLevel);
@@ -107,13 +124,20 @@ public class I0160Parser {
 
 	private List<LanguageDescription> getRequiredHierDescs(final I0160Message.ArtHierNode artHierNode) {
 		List<LanguageDescription> descriptions = new ArrayList<LanguageDescription>();
-
+		List<DeptDescTranslation.DeptDescTranslationRecord> recordList = null;
+		defaultTaxCodeService.getTaxCodeByNodeId("s");
+		recordList = descTranslationService.getLanguageFromHierarchyId(artHierNode.getHierNode());
 		if (artHierNode.getArtHierNodeTexts() == null || artHierNode.getArtHierNodeTexts().isEmpty()) {
 			addDescription(descriptions, null, null);
 		} else {
 			for (I0160Message.ArtHierNodeText text : artHierNode.getArtHierNodeTexts()) {
 				addDescription(descriptions, text.getLongText(), text.getLangKeyIso());
 			}
+			/*if (recordList != null) {
+				for (DeptDescTranslation.DeptDescTranslationRecord langRecord : recordList) {
+					addDescription(descriptions, langRecord.getDescription(), langRecord.getLanguage());
+				}
+			}*/
 		}
 		return descriptions;
 	}
