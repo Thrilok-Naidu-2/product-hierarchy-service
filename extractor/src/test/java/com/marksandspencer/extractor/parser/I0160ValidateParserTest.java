@@ -6,14 +6,10 @@ import com.marksandspencer.extractor.domain.persistence.ProductHierarchy;
 import com.marksandspencer.helper.date.LocalDateTimeConverter;
 import com.marksandspencer.utils.json.util.ValidationJsonUtils;
 import com.marksandspencer.utils.logging.LoggingConstants;
-
-import com.marksandspencer.utils.middleware.service.DefaultTaxCodeService;
 import com.marksandspencer.utils.middleware.service.DeptDescTranslationService;
 import com.marksandspencer.utils.xstream.CommonUtils;
 import org.junit.Test;
-
 import org.springframework.beans.factory.annotation.Autowired;
-
 
 import java.io.IOException;
 import java.time.Instant;
@@ -32,7 +28,7 @@ public class I0160ValidateParserTest {
 
 	private ValidationJsonUtils validationJsonUtils = new ValidationJsonUtils("resource:/contract/raml/responses/node-data.schema.json");
 
-	private I0160Parser i0160UpdateParser = new I0160Parser(1, 3, new CommonUtils());
+	private I0160Parser i0160UpdateParser = new I0160Parser(1, 3, new CommonUtils(), descTranslationService);
 
 	public static final String LAST_UPDATED_SOURCE = "2016-12-07T17:41:36";
 

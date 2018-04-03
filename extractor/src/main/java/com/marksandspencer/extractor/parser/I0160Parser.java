@@ -5,14 +5,11 @@ import com.marksandspencer.extractor.domain.persistence.LanguageDescription;
 import com.marksandspencer.extractor.domain.persistence.NodeData;
 import com.marksandspencer.extractor.domain.persistence.ProductHierarchy;
 import com.marksandspencer.utils.middleware.domain.DeptDescTranslation;
-import com.marksandspencer.utils.middleware.service.DefaultTaxCodeService;
 import com.marksandspencer.utils.middleware.service.DeptDescTranslationService;
 import com.marksandspencer.utils.xstream.CommonUtils;
 import com.marksandspencer.utils.xstream.converter.CustomStringConverter;
-
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
 
 import java.time.Instant;
 import java.util.ArrayList;
@@ -31,18 +28,16 @@ public class I0160Parser {
 
 	private final CommonUtils commonUtils;
 
-	@Autowired
 	private DeptDescTranslationService descTranslationService;
 
 
 	private static final String DEFAULT_LANGUAGE_CODE = "EN";
 
-	public I0160Parser(int minNodeLevel, int maxNodeLevel, CommonUtils commonUtils) {
+	public I0160Parser(int minNodeLevel, int maxNodeLevel, CommonUtils commonUtils, DeptDescTranslationService descTranslationService) {
 		this.minNodeLevel = minNodeLevel;
 		this.maxNodeLevel = maxNodeLevel;
 		this.commonUtils = commonUtils;
-
-		//this.deptDescTranslationService = deptDescTranslationService;
+		this.descTranslationService = descTranslationService;
 	}
 
 

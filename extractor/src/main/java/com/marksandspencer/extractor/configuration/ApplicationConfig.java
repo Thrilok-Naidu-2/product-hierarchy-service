@@ -1,27 +1,18 @@
 package com.marksandspencer.extractor.configuration;
 
 import com.marksandspencer.extractor.parser.I0160Parser;
-import com.marksandspencer.extractor.repository.LookupRepositoryWrapper;
 import com.marksandspencer.utils.json.util.ValidationJsonUtils;
-
-import com.marksandspencer.utils.middleware.cache.LookupTableCache;
-import com.marksandspencer.utils.middleware.service.DefaultTaxCodeService;
 import com.marksandspencer.utils.middleware.service.DeptDescTranslationService;
-import com.marksandspencer.utils.middleware.service.impl.DefaultTaxCodeServiceImpl;
-import com.marksandspencer.utils.middleware.service.impl.DeptDescTranslationServiceImpl;
 import com.marksandspencer.utils.xstream.CommonUtils;
 import com.mongodb.MongoClientOptions;
-
 import io.prometheus.client.exporter.MetricsServlet;
 import io.prometheus.client.hotspot.DefaultExports;
 import io.prometheus.client.spring.boot.SpringBootMetricsCollector;
-
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.actuate.endpoint.PublicMetrics;
 import org.springframework.boot.web.servlet.ServletRegistrationBean;
 import org.springframework.cache.annotation.EnableCaching;
 import org.springframework.context.annotation.Bean;
-
 import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.data.mongodb.config.EnableMongoAuditing;
@@ -34,7 +25,7 @@ import java.util.Collection;
 @EnableCaching
 @EnableMongoAuditing
 @Configuration
-@ComponentScan(value = {"com.marksandspencer.utils"})
+@ComponentScan(value = {"com.marksandspencer.utils.middleware"})
 public class ApplicationConfig  extends WebMvcConfigurerAdapter {
 
     @Value("${spring.data.mongodb.maxConnectionIdleTimeInMs}")
@@ -49,16 +40,6 @@ public class ApplicationConfig  extends WebMvcConfigurerAdapter {
         }
     }
 
-    /*@Bean
-    public LookupTableCache taxCodeCache(LookupRepositoryWrapper taxCodeRepository) {
-        return new LookupTableCache(taxCodeRepository);
-    }
-
-    @Bean
-    public DeptDescTranslationService deptDescTranslationService(LookupRepositoryWrapper taxCodeRepository, LookupTableCache taxCodeCache) {
-        return new DeptDescTranslationServiceImpl(taxCodeRepository, taxCodeCache);
-    }*/
-
     @Bean
     CommonUtils commonUtils() {
         return new CommonUtils();
@@ -69,7 +50,7 @@ public class ApplicationConfig  extends WebMvcConfigurerAdapter {
                         @Value("${producthierarchy.hierarchyMinLevel}" ) final Integer hierarchyMinLevel,
                        CommonUtils commonUtils, DeptDescTranslationService deptDescTranslationService
                        ) {
-        return new I0160Parser(hierarchyMinLevel, hierarchyMaxLevel, commonUtils);
+        return new I0160Parser(hierarchyMinLevel, hierarchyMaxLevel, commonUtils, deptDescTranslationService);
     }
 
 
