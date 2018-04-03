@@ -8,7 +8,6 @@ import org.apache.commons.lang3.builder.HashCodeBuilder;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;
 
-import java.util.List;
 
 @JsonInclude(JsonInclude.Include.NON_NULL)
 @JsonPropertyOrder({
@@ -16,8 +15,7 @@ import java.util.List;
         "staffDiscount",
         "giftReceipt",
         "wasteDiscountPerc",
-        "vatTaxCode",
-        "attributes"})
+        "vatTaxCode"})
 @Document(collection = "ProductHierarchyCharacteristics")
 public class NodeCharacteristics {
 
@@ -37,19 +35,15 @@ public class NodeCharacteristics {
     @JsonProperty
     private String vatTaxCode;
 
-    @JsonProperty
-    private List<NodeAttribute> attributes;
-
     public NodeCharacteristics() {
     }
 
-    public NodeCharacteristics(String id, boolean staffDiscount, boolean giftReceipt, String wasteDiscountPerc, String vatTaxCode, List<NodeAttribute> attributes) {
+    public NodeCharacteristics(String id, boolean staffDiscount, boolean giftReceipt, String wasteDiscountPerc, String vatTaxCode) {
         this.id = id;
         this.staffDiscount = staffDiscount;
         this.giftReceipt = giftReceipt;
         this.wasteDiscountPerc = wasteDiscountPerc;
         this.vatTaxCode = vatTaxCode;
-        this.attributes = attributes;
     }
 
     public String getId() {
@@ -58,14 +52,6 @@ public class NodeCharacteristics {
 
     public void setId(String id) {
         this.id = id;
-    }
-
-    public List<NodeAttribute> getAttributes() {
-        return attributes;
-    }
-
-    public void setAttributes(List<NodeAttribute> attributes) {
-        this.attributes = attributes;
     }
 
     public Boolean getStaffDiscount() {
@@ -115,7 +101,6 @@ public class NodeCharacteristics {
                 .append(giftReceipt, that.giftReceipt)
                 .append(wasteDiscountPerc, that.wasteDiscountPerc)
                 .append(vatTaxCode, that.vatTaxCode)
-                .append(attributes, that.attributes)
                 .isEquals();
     }
 
@@ -127,7 +112,6 @@ public class NodeCharacteristics {
                 .append(giftReceipt)
                 .append(wasteDiscountPerc)
                 .append(vatTaxCode)
-                .append(attributes)
                 .toHashCode();
     }
 
@@ -139,7 +123,6 @@ public class NodeCharacteristics {
                 + ", giftReceipt=" + giftReceipt
                 + ", wasteDiscountPerc='" + wasteDiscountPerc
                 + ", vatTaxCode='" + vatTaxCode + '\''
-                + ", attributes=" + attributes
                 + '}';
     }
 }

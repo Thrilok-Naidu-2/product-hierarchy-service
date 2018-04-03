@@ -1,7 +1,6 @@
 package com.marksandspencer.extractor.parser;
 
 import com.marksandspencer.extractor.domain.mq.I0160Message;
-import com.marksandspencer.extractor.domain.persistence.NodeAttribute;
 import com.marksandspencer.extractor.domain.persistence.NodeCharacteristics;
 import com.marksandspencer.extractor.domain.persistence.WasteDiscountPercent;
 import com.marksandspencer.utils.middleware.service.DefaultTaxCodeService;
@@ -14,7 +13,6 @@ import java.time.Instant;
 import java.util.List;
 import java.util.stream.Collectors;
 
-import static java.util.stream.Collectors.toList;
 import static org.springframework.util.Assert.notNull;
 
 /**
@@ -74,21 +72,12 @@ public class I0160Parser {
 				nodeCharacteristics.setVatTaxCode(getNodeDefaultTaxCode(nodeId));
 			}
 
-
-			logger.debug("Setting attributes for node: " + nodeId);
-
-			List<NodeAttribute> nodeAttributes = node.getArtHierNodeAttributes().stream().map(this::buildNodeAttributeFromAttributes).collect(toList());
-			nodeCharacteristics.setAttributes(nodeAttributes);
 		} else {
 			logger.debug("No attribute for node: " + nodeId);
 			nodeCharacteristics.setGiftReceipt(false);
 			nodeCharacteristics.setStaffDiscount(false);
 		}
 		return nodeCharacteristics;
-	}
-
-	private NodeAttribute buildNodeAttributeFromAttributes(I0160Message.ArtHierNodeAttributes attributes) {
-		return new NodeAttribute(attributes.getAttGroup(), attributes.getAttName(), attributes.getAttValue());
 	}
 
 	private boolean isNodeWithStaffDiscount(final I0160Message.ArtHierNode node) {

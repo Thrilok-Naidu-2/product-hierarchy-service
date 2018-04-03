@@ -4,7 +4,6 @@ package com.marksandspencer.extractor;
 import com.marksandspencer.extractor.config.TestMqConfig;
 import com.marksandspencer.extractor.configuration.ApplicationConfig;
 import com.marksandspencer.extractor.configuration.SecurityConfig;
-import com.marksandspencer.extractor.domain.persistence.NodeAttribute;
 import com.marksandspencer.extractor.domain.persistence.NodeCharacteristics;
 import com.marksandspencer.extractor.factory.DefaultTaxCodeRecordFactory;
 import com.marksandspencer.extractor.factory.ProductHierarchyFactory;
@@ -97,12 +96,6 @@ public class NodeCharacteristicsMqAcceptanceTest {
 
 	private static final String NODE_CHARACTERISTICS_WASTE_DISCOUNT_PERC = "75";
 
-	private static final NodeAttribute NODE_ATTRIBUTE_1 = new NodeAttribute("GEN02", "X", null);
-
-	private static final NodeAttribute NODE_ATTRIBUTE_1_UPDATED = new NodeAttribute("GEN02", "Y", "TEST");
-
-	private static final NodeAttribute NODE_ATTRIBUTE_2 = new NodeAttribute("FRD01", null, "YNB2Y");
-
 	private static final int TOTAL_NODE_CHARACTERISTICS = 124;
 
 	public static final String LAST_UPDATED_SOURCE = "2016-12-07T17:41:36";
@@ -145,17 +138,6 @@ public class NodeCharacteristicsMqAcceptanceTest {
 		assertRepositoryHasSize(TOTAL_NODE_CHARACTERISTICS);
 
 		findNodeCharacteristics(NODE_CHARACTERISTICS_ID);
-		assertNodeHasNumberOfCharacteristics(2);
-		assertNodeContainsAttribute(NODE_ATTRIBUTE_1);
-		assertNodeContainsAttribute(NODE_ATTRIBUTE_2);
-	}
-
-	@Test
-	public void shouldHaveNoAttributes() throws Exception {
-		processFile(nodeCharacteristicsCompleteMessage);
-
-		findNodeCharacteristics(NODE_CHARACTERISTICS_ZERO_ATTRIBUTES_ID);
-		assertNodeHasNoCharacteristics();
 	}
 
 	@Test
@@ -166,31 +148,6 @@ public class NodeCharacteristicsMqAcceptanceTest {
 		assertRepositoryHasSize(TOTAL_NODE_CHARACTERISTICS - 1);
 
 		assertNodeCharacteristicsDoesNotExist(NODE_CHARACTERISTICS_ID);
-	}
-
-	@Test
-	public void shouldDeleteAttribute() throws Exception {
-		processFile(nodeCharacteristicsCompleteMessage);
-		processFile(nodeCharacteristicsDeleteMessage);
-
-		assertRepositoryHasSize(TOTAL_NODE_CHARACTERISTICS);
-
-		findNodeCharacteristics(NODE_CHARACTERISTICS_ID);
-		assertNodeHasNumberOfCharacteristics(1);
-		assertNodeContainsAttribute(NODE_ATTRIBUTE_2);
-	}
-
-	@Test
-	public void shouldUpdateAttribute() throws Exception {
-		processFile(nodeCharacteristicsCompleteMessage);
-		processFile(nodeCharacteristicsUpdateMessage);
-
-		assertRepositoryHasSize(TOTAL_NODE_CHARACTERISTICS);
-
-		findNodeCharacteristics(NODE_CHARACTERISTICS_ID);
-		assertNodeHasNumberOfCharacteristics(2);
-		assertNodeContainsAttribute(NODE_ATTRIBUTE_1_UPDATED);
-		assertNodeContainsAttribute(NODE_ATTRIBUTE_2);
 	}
 
 	@Test
@@ -290,20 +247,9 @@ public class NodeCharacteristicsMqAcceptanceTest {
 		assertNull(nodeCharacteristics);
 	}
 
-	private void assertNodeHasNoCharacteristics() {
-		assertNull(nodeCharacteristics.getAttributes());
-	}
 
 	private void assertRepositoryHasSize(final int size) {
 		assertEquals(size, nodeCharacteristicsRepository.count());
-	}
-
-	private void assertNodeHasNumberOfCharacteristics(final int characteristics) {
-		assertEquals(characteristics, nodeCharacteristics.getAttributes().size());
-	}
-
-	private void assertNodeContainsAttribute(final NodeAttribute attribute) {
-		assertTrue(nodeCharacteristics.getAttributes().contains(attribute));
 	}
 
 	private void assertNodeCharacteristicsStaffDiscountAndGiftReceiptForTrue() {
