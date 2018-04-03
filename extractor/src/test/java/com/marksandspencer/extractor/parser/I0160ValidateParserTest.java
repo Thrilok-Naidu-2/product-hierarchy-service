@@ -8,6 +8,7 @@ import com.marksandspencer.utils.json.util.ValidationJsonUtils;
 import com.marksandspencer.utils.logging.LoggingConstants;
 
 import com.marksandspencer.utils.middleware.service.DefaultTaxCodeService;
+import com.marksandspencer.utils.middleware.service.DeptDescTranslationService;
 import com.marksandspencer.utils.xstream.CommonUtils;
 import org.junit.Test;
 
@@ -27,7 +28,7 @@ import static org.junit.Assert.assertNull;
 public class I0160ValidateParserTest {
 
 	@Autowired
-	private DefaultTaxCodeService defaultTaxCodeService;
+	private DeptDescTranslationService descTranslationService;
 
 	private ValidationJsonUtils validationJsonUtils = new ValidationJsonUtils("resource:/contract/raml/responses/node-data.schema.json");
 
@@ -47,7 +48,8 @@ public class I0160ValidateParserTest {
 
 	@Test
 	public void testValidatedProductHierarchy() throws IOException, ProcessingException {
-		final I0160Message sapMessage = createI0160Message();
+
+	    final I0160Message sapMessage = createI0160Message();
 		final List<ProductHierarchy> resultProductHierarchyList = i0160UpdateParser.parse(sapMessage);
 
 		assertTrue(validationJsonUtils.getJsonValidationReport(resultProductHierarchyList.get(0)).isSuccess());

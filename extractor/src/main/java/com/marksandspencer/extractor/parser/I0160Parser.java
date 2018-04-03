@@ -32,9 +32,6 @@ public class I0160Parser {
 	private final CommonUtils commonUtils;
 
 	@Autowired
-	private  DefaultTaxCodeService defaultTaxCodeService;
-
-	@Autowired
 	private DeptDescTranslationService descTranslationService;
 
 
@@ -125,7 +122,7 @@ public class I0160Parser {
 	private List<LanguageDescription> getRequiredHierDescs(final I0160Message.ArtHierNode artHierNode) {
 		List<LanguageDescription> descriptions = new ArrayList<LanguageDescription>();
 		List<DeptDescTranslation.DeptDescTranslationRecord> recordList = null;
-		defaultTaxCodeService.getTaxCodeByNodeId("s");
+		//defaultTaxCodeService.getTaxCodeByNodeId("s");
 		recordList = descTranslationService.getLanguageFromHierarchyId(artHierNode.getHierNode());
 		if (artHierNode.getArtHierNodeTexts() == null || artHierNode.getArtHierNodeTexts().isEmpty()) {
 			addDescription(descriptions, null, null);
