@@ -4,6 +4,8 @@ import com.marksandspencer.extractor.domain.mq.I0160Message;
 import com.marksandspencer.extractor.domain.persistence.LanguageDescription;
 import com.marksandspencer.extractor.domain.persistence.NodeData;
 import com.marksandspencer.extractor.domain.persistence.ProductHierarchy;
+import com.marksandspencer.utils.middleware.domain.DeptDescTranslation;
+import com.marksandspencer.utils.middleware.service.DeptDescTranslationService;
 import com.marksandspencer.utils.xstream.CommonUtils;
 import com.marksandspencer.utils.xstream.converter.CustomStringConverter;
 import org.slf4j.Logger;
@@ -15,6 +17,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
+
 public class I0160Parser {
 
 	private final Logger logger = LoggerFactory.getLogger(this.getClass());
@@ -25,13 +28,19 @@ public class I0160Parser {
 
 	private final CommonUtils commonUtils;
 
+	private DeptDescTranslationService descTranslationService;
+
+
 	private static final String DEFAULT_LANGUAGE_CODE = "EN";
 
-	public I0160Parser(int minNodeLevel, int maxNodeLevel, CommonUtils commonUtils) {
+	public I0160Parser(int minNodeLevel, int maxNodeLevel, CommonUtils commonUtils, DeptDescTranslationService descTranslationService) {
 		this.minNodeLevel = minNodeLevel;
 		this.maxNodeLevel = maxNodeLevel;
 		this.commonUtils = commonUtils;
+		this.descTranslationService = descTranslationService;
 	}
+
+
 
 	public List<ProductHierarchy> parse(final I0160Message i0160Message) {
 		String childNodeLevel = "0" + String.valueOf(maxNodeLevel);
@@ -113,6 +122,12 @@ public class I0160Parser {
 		} else {
 			for (I0160Message.ArtHierNodeText text : artHierNode.getArtHierNodeTexts()) {
 				addDescription(descriptions, text.getLongText(), text.getLangKeyIso());
+			}
+			List<DeptDescTranslation.DeptDescTranslationRecord> recordList = descTranslationService.getDeptTranslationsFromHierarchyId(artHierNode.getHierNode());
+			if (recordList != null) {
+				for (DeptDescTranslation.DeptDescTranslationRecord langRecord : recordList) {
+					addDescription(descriptions, langRecord.getDescription(), langRecord.getLanguage());
+				}
 			}
 		}
 		return descriptions;

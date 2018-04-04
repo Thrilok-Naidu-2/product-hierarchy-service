@@ -160,6 +160,11 @@
 					<LongText>Meat Fish &amp; Deli</LongText>
 					<LangKeyISO>EN</LangKeyISO>
 				</ArtHierNodeText>
+				<ArtHierNodeText>
+					<LangKey>F</LangKey>
+					<LongText>viande</LongText>
+					<LangKeyISO>FR</LangKeyISO>
+				</ArtHierNodeText>
 			</ArtHierNode>
 			<ArtHierNode>
 				<ChangeType>CRE_KNT</ChangeType>

@@ -6,8 +6,14 @@ import com.marksandspencer.extractor.domain.persistence.ProductHierarchy;
 import com.marksandspencer.helper.date.LocalDateTimeConverter;
 import com.marksandspencer.utils.json.util.ValidationJsonUtils;
 import com.marksandspencer.utils.logging.LoggingConstants;
+import com.marksandspencer.utils.middleware.domain.DeptDescTranslation;
+import com.marksandspencer.utils.middleware.service.DeptDescTranslationService;
 import com.marksandspencer.utils.xstream.CommonUtils;
+import org.junit.Before;
 import org.junit.Test;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.MockitoAnnotations;
 
 import java.io.IOException;
 import java.time.Instant;
@@ -18,12 +24,18 @@ import java.util.List;
 import static junit.framework.TestCase.assertTrue;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNull;
+import static org.mockito.Matchers.anyString;
+import static org.mockito.Mockito.when;
 
 public class I0160ValidateParserTest {
 
+	@Mock
+	private DeptDescTranslationService descTranslationService;
+
 	private ValidationJsonUtils validationJsonUtils = new ValidationJsonUtils("resource:/contract/raml/responses/node-data.schema.json");
 
-	private I0160Parser i0160UpdateParser = new I0160Parser(1, 3, new CommonUtils());
+	@InjectMocks
+	private I0160Parser i0160UpdateParser = new I0160Parser(1, 3, new CommonUtils(), descTranslationService);
 
 	public static final String LAST_UPDATED_SOURCE = "2016-12-07T17:41:36";
 
@@ -37,14 +49,29 @@ public class I0160ValidateParserTest {
 
 	public static final String NOT_DEFINED_SOURCE_TRANSACTION_ID = "NotDefined";
 
+	@Before
+	public void setup() {
+		MockitoAnnotations.initMocks(this);
+	}
+
 	@Test
 	public void testValidatedProductHierarchy() throws IOException, ProcessingException {
-		final I0160Message sapMessage = createI0160Message();
+
+	    final I0160Message sapMessage = createI0160Message();
 		final List<ProductHierarchy> resultProductHierarchyList = i0160UpdateParser.parse(sapMessage);
 
 		assertTrue(validationJsonUtils.getJsonValidationReport(resultProductHierarchyList.get(0)).isSuccess());
 		assertTrue(validationJsonUtils.getJsonValidationReport(resultProductHierarchyList.get(0).getParents().get(0)).isSuccess());
 		assertTrue(validationJsonUtils.getJsonValidationReport(resultProductHierarchyList.get(0).getParents().get(1)).isSuccess());
+	}
+
+	@Test
+	public void testValidateLanguage(){
+		final I0160Message sapMessage = createI0160Message();
+		when(descTranslationService.getDeptTranslationsFromHierarchyId(anyString())).thenReturn(createDepResponse());
+		final List<ProductHierarchy> resultProductHierarchyList = i0160UpdateParser.parse(sapMessage);
+		assertEquals("FR", resultProductHierarchyList.get(0).getDescriptions().get(1).getDescription());
+		assertEquals("DEGUI ACC ENF", resultProductHierarchyList.get(0).getDescriptions().get(1).getLanguage());
 	}
 
 	/*
@@ -273,6 +300,15 @@ public class I0160ValidateParserTest {
 		assertNull(productHierarchy.getLastUpdated());
 	}
 
+	public static List<DeptDescTranslation.DeptDescTranslationRecord> createDepResponse() {
+		DeptDescTranslation.DeptDescTranslationRecord deptDescTranslationRecord = new DeptDescTranslation.DeptDescTranslationRecord();
+		deptDescTranslationRecord.setLanguage("DEGUI ACC ENF");
+		deptDescTranslationRecord.setDescription("FR");
+		List<DeptDescTranslation.DeptDescTranslationRecord> deptDescTranslationRecordList = new ArrayList<DeptDescTranslation.DeptDescTranslationRecord>();
+		deptDescTranslationRecordList.add(deptDescTranslationRecord);
+        return deptDescTranslationRecordList;
+	}
+
 	private static I0160Message createI0160Message() {
 		final I0160Message i0160Message = new I0160Message();
 		final I0160Message.Payload payload = new I0160Message.Payload();
@@ -285,7 +321,6 @@ public class I0160ValidateParserTest {
 		final I0160Message.ArtHierNodeText artHierNodeText1 = new I0160Message.ArtHierNodeText();
 		artHierNodeText1.setLongText("Marks and Spencer");
 		artHierNode1.setArtHierNodeTexts(Arrays.asList(artHierNodeText1));
-
 		final I0160Message.ArtHierNode artHierNode2 = new I0160Message.ArtHierNode();
 		artHierNode2.setHierLevel("02");
 		artHierNode2.setHierNode("F2-FD");
@@ -304,10 +339,20 @@ public class I0160ValidateParserTest {
 		artHierNodeText3.setLangKeyIso("EN");
 		artHierNode3.setArtHierNodeTexts(Arrays.asList(artHierNodeText3));
 
+		final I0160Message.ArtHierNode artHierNode4 = new I0160Message.ArtHierNode();
+		artHierNode4.setHierLevel("06");
+		artHierNode4.setHierNode("F6-F16C");
+		artHierNode4.setParentNode("F2-FD");
+		final I0160Message.ArtHierNodeText artHierNodeText4 = new I0160Message.ArtHierNodeText();
+		artHierNodeText4.setLongText("Meat Fish & Deli");
+		artHierNodeText4.setLangKeyIso("EN");
+		artHierNode4.setArtHierNodeTexts(Arrays.asList(artHierNodeText4));
+
 		final List<I0160Message.ArtHierNode> artHierNodeList = new ArrayList<>(3);
 		artHierNodeList.add(artHierNode1);
 		artHierNodeList.add(artHierNode2);
 		artHierNodeList.add(artHierNode3);
+		artHierNodeList.add(artHierNode4);
 
 		artHierId.setArtHierNode(artHierNodeList);
 		payload.setArtHierId(artHierId);

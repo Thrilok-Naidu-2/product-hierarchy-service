@@ -11,6 +11,7 @@ import org.springframework.data.mongodb.repository.config.EnableMongoRepositorie
 @EnableMongoRepositories
 public class ExtractorApplication {
 
+
 	public static void main(final String[] args) {
 		SpringApplication.run(ExtractorApplication.class, args);
 	}
