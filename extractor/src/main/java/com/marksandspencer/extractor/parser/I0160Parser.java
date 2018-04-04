@@ -116,20 +116,19 @@ public class I0160Parser {
 
 	private List<LanguageDescription> getRequiredHierDescs(final I0160Message.ArtHierNode artHierNode) {
 		List<LanguageDescription> descriptions = new ArrayList<LanguageDescription>();
-		List<DeptDescTranslation.DeptDescTranslationRecord> recordList = null;
-		//defaultTaxCodeService.getTaxCodeByNodeId("s");
-		recordList = descTranslationService.getLanguageFromHierarchyId(artHierNode.getHierNode());
+
 		if (artHierNode.getArtHierNodeTexts() == null || artHierNode.getArtHierNodeTexts().isEmpty()) {
 			addDescription(descriptions, null, null);
 		} else {
 			for (I0160Message.ArtHierNodeText text : artHierNode.getArtHierNodeTexts()) {
 				addDescription(descriptions, text.getLongText(), text.getLangKeyIso());
 			}
-			/*if (recordList != null) {
+			List<DeptDescTranslation.DeptDescTranslationRecord> recordList = descTranslationService.getDeptTranslationsFromHierarchyId(artHierNode.getHierNode());
+			if (recordList != null) {
 				for (DeptDescTranslation.DeptDescTranslationRecord langRecord : recordList) {
 					addDescription(descriptions, langRecord.getDescription(), langRecord.getLanguage());
 				}
-			}*/
+			}
 		}
 		return descriptions;
 	}
