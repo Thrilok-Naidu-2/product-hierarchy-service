@@ -1,9 +1,6 @@
 package com.marksandspencer.extractor.factory;
 
-import com.marksandspencer.extractor.domain.persistence.NodeAttribute;
 import com.marksandspencer.extractor.domain.persistence.NodeCharacteristics;
-
-import java.util.Arrays;
 
 public class NodeCharacteristicsFactory {
 
@@ -20,8 +17,6 @@ public class NodeCharacteristicsFactory {
         nodeCharacteristics.setStaffDiscount(true);
         nodeCharacteristics.setGiftReceipt(true);
         nodeCharacteristics.setWasteDiscountPerc("75");
-        nodeCharacteristics.setAttributes(Arrays.asList(new NodeAttribute(attGroup, attGroupName, attGroupValue)));
-
         return nodeCharacteristics;
     }
 }
