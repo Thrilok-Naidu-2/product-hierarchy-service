@@ -66,7 +66,7 @@ public class I0160ValidateParserTest {
 	}
 
 	@Test
-	public void testValidateLanguage(){
+	public void testValidateLanguage() {
 		final I0160Message sapMessage = createI0160Message();
 		when(descTranslationService.getDeptTranslationsFromHierarchyId(anyString())).thenReturn(createDepResponse());
 		final List<ProductHierarchy> resultProductHierarchyList = i0160UpdateParser.parse(sapMessage);
@@ -327,7 +327,7 @@ public class I0160ValidateParserTest {
 		artHierNode2.setParentNode("MS");
 		final I0160Message.ArtHierNodeText artHierNodeText2 = new I0160Message.ArtHierNodeText();
 		artHierNodeText2.setLongText("Food");
-		artHierNodeText2.setLangKeyIso("EN");
+		artHierNodeText2.setLangKeyIso("ES");
 		artHierNode2.setArtHierNodeTexts(Arrays.asList(artHierNodeText2));
 
 		final I0160Message.ArtHierNode artHierNode3 = new I0160Message.ArtHierNode();

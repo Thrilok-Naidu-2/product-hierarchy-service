@@ -16,6 +16,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.data.mongodb.config.EnableMongoAuditing;
+import org.springframework.data.mongodb.repository.config.EnableMongoRepositories;
 import org.springframework.web.servlet.config.annotation.EnableWebMvc;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurerAdapter;
 
@@ -25,7 +26,8 @@ import java.util.Collection;
 @EnableCaching
 @EnableMongoAuditing
 @Configuration
-@ComponentScan(value = {"com.marksandspencer.utils.middleware"})
+@EnableMongoRepositories(basePackages = "com.marksandspencer.extractor.repository")
+@ComponentScan(basePackages = {"com.marksandspencer.utils.middleware"})
 public class ApplicationConfig  extends WebMvcConfigurerAdapter {
 
     @Value("${spring.data.mongodb.maxConnectionIdleTimeInMs}")
@@ -44,7 +46,7 @@ public class ApplicationConfig  extends WebMvcConfigurerAdapter {
     CommonUtils commonUtils() {
         return new CommonUtils();
     }
-    
+
     @Bean
     I0160Parser parser(@Value("${producthierarchy.hierarchyMaxLevel}") final Integer hierarchyMaxLevel,
                         @Value("${producthierarchy.hierarchyMinLevel}" ) final Integer hierarchyMinLevel,

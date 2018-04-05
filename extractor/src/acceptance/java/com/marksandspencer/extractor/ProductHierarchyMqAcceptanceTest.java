@@ -7,12 +7,16 @@ import com.marksandspencer.extractor.configuration.TestMqConfig;
 import com.marksandspencer.extractor.domain.persistence.LanguageDescription;
 import com.marksandspencer.extractor.domain.persistence.NodeData;
 import com.marksandspencer.extractor.domain.persistence.ProductHierarchy;
+import com.marksandspencer.extractor.factory.DeptDescTranslationRecordFactory;
 import com.marksandspencer.extractor.factory.ProductHierarchyFactory;
 import com.marksandspencer.extractor.handler.ProductHierarchyDeletionHandler;
 import com.marksandspencer.extractor.handler.ProductHierarchyUpdateHandler;
 import com.marksandspencer.extractor.mq.MqListener;
 import com.marksandspencer.extractor.repository.ProductHierarchyRepository;
+import com.marksandspencer.utils.middleware.domain.DeptDescTranslation;
+import com.marksandspencer.utils.middleware.service.DeptDescTranslationService;
 import org.junit.After;
+import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -27,7 +31,9 @@ import org.springframework.test.context.junit4.SpringRunner;
 import javax.annotation.Resource;
 import javax.inject.Inject;
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.List;
 import java.util.concurrent.TimeUnit;
 
 import static junit.framework.TestCase.assertNotNull;
@@ -48,6 +54,9 @@ public class ProductHierarchyMqAcceptanceTest {
 
 	@Autowired
 	private MqListener listener;
+
+	@Autowired
+	private DeptDescTranslationService deptDescTranslationService;
 
 	@Resource
 	private ProductHierarchyRepository productHierarchyRepository;
@@ -82,10 +91,23 @@ public class ProductHierarchyMqAcceptanceTest {
 
 	public static final String NOT_DEFINED_SOURCE_TRANSACTION_ID = "NotDefined";
 
+	@Before
+	public void setup() throws InterruptedException {
+		//TODO Introducing to mitigate the MQ Exception which occur randomly . Need to revisit Later
+		Thread.sleep(10000);
+		prepareDeptDescTranslationRepository();
+	}
 
 	@After
 	public void tearDown() throws Exception {
 		productHierarchyRepository.delete(productHierarchyRepository.findAll());
+
+	}
+
+	private void prepareDeptDescTranslationRepository() {
+		final List<DeptDescTranslation.DeptDescTranslationRecord> records = new ArrayList<DeptDescTranslation.DeptDescTranslationRecord>();
+		records.add(DeptDescTranslationRecordFactory.buildDeptDescTranslationrecord());
+		deptDescTranslationService.save(records);
 	}
 
 	@Test
@@ -154,8 +176,8 @@ public class ProductHierarchyMqAcceptanceTest {
 		waitForCompletion(5000, 5000);
 
 		// check that new parent has been updated
-		ProductHierarchy updatedProductHierarchy = productHierarchyRepository.findOne("F8-F011088");
-		assertTrue(updatedProductHierarchy.getParents().contains(new NodeData("G7-T35319", "07", "Design Bedsets", Arrays.asList(new LanguageDescription("Design Bedsets", "EN")))));
+        ProductHierarchy updatedProductHierarchy = productHierarchyRepository.findOne("F8-F011088");
+        assertTrue(updatedProductHierarchy.getParents().contains(new NodeData("G7-T35319", "07", "Design Bedsets", Arrays.asList(new LanguageDescription("Design Bedsets", "EN")))));
 
 		// The update file only has one child node of level 8, as we do a complete refresh there should only be one doc in mongo
 		assertEquals(1, productHierarchyRepository.count());
@@ -163,12 +185,11 @@ public class ProductHierarchyMqAcceptanceTest {
 
 	public void sendAndProcessCompleteMessage(String productHierarchyMessage) throws Exception {
 		jmsTemplate.convertAndSend(queue, productHierarchyMessage);
-		waitForCompletion(5000, 5000);
+		waitForCompletion(8000, 8000);
 	}
 
 	public void assertHeaderAuditValues(String messageId, String lastUpdatedSource, String sourceTrandactionId) {
 		ProductHierarchy productHierarchy = productHierarchyRepository.findOne("F8-F011088");
-
 		assertEquals(productHierarchy.getMessageId(), messageId);
 		assertEquals(productHierarchy.getLastUpdatedSource(), Instant.parse(lastUpdatedSource + "Z"));
 		assertEquals(productHierarchy.getSourceTransactionId(), sourceTrandactionId);
