@@ -95,7 +95,7 @@ public class ProductHierarchyMqAcceptanceTest {
 	public void setup() throws InterruptedException {
 		//TODO Introducing to mitigate the MQ Exception which occur randomly . Need to revisit Later
 		Thread.sleep(10000);
-		prepareTaxCodeRepository();
+		prepareDeptDescTranslationRepository();
 	}
 
 	@After
@@ -104,7 +104,7 @@ public class ProductHierarchyMqAcceptanceTest {
 
 	}
 
-	private void prepareTaxCodeRepository() {
+	private void prepareDeptDescTranslationRepository() {
 		final List<DeptDescTranslation.DeptDescTranslationRecord> records = new ArrayList<DeptDescTranslation.DeptDescTranslationRecord>();
 		records.add(DeptDescTranslationRecordFactory.buildDeptDescTranslationrecord());
 		deptDescTranslationService.save(records);
