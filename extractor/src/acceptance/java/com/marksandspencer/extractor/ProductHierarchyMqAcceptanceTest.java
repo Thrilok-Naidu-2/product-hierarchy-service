@@ -176,8 +176,8 @@ public class ProductHierarchyMqAcceptanceTest {
 		waitForCompletion(5000, 5000);
 
 		// check that new parent has been updated
-		List<ProductHierarchy> updatedProductHierarchy = productHierarchyRepository.findAll()/*.findOne("F8-F011088")*/;
-		assertTrue(updatedProductHierarchy.get(0).getParents().contains(new NodeData("G7-T35319", "07", "Design Bedsets", Arrays.asList(new LanguageDescription("Design Bedsets", "EN")))));
+        ProductHierarchy updatedProductHierarchy = productHierarchyRepository.findOne("F8-F011088");
+        assertTrue(updatedProductHierarchy.getParents().contains(new NodeData("G7-T35319", "07", "Design Bedsets", Arrays.asList(new LanguageDescription("Design Bedsets", "EN")))));
 
 		// The update file only has one child node of level 8, as we do a complete refresh there should only be one doc in mongo
 		assertEquals(1, productHierarchyRepository.count());
