@@ -27,6 +27,16 @@
 		"vatTaxCode": {
 			"description": "Defines the tax code to be used if the product can not be identified and therefore the sale is seen as a department sale. Mapped from a table maintained in the cloud - which aligns to SAP tax classifications. 0\tNo tax, 1 Standard (full) tax, 2 Reduced tax, 3 Super Reduced tax, 4 Intermediate Tax, 9 Mixed(split rate)tax",
 			"type": "string"
+		},
+		"hospitalityInd": {
+			"description": "Defines where a category is used in hosipitality. MMapped from I0160 ArtHierNode/ArtHierNodeAttributes/AttGroup = FRD01 and 8th char of AttValue. H = hospitality, S = hybrid, 'O' = core. If blank drop the attribute - it can assume to be core, as core is the default",
+			"type": "string",
+			"enum": [
+				"hospitality",
+				"core",
+				"hybrid",
+				"NotDefined"
+			]
 		}
 	},
 	"required": [
