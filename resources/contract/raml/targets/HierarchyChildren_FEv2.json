@@ -36,8 +36,8 @@
 		}
 	},
 	"required": [
-		"nodeID",
-		"level"
+		"level",
+		"nodeId"
 	],
 	"definitions": {
 		"hierarchy": {
@@ -84,7 +84,7 @@
 						"properties": {
 							"description": {
 								"description": "Textual definition (Name) of the node. Mapped from I0160 ArtHierNode/ArtHierNodeText/LongText,and language key as defined below",
-								"type": "string", 
+								"type": "string",
 								"maxLength": 60
 							},
 							"language": {
