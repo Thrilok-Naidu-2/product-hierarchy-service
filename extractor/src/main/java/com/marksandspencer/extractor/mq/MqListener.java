@@ -11,7 +11,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.slf4j.MDC;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.jms.annotation.JmsListener;
 import org.springframework.stereotype.Component;
 
 import javax.jms.JMSException;
@@ -47,31 +46,30 @@ public class MqListener {
 		this.i0160Parser = i0160Parser;
 	}
 
-	@JmsListener(destination = "${mq.queue}", containerFactory = "defaultJmsListenerContainerFactory")
-	public void receiveMessage(TextMessage message) throws JMSException {
-		String traceMessage = "Processing MQ message.";
+	public void messageProcessing(TextMessage message)  throws JMSException {
+        String traceMessage = "Processing MQ message.";
 
-		try {
-			initMdc(message);
-			tracer.start(traceMessage);
+        try {
+            initMdc(message);
+            tracer.start(traceMessage);
 
 			messageConsumer.accept(message.getText()); //TODO: this is really used only for tests. Would be good to refactor not mixing with production code (if possible)
 
-			I0160Message i0160Message = unmarshall(message);
+            I0160Message i0160Message = unmarshall(message);
 
-			List<ProductHierarchy> productHierarchyList = parse(i0160Message);
+            List<ProductHierarchy> productHierarchyList = parse(i0160Message);
 
-			productHierarchyDeletionHandler.processNodes(productHierarchyList);
-			productHierarchyUpdateHandler.processNodes(productHierarchyList);
+            productHierarchyDeletionHandler.processNodes(productHierarchyList);
+            productHierarchyUpdateHandler.processNodes(productHierarchyList);
 
-			tracer.end(traceMessage);
-		} catch (Exception exception) {
-			tracer.failed(traceMessage, exception);
-			throw exception;
-		} finally {
-			clearMdc();
-		}
-	}
+            tracer.end(traceMessage);
+        } catch (Exception exception) {
+            tracer.failed(traceMessage, exception);
+            throw exception;
+        } finally {
+            clearMdc();
+        }
+    }
 
 	private void initMdc(TextMessage message) throws JMSException {
 		setTransactionMdc();

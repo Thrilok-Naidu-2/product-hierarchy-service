@@ -12,6 +12,7 @@ import com.marksandspencer.extractor.factory.ProductHierarchyFactory;
 import com.marksandspencer.extractor.handler.ProductHierarchyDeletionHandler;
 import com.marksandspencer.extractor.handler.ProductHierarchyUpdateHandler;
 import com.marksandspencer.extractor.mq.MqListener;
+import com.marksandspencer.extractor.mq.MqSingleListener;
 import com.marksandspencer.extractor.repository.ProductHierarchyRepository;
 import com.marksandspencer.utils.middleware.domain.DeptDescTranslation;
 import com.marksandspencer.utils.middleware.service.DeptDescTranslationService;
@@ -46,7 +47,7 @@ import static org.springframework.boot.test.context.SpringBootTest.WebEnvironmen
 
 
 @RunWith(SpringRunner.class)
-@SpringBootTest(webEnvironment = RANDOM_PORT, classes = {TestMqConfig.class, ApplicationConfig.class, SecurityConfig.class, MqListener.class, ProductHierarchyUpdateHandler.class, ProductHierarchyDeletionHandler.class}, properties = {"spring.artemis.mode=embedded"})
+@SpringBootTest(webEnvironment = RANDOM_PORT, classes = {TestMqConfig.class, ApplicationConfig.class, SecurityConfig.class, MqSingleListener.class, MqListener.class, ProductHierarchyUpdateHandler.class, ProductHierarchyDeletionHandler.class}, properties = {"spring.artemis.mode=embedded"})
 @EnableAutoConfiguration
 @ActiveProfiles("test")
 @EnableJms
@@ -147,7 +148,7 @@ public class ProductHierarchyMqAcceptanceTest {
 
 		jmsTemplate.convertAndSend(queue, productHierarchyCompleteMessage);
 
-		waitForCompletion(5000, 5000);
+		waitForCompletion(8000, 8000);
 
 		assertEquals(41, productHierarchyRepository.count());
 
@@ -160,7 +161,7 @@ public class ProductHierarchyMqAcceptanceTest {
 	public void deleteThreeOldHierarchyLevel8Children() throws Exception {
 		jmsTemplate.convertAndSend(queue, productHierarchyDeleteMessage);
 
-		waitForCompletion(5000, 5000);
+		waitForCompletion(8000, 8000);
 
 		assertEquals(38, productHierarchyRepository.count());
 		assertNull(productHierarchyRepository.findOne("F8-F135697"));  // this one was in the upload from the first test file but is now deleted

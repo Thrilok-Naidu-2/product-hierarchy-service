@@ -29,33 +29,37 @@ security:
   azureConn: false
   ignored: /metrics
 logging:
-  level.root: ERROR
-logging.level.com.marksandspencer: INFO
+  level.root: info
+logging.level.com.marksandspencer: debug
 
 mq:
-  host: dev-eun-mqqm-es-pip-0001.northeurope.cloudapp.azure.com
+  host1: dev-eun-mqqm-es-pip-0001.northeurope.cloudapp.azure.com
+  host2: dev-eun-mqqm-es-pip-0001.northeurope.cloudapp.azure.com
   port: 9414
-  queue: MS_AZ.PRODHIER_CDF_I160.ERQ
-  queue-manager: AZMQES01
+  queue-manager1: AZMQES01
+  queue-manager2: AZMQES01
   channel: CONNECT.SVRCONN
   username: admin
   receive-timeout: 10000
+  queue: MS_AZ.FLUME_TEST.ERQ
+
 ---
 spring:
-  profiles: test
+  profiles: test1
   data:
     mongodb:
       host: localhost
-      port: 12345
+      port: 27017
       database: regDB
+      maxConnectionIdleTimeInMs: 1740000
   artemis:
     mode: embedded
 
 mq:
-  host: localhost
-  port: 1414
-  queue: LQ1
-  queue-manager: QM1
+  host1: dev-eun-mqqm-es-pip-0001.northeurope.cloudapp.azure.com
+  port: 9414
+  queue: MS_AZ.PRODHIER_CDF_I160.COPY
+  queue-manager1: AZMQES01
   channel: CONNECT.SVRCONN
   username: admin
   receive-timeout: 10000
@@ -75,9 +79,12 @@ security:
   azureConn: true
 
 mq:
-  host: dev-eun-mqqm-es-pip-0001.northeurope.cloudapp.azure.com
+  host1: dev-eun-mqqm-es-pip-0001.northeurope.cloudapp.azure.com
+  host2: dev-eun-mqqm-es-pip-0001.northeurope.cloudapp.azure.com
   port: 9414
-  queue: MS_AZ.PRODHIER_CDF_I160.ERQ
+  queue: MS_AZ.PRODHIER_CDF_I160.COPY
+  queue-manager1: AZMQES01
+  queue-manager2: AZMQES01
 
 ---
 spring:
@@ -94,20 +101,18 @@ security:
   azureConn: true
 
 mq:
-  host: dev-eun-mqqm-es-pip-0001.northeurope.cloudapp.azure.com
+  host1: dev-eun-mqqm-es-pip-0001.northeurope.cloudapp.azure.com
+  host2: dev-eun-mqqm-es-pip-0002.northeurope.cloudapp.azure.com
   port: 9414
   queue: MS_AZ.PRODHIER_CDF_I160.STAGE.ERQ
+  queue-manager1: AZMQES01
+  queue-manager2: AZMQES02
+
 
 ---
 spring:
   profiles: prod
-  data:
-    mongodb:
-      host: prod-es-azure-eun-0001-shard-00-00-ycaky.azure.mongodb.net
-      port: 27017
-      username: botman
-      database: prod-es-0001
-      authentication-database: admin
+
 
 security:
   user:
@@ -115,8 +120,9 @@ security:
   azureConn: true
 
 mq:
-  host: prod-eun-mqqm-es-pip-0001.northeurope.cloudapp.azure.com
+  host1: prod-eun-mqqm-es-pip-0001.northeurope.cloudapp.azure.com
   port: 9414
   queue: MS_AZ.PRODHIER_CDF_I160.ERQ
+  queue-manager1: AZMQES01
 
 ---
