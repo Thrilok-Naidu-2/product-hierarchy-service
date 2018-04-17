@@ -29,8 +29,8 @@ security:
   azureConn: false
   ignored: /metrics
 logging:
-  level.root: info
-logging.level.com.marksandspencer: debug
+  level.root: ERROR
+logging.level.com.marksandspencer: INFO
 
 mq:
   host1: dev-eun-mqqm-es-pip-0001.northeurope.cloudapp.azure.com
@@ -45,7 +45,7 @@ mq:
 
 ---
 spring:
-  profiles: test1
+  profiles: test
   data:
     mongodb:
       host: localhost
@@ -56,10 +56,10 @@ spring:
     mode: embedded
 
 mq:
-  host1: dev-eun-mqqm-es-pip-0001.northeurope.cloudapp.azure.com
-  port: 9414
-  queue: MS_AZ.PRODHIER_CDF_I160.COPY
-  queue-manager1: AZMQES01
+  host1: localhost
+  port: 1414
+  queue: LQ1
+  queue-manager1: QM1
   channel: CONNECT.SVRCONN
   username: admin
   receive-timeout: 10000
@@ -112,6 +112,13 @@ mq:
 ---
 spring:
   profiles: prod
+  data:
+      mongodb:
+        host: prod-es-azure-eun-0001-shard-00-00-ycaky.azure.mongodb.net
+        port: 27017
+        username: botman
+        database: prod-es-0001
+        authentication-database: admin
 
 
 security:

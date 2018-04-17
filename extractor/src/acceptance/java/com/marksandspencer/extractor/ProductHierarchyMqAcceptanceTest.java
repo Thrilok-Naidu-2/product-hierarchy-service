@@ -148,7 +148,7 @@ public class ProductHierarchyMqAcceptanceTest {
 
 		jmsTemplate.convertAndSend(queue, productHierarchyCompleteMessage);
 
-		waitForCompletion(8000, 8000);
+		waitForCompletion(5000, 5000);
 
 		assertEquals(41, productHierarchyRepository.count());
 
@@ -161,7 +161,7 @@ public class ProductHierarchyMqAcceptanceTest {
 	public void deleteThreeOldHierarchyLevel8Children() throws Exception {
 		jmsTemplate.convertAndSend(queue, productHierarchyDeleteMessage);
 
-		waitForCompletion(8000, 8000);
+		waitForCompletion(5000, 5000);
 
 		assertEquals(38, productHierarchyRepository.count());
 		assertNull(productHierarchyRepository.findOne("F8-F135697"));  // this one was in the upload from the first test file but is now deleted
