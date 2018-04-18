@@ -31,6 +31,15 @@ public class MqConfig {
 	@Value("${mq.host1}")
 	private String host1;
 
+    @Value("${mq.host2}")
+    private String host2;
+
+    @Value("${mq.queue-manager1}")
+    private String queueManager1;
+
+    @Value("${mq.queue-manager2}")
+    private String queueManager2;
+
 	@Value("${mq.port}")
 	private Integer port;
 
@@ -46,20 +55,11 @@ public class MqConfig {
 	@Value("${mq.queue}")
 	private String queue;
 
-	@Value("${mq.queue-manager1}")
-	private String queueManager1;
-
 	@Value("${mq.receive-timeout}")
 	private long receiveTimeout;
 
-    @Value("${mq.host2}")
-    private String host2;
-
-    @Value("${mq.queue-manager2}")
-    private String queueManager2;
-
 	@Bean
-	public DefaultJmsListenerContainerFactory defaultJmsListenerContainerFactory1(@Qualifier("transactionManager1") PlatformTransactionManager transactionManager, @Qualifier("queue1") ConnectionFactory mqQueueConnectionFactory1) {
+	public DefaultJmsListenerContainerFactory defaultJmsListenerContainerFactory1(@Qualifier("transactionManager1") PlatformTransactionManager transactionManager, @Qualifier("ConnectionFactory1") ConnectionFactory mqQueueConnectionFactory1) {
 		DefaultJmsListenerContainerFactory factory = new DefaultJmsListenerContainerFactory();
 		factory.setConnectionFactory(mqQueueConnectionFactory1);
 		factory.setTransactionManager(transactionManager);
@@ -70,7 +70,7 @@ public class MqConfig {
 	}
 
 	@Bean
-	public DefaultJmsListenerContainerFactory defaultJmsListenerContainerFactory2(@Qualifier("transactionManager2") PlatformTransactionManager transactionManager, @Qualifier("queue2") ConnectionFactory mqQueueConnectionFactory2) {
+	public DefaultJmsListenerContainerFactory defaultJmsListenerContainerFactory2(@Qualifier("transactionManager2") PlatformTransactionManager transactionManager, @Qualifier("ConnectionFactory2") ConnectionFactory mqQueueConnectionFactory2) {
 		DefaultJmsListenerContainerFactory factory = new DefaultJmsListenerContainerFactory();
 		factory.setConnectionFactory(mqQueueConnectionFactory2);
 		factory.setTransactionManager(transactionManager);
@@ -88,7 +88,7 @@ public class MqConfig {
 	}
 
 
-	@Bean("queue1")
+	@Bean("ConnectionFactory1")
 	@Primary
 	public MQQueueConnectionFactory mqQueueConnectionFactory1() throws JMSException {
 		MQQueueConnectionFactory mqQueueConnectionFactory = new MQQueueConnectionFactory();
@@ -103,7 +103,7 @@ public class MqConfig {
 		return mqQueueConnectionFactory;
 	}
 
-	@Bean("queue2")
+	@Bean("ConnectionFactory2")
 	public MQQueueConnectionFactory mqQueueConnectionFactory2() throws JMSException {
 		MQQueueConnectionFactory mqQueueConnectionFactory = new MQQueueConnectionFactory();
 		mqQueueConnectionFactory.setHostName(host2);
@@ -118,8 +118,8 @@ public class MqConfig {
 	}
 
 
-    @Bean("connectionFactory1")
-	UserCredentialsConnectionFactoryAdapter userCredentialsConnectionFactoryAdapter1(@Qualifier("queue1") MQQueueConnectionFactory mqQueueConnectionFactory1) {
+    @Bean("ConnectionFactoryAdapter1")
+	UserCredentialsConnectionFactoryAdapter userCredentialsConnectionFactoryAdapter1(@Qualifier("ConnectionFactory1") MQQueueConnectionFactory mqQueueConnectionFactory1) {
 		UserCredentialsConnectionFactoryAdapter userCredentialsConnectionFactoryAdapter = new UserCredentialsConnectionFactoryAdapter();
 		userCredentialsConnectionFactoryAdapter.setUsername(username);
 		userCredentialsConnectionFactoryAdapter.setPassword(password);
@@ -127,8 +127,8 @@ public class MqConfig {
 		return userCredentialsConnectionFactoryAdapter;
 	}
 
-    @Bean("connectionFactory2")
-    UserCredentialsConnectionFactoryAdapter userCredentialsConnectionFactoryAdapter2(@Qualifier("queue2") MQQueueConnectionFactory mqQueueConnectionFactory2) {
+    @Bean("ConnectionFactoryAdapter2")
+    UserCredentialsConnectionFactoryAdapter userCredentialsConnectionFactoryAdapter2(@Qualifier("ConnectionFactory2") MQQueueConnectionFactory mqQueueConnectionFactory2) {
         UserCredentialsConnectionFactoryAdapter userCredentialsConnectionFactoryAdapter = new UserCredentialsConnectionFactoryAdapter();
         userCredentialsConnectionFactoryAdapter.setUsername(username);
         userCredentialsConnectionFactoryAdapter.setPassword(password);
@@ -139,7 +139,7 @@ public class MqConfig {
 
 
     @Bean("cachingConnection1")
-	public CachingConnectionFactory cachingConnectionFactory1(@Qualifier("connectionFactory1") UserCredentialsConnectionFactoryAdapter userCredentialsConnectionFactoryAdapter1) {
+	public CachingConnectionFactory cachingConnectionFactory1(@Qualifier("ConnectionFactoryAdapter1") UserCredentialsConnectionFactoryAdapter userCredentialsConnectionFactoryAdapter1) {
 		CachingConnectionFactory cachingConnectionFactory = new CachingConnectionFactory();
 		cachingConnectionFactory.setTargetConnectionFactory(userCredentialsConnectionFactoryAdapter1);
 		cachingConnectionFactory.setSessionCacheSize(500);
@@ -148,7 +148,7 @@ public class MqConfig {
 	}
 
     @Bean("cachingConnection2")
-    public CachingConnectionFactory cachingConnectionFactory2(@Qualifier("connectionFactory2") UserCredentialsConnectionFactoryAdapter userCredentialsConnectionFactoryAdapter2) {
+    public CachingConnectionFactory cachingConnectionFactory2(@Qualifier("ConnectionFactoryAdapter2") UserCredentialsConnectionFactoryAdapter userCredentialsConnectionFactoryAdapter2) {
         CachingConnectionFactory cachingConnectionFactory = new CachingConnectionFactory();
         cachingConnectionFactory.setTargetConnectionFactory(userCredentialsConnectionFactoryAdapter2);
         cachingConnectionFactory.setSessionCacheSize(500);

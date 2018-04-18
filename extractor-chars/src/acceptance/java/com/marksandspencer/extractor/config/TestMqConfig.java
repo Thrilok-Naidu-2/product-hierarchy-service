@@ -26,7 +26,7 @@ public class TestMqConfig {
 	}
 
 	@Bean
-	public DefaultJmsListenerContainerFactory defaultJmsListenerContainerFactory(PlatformTransactionManager transactionManager, ConnectionFactory connectionFactory) {
+	public DefaultJmsListenerContainerFactory defaultJmsListenerContainerFactory1(PlatformTransactionManager transactionManager, ConnectionFactory connectionFactory) {
 		DefaultJmsListenerContainerFactory factory = new DefaultJmsListenerContainerFactory();
 		factory.setConnectionFactory(connectionFactory);
 		factory.setTransactionManager(transactionManager);

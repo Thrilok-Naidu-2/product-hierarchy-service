@@ -10,6 +10,7 @@ import com.marksandspencer.extractor.factory.ProductHierarchyFactory;
 import com.marksandspencer.extractor.handler.NodeCharacteristicsDeletionHandler;
 import com.marksandspencer.extractor.handler.NodeCharacteristicsUpdateHandler;
 import com.marksandspencer.extractor.mq.MqListener;
+import com.marksandspencer.extractor.mq.MqSingleListener;
 import com.marksandspencer.extractor.repository.NodeCharacteristicsRepository;
 import com.marksandspencer.utils.middleware.domain.DefaultTaxCode;
 import com.marksandspencer.utils.middleware.service.DefaultTaxCodeService;
@@ -45,7 +46,7 @@ import static org.springframework.boot.test.context.SpringBootTest.WebEnvironmen
 
 
 @RunWith(SpringRunner.class)
-@SpringBootTest(webEnvironment = RANDOM_PORT, classes = {TestMqConfig.class, ApplicationConfig.class, SecurityConfig.class, MqListener.class, NodeCharacteristicsDeletionHandler.class, NodeCharacteristicsUpdateHandler.class}, properties = {"spring.artemis.mode=embedded"})
+@SpringBootTest(webEnvironment = RANDOM_PORT, classes = {TestMqConfig.class, ApplicationConfig.class, SecurityConfig.class, MqListener.class, MqSingleListener.class, NodeCharacteristicsDeletionHandler.class, NodeCharacteristicsUpdateHandler.class}, properties = {"spring.artemis.mode=embedded"})
 @EnableAutoConfiguration
 @ActiveProfiles("test")
 @EnableJms

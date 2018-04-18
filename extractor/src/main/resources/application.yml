@@ -80,11 +80,11 @@ security:
 
 mq:
   host1: dev-eun-mqqm-es-pip-0001.northeurope.cloudapp.azure.com
-  host2: dev-eun-mqqm-es-pip-0001.northeurope.cloudapp.azure.com
+  host2: dev-eun-mqqm-es-pip-0002.northeurope.cloudapp.azure.com
   port: 9414
-  queue: MS_AZ.PRODHIER_CDF_I160.COPY
+  queue: MS_AZ.PRODHIER_CDF_I160.ERQ
   queue-manager1: AZMQES01
-  queue-manager2: AZMQES01
+  queue-manager2: AZMQES02
 
 ---
 spring:

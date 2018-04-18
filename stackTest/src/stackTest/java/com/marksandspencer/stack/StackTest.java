@@ -80,7 +80,11 @@ public class StackTest {
 	private HttpUtils httpUtils;
 
 	@Autowired
-	private JmsTemplate jmsTemplate;
+	private JmsTemplate jmsTemplate1;
+
+	@Autowired
+	private JmsTemplate jmsTemplate2;
+
 
 	@Value("${wait.time}")
 	private int waitTime;
@@ -115,14 +119,14 @@ public class StackTest {
 	}
 
 	@Test
-	public void shouldGetNodeWhenMessageIsPushedToMQ() throws Exception {
-		forProductHierarchy();
+	public void shouldGetNodeWhenMessageIsPushedToMQ1() throws Exception {
+		forProductHierarchy1();
 		useXmlFromFile(MESSAGE_XML_FILENAME);
 		expectFromFile(EXPECTED_RESULT_JSON_FILENAME);
 
 		assertExpectedNotInDatabase();
 
-		sendToMQ();
+		sendToMQ1();
 		assertExpectedInDatabaseAfterWaiting();
 
 		requestService(PATH_LEVELS + HIERARCHY_LEVEL_CHILD + "/" + TEST_NODE_ID + PATH_PARENT + HIERARCHY_LEVEL_PARENT);
@@ -130,34 +134,76 @@ public class StackTest {
 	}
 
 	@Test
-	public void shouldGetNodeCharacteristicsWhenMessageIsPushedToMQ() throws Exception {
-		forProductHierarchyCharacteristics();
+	public void shouldGetNodeWhenMessageIsPushedToMQ2() throws Exception {
+		forProductHierarchy2();
+		useXmlFromFile(MESSAGE_XML_FILENAME);
+		expectFromFile(EXPECTED_RESULT_JSON_FILENAME);
+
+		assertExpectedNotInDatabase();
+
+		sendToMQ2();
+		assertExpectedInDatabaseAfterWaiting();
+
+		requestService(PATH_LEVELS + HIERARCHY_LEVEL_CHILD + "/" + TEST_NODE_ID + PATH_PARENT + HIERARCHY_LEVEL_PARENT);
+		assertResponseAsExpected();
+	}
+
+	@Test
+	public void shouldGetNodeCharacteristicsWhenMessageIsPushedToMQ1() throws Exception {
+		forProductHierarchyCharacteristics1();
 		useXmlFromFile(MESSAGE_XML_FILENAME);
 		expectFromFile(EXPECTED_RESULT_CHARACTERISTICS_JSON_FILENAME);
 
 		assertExpectedNotInDatabase();
 
-		sendToMQ();
+		sendToMQ1();
 		assertExpectedInDatabaseAfterWaiting();
 		assertDatabaseObjectAsExpected();
 	}
 
-	private void forProductHierarchy() {
+	@Test
+	public void shouldGetNodeCharacteristicsWhenMessageIsPushedToMQ2() throws Exception {
+		forProductHierarchyCharacteristics2();
+		useXmlFromFile(MESSAGE_XML_FILENAME);
+		expectFromFile(EXPECTED_RESULT_CHARACTERISTICS_JSON_FILENAME);
+
+		assertExpectedNotInDatabase();
+
+		sendToMQ2();
+		assertExpectedInDatabaseAfterWaiting();
+		assertDatabaseObjectAsExpected();
+	}
+
+
+	private void forProductHierarchy1() {
 		setRepository(productHierarchyRepository);
-		setMqQueue(queueNodes);
+		setMqQueue1(queueNodes);
 	}
 
-	private void forProductHierarchyCharacteristics() {
+	private void forProductHierarchyCharacteristics1() {
 		setRepository(productHierarchyCharacteristicsRepository);
-		setMqQueue(queueCharacteristics);
+		setMqQueue1(queueCharacteristics);
 	}
 
+	private void forProductHierarchy2() {
+		setRepository(productHierarchyRepository);
+		setMqQueue2(queueNodes);
+	}
+
+	private void forProductHierarchyCharacteristics2() {
+		setRepository(productHierarchyCharacteristicsRepository);
+		setMqQueue2(queueCharacteristics);
+	}
 	private void setRepository(final MongoRepository repository) {
 		this.repository = repository;
 	}
 
-	private void setMqQueue(final String queue) {
-		jmsTemplate.setDefaultDestinationName(queue);
+	private void setMqQueue1(final String queue) {
+		jmsTemplate1.setDefaultDestinationName(queue);
+	}
+
+	private void setMqQueue2(final String queue) {
+		jmsTemplate2.setDefaultDestinationName(queue);
 	}
 
 	private void expectFromFile(final String fileName) {
@@ -168,11 +214,15 @@ public class StackTest {
 		document = getDocumentFromFile(fileName);
 	}
 
-	private void sendToMQ() throws TransformerException {
+	private void sendToMQ1() throws TransformerException {
 		final String message = serialize(document);
-		jmsTemplate.send(session -> session.createTextMessage(message));
+		jmsTemplate1.send(session -> session.createTextMessage(message));
 	}
 
+	private void sendToMQ2() throws TransformerException {
+		final String message = serialize(document);
+		jmsTemplate2.send(session -> session.createTextMessage(message));
+	}
 	private void assertExpectedInDatabaseAfterWaiting() throws Exception {
 		pollDatabaseForElement();
 		assertNotNull(databaseObject);
