@@ -32,7 +32,7 @@ public class MqMultipleListener {
 
 	@JmsListener(destination = "${mq.queue}", containerFactory = "defaultJmsListenerContainerFactory2")
     public void receiveMessage1(TextMessage message)  throws JMSException {
-		System.out.println("Processing MQ message.");
+		System.out.println("Processing MQ message.2");
 		mqListener.messageProcessing(message);
 	}
 
