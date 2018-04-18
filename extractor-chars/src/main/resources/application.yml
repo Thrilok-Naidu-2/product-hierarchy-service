@@ -120,7 +120,7 @@ spring:
 security:
   user:
     name: prod
-  azureConn: false
+  azureConn: true
 
 mq:
   host1: prod-eun-mqqm-es-pip-0001.northeurope.cloudapp.azure.com
