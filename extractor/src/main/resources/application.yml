@@ -1,5 +1,6 @@
 spring:
   profiles:
+    active: prod
     include: credentials
   data:
     mongodb:
@@ -34,10 +35,8 @@ logging.level.com.marksandspencer: INFO
 
 mq:
   host1: dev-eun-mqqm-es-pip-0001.northeurope.cloudapp.azure.com
-  host2: dev-eun-mqqm-es-pip-0001.northeurope.cloudapp.azure.com
   port: 9414
   queue-manager1: AZMQES01
-  queue-manager2: AZMQES01
   channel: CONNECT.SVRCONN
   username: admin
   receive-timeout: 10000
@@ -113,12 +112,12 @@ mq:
 spring:
   profiles: prod
   data:
-      mongodb:
-        host: prod-es-azure-eun-0001-shard-00-00-ycaky.azure.mongodb.net
-        port: 27017
-        username: botman
-        database: prod-es-0001
-        authentication-database: admin
+    mongodb:
+      host: prod-es-azure-eun-0001-shard-00-00-ycaky.azure.mongodb.net
+      port: 27017
+      username: botman
+      database: prod-es-0001
+      authentication-database: admin
 
 
 security:
