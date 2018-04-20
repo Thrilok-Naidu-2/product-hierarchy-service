@@ -46,9 +46,7 @@ public class MqListener {
 		this.i0160Parser = i0160Parser;
 	}
 
-	public void messageProcessing(TextMessage message)  throws JMSException {
-        String traceMessage = "Processing MQ message.";
-
+	public void messageProcessing(TextMessage message, String traceMessage)  throws JMSException {
         try {
             initMdc(message);
             tracer.start(traceMessage);

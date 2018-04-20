@@ -12,7 +12,7 @@ import com.marksandspencer.extractor.factory.ProductHierarchyFactory;
 import com.marksandspencer.extractor.handler.ProductHierarchyDeletionHandler;
 import com.marksandspencer.extractor.handler.ProductHierarchyUpdateHandler;
 import com.marksandspencer.extractor.mq.MqListener;
-import com.marksandspencer.extractor.mq.MqSingleListener;
+import com.marksandspencer.extractor.mq.MqPrimaryListener;
 import com.marksandspencer.extractor.repository.ProductHierarchyRepository;
 import com.marksandspencer.utils.middleware.domain.DeptDescTranslation;
 import com.marksandspencer.utils.middleware.service.DeptDescTranslationService;
@@ -47,7 +47,7 @@ import static org.springframework.boot.test.context.SpringBootTest.WebEnvironmen
 
 
 @RunWith(SpringRunner.class)
-@SpringBootTest(webEnvironment = RANDOM_PORT, classes = {TestMqConfig.class, ApplicationConfig.class, SecurityConfig.class, MqSingleListener.class, MqListener.class, ProductHierarchyUpdateHandler.class, ProductHierarchyDeletionHandler.class}, properties = {"spring.artemis.mode=embedded"})
+@SpringBootTest(webEnvironment = RANDOM_PORT, classes = {TestMqConfig.class, ApplicationConfig.class, SecurityConfig.class, MqPrimaryListener.class, MqListener.class, ProductHierarchyUpdateHandler.class, ProductHierarchyDeletionHandler.class}, properties = {"spring.artemis.mode=embedded"})
 @EnableAutoConfiguration
 @ActiveProfiles("test")
 @EnableJms

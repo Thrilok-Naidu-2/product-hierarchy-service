@@ -1,3 +1,4 @@
+/*
 package com.marksandspencer.extractor.configuration;
 
 import com.ibm.mq.jms.MQQueueConnectionFactory;
@@ -186,4 +187,4 @@ public class JmsConfig {
 	public Consumer<String> messageConsumer() {
 		return System.out::println;
 	}
-}
+}*/
