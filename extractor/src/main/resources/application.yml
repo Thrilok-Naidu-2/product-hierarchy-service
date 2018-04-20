@@ -30,8 +30,8 @@ security:
   azureConn: false
   ignored: /metrics
 logging:
-  level.root: info
-logging.level.com.marksandspencer: debug
+  level.root: ERROR
+logging.level.com.marksandspencer: INFO
 
 mq:
   host1: dev-eun-mqqm-es-pip-0001.northeurope.cloudapp.azure.com
