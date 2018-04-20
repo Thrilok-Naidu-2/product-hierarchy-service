@@ -1,6 +1,7 @@
 package com.marksandspencer.extractor.parser;
 
 import com.marksandspencer.extractor.domain.mq.I0160Message;
+import com.marksandspencer.extractor.domain.persistence.NodeAttribute;
 import com.marksandspencer.extractor.domain.persistence.NodeCharacteristics;
 import com.marksandspencer.extractor.domain.persistence.WasteDiscountPercent;
 import com.marksandspencer.utils.middleware.service.DefaultTaxCodeService;
@@ -71,6 +72,10 @@ public class I0160Parser {
 			if (nodeId.substring(0, 2).equalsIgnoreCase("G5")) {
 				nodeCharacteristics.setVatTaxCode(getNodeDefaultTaxCode(nodeId));
 			}
+
+			logger.debug("Setting attributes for node: " + nodeId);
+			List<NodeAttribute> nodeAttributes = node.getArtHierNodeAttributes().stream().map(this::buildNodeAttributeFromAttributes).collect(Collectors.toList());
+			nodeCharacteristics.setAttributes(nodeAttributes);
 
 		} else {
 			logger.debug("No attribute for node: " + nodeId);
@@ -160,4 +165,7 @@ public class I0160Parser {
 		return (String) commonUtils.requiredFieldConversion(iDocNum, "IDocNum");
 	}
 
+	private NodeAttribute buildNodeAttributeFromAttributes(I0160Message.ArtHierNodeAttributes attributes) {
+		return new NodeAttribute(attributes.getAttGroup(), attributes.getAttName(), attributes.getAttValue());
+	}
 }
