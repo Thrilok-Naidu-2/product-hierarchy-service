@@ -26,29 +26,29 @@ import java.util.function.Consumer;
 @EnableJms
 @EnableTransactionManagement
 public class JmsPrimaryConfig {
-		@Value("${mq.host1}")
-		private String host1;
+	@Value("${mq.host1}")
+	private String host1;
 
-		@Value("${mq.queue-manager1}")
-		private String queueManager1;
+	@Value("${mq.queue-manager1}")
+	private String queueManager1;
 
-		@Value("${mq.port}")
-		private Integer port;
+	@Value("${mq.port}")
+	private Integer port;
 
-		@Value("${mq.channel}")
-		private String channel;
+	@Value("${mq.channel}")
+	private String channel;
 
-		@Value("${mq.username}")
-		private String username;
+	@Value("${mq.username}")
+	private String username;
 
-		@Value("${mq.password}")
-		private String password;
+	@Value("${mq.password}")
+	private String password;
 
-		@Value("${mq.queue}")
-		private String queue;
+	@Value("${mq.queue}")
+	private String queue;
 
-		@Value("${mq.receive-timeout}")
-		private long receiveTimeout;
+	@Value("${mq.receive-timeout}")
+	private long receiveTimeout;
 
 	@Bean
 	public DefaultJmsListenerContainerFactory defaultJmsListenerContainerFactory1(PlatformTransactionManager transactionManager, ConnectionFactory mqQueueConnectionFactory) {
