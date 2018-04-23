@@ -52,7 +52,6 @@ public class MqListener {
             tracer.start(traceMessage);
 
 			messageConsumer.accept(message.getText()); //TODO: this is really used only for tests. Would be good to refactor not mixing with production code (if possible)
-
             I0160Message i0160Message = unmarshall(message);
 
             List<ProductHierarchy> productHierarchyList = parse(i0160Message);

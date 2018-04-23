@@ -1,6 +1,5 @@
 spring:
   profiles:
-    active: prod
     include: credentials
   data:
     mongodb:
@@ -36,21 +35,19 @@ logging.level.com.marksandspencer: INFO
 mq:
   host1: dev-eun-mqqm-es-pip-0001.northeurope.cloudapp.azure.com
   port: 9414
+  queue: MS_AZ.PRODHIER_CDF_I160.ERQ
   queue-manager1: AZMQES01
   channel: CONNECT.SVRCONN
   username: admin
   receive-timeout: 10000
-  queue: MS_AZ.FLUME_TEST.ERQ
-
 ---
 spring:
   profiles: test
   data:
     mongodb:
       host: localhost
-      port: 27017
+      port: 12345
       database: regDB
-      maxConnectionIdleTimeInMs: 1740000
   artemis:
     mode: embedded
 
@@ -101,12 +98,11 @@ security:
 
 mq:
   host1: dev-eun-mqqm-es-pip-0001.northeurope.cloudapp.azure.com
-  host2: dev-eun-mqqm-es-pip-0002.northeurope.cloudapp.azure.com
+  host2: dev-eun-mqqm-es-pip-0001.northeurope.cloudapp.azure.com
   port: 9414
   queue: MS_AZ.PRODHIER_CDF_I160.STAGE.ERQ
   queue-manager1: AZMQES01
   queue-manager2: AZMQES02
-
 
 ---
 spring:
@@ -119,7 +115,6 @@ spring:
       database: prod-es-0001
       authentication-database: admin
 
-
 security:
   user:
     name: prod
@@ -129,6 +124,5 @@ mq:
   host1: prod-eun-mqqm-es-pip-0001.northeurope.cloudapp.azure.com
   port: 9414
   queue: MS_AZ.PRODHIER_CDF_I160.ERQ
-  queue-manager1: AZMQES01
 
 ---
