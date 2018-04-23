@@ -16,7 +16,7 @@ public class MqSecondaryListener {
 	@Autowired
 	private MqListener mqListener;
 
-	@JmsListener(destination = "${mq.queue}", containerFactory = "defaultJmsListenerContainerFactory1")
+	@JmsListener(destination = "${mq.queue}", containerFactory = "defaultJmsListenerContainerFactory2")
     public void receiveMessage(TextMessage message) throws JMSException {
 		mqListener.messageProcessing(message, "Processing Secondary MQ message");
 	}
