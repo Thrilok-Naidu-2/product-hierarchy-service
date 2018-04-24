@@ -11,6 +11,7 @@ import org.springframework.data.annotation.LastModifiedDate;
 import org.springframework.data.mongodb.core.mapping.Document;
 
 import java.time.Instant;
+import java.util.List;
 
 @JsonInclude(JsonInclude.Include.NON_NULL)
 @JsonPropertyOrder( {
@@ -18,7 +19,8 @@ import java.time.Instant;
 		"staffDiscount",
 		"giftReceipt",
 		"wasteDiscountPerc",
-		"vatTaxCode"})
+		"vatTaxCode",
+		"attributes"})
 @Document(collection = "ProductHierarchyCharacteristics")
 public class NodeCharacteristics {
 
@@ -46,6 +48,9 @@ public class NodeCharacteristics {
 
 	@JsonProperty
 	private String vatTaxCode;
+
+	@JsonProperty
+ 	private List<NodeAttribute> attributes;
 
 	public String getNodeID() {
 		return nodeID;
@@ -140,6 +145,7 @@ public class NodeCharacteristics {
 				.append(messageId, that.messageId)
 				.append(lastUpdatedSource, that.lastUpdatedSource)
 				.append(sourceTransactionId, that.sourceTransactionId)
+				.append(attributes, that.attributes)
 				.isEquals();
 	}
 
@@ -154,6 +160,7 @@ public class NodeCharacteristics {
 				.append(messageId)
 				.append(lastUpdatedSource)
 				.append(sourceTransactionId)
+				.append(attributes)
 				.toHashCode();
 	}
 
@@ -169,6 +176,15 @@ public class NodeCharacteristics {
 				.append("giftReceipt", giftReceipt)
 				.append("wasteDiscountPerc", wasteDiscountPerc)
 				.append("vatTaxCode", vatTaxCode)
+				.append("attributes", attributes)
 				.toString();
+	}
+
+	public List<NodeAttribute> getAttributes() {
+		return attributes;
+	}
+
+	public void setAttributes(final List<NodeAttribute> attributes) {
+		this.attributes = attributes;
 	}
 }

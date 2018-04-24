@@ -1,6 +1,10 @@
 package com.marksandspencer.dataextract.testdata;
 
+import com.marksandspencer.dataextract.domain.characteristics.NodeAttribute;
 import com.marksandspencer.dataextract.domain.characteristics.NodeCharacteristics;
+
+import java.util.ArrayList;
+import java.util.List;
 
 public class NodeCharacteristicsDataFactory {
 
@@ -39,15 +43,30 @@ public class NodeCharacteristicsDataFactory {
 	private static final String NODE_ATTR_VALUE_2_3 = "YYA10";
 
 	public static NodeCharacteristics createDefaultTestNode() {
-		return new NodeCharacteristics(NODE_ID_1, NODE_ID_1_STAFF_DISCOUNT, NODE_ID_1_GIFT_RECEIPT, null, null);
+		List<NodeAttribute> attributes = new ArrayList<>(3);
+		addAttribute(attributes, NODE_ATTR_GROUP_1_1, NODE_ATTR_NAME_1_1, NODE_ATTR_VALUE_1_1);
+		addAttribute(attributes, NODE_ATTR_GROUP_1_2, NODE_ATTR_NAME_1_2, null);
+		addAttribute(attributes, NODE_ATTR_GROUP_1_3, null, NODE_ATTR_VALUE_1_3);
+		return new NodeCharacteristics(NODE_ID_1, NODE_ID_1_STAFF_DISCOUNT, NODE_ID_1_GIFT_RECEIPT, null, null, attributes);
+
 	}
 
 	public static NodeCharacteristics createTestNodeWithWasteDiscountPercentage() {
-		return new NodeCharacteristics(NODE_ID_2, NODE_ID_2_STAFF_DISCOUNT, NODE_ID_2_GIFT_RECEIPT, NODE_ID_2_WASTE_DISCOUNT_PERCENT, null);
+		List<NodeAttribute> attributes = new ArrayList<>(1);
+		addAttribute(attributes, NODE_ATTR_GROUP_2_1, NODE_ATTR_NAME_2_2, NODE_ATTR_VALUE_2_3);
+		return new NodeCharacteristics(NODE_ID_2, NODE_ID_2_STAFF_DISCOUNT, NODE_ID_2_GIFT_RECEIPT, NODE_ID_2_WASTE_DISCOUNT_PERCENT, null, attributes);
+
 	}
 
 	public static NodeCharacteristics createTestNodeWithVatTaxCode() {
-		return new NodeCharacteristics("G5-T01", NODE_ID_2_STAFF_DISCOUNT, NODE_ID_2_GIFT_RECEIPT, NODE_ID_2_WASTE_DISCOUNT_PERCENT, "1");
+		List<NodeAttribute> attributes = new ArrayList<>(1);
+		addAttribute(attributes, NODE_ATTR_GROUP_2_1, NODE_ATTR_NAME_2_2, NODE_ATTR_VALUE_2_3);
+		return new NodeCharacteristics("G5-T01", NODE_ID_2_STAFF_DISCOUNT, NODE_ID_2_GIFT_RECEIPT, NODE_ID_2_WASTE_DISCOUNT_PERCENT, "1", attributes);
+
 	}
 
+	private static void addAttribute(List<NodeAttribute> attributes, String group, String name, String value) {
+		NodeAttribute nodeAttribute = new NodeAttribute(group, name, value);
+		attributes.add(nodeAttribute);
+	}
 }
