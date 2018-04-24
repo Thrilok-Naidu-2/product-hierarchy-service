@@ -11,7 +11,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.slf4j.MDC;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.jms.annotation.JmsListener;
 import org.springframework.stereotype.Component;
 
 import javax.jms.JMSException;
@@ -47,9 +46,7 @@ public class MqListener {
 		this.i0160Parser = i0160Parser;
 	}
 
-	@JmsListener(destination = "${mq.queue}", containerFactory = "defaultJmsListenerContainerFactory")
-	public void receiveMessage(TextMessage message) throws JMSException {
-		String traceMessage = "Processing MQ message.";
+	public void messageProcessing(TextMessage message, String traceMessage ) throws JMSException {
 
 		try {
 			initMdc(message);

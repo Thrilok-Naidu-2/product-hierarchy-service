@@ -32,10 +32,10 @@ logging:
   level.root: ERROR
 logging.level.com.marksandspencer: INFO
 mq:
-  host: dev-eun-mqqm-es-pip-0001.northeurope.cloudapp.azure.com
+  host1: dev-eun-mqqm-es-pip-0001.northeurope.cloudapp.azure.com
   port: 9414
   queue: MS_AZ.PRODHIER_CHR_CDF_I160.ERQ
-  queue-manager: AZMQES01
+  queue-manager1: AZMQES01
   channel: CONNECT.SVRCONN
   username: admin
   receive-timeout: 10000
@@ -51,10 +51,10 @@ spring:
       mode: embedded
 
 mq:
-  host: localhost
+  host1: localhost
   port: 1414
   queue: LQ1
-  queue-manager: QM1
+  queue-manager1: QM1
   channel: CONNECT.SVRCONN
   username: admin
   receive-timeout: 10000
@@ -71,9 +71,12 @@ spring:
       authentication-database: admin
 
 mq:
-  host: dev-eun-mqqm-es-pip-0001.northeurope.cloudapp.azure.com
+  host1: dev-eun-mqqm-es-pip-0001.northeurope.cloudapp.azure.com
+  host2: dev-eun-mqqm-es-pip-0002.northeurope.cloudapp.azure.com
   port: 9414
   queue: MS_AZ.PRODHIER_CHR_CDF_I160.ERQ
+  queue-manager1: AZMQES01
+  queue-manager2: AZMQES02
 
 security:
   azureConn: true
@@ -90,9 +93,12 @@ spring:
       authentication-database: admin
 
 mq:
-  host: dev-eun-mqqm-es-pip-0001.northeurope.cloudapp.azure.com
+  host1: dev-eun-mqqm-es-pip-0001.northeurope.cloudapp.azure.com
+  host2: dev-eun-mqqm-es-pip-0002.northeurope.cloudapp.azure.com
   port: 9414
   queue: MS_AZ.PRODHIER_CHR_CDF_I160.STAGE.ERQ
+  queue-manager1: AZMQES01
+  queue-manager2: AZMQES02
 
 security:
   azureConn: true
@@ -114,8 +120,9 @@ security:
   azureConn: true
 
 mq:
-  host: prod-eun-mqqm-es-pip-0001.northeurope.cloudapp.azure.com
+  host1: prod-eun-mqqm-es-pip-0001.northeurope.cloudapp.azure.com
   port: 9414
   queue: MS_AZ.PRODHIER_CHR_CDF_I160.ERQ
+  queue-manager1: AZMQES01
 
 ---
