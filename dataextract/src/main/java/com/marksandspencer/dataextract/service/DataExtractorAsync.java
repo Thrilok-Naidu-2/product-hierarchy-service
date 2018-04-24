@@ -1,5 +1,6 @@
 package com.marksandspencer.dataextract.service;
 
+import com.marksandspencer.blob.exception.ExtractUploadConfirmationException;
 import com.marksandspencer.blob.service.BlobManager;
 import com.marksandspencer.dataextract.domain.status.ExtractStatus;
 import com.marksandspencer.dataextract.exception.NoExtractCreatedException;
@@ -31,6 +32,10 @@ public class DataExtractorAsync<T, V> {
 
     private final PostQueryEntityProcessor<T, V> postQueryEntityProcessor;
 
+    private static final int WAITING_TIME_MS = 300000; //5 MIN
+
+    private static final int SLEEPING_TIME_MS = 5000; // 5 Seconds
+
     public DataExtractorAsync(
             final MongoRepository<T, ? extends Serializable> repository,
             final BlobManager blobManager,
@@ -59,15 +64,19 @@ public class DataExtractorAsync<T, V> {
         //that would not be easily achievable if the status is set in this method.
         try {
             logger.debug("Getting all documents for extract");
-            List<T> entities = repository.findAll();
+            final List<T> entities = repository.findAll();
 
-            V processedEntities = postQueryEntityProcessor != null ? postQueryEntityProcessor.process(entities) : (V) entities;
+            final V processedEntities = postQueryEntityProcessor != null ? postQueryEntityProcessor.process(entities) : (V) entities;
 
             logger.debug("Creating JSON file for extract");
-            String jsonExtract = extractUtility.createJsonFile(processedEntities);
+            final String jsonExtract = extractUtility.createJsonFile(processedEntities);
 
-            logger.debug("Uploading JSON file to blob store");
-            blobManager.uploadFile(jsonExtract);
+            try {
+                logger.debug("Uploading JSON file to blob store");
+                blobManager.uploadFileAndWaitForCompletion(jsonExtract , WAITING_TIME_MS , SLEEPING_TIME_MS);
+            } catch (ExtractUploadConfirmationException exception) {
+                logger.error(exception.getMessage() , exception);
+            }
 
             logger.debug("Setting extract status to " + COMPLETED);
             statusHelper.setExtractionStatus(COMPLETED);
