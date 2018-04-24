@@ -122,14 +122,14 @@ public class ApplicationConfig {
 		return connectionFactory;
 	}
 
-	@Bean
+	@Bean("jmsTemplate1")
 	public JmsTemplate jmsTemplate1() throws JMSException {
 		final JmsTemplate template = new JmsTemplate();
 		template.setConnectionFactory(connectionFactory1());
 		return template;
 	}
 
-	@Bean
+	@Bean("jmsTemplate2")
 	public JmsTemplate jmsTemplate2() throws JMSException {
 		final JmsTemplate template = new JmsTemplate();
 		template.setConnectionFactory(connectionFactory2());
