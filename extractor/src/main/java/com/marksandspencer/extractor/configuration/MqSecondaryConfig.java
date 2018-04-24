@@ -66,8 +66,8 @@ public class MqSecondaryConfig {
     }
 
 
-    @Bean
-    public JmsTemplate jmsTemplate1() throws JMSException {
+    @Bean("jmsTemplate2")
+    public JmsTemplate jmsTemplate2() throws JMSException {
         final JmsTemplate template = new JmsTemplate();
         template.setConnectionFactory(mqQueueConnectionFactory2());
         return template;
@@ -117,15 +117,15 @@ public class MqSecondaryConfig {
 
     @Bean("transactionManager2")
     public PlatformTransactionManager transactionManager2(@Qualifier("cachingConnection2") CachingConnectionFactory cachingConnectionFactory2) {
-        JmsTransactionManager jmsTransactionManager1 = new JmsTransactionManager();
-        jmsTransactionManager1.setConnectionFactory(cachingConnectionFactory2);
-        return jmsTransactionManager1;
+        JmsTransactionManager jmsTransactionManager = new JmsTransactionManager();
+        jmsTransactionManager.setConnectionFactory(cachingConnectionFactory2);
+        return jmsTransactionManager;
     }
 
 
 
 
-    @Bean
+    @Bean("jmsOperations2")
     public JmsOperations jmsOperations2(@Qualifier("cachingConnection2") CachingConnectionFactory cachingConnectionFactory2) {
         JmsTemplate jmsTemplate = new JmsTemplate(cachingConnectionFactory2);
         jmsTemplate.setReceiveTimeout(receiveTimeout);

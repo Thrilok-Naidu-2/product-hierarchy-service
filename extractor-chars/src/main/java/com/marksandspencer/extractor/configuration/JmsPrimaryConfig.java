@@ -64,8 +64,8 @@ public class JmsPrimaryConfig {
 
 
 
-	@Bean
-	public JmsTemplate jmsTemplate() throws JMSException {
+	@Bean("jmsTemplate1")
+	public JmsTemplate jmsTemplate1() throws JMSException {
 		final JmsTemplate template = new JmsTemplate();
 		template.setConnectionFactory(mqQueueConnectionFactory1());
 		return template;
@@ -120,7 +120,8 @@ public class JmsPrimaryConfig {
 		return jmsTransactionManager;
 	}
 
-	@Bean
+	@Bean("jmsOperations1")
+	@Primary
 	public JmsOperations jmsOperations1(@Qualifier("cachingConnection1") CachingConnectionFactory cachingConnectionFactory1) {
 		JmsTemplate jmsTemplate = new JmsTemplate(cachingConnectionFactory1);
 		jmsTemplate.setReceiveTimeout(receiveTimeout);
