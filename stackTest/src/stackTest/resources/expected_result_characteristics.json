@@ -1,6 +1,5 @@
-{
-  "value" : "TEST_NODE_ID",
-  "staffDiscount": true,
-  "giftReceipt": true,
-  "wasteDiscountPerc": "50"
-}
+{"value":"TEST_NODE_ID",
+  "staffDiscount":true,
+  "giftReceipt":true,
+  "wasteDiscountPerc":"50",
+  "attributes":[{"group":"FRD03","value":"F6-F01C"}, {"group":"FRD01","value":"YYA34"}]}
