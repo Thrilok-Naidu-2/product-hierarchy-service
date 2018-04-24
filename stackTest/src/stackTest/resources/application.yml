@@ -15,6 +15,7 @@ mq:
   queueManager1: AZMQES01
   queueManager2: AZMQES02
   channel: CONNECT.SVRCONN
+  port: 9414
   queue:
     nodes: MS_AZ.PRODHIER_CDF_I160.ERQ
     characteristics: MS_AZ.PRODHIER_CHR_CDF_I160.ERQ
