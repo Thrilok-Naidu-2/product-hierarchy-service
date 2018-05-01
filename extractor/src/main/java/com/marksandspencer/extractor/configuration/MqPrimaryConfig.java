@@ -54,6 +54,7 @@ public class MqPrimaryConfig {
 		factory.setConnectionFactory(mqQueueConnectionFactory1);
 		factory.setTransactionManager(transactionManager);
 		factory.setConcurrency("5-10");
+		factory.setMaxMessagesPerTask(1);
 		factory.setSessionAcknowledgeMode(Session.CLIENT_ACKNOWLEDGE);
 		factory.setSessionTransacted(true);
 		return factory;
@@ -99,7 +100,6 @@ public class MqPrimaryConfig {
 		CachingConnectionFactory cachingConnectionFactory = new CachingConnectionFactory();
 		cachingConnectionFactory.setTargetConnectionFactory(userCredentialsConnectionFactoryAdapter1);
 		cachingConnectionFactory.setSessionCacheSize(500);
-		cachingConnectionFactory.setReconnectOnException(true);
 		return cachingConnectionFactory;
 	}
 
@@ -113,7 +113,6 @@ public class MqPrimaryConfig {
 
 
     @Bean("jmsOperations1")
-    @Primary
 	public JmsOperations jmsOperations1(@Qualifier("cachingConnection1") CachingConnectionFactory cachingConnectionFactory1) {
 		JmsTemplate jmsTemplate = new JmsTemplate(cachingConnectionFactory1);
 		jmsTemplate.setReceiveTimeout(receiveTimeout);
