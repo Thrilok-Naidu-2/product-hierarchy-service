@@ -55,10 +55,9 @@ public class MqSecondaryConfig {
 
 
     @Bean
-    public DefaultJmsListenerContainerFactory defaultJmsListenerContainerFactory2(@Qualifier("transactionManager2") PlatformTransactionManager transactionManager, @Qualifier("ConnectionFactory2") ConnectionFactory mqQueueConnectionFactory2) {
+    public DefaultJmsListenerContainerFactory defaultJmsListenerContainerFactory2(@Qualifier("ConnectionFactory2") ConnectionFactory mqQueueConnectionFactory2) {
         DefaultJmsListenerContainerFactory factory = new DefaultJmsListenerContainerFactory();
         factory.setConnectionFactory(mqQueueConnectionFactory2);
-        factory.setTransactionManager(transactionManager);
         factory.setConcurrency("5-10");
         factory.setSessionAcknowledgeMode(Session.CLIENT_ACKNOWLEDGE);
         factory.setSessionTransacted(true);
@@ -89,49 +88,6 @@ public class MqSecondaryConfig {
 
         return mqQueueConnectionFactory;
     }
-
-
-
-
-    @Bean("ConnectionFactoryAdapter2")
-    UserCredentialsConnectionFactoryAdapter userCredentialsConnectionFactoryAdapter2(@Qualifier("ConnectionFactory2") MQQueueConnectionFactory mqQueueConnectionFactory2) {
-        UserCredentialsConnectionFactoryAdapter userCredentialsConnectionFactoryAdapter = new UserCredentialsConnectionFactoryAdapter();
-        userCredentialsConnectionFactoryAdapter.setUsername(username);
-        userCredentialsConnectionFactoryAdapter.setPassword(password);
-        userCredentialsConnectionFactoryAdapter.setTargetConnectionFactory(mqQueueConnectionFactory2);
-        return userCredentialsConnectionFactoryAdapter;
-    }
-
-
-
-
-    @Bean("cachingConnection2")
-    public CachingConnectionFactory cachingConnectionFactory2(@Qualifier("ConnectionFactoryAdapter2") UserCredentialsConnectionFactoryAdapter userCredentialsConnectionFactoryAdapter2) {
-        CachingConnectionFactory cachingConnectionFactory = new CachingConnectionFactory();
-        cachingConnectionFactory.setTargetConnectionFactory(userCredentialsConnectionFactoryAdapter2);
-        cachingConnectionFactory.setSessionCacheSize(500);
-        cachingConnectionFactory.setReconnectOnException(true);
-        return cachingConnectionFactory;
-    }
-
-
-    @Bean("transactionManager2")
-    public PlatformTransactionManager transactionManager2(@Qualifier("cachingConnection2") CachingConnectionFactory cachingConnectionFactory2) {
-        JmsTransactionManager jmsTransactionManager = new JmsTransactionManager();
-        jmsTransactionManager.setConnectionFactory(cachingConnectionFactory2);
-        return jmsTransactionManager;
-    }
-
-
-
-
-    @Bean("jmsOperations2")
-    public JmsOperations jmsOperations2(@Qualifier("cachingConnection2") CachingConnectionFactory cachingConnectionFactory2) {
-        JmsTemplate jmsTemplate = new JmsTemplate(cachingConnectionFactory2);
-        jmsTemplate.setReceiveTimeout(receiveTimeout);
-        return jmsTemplate;
-    }
-
 
     @Bean
     public Consumer<String> messageConsumer() {
