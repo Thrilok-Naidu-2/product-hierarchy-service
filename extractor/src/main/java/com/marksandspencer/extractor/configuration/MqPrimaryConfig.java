@@ -53,6 +53,7 @@ public class MqPrimaryConfig {
 		DefaultJmsListenerContainerFactory factory = new DefaultJmsListenerContainerFactory();
 		factory.setConnectionFactory(mqQueueConnectionFactory1);
 		factory.setConcurrency("5-10");
+		factory.setMaxMessagesPerTask(1);
 		factory.setSessionAcknowledgeMode(Session.CLIENT_ACKNOWLEDGE);
 		factory.setSessionTransacted(true);
 		return factory;
@@ -80,6 +81,7 @@ public class MqPrimaryConfig {
 
 		return mqQueueConnectionFactory;
 	}
+
 
 	@Bean
 	public Consumer<String> messageConsumer() {
