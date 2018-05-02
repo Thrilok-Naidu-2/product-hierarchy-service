@@ -49,10 +49,9 @@ public class MqPrimaryConfig {
 	private long receiveTimeout;
 
 	@Bean
-	public DefaultJmsListenerContainerFactory defaultJmsListenerContainerFactory1(@Qualifier("transactionManager1") PlatformTransactionManager transactionManager, @Qualifier("ConnectionFactory1") ConnectionFactory mqQueueConnectionFactory1) {
+	public DefaultJmsListenerContainerFactory defaultJmsListenerContainerFactory1( @Qualifier("ConnectionFactory1") ConnectionFactory mqQueueConnectionFactory1) {
 		DefaultJmsListenerContainerFactory factory = new DefaultJmsListenerContainerFactory();
 		factory.setConnectionFactory(mqQueueConnectionFactory1);
-		factory.setTransactionManager(transactionManager);
 		factory.setConcurrency("5-10");
 		factory.setSessionAcknowledgeMode(Session.CLIENT_ACKNOWLEDGE);
 		factory.setSessionTransacted(true);
@@ -78,7 +77,6 @@ public class MqPrimaryConfig {
 		mqQueueConnectionFactory.setChannel(channel);
 		mqQueueConnectionFactory.setPort(port);
 		mqQueueConnectionFactory.setQueueManager(queueManager1);
-
 
 		return mqQueueConnectionFactory;
 	}
