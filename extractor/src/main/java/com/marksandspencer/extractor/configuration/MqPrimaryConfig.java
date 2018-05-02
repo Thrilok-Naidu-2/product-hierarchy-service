@@ -81,43 +81,6 @@ public class MqPrimaryConfig {
 		return mqQueueConnectionFactory;
 	}
 
-
-	@Bean("ConnectionFactoryAdapter1")
-	UserCredentialsConnectionFactoryAdapter userCredentialsConnectionFactoryAdapter1(@Qualifier("ConnectionFactory1") MQQueueConnectionFactory mqQueueConnectionFactory1) {
-		UserCredentialsConnectionFactoryAdapter userCredentialsConnectionFactoryAdapter = new UserCredentialsConnectionFactoryAdapter();
-		userCredentialsConnectionFactoryAdapter.setUsername(username);
-		userCredentialsConnectionFactoryAdapter.setPassword(password);
-		userCredentialsConnectionFactoryAdapter.setTargetConnectionFactory(mqQueueConnectionFactory1);
-		return userCredentialsConnectionFactoryAdapter;
-	}
-
-
-	@Bean("cachingConnection1")
-	public CachingConnectionFactory cachingConnectionFactory1(@Qualifier("ConnectionFactoryAdapter1") UserCredentialsConnectionFactoryAdapter userCredentialsConnectionFactoryAdapter1) {
-		CachingConnectionFactory cachingConnectionFactory = new CachingConnectionFactory();
-		cachingConnectionFactory.setTargetConnectionFactory(userCredentialsConnectionFactoryAdapter1);
-		cachingConnectionFactory.setSessionCacheSize(500);
-		cachingConnectionFactory.setReconnectOnException(true);
-		return cachingConnectionFactory;
-	}
-
-
-	@Bean("transactionManager1")
-	public PlatformTransactionManager transactionManager1(@Qualifier("cachingConnection1") CachingConnectionFactory cachingConnectionFactory1) {
-		JmsTransactionManager jmsTransactionManager = new JmsTransactionManager();
-		jmsTransactionManager.setConnectionFactory(cachingConnectionFactory1);
-		return jmsTransactionManager;
-	}
-
-
-    @Bean("jmsOperations1")
-    @Primary
-	public JmsOperations jmsOperations1(@Qualifier("cachingConnection1") CachingConnectionFactory cachingConnectionFactory1) {
-		JmsTemplate jmsTemplate = new JmsTemplate(cachingConnectionFactory1);
-		jmsTemplate.setReceiveTimeout(receiveTimeout);
-		return jmsTemplate;
-	}
-
 	@Bean
 	public Consumer<String> messageConsumer() {
 		return System.out::println;
