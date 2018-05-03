@@ -10,3 +10,4 @@
 * trigger for redeploying to production * 2
 * fixed dockerfile
 * trigger for nexus
+* trigger for api issue fix MFS-1381
