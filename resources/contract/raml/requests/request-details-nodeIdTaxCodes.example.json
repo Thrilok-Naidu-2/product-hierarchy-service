@@ -1,0 +1,25 @@
+{
+  "nodeIdTaxCodes": [
+    {
+      "nodeId": "NodeId1",
+      "taxCode": "TaxCode1"
+    },
+    {
+      "nodeId": "NodeId2",
+      "taxCode": "TaxCode2"
+    },
+    {
+      "nodeId": "NodeId3",
+      "taxCode": "TaxCode3"
+    },
+    {
+      "nodeId": "NodeId4",
+      "taxCode": "TaxCode4"
+    },
+    {
+      "nodeId": "NodeId5",
+      "taxCode": "TaxCode5"
+    }
+
+  ]
+}

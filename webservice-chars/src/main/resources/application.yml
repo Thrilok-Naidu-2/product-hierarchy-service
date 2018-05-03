@@ -29,13 +29,24 @@ logging.level.org.springframework: INFO
 # This port needs to be 8080 for the webservice to be exposed in the production clusters.
 server:
   port: 8080
-
+kafka:
+  bootstrap-server: localhost:9092
+  timeout: 10000
+  topic: I0160
+  group: TaxCode_local
+  acks: all
+  handler:
+      baseProductUrl: producthierarchy-service-local.dev.platform.mnscorp.net
 ---
 spring:
   profiles: test
   data:
     mongodb:
       port: 27027
+
+kafka:
+  handler:
+    baseProductUrl: producthierarchy-service.dev.platform.mnscorp.net
 
 mocked:
   data: false
@@ -50,6 +61,14 @@ spring:
       username: botman
       database: stage-es-0001
       authentication-database: admin
+
+kafka:
+  bootstrap-server: dev-eun-kafka-pip-0001.northeurope.cloudapp.azure.com:9092
+  timeout: 10000
+  topic: I0160
+  group: TaxCode_v1
+  handler:
+        baseProductUrl: producthierarchy-service-stage.dev.platform.mnscorp.net
 
 security:
   azureConn: true
@@ -68,6 +87,14 @@ spring:
       database: dev-es-0001
       authentication-database: admin
 
+kafka:
+  bootstrap-server: dev-eun-kafka-pip-0001.northeurope.cloudapp.azure.com:9092
+  timeout: 10000
+  topic: I0160
+  group: TaxCode_v1
+  handler:
+      baseProductUrl: producthierarchy-service.dev.platform.mnscorp.net
+
 security:
   azureConn: true
 
@@ -83,6 +110,14 @@ spring:
       username: botman
       database: prod-es-0001
       authentication-database: admin
+
+kafka:
+  bootstrap-server: prod-eun-kafka-pip-0001.northeurope.cloudapp.azure.com:9092
+  timeout: 10000
+  topic: I0160
+  group: TaxCode_v1
+  handler:
+      baseProductUrl: producthierarchy-service-local.dev.platform.mnscorp.net
 
 security:
   azureConn: true
