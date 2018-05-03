@@ -30,7 +30,7 @@ public class NodeIdTaxCodeUpdateEventHandlerTest {
 
     private static final String URL = "producthierarchy-service.dev.platform.mnscorp.net";
 
-    private static final String pathToResource = "/api/producthierarchy/v1/characteristics/nodeIdTaxCodes";
+    private static final String RESOURCE_PATH = "/api/producthierarchy/v1/characteristics/nodeIdTaxCodes";
 
     private final KafkaMessageSender kafkaMessageSender = mock(KafkaMessageSender.class);
 
@@ -45,7 +45,7 @@ public class NodeIdTaxCodeUpdateEventHandlerTest {
         final NodeTaxCodeUpdateEvent nodeTaxCodeUpdateEvent = nodeIdTaxCodeUpdateEventHandler.buildNodeIdTaxCodeUpdateEvent(nodeIdTaxCodes);
         assertNotNull(nodeTaxCodeUpdateEvent.getEventId());
         assertNotNull(nodeTaxCodeUpdateEvent.getEventTime());
-        assertThat(nodeTaxCodeUpdateEvent.getEventUrl(), is(URL + pathToResource));
+        assertThat(nodeTaxCodeUpdateEvent.getEventUrl(), is(URL + RESOURCE_PATH));
         assertThat(nodeTaxCodeUpdateEvent.getEventType(), is(EventType.UPDATE));
         assertThat(nodeTaxCodeUpdateEvent.getEventMessage(), is(nodeIdTaxCodes));
 

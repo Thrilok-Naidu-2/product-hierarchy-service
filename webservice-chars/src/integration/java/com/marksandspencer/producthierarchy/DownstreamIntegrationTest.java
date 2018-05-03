@@ -1,22 +1,37 @@
 package com.marksandspencer.producthierarchy;
 
+import com.marksandspencer.producthierarchy.domain.wrappers.request.NodeIdTaxCode;
+import io.restassured.http.ContentType;
+import org.apache.kafka.clients.producer.KafkaProducer;
+import org.springframework.kafka.support.serializer.JsonSerializer;
 import com.marksandspencer.producthierarchy.configuration.ProductHierarchyConfig;
 import com.marksandspencer.producthierarchy.configuration.UserConfig;
 import com.marksandspencer.producthierarchy.domain.NodeCharacteristics;
 import com.marksandspencer.producthierarchy.repository.ProductHierarchyCharacteristicsRepository;
 import io.restassured.RestAssured;
+import org.apache.kafka.clients.producer.ProducerConfig;
+import org.apache.kafka.common.serialization.StringSerializer;
 import org.junit.After;
 import org.junit.Before;
+import org.junit.BeforeClass;
+import org.junit.ClassRule;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.context.embedded.LocalServerPort;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.kafka.test.rule.KafkaEmbedded;
 import org.springframework.test.context.junit4.SpringRunner;
 
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+import static com.marksandspencer.producthierarchy.testutils.NodeValueFactory.buildPostBodyRequestValues;
 import static io.restassured.RestAssured.basic;
 import static io.restassured.RestAssured.given;
 import static io.restassured.module.jsv.JsonSchemaValidator.matchesJsonSchemaInClasspath;
+import static java.util.Arrays.asList;
 import static org.springframework.boot.test.context.SpringBootTest.WebEnvironment.RANDOM_PORT;
 
 @RunWith(SpringRunner.class)
@@ -26,6 +41,10 @@ public class DownstreamIntegrationTest {
     private static final String PARAM_NODE_ID = "nodeID";
 
     private static final String GET_NODE_CHARACTERISTICS_SCHEMA_JSON = "contract/raml/responses/get-node-characteristics.schema.json";
+
+    private static final String NODEID_TAXCODES_POST_REQUEST_PATH = "/api/producthierarchy/v1/characteristics/nodeIdTaxCodes";
+
+    private static final String CONTRACT_RAML_RESPONSES_SUCCESS_JSON = "contract/raml/common/common-success-response.schema.json";
 
     @Autowired
     private ProductHierarchyCharacteristicsRepository productHierarchyCharacteristicsRepository;
@@ -39,7 +58,29 @@ public class DownstreamIntegrationTest {
     @LocalServerPort
     private int port;
 
+    @ClassRule
+    public static KafkaEmbedded embeddedKafka = new KafkaEmbedded(1, false);
+
+    private static KafkaProducer kafkaProducer;
+
     private NodeCharacteristics testNodeCharacteristics;
+
+    @BeforeClass
+    public static void setUpBeforeClass() throws Exception {
+
+        System.setProperty("kafka.bootstrap-server", embeddedKafka.getBrokersAsString());
+        Map<String, Object> props = new HashMap<>();
+        props.put(ProducerConfig.BOOTSTRAP_SERVERS_CONFIG,
+                embeddedKafka.getBrokersAsString());
+        props.put(ProducerConfig.KEY_SERIALIZER_CLASS_CONFIG,
+                StringSerializer.class);
+        props.put(ProducerConfig.VALUE_SERIALIZER_CLASS_CONFIG,
+                JsonSerializer.class);
+        props.put("acks", "all");
+
+        kafkaProducer = new KafkaProducer<>(props);
+
+    }
 
     @Before
     public void setup() {
@@ -65,6 +106,22 @@ public class DownstreamIntegrationTest {
                 .body(matchesJsonSchemaInClasspath(GET_NODE_CHARACTERISTICS_SCHEMA_JSON));
     }
 
+    @Test
+    public void shouldGetSuccessResponseForNodeIdTaxCodesUpdate() {
+        List<NodeIdTaxCode> nodeIdTaxCodes = asList(new NodeIdTaxCode("node1", "tax1"), new NodeIdTaxCode("node2", "tax2"));
+
+        given()
+                .contentType(ContentType.JSON)
+                .body(buildPostBodyRequestValues(nodeIdTaxCodes))
+        .when()
+                .post(getNodeCharacteristicsTaxCodeUpdatePath())
+        .then()
+                .statusCode(200)
+                .body(matchesJsonSchemaInClasspath(CONTRACT_RAML_RESPONSES_SUCCESS_JSON));
+
+    }
+
+
     private void buildTestFixture() {
         testNodeCharacteristics = new NodeCharacteristics("F2-FD", true, true, "75", null);
         productHierarchyCharacteristicsRepository.save(testNodeCharacteristics);
@@ -76,5 +133,9 @@ public class DownstreamIntegrationTest {
 
     private String getNodeCharacteristicsPath() {
         return productHierarchyConfig.getEndpoint() + ":" + port + "/api/producthierarchy/v1/characteristics/{" + PARAM_NODE_ID + "}";
+    }
+
+    private String getNodeCharacteristicsTaxCodeUpdatePath() {
+        return productHierarchyConfig.getEndpoint() + ":" + port + NODEID_TAXCODES_POST_REQUEST_PATH;
     }
 }

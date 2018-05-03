@@ -53,7 +53,7 @@ public class ProductHierarchyCharacteristicsControllerTest {
 
     private static final String CONTRACT_RAML_RESPONSES_SUCCESS_JSON = "contract/raml/common/common-success-response.schema.json";
 
-    static final String CONTRACT_RAML_RESPONSES_ERROR_JSON = "contract/raml/common/common-error-response.schema.json";
+    private static final String CONTRACT_RAML_RESPONSES_ERROR_JSON = "contract/raml/common/common-error-response.schema.json";
 
     private static final int INVALID_MAX_NODE_VALUE = 51;
 
@@ -98,11 +98,10 @@ public class ProductHierarchyCharacteristicsControllerTest {
         List<NodeIdTaxCode> nodeIdTaxCodes = asList(new NodeIdTaxCode(NODE_ID, TAX_CODES));
 
         when(productHierarchyCharacteristicsService.updateNodeIdTaxCodes(nodeIdTaxCodes)).thenReturn(NODEID_TAXCODES_POST_SUCCESS);
-        String s = buildPostBodyRequestValues(nodeIdTaxCodes);
 
         given()
                 .contentType(ContentType.JSON)
-                .body(s)
+                .body(buildPostBodyRequestValues(nodeIdTaxCodes))
         .when()
                 .post(NODEID_TAXCODES_POST_REQUEST_PATH)
         .then()
