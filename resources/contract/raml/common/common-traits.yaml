@@ -136,7 +136,7 @@ with-nocontent-producthierarchy-json:
               example: |
                 {
                   "status": "pending",
-                  "producthierarchy": "https://fl3x.io/order/api/1/orders"
+                  "producthierarchy": "https://fl3x.io/order/api/1/orders",
                   "until": "2015-10-13T01:01:01"  
                 }
 with-common-put-response-json:
