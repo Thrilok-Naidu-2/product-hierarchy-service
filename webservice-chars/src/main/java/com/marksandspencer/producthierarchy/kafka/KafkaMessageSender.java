@@ -1,6 +1,6 @@
 package com.marksandspencer.producthierarchy.kafka;
 
-import com.marksandspencer.producthierarchy.domain.event.NodeTaxCodeUpdateEvent;
+import com.marksandspencer.producthierarchy.domain.event.Event;
 import org.apache.kafka.clients.producer.KafkaProducer;
 import org.apache.kafka.clients.producer.ProducerRecord;
 import org.apache.kafka.clients.producer.RecordMetadata;
@@ -27,15 +27,15 @@ public class KafkaMessageSender {
         this.kafkaProducer = kafkaProducer;
     }
 
-    public NodeTaxCodeUpdateEvent sendMessage(final NodeTaxCodeUpdateEvent nodeTaxCodeUpdateEventMessage) throws Exception {
+    public Event sendMessage(final Event event) throws Exception {
         try {
-            boolean messageSent = false;
-            logger.info("Sending Event Message to Kafka: message='{}' to topic='{}'", nodeTaxCodeUpdateEventMessage, topic);
-            Future<RecordMetadata> record = kafkaProducer.send(new ProducerRecord(topic, nodeTaxCodeUpdateEventMessage));
+
+            logger.info("Sending Event Message to Kafka: message='{}' to topic='{}'", event, topic);
+            Future<RecordMetadata> record = kafkaProducer.send(new ProducerRecord(topic, event));
             RecordMetadata messageMetaData = record.get();
             logger.info("Recording partition:" + messageMetaData.partition() + ", offset: " + messageMetaData.offset() + " , topic:" + messageMetaData.topic());
             kafkaProducer.flush();
-            return nodeTaxCodeUpdateEventMessage;
+            return event;
         } catch (Exception exception) {
             logger.error("Kafka processing failed: " + exception.getMessage());
             throw exception;

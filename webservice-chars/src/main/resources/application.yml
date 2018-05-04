@@ -30,7 +30,7 @@ logging.level.org.springframework: INFO
 server:
   port: 8080
 kafka:
-  bootstrap-server: localhost:9092
+  bootstrap-server: dev-eun-kafka-pip-0001.northeurope.cloudapp.azure.com:9092
   timeout: 10000
   topic: I0160
   group: TaxCode_local
@@ -65,7 +65,7 @@ spring:
 kafka:
   bootstrap-server: dev-eun-kafka-pip-0001.northeurope.cloudapp.azure.com:9092
   timeout: 10000
-  topic: I0160
+  topic: I0160_stage
   group: TaxCode_v1
   handler:
         baseProductUrl: producthierarchy-service-stage.dev.platform.mnscorp.net

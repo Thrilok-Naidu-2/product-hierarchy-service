@@ -1,5 +1,6 @@
 package com.marksandspencer.producthierarchy.handler;
 
+import com.marksandspencer.producthierarchy.domain.event.Event;
 import com.marksandspencer.producthierarchy.domain.wrappers.request.NodeIdTaxCode;
 import com.marksandspencer.producthierarchy.domain.event.EventType;
 import com.marksandspencer.producthierarchy.domain.event.NodeTaxCodeUpdateEvent;
@@ -15,6 +16,8 @@ import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
 
+import static java.util.stream.Collectors.toList;
+
 @Component
 public class NodeIdTaxCodeUpdateEventHandler {
 
@@ -22,6 +25,8 @@ public class NodeIdTaxCodeUpdateEventHandler {
 
     @Value("${kafka.handler.baseProductUrl}")
     private String baseUrl;
+
+    private static final String EVENT_NAME = "NodeTaxCodeUpdate";
 
 
     private final KafkaMessageSender kafkaMessageSender;
@@ -35,9 +40,9 @@ public class NodeIdTaxCodeUpdateEventHandler {
 
     }
 
-    public void sentEventMessage(final List<NodeIdTaxCode> nodeIdTaxCodes) {
+    public void sendEventMessage(final List<NodeIdTaxCode> nodeIdTaxCodes) {
 
-        final NodeTaxCodeUpdateEvent nodeTaxCodeUpdateEvent = buildNodeIdTaxCodeUpdateEvent(nodeIdTaxCodes);
+        final Event nodeTaxCodeUpdateEvent = buildNodeIdTaxCodeUpdateEvent(nodeIdTaxCodes);
         try {
             kafkaMessageSender.sendMessage(nodeTaxCodeUpdateEvent);
 
@@ -52,25 +57,32 @@ public class NodeIdTaxCodeUpdateEventHandler {
         final NodeTaxCodeUpdateEvent nodeTaxCodeUpdateEvent = new NodeTaxCodeUpdateEvent();
         UUID eventId = UUID.randomUUID();
         nodeTaxCodeUpdateEvent.setEventId(eventId.toString());
-        nodeTaxCodeUpdateEvent.setEventType(EventType.UPDATE);
+        nodeTaxCodeUpdateEvent.setEventName(EVENT_NAME);
+        nodeTaxCodeUpdateEvent.setEventType(EventType.UPDATE.toString());
         nodeTaxCodeUpdateEvent.setEventTime(Instant.now());
-        nodeTaxCodeUpdateEvent.setEventMessage(nodeIdTaxCodes);
+
+        final List<NodeTaxCodeUpdateEvent.EventMessage> eventMessages = nodeIdTaxCodes.stream().map(this::buildEventMessage).collect(toList());
+
+        nodeTaxCodeUpdateEvent.setEventMessage(eventMessages);
 
         nodeTaxCodeUpdateEvent.setEventUrl(generateUri());
 
         return nodeTaxCodeUpdateEvent;
     }
 
+    private NodeTaxCodeUpdateEvent.EventMessage buildEventMessage(final NodeIdTaxCode nodeIdTaxCode) {
+        return  new NodeTaxCodeUpdateEvent.EventMessage(nodeIdTaxCode.getNodeId(), nodeIdTaxCode.getTaxCode());
+    }
+
     private String generateEventTime() {
-        final long timeinMillis = System.currentTimeMillis();
-        return Long.toString(timeinMillis);
+        final long timeInMillis = System.currentTimeMillis();
+        return Long.toString(timeInMillis);
     }
 
     private String generateUri() {
         final String url = baseUrl + pathToResource;
         return url;
     }
-
 
 
 }

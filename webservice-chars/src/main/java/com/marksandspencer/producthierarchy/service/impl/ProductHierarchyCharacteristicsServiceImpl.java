@@ -30,7 +30,7 @@ public class ProductHierarchyCharacteristicsServiceImpl implements ProductHierar
 
     @Override
     public MessageResponse updateNodeIdTaxCodes(final List<NodeIdTaxCode> nodeIdTaxCodes) {
-        nodeIdTaxCodeUpdateEventHandler.sentEventMessage(nodeIdTaxCodes);
+        nodeIdTaxCodeUpdateEventHandler.sendEventMessage(nodeIdTaxCodes);
         return new MessageResponse("The Nodes Ids with Tax codes have been successfully sent to process the Update");
     }
 

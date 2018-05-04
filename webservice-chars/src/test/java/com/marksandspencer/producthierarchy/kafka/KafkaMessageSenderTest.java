@@ -1,6 +1,6 @@
 package com.marksandspencer.producthierarchy.kafka;
 
-import com.marksandspencer.producthierarchy.domain.wrappers.request.NodeIdTaxCode;
+import com.marksandspencer.producthierarchy.domain.event.Event;
 import com.marksandspencer.producthierarchy.domain.event.EventType;
 import com.marksandspencer.producthierarchy.domain.event.NodeTaxCodeUpdateEvent;
 import org.apache.kafka.clients.producer.KafkaProducer;
@@ -51,19 +51,19 @@ public class KafkaMessageSenderTest {
 
     @Test
     public void shouldSendMessage() throws Exception {
-        NodeTaxCodeUpdateEvent nodeTaxCodeUpdateEvent = buildNodeTaxCodeUpdateEvent();
+        final Event event = buildNodeTaxCodeUpdateEvent();
         KafkaMessageSender kafkaMessageSender = new KafkaMessageSender(kafkaProducer);
         setField(kafkaMessageSender, "topic", "test");
-        NodeTaxCodeUpdateEvent nodeTaxCodeUpdateEventFromKafka = kafkaMessageSender.sendMessage(nodeTaxCodeUpdateEvent);
-        assertEquals(nodeTaxCodeUpdateEvent, nodeTaxCodeUpdateEventFromKafka);
+        Event eventFromKafka = kafkaMessageSender.sendMessage(event);
+        assertEquals(event, eventFromKafka);
     }
 
     private NodeTaxCodeUpdateEvent buildNodeTaxCodeUpdateEvent() {
         NodeTaxCodeUpdateEvent nodeTaxCodeUpdateEvent = new NodeTaxCodeUpdateEvent();
         nodeTaxCodeUpdateEvent.setEventId("id1");
         nodeTaxCodeUpdateEvent.setEventTime(Instant.now());
-        nodeTaxCodeUpdateEvent.setEventType(EventType.UPDATE);
-        nodeTaxCodeUpdateEvent.setEventMessage(asList(new NodeIdTaxCode("node1", "tax1")));
+        nodeTaxCodeUpdateEvent.setEventType(EventType.UPDATE.toString());
+        nodeTaxCodeUpdateEvent.setEventMessage(asList(new NodeTaxCodeUpdateEvent.EventMessage("node1", "tax1")));
         nodeTaxCodeUpdateEvent.setEventUrl(url);
         return nodeTaxCodeUpdateEvent;
     }

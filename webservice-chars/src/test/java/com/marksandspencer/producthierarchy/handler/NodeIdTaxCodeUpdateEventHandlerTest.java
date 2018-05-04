@@ -32,6 +32,8 @@ public class NodeIdTaxCodeUpdateEventHandlerTest {
 
     private static final String RESOURCE_PATH = "/api/producthierarchy/v1/characteristics/nodeIdTaxCodes";
 
+    private static final String EVENT_NAME = "NodeTaxCodeUpdate";
+
     private final KafkaMessageSender kafkaMessageSender = mock(KafkaMessageSender.class);
 
     private final NodeIdTaxCodeUpdateEventHandler nodeIdTaxCodeUpdateEventHandler = new NodeIdTaxCodeUpdateEventHandler(kafkaMessageSender);
@@ -44,10 +46,13 @@ public class NodeIdTaxCodeUpdateEventHandlerTest {
         setField(nodeIdTaxCodeUpdateEventHandler, BASE_URL, URL);
         final NodeTaxCodeUpdateEvent nodeTaxCodeUpdateEvent = nodeIdTaxCodeUpdateEventHandler.buildNodeIdTaxCodeUpdateEvent(nodeIdTaxCodes);
         assertNotNull(nodeTaxCodeUpdateEvent.getEventId());
+        assertThat(nodeTaxCodeUpdateEvent.getEventName(), is(EVENT_NAME));
         assertNotNull(nodeTaxCodeUpdateEvent.getEventTime());
         assertThat(nodeTaxCodeUpdateEvent.getEventUrl(), is(URL + RESOURCE_PATH));
-        assertThat(nodeTaxCodeUpdateEvent.getEventType(), is(EventType.UPDATE));
-        assertThat(nodeTaxCodeUpdateEvent.getEventMessage(), is(nodeIdTaxCodes));
+        assertThat(nodeTaxCodeUpdateEvent.getEventType(), is(EventType.UPDATE.toString()));
+        assertThat(nodeTaxCodeUpdateEvent.getEventMessage().size(), is(1));
+        assertThat(nodeTaxCodeUpdateEvent.getEventMessage().get(0).getNodeId(), is(NODE_ID));
+        assertThat(nodeTaxCodeUpdateEvent.getEventMessage().get(0).getTaxCode(), is(TAX_CODE));
 
     }
 
@@ -56,18 +61,18 @@ public class NodeIdTaxCodeUpdateEventHandlerTest {
 
         List<NodeIdTaxCode> nodeIdTaxCodes = asList(new NodeIdTaxCode(NODE_ID, TAX_CODE));
         setField(nodeIdTaxCodeUpdateEventHandler, BASE_URL, URL);
-        nodeIdTaxCodeUpdateEventHandler.sentEventMessage(nodeIdTaxCodes);
+        nodeIdTaxCodeUpdateEventHandler.sendEventMessage(nodeIdTaxCodes);
         verify(kafkaMessageSender, times(1)).sendMessage(anyObject());
 
     }
 
     @Test(expected = EventMessageHandlerException.class)
-    public void testEventHandlerWhenExceptionisThrown() throws Exception {
+    public void testEventHandlerWhenExceptionIsThrown() throws Exception {
 
         when(kafkaMessageSender.sendMessage(anyObject())).thenThrow(new Exception());
         List<NodeIdTaxCode> nodeIdTaxCodes = asList(new NodeIdTaxCode(NODE_ID, TAX_CODE));
         setField(nodeIdTaxCodeUpdateEventHandler, BASE_URL, URL);
-        nodeIdTaxCodeUpdateEventHandler.sentEventMessage(nodeIdTaxCodes);
+        nodeIdTaxCodeUpdateEventHandler.sendEventMessage(nodeIdTaxCodes);
 
     }
 }
