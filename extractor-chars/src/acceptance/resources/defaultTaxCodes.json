@@ -1,0 +1,398 @@
+[
+  {
+    "NodeId": "G5-T01",
+    "TaxCode": "1"
+  },
+  {
+    "NodeId": "G5-T02",
+    "TaxCode": "1"
+  },
+  {
+    "NodeId": "G5-T03",
+    "TaxCode": "1"
+  },
+  {
+    "NodeId": "G5-T04",
+    "TaxCode": "1"
+  },
+  {
+    "NodeId": "G5-T05",
+    "TaxCode": "1"
+  },
+  {
+    "NodeId": "G5-T06",
+    "TaxCode": "1"
+  },
+  {
+    "NodeId": "G5-T07",
+    "TaxCode": "1"
+  },
+  {
+    "NodeId": "G5-T08",
+    "TaxCode": "1"
+  },
+  {
+    "NodeId": "G5-T09",
+    "TaxCode": "1"
+  },
+  {
+    "NodeId": "G5-T10",
+    "TaxCode": "1"
+  },
+  {
+    "NodeId": "G5-T11",
+    "TaxCode": "1"
+  },
+  {
+    "NodeId": "G5-T12",
+    "TaxCode": "1"
+  },
+  {
+    "NodeId": "G5-T13",
+    "TaxCode": "1"
+  },
+  {
+    "NodeId": "G5-T14",
+    "TaxCode": "1"
+  },
+  {
+    "NodeId": "G5-T15",
+    "TaxCode": "1"
+  },
+  {
+    "NodeId": "G5-T16",
+    "TaxCode": "1"
+  },
+  {
+    "NodeId": "G5-T17",
+    "TaxCode": "1"
+  },
+  {
+    "NodeId": "G5-T18",
+    "TaxCode": "1"
+  },
+  {
+    "NodeId": "G5-T19",
+    "TaxCode": "1"
+  },
+  {
+    "NodeId": "G5-T20",
+    "TaxCode": "1"
+  },
+  {
+    "NodeId": "G5-T21",
+    "TaxCode": "1"
+  },
+  {
+    "NodeId": "G5-T22",
+    "TaxCode": "1"
+  },
+  {
+    "NodeId": "G5-T23",
+    "TaxCode": "1"
+  },
+  {
+    "NodeId": "G5-T24",
+    "TaxCode": "1"
+  },
+  {
+    "NodeId": "G5-T25",
+    "TaxCode": "1"
+  },
+  {
+    "NodeId": "G5-T26",
+    "TaxCode": "1"
+  },
+  {
+    "NodeId": "G5-T27",
+    "TaxCode": "1"
+  },
+  {
+    "NodeId": "G5-T28",
+    "TaxCode": "1"
+  },
+  {
+    "NodeId": "G5-T29",
+    "TaxCode": "1"
+  },
+  {
+    "NodeId": "G5-T30",
+    "TaxCode": "1"
+  },
+  {
+    "NodeId": "G5-T31",
+    "TaxCode": "1"
+  },
+  {
+    "NodeId": "G5-T32",
+    "TaxCode": "1"
+  },
+  {
+    "NodeId": "G5-T33",
+    "TaxCode": "1"
+  },
+  {
+    "NodeId": "G5-T34",
+    "TaxCode": "1"
+  },
+  {
+    "NodeId": "G5-T35",
+    "TaxCode": "1"
+  },
+  {
+    "NodeId": "G5-T36",
+    "TaxCode": "1"
+  },
+  {
+    "NodeId": "G5-T37",
+    "TaxCode": "1"
+  },
+  {
+    "NodeId": "G5-T38",
+    "TaxCode": "1"
+  },
+  {
+    "NodeId": "G5-T39",
+    "TaxCode": "1"
+  },
+  {
+    "NodeId": "G5-T40",
+    "TaxCode": "1"
+  },
+  {
+    "NodeId": "G5-T41",
+    "TaxCode": "1"
+  },
+  {
+    "NodeId": "G5-T42",
+    "TaxCode": "1"
+  },
+  {
+    "NodeId": "G5-T43",
+    "TaxCode": "1"
+  },
+  {
+    "NodeId": "G5-T44",
+    "TaxCode": "1"
+  },
+  {
+    "NodeId": "G5-T45",
+    "TaxCode": "1"
+  },
+  {
+    "NodeId": "G5-T46",
+    "TaxCode": "1"
+  },
+  {
+    "NodeId": "G5-T47",
+    "TaxCode": "1"
+  },
+  {
+    "NodeId": "G5-T48",
+    "TaxCode": "0"
+  },
+  {
+    "NodeId": "G5-T49",
+    "TaxCode": "1"
+  },
+  {
+    "NodeId": "G5-T50",
+    "TaxCode": "1"
+  },
+  {
+    "NodeId": "G5-T51",
+    "TaxCode": "1"
+  },
+  {
+    "NodeId": "G5-T52",
+    "TaxCode": "1"
+  },
+  {
+    "NodeId": "G5-T53",
+    "TaxCode": "1"
+  },
+  {
+    "NodeId": "G5-T54",
+    "TaxCode": "1"
+  },
+  {
+    "NodeId": "G5-T55",
+    "TaxCode": "1"
+  },
+  {
+    "NodeId": "G5-T56",
+    "TaxCode": "1"
+  },
+  {
+    "NodeId": "G5-T57",
+    "TaxCode": "1"
+  },
+  {
+    "NodeId": "G5-T58",
+    "TaxCode": "1"
+  },
+  {
+    "NodeId": "G5-T59",
+    "TaxCode": "1"
+  },
+  {
+    "NodeId": "G5-T60",
+    "TaxCode": "1"
+  },
+  {
+    "NodeId": "G5-T61",
+    "TaxCode": "1"
+  },
+  {
+    "NodeId": "G5-T62",
+    "TaxCode": "1"
+  },
+  {
+    "NodeId": "G5-T63",
+    "TaxCode": "1"
+  },
+  {
+    "NodeId": "G5-T64",
+    "TaxCode": "1"
+  },
+  {
+    "NodeId": "G5-T65",
+    "TaxCode": "1"
+  },
+  {
+    "NodeId": "G5-T66",
+    "TaxCode": "1"
+  },
+  {
+    "NodeId": "G5-T67",
+    "TaxCode": "1"
+  },
+  {
+    "NodeId": "G5-T68",
+    "TaxCode": "1"
+  },
+  {
+    "NodeId": "G5-T69",
+    "TaxCode": "1"
+  },
+  {
+    "NodeId": "G5-T70",
+    "TaxCode": "1"
+  },
+  {
+    "NodeId": "G5-T71",
+    "TaxCode": "1"
+  },
+  {
+    "NodeId": "G5-T72",
+    "TaxCode": "1"
+  },
+  {
+    "NodeId": "G5-T73",
+    "TaxCode": "1"
+  },
+  {
+    "NodeId": "G5-T74",
+    "TaxCode": "1"
+  },
+  {
+    "NodeId": "G5-T75",
+    "TaxCode": "1"
+  },
+  {
+    "NodeId": "G5-T76",
+    "TaxCode": "1"
+  },
+  {
+    "NodeId": "G5-T77",
+    "TaxCode": "1"
+  },
+  {
+    "NodeId": "G5-T78",
+    "TaxCode": "1"
+  },
+  {
+    "NodeId": "G5-T79",
+    "TaxCode": "1"
+  },
+  {
+    "NodeId": "G5-T80",
+    "TaxCode": "1"
+  },
+  {
+    "NodeId": "G5-T81",
+    "TaxCode": "1"
+  },
+  {
+    "NodeId": "G5-T82",
+    "TaxCode": "1"
+  },
+  {
+    "NodeId": "G5-T83",
+    "TaxCode": "1"
+  },
+  {
+    "NodeId": "G5-T84",
+    "TaxCode": "1"
+  },
+  {
+    "NodeId": "G5-T85",
+    "TaxCode": "1"
+  },
+  {
+    "NodeId": "G5-T86",
+    "TaxCode": "1"
+  },
+  {
+    "NodeId": "G5-T87",
+    "TaxCode": "1"
+  },
+  {
+    "NodeId": "G5-T88",
+    "TaxCode": "1"
+  },
+  {
+    "NodeId": "G5-T89",
+    "TaxCode": "1"
+  },
+  {
+    "NodeId": "G5-T90",
+    "TaxCode": "1"
+  },
+  {
+    "NodeId": "G5-T91",
+    "TaxCode": "1"
+  },
+  {
+    "NodeId": "G5-T92",
+    "TaxCode": "1"
+  },
+  {
+    "NodeId": "G5-T93",
+    "TaxCode": "1"
+  },
+  {
+    "NodeId": "G5-T94",
+    "TaxCode": "1"
+  },
+  {
+    "NodeId": "G5-T95",
+    "TaxCode": "1"
+  },
+  {
+    "NodeId": "G5-T96",
+    "TaxCode": "1"
+  },
+  {
+    "NodeId": "G5-T97",
+    "TaxCode": "1"
+  },
+  {
+    "NodeId": "G5-T98",
+    "TaxCode": "1"
+  },
+  {
+    "NodeId": "G5-T99",
+    "TaxCode": "1"
+  }
+]

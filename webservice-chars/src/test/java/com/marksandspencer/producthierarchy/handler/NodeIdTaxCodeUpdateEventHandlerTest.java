@@ -50,9 +50,9 @@ public class NodeIdTaxCodeUpdateEventHandlerTest {
         assertNotNull(nodeTaxCodeUpdateEvent.getEventTime());
         assertThat(nodeTaxCodeUpdateEvent.getEventUrl(), is(URL + RESOURCE_PATH));
         assertThat(nodeTaxCodeUpdateEvent.getEventType(), is(EventType.UPDATE.toString()));
-        assertThat(nodeTaxCodeUpdateEvent.getEventMessage().size(), is(1));
-        assertThat(nodeTaxCodeUpdateEvent.getEventMessage().get(0).getNodeId(), is(NODE_ID));
-        assertThat(nodeTaxCodeUpdateEvent.getEventMessage().get(0).getTaxCode(), is(TAX_CODE));
+        assertThat(nodeTaxCodeUpdateEvent.getEventMessages().size(), is(1));
+        assertThat(nodeTaxCodeUpdateEvent.getEventMessages().get(0).getNodeId(), is(NODE_ID));
+        assertThat(nodeTaxCodeUpdateEvent.getEventMessages().get(0).getTaxCode(), is(TAX_CODE));
 
     }
 

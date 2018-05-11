@@ -41,7 +41,7 @@ mq:
   receive-timeout: 10000
 
 kafka:
-  bootstrap-server: dev-eun-kafka-pip-0001.northeurope.cloudapp.azure.com:9092
+  bootstrap-server: localhost:9092
   timeout: 10000
   topic: I0160
   group: TaxCode_local

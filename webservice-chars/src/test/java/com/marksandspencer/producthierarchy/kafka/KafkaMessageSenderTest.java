@@ -63,7 +63,7 @@ public class KafkaMessageSenderTest {
         nodeTaxCodeUpdateEvent.setEventId("id1");
         nodeTaxCodeUpdateEvent.setEventTime(Instant.now());
         nodeTaxCodeUpdateEvent.setEventType(EventType.UPDATE.toString());
-        nodeTaxCodeUpdateEvent.setEventMessage(asList(new NodeTaxCodeUpdateEvent.EventMessage("node1", "tax1")));
+        nodeTaxCodeUpdateEvent.setEventMessages(asList(new NodeTaxCodeUpdateEvent.EventMessage("node1", "tax1")));
         nodeTaxCodeUpdateEvent.setEventUrl(url);
         return nodeTaxCodeUpdateEvent;
     }

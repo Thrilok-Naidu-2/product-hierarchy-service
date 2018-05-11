@@ -63,7 +63,7 @@ public class NodeIdTaxCodeUpdateEventHandler {
 
         final List<NodeTaxCodeUpdateEvent.EventMessage> eventMessages = nodeIdTaxCodes.stream().map(this::buildEventMessage).collect(toList());
 
-        nodeTaxCodeUpdateEvent.setEventMessage(eventMessages);
+        nodeTaxCodeUpdateEvent.setEventMessages(eventMessages);
 
         nodeTaxCodeUpdateEvent.setEventUrl(generateUri());
 

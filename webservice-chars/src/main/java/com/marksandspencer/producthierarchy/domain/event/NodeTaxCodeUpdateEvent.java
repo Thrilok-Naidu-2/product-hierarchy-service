@@ -18,7 +18,7 @@ import java.util.List;
                 "eventType",
                 "eventUrl",
                 "eventTime",
-                "eventMessage"})
+                "eventMessages"})
 public class NodeTaxCodeUpdateEvent implements Event {
 
     private String eventId;
@@ -29,19 +29,12 @@ public class NodeTaxCodeUpdateEvent implements Event {
 
     private String eventUrl;
 
-    public List<EventMessage> getEventMessages() {
-        return eventMessages;
-    }
-
-    public void setEventMessages(List<EventMessage> eventMessages) {
-        this.eventMessages = eventMessages;
-    }
-
     @JsonSerialize(using = CustomInstantIsoSerializer.class)
     @JsonDeserialize(using = CustomInstantIsoDeserializer.class)
     private Instant eventTime;
 
     private List<EventMessage> eventMessages;
+
 
     public String getEventId() {
         return eventId;
@@ -83,12 +76,12 @@ public class NodeTaxCodeUpdateEvent implements Event {
         this.eventTime = eventTime;
     }
 
-    public List<EventMessage> getEventMessage() {
+    public List<EventMessage> getEventMessages() {
         return eventMessages;
     }
 
-    public void setEventMessage(List<EventMessage> eventMessage) {
-        this.eventMessages = eventMessage;
+    public void setEventMessages(List<EventMessage> eventMessages) {
+        this.eventMessages = eventMessages;
     }
 
     @Override

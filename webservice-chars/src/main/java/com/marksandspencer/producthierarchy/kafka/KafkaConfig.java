@@ -22,6 +22,9 @@ public class KafkaConfig {
     @Value("${kafka.acks}")
     private String acknowledgement;
 
+    @Value("${kafka.maxrequest-size}")
+    private String maxRequestSize;
+
     @Bean
     public Map<String, Object> producerConfigs() {
         Map<String, Object> props = new HashMap<>();
@@ -31,7 +34,8 @@ public class KafkaConfig {
                 StringSerializer.class);
         props.put(ProducerConfig.VALUE_SERIALIZER_CLASS_CONFIG,
                 JsonSerializer.class);
-        props.put("acks", acknowledgement);
+        props.put(ProducerConfig.ACKS_CONFIG, acknowledgement);
+        props.put(ProducerConfig.MAX_REQUEST_SIZE_CONFIG, maxRequestSize);
 
         return props;
     }
