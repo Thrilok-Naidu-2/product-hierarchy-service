@@ -10,9 +10,12 @@ import org.mockito.Mock;
 import org.mockito.runners.MockitoJUnitRunner;
 import util.EventUtils;
 
-import static org.mockito.Mockito.never;
+import static org.hamcrest.core.Is.is;
+import static org.junit.Assert.assertThat;
+import static org.junit.Assert.fail;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
+
 
 @RunWith(MockitoJUnitRunner.class)
 public class KafkaEventProcessorTest {
@@ -34,11 +37,16 @@ public class KafkaEventProcessorTest {
         verify(nodeTaxCodeEventMessageHandler, times(1)).processMessage(eventMessage);
     }
 
-    @Test(expected = EventMessageHandlerException.class)
+    @Test
     public void shouldNotCallNodeTaxCodeEventMessageHandler() throws Exception {
         String eventMessage = EventUtils.buildEventMessage(NODE_TAX_CODE_EVENT_MESSAGE_INVALID);
-        kafkaEventProcessor.processMessage(eventMessage);
-        verify(nodeTaxCodeEventMessageHandler, never()).processMessage(eventMessage);
+        try {
+            kafkaEventProcessor.processMessage(eventMessage);
+            fail();
+        } catch (EventMessageHandlerException e) {
+            assertThat(e.getMessage(), is("UnExpected EventName: 'invalid' and could not be processed further for update"));
+        }
+
     }
 
 

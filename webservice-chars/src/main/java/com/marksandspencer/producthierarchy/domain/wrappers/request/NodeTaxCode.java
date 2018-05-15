@@ -11,15 +11,15 @@ import org.apache.commons.lang3.builder.ToStringBuilder;
         "nodeId",
         "taxCode"
         })
-public class NodeIdTaxCode {
+public class NodeTaxCode {
 
     private String nodeId;
 
     private String taxCode;
 
-    public NodeIdTaxCode() {}
+    public NodeTaxCode() {}
 
-    public NodeIdTaxCode(final String nodeId, final String taxCode) {
+    public NodeTaxCode(final String nodeId, final String taxCode) {
         this.nodeId = nodeId;
         this.taxCode = taxCode;
     }
@@ -47,7 +47,7 @@ public class NodeIdTaxCode {
 
         if (o == null || getClass() != o.getClass()) return false;
 
-        NodeIdTaxCode that = (NodeIdTaxCode) o;
+        NodeTaxCode that = (NodeTaxCode) o;
 
         return new EqualsBuilder()
                 .append(nodeId, that.nodeId)

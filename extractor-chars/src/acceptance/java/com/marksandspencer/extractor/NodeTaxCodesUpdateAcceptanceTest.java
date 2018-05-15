@@ -74,7 +74,7 @@ public class NodeTaxCodesUpdateAcceptanceTest {
 
     private static final String NODE_TAX_CODE_EVENT_MESSAGE_EXIST_IN_DB = "i0160_node_tax_code_event_message_in_db.json";
 
-    private static final String NODE_TAX_CODE_EVENT_MESSAGE_EXIST_NOT_IN_DB = "i0160_node_tax_code_event_message_not_in_db.json";
+    private static final String NODE_TAX_CODE_EVENT_MESSAGE_NOT_EXIST_IN_DB = "i0160_node_tax_code_event_message_not_in_db.json";
 
     private static final String NODE_TAX_CODE_EVENT_MESSAGE_EXIST_PARTIAL_IN_DB = "i0160_node_tax_code_event_message_partial_in_db.json";
 
@@ -120,7 +120,7 @@ public class NodeTaxCodesUpdateAcceptanceTest {
     }
 
     @Test
-    public void shouldUpdateTaxCodesAsExpectedPresentinDb() throws InterruptedException, IOException {
+    public void shouldUpdateTaxCodesAsExpectedPresentInDb() throws InterruptedException, IOException {
         NodeTaxCodeUpdateEvent nodeTaxCodeUpdateEvent = getTaxCodesToBeUpdated(NODE_TAX_CODE_EVENT_MESSAGE_EXIST_IN_DB);
         putFileOnKafka(NODE_TAX_CODE_EVENT_MESSAGE_EXIST_IN_DB);
         assertTaxCodesUpdatedAsExpected(nodeTaxCodeUpdateEvent, 99);
@@ -129,8 +129,8 @@ public class NodeTaxCodesUpdateAcceptanceTest {
 
     @Test
     public void shouldUpdateTaxCodesAsExpectedNotPresentInDb() throws InterruptedException, IOException {
-        NodeTaxCodeUpdateEvent nodeTaxCodeUpdateEvent = getTaxCodesToBeUpdated(NODE_TAX_CODE_EVENT_MESSAGE_EXIST_NOT_IN_DB);
-        putFileOnKafka(NODE_TAX_CODE_EVENT_MESSAGE_EXIST_NOT_IN_DB);
+        NodeTaxCodeUpdateEvent nodeTaxCodeUpdateEvent = getTaxCodesToBeUpdated(NODE_TAX_CODE_EVENT_MESSAGE_NOT_EXIST_IN_DB);
+        putFileOnKafka(NODE_TAX_CODE_EVENT_MESSAGE_NOT_EXIST_IN_DB);
         assertTaxCodesUpdatedAsExpected(nodeTaxCodeUpdateEvent, 103);
 
     }
@@ -150,7 +150,7 @@ public class NodeTaxCodesUpdateAcceptanceTest {
         putFileOnKafka(NODE_TAX_CODE_EVENT_MESSAGE_INVALID);
         lookup = lookupRepository.findByTableId(DEFAULT_TAX_CODE_TABLE);
         List<DefaultTaxCode.DefaultTaxCodeRecord> defaultTaxCodeRecordsFromDbAfterCall = (List<DefaultTaxCode.DefaultTaxCodeRecord>) lookup.getLookup().getRecords();
-        //assertEquals(defaultTaxCodeRecordsFromDbBeforeCall, defaultTaxCodeRecordsFromDbAfterCall);
+        assertEquals(defaultTaxCodeRecordsFromDbBeforeCall, defaultTaxCodeRecordsFromDbAfterCall);
 
     }
 

@@ -23,6 +23,7 @@ import java.util.List;
 
 import static com.marksandspencer.utils.files.FileUtils.getJsonFromFile;
 import static java.util.Arrays.asList;
+import static java.util.Collections.emptyList;
 import static org.hamcrest.core.Is.is;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertThat;
@@ -76,11 +77,11 @@ public class NodeTaxCodeEventMessageHandlerTest {
     }
 
     @Test
-    public void shouldFilterNodeTaxCodes() throws Exception {
-        List<DefaultTaxCode.DefaultTaxCodeRecord> defaultTaxCodeRecords =  getDefaultTaxCodesFromJsonFile(NODE_TAX_CODE_JSON);
+    public void shouldFilterNodeTaxCodesForUpdateIfRecordsAvailableInDb() throws Exception {
+        List<DefaultTaxCode.DefaultTaxCodeRecord> defaultTaxCodeRecordsInDb =  getDefaultTaxCodesFromJsonFile(NODE_TAX_CODE_JSON);
         List<DefaultTaxCode.DefaultTaxCodeRecord> defaultTaxCodeRecordsToUpdate =  getDefaultTaxCodesFromJsonFile(NODE_TAX_CODE_JSON_UPDATED);
 
-        List<DefaultTaxCode.DefaultTaxCodeRecord> defaultTaxCodeRecordsUpdated = nodeTaxCodeEventMessageHandler.buildFilteredDefaultTaxCodes(defaultTaxCodeRecords, defaultTaxCodeRecordsToUpdate);
+        List<DefaultTaxCode.DefaultTaxCodeRecord> defaultTaxCodeRecordsUpdated = nodeTaxCodeEventMessageHandler.buildFilteredDefaultTaxCodes(defaultTaxCodeRecordsInDb, defaultTaxCodeRecordsToUpdate);
 
         assertThat(defaultTaxCodeRecordsUpdated.size(), is(4));
         assertThat(defaultTaxCodeRecordsUpdated.get(0).getNodeId(), is("Node1"));
@@ -91,6 +92,36 @@ public class NodeTaxCodeEventMessageHandlerTest {
         assertThat(defaultTaxCodeRecordsUpdated.get(2).getTaxCode(), is("3a"));
         assertThat(defaultTaxCodeRecordsUpdated.get(3).getNodeId(), is("Node4"));
         assertThat(defaultTaxCodeRecordsUpdated.get(3).getTaxCode(), is("4"));
+    }
+
+    @Test
+    public void shouldFilterNodeTaxCodesForUpdateIfDbRecordsAreEmpty() throws Exception {
+        List<DefaultTaxCode.DefaultTaxCodeRecord> defaultTaxCodeRecordsInDb =  emptyList();
+        List<DefaultTaxCode.DefaultTaxCodeRecord> defaultTaxCodeRecordsToUpdate =  getDefaultTaxCodesFromJsonFile(NODE_TAX_CODE_JSON_UPDATED);
+
+        List<DefaultTaxCode.DefaultTaxCodeRecord> defaultTaxCodeRecordsUpdated = nodeTaxCodeEventMessageHandler.buildFilteredDefaultTaxCodes(defaultTaxCodeRecordsInDb, defaultTaxCodeRecordsToUpdate);
+
+        assertThat(defaultTaxCodeRecordsUpdated.size(), is(4));
+        assertThat(defaultTaxCodeRecordsUpdated.get(0).getNodeId(), is("Node1"));
+        assertThat(defaultTaxCodeRecordsUpdated.get(0).getTaxCode(), is("1a"));
+        assertThat(defaultTaxCodeRecordsUpdated.get(1).getNodeId(), is("Node2"));
+        assertThat(defaultTaxCodeRecordsUpdated.get(1).getTaxCode(), is("2a"));
+        assertThat(defaultTaxCodeRecordsUpdated.get(2).getNodeId(), is("Node3"));
+        assertThat(defaultTaxCodeRecordsUpdated.get(2).getTaxCode(), is("3a"));
+        assertThat(defaultTaxCodeRecordsUpdated.get(3).getNodeId(), is("Node4"));
+        assertThat(defaultTaxCodeRecordsUpdated.get(3).getTaxCode(), is("4"));
+    }
+
+
+    private List<DefaultTaxCode.DefaultTaxCodeRecord> getDefaultTaxCodesFromJsonFile(String fileName) throws Exception {
+        final JsonNode json = getJsonFromFile(fileName);
+        ObjectMapper mapper = new ObjectMapper();
+        List<DefaultTaxCode.DefaultTaxCodeRecord> taxCodeLoadedList = new ArrayList<DefaultTaxCode.DefaultTaxCodeRecord>();
+
+        taxCodeLoadedList = mapper.readValue(new JSONArray(json.toString()).toString(), new TypeReference<List<DefaultTaxCode.DefaultTaxCodeRecord>>() {
+            });
+        return taxCodeLoadedList;
+
     }
 
     private LookUp buildDefaultTaxCodeRecords() {
@@ -114,17 +145,6 @@ public class NodeTaxCodeEventMessageHandlerTest {
         taxCodeLookup.setLookup(lookupObject);
 
         return taxCodeLookup;
-    }
-
-    private List<DefaultTaxCode.DefaultTaxCodeRecord> getDefaultTaxCodesFromJsonFile(String fileName) throws Exception {
-        final JsonNode json = getJsonFromFile(fileName);
-        ObjectMapper mapper = new ObjectMapper();
-        List<DefaultTaxCode.DefaultTaxCodeRecord> taxCodeLoadedList = new ArrayList<DefaultTaxCode.DefaultTaxCodeRecord>();
-
-        taxCodeLoadedList = mapper.readValue(new JSONArray(json.toString()).toString(), new TypeReference<List<DefaultTaxCode.DefaultTaxCodeRecord>>() {
-            });
-        return taxCodeLoadedList;
-
     }
 
 }

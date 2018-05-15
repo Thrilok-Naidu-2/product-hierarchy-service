@@ -38,7 +38,7 @@ public class KafkaEventProcessor {
                 logger.info("Finished: Successfully  processed the Event Message.");
             }
         } catch (Exception e) {
-            logger.error("Error Occurred while processing the Could not process the Event Message", e);
+            logger.error("Error Occurred while processing the Kafka Event message", e);
             throw e;
 
         }
@@ -48,7 +48,7 @@ public class KafkaEventProcessor {
         if (eventName.equals(NODE_TAX_CODE_UPDATE_EVENT_NAME)) {
             return nodeTaxCodeEventMessageHandler;
         } else {
-            throw new EventMessageHandlerException("Unexpected EventName: '" + eventName + "' and could not be processed");
+            throw new EventMessageHandlerException("UnExpected EventName: '" + eventName + "' and could not be processed further for update");
         }
     }
 

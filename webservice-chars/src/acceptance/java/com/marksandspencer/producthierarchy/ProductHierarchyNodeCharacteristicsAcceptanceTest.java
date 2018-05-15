@@ -3,7 +3,7 @@ package com.marksandspencer.producthierarchy;
 import com.marksandspencer.producthierarchy.configuration.ProductHierarchyConfig;
 import com.marksandspencer.producthierarchy.configuration.UserConfig;
 import com.marksandspencer.producthierarchy.domain.NodeCharacteristics;
-import com.marksandspencer.producthierarchy.domain.wrappers.request.NodeIdTaxCode;
+import com.marksandspencer.producthierarchy.domain.wrappers.request.NodeTaxCode;
 import com.marksandspencer.producthierarchy.repository.ProductHierarchyCharacteristicsRepository;
 import io.restassured.RestAssured;
 import io.restassured.http.ContentType;
@@ -24,9 +24,11 @@ import org.springframework.kafka.test.rule.KafkaEmbedded;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.junit4.SpringRunner;
 
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 import static com.marksandspencer.producthierarchy.testutils.NodeValueFactory.buildPostBodyRequestValues;
 import static com.marksandspencer.producthierarchy.testutils.NodeValueFactory.buildTestChildValues;
@@ -46,7 +48,7 @@ public class ProductHierarchyNodeCharacteristicsAcceptanceTest {
 
     private static final String GET_NODE_CHARACTERISTICS_SCHEMA_JSON = "contract/raml/responses/get-node-characteristics.schema.json";
 
-    private static final String NODEID_TAXCODES_POST_REQUEST_PATH = "/api/producthierarchy/v1/characteristics/nodeIdTaxCodes";
+    private static final String NODE_TAX_CODES_POST_REQUEST_PATH = "/api/producthierarchy/v1/characteristics/nodeTaxCodes";
 
     private static final String CONTRACT_RAML_RESPONSES_SUCCESS_JSON = "contract/raml/common/common-success-response.schema.json";
 
@@ -85,7 +87,7 @@ public class ProductHierarchyNodeCharacteristicsAcceptanceTest {
                 StringSerializer.class);
         props.put(ProducerConfig.VALUE_SERIALIZER_CLASS_CONFIG,
                 JsonSerializer.class);
-        props.put("acks", "all");
+        props.put(ProducerConfig.ACKS_CONFIG, "all");
 
         kafkaProducer = new KafkaProducer<>(props);
 
@@ -116,10 +118,11 @@ public class ProductHierarchyNodeCharacteristicsAcceptanceTest {
     }
 
     @Test
-    public void shouldGetSuccessResponseForNodeIdTaxCodesUpdate() {
-        List<NodeIdTaxCode> nodeIdTaxCodes = asList(new NodeIdTaxCode("node1", "tax1"), new NodeIdTaxCode("node2", "tax2"));
+    public void shouldGetSuccessResponseForNodeTaxCodesUpdate() {
+        List<NodeTaxCode> nodeTaxCodes = asList(new NodeTaxCode("node1", "tax1"), new NodeTaxCode("node2", "tax2"));
+        List<String> nodeIds = nodeTaxCodes.stream().map(nodeTaxCode -> nodeTaxCode.getNodeId()).collect(Collectors.toList());
 
-        String s = buildPostBodyRequestValues(nodeIdTaxCodes);
+        String s = buildPostBodyRequestValues(nodeTaxCodes);
 
         given()
                 .contentType(ContentType.JSON)
@@ -129,12 +132,12 @@ public class ProductHierarchyNodeCharacteristicsAcceptanceTest {
         .then()
                 .statusCode(200)
                 .body(matchesJsonSchemaInClasspath(CONTRACT_RAML_RESPONSES_SUCCESS_JSON))
-                .body("message", is("The Nodes Ids with Tax codes have been successfully sent to process the Update"));
+                .body("message", is("The Node Ids: " +  Arrays.toString(nodeIds.toArray()) + " with Tax codes have been successfully sent for update"));
 
     }
 
     @Test
-    public void shouldReturn400IfNoOfNodeIdsExceedMaxAllowedForPostRequest() {
+    public void shouldReturn400IfNodeIdsExceedMaxAllowedForUpdate() {
 
         given()
                 .contentType(ContentType.JSON)
@@ -148,7 +151,7 @@ public class ProductHierarchyNodeCharacteristicsAcceptanceTest {
 
 
     @Test
-    public void shouldReturn400IfNoNodeIdTaxCodeSentForPostRequest() {
+    public void shouldReturn400IfNoNodeTaxCodeSentForUpdate() {
 
         given()
                 .contentType(ContentType.JSON)
@@ -175,7 +178,7 @@ public class ProductHierarchyNodeCharacteristicsAcceptanceTest {
     }
 
     private String getNodeCharacteristicsTaxCodeUpdatePath() {
-        return productHierarchyConfig.getEndpoint() + ":" + port + NODEID_TAXCODES_POST_REQUEST_PATH;
+        return productHierarchyConfig.getEndpoint() + ":" + port + NODE_TAX_CODES_POST_REQUEST_PATH;
     }
 
 }

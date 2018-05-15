@@ -2,25 +2,27 @@ package com.marksandspencer.producthierarchy.service.impl;
 
 import com.marksandspencer.producthierarchy.domain.NodeCharacteristics;
 import com.marksandspencer.producthierarchy.domain.response.MessageResponse;
-import com.marksandspencer.producthierarchy.domain.wrappers.request.NodeIdTaxCode;
-import com.marksandspencer.producthierarchy.handler.NodeIdTaxCodeUpdateEventHandler;
+import com.marksandspencer.producthierarchy.domain.wrappers.request.NodeTaxCode;
+import com.marksandspencer.producthierarchy.handler.NodeTaxCodeUpdateEventHandler;
 import com.marksandspencer.producthierarchy.repository.ProductHierarchyCharacteristicsRepository;
 import com.marksandspencer.producthierarchy.service.ProductHierarchyCharacteristicsService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.util.Arrays;
 import java.util.List;
+import java.util.stream.Collectors;
 
 @Service
 public class ProductHierarchyCharacteristicsServiceImpl implements ProductHierarchyCharacteristicsService {
     private final ProductHierarchyCharacteristicsRepository productHierarchyCharacteristicsRepository;
 
-    private final NodeIdTaxCodeUpdateEventHandler nodeIdTaxCodeUpdateEventHandler;
+    private final NodeTaxCodeUpdateEventHandler nodeTaxCodeUpdateEventHandler;
 
     @Autowired
-    public ProductHierarchyCharacteristicsServiceImpl(final ProductHierarchyCharacteristicsRepository productHierarchyCharacteristicsRepository, final NodeIdTaxCodeUpdateEventHandler nodeIdTaxCodeUpdateEventHandler) {
+    public ProductHierarchyCharacteristicsServiceImpl(final ProductHierarchyCharacteristicsRepository productHierarchyCharacteristicsRepository, final NodeTaxCodeUpdateEventHandler nodeTaxCodeUpdateEventHandler) {
         this.productHierarchyCharacteristicsRepository = productHierarchyCharacteristicsRepository;
-        this.nodeIdTaxCodeUpdateEventHandler = nodeIdTaxCodeUpdateEventHandler;
+        this.nodeTaxCodeUpdateEventHandler = nodeTaxCodeUpdateEventHandler;
     }
 
     @Override
@@ -29,9 +31,10 @@ public class ProductHierarchyCharacteristicsServiceImpl implements ProductHierar
     }
 
     @Override
-    public MessageResponse updateNodeIdTaxCodes(final List<NodeIdTaxCode> nodeIdTaxCodes) {
-        nodeIdTaxCodeUpdateEventHandler.sendEventMessage(nodeIdTaxCodes);
-        return new MessageResponse("The Nodes Ids with Tax codes have been successfully sent to process the Update");
+    public MessageResponse updateNodeTaxCodes(final List<NodeTaxCode> nodeTaxCodes) {
+        nodeTaxCodeUpdateEventHandler.sendEventMessage(nodeTaxCodes);
+        final List<String> nodeIds = nodeTaxCodes.stream().map(nodeTaxCode -> nodeTaxCode.getNodeId()).collect(Collectors.toList());
+        return new MessageResponse("The Node Ids: " + Arrays.toString(nodeIds.toArray()) + " with Tax codes have been successfully sent for update");
     }
 
 

@@ -27,7 +27,7 @@ public class EventMessageUtilsTest {
         assertThat(nodeTaxCodeUpdateEvent.getEventId(), is("5a1e53d5-ad86-48f8-9f4e-ba4049d30cc9"));
         assertThat(nodeTaxCodeUpdateEvent.getEventName(), is("NodeTaxCodeUpdate"));
         assertThat(nodeTaxCodeUpdateEvent.getEventType(), is("UPDATE"));
-        assertThat(nodeTaxCodeUpdateEvent.getEventUrl(), is("producthierarchy-service-local.dev.platform.mnscorp.net/api/producthierarchy/v1/characteristics/nodeIdTaxCodes"));
+        assertThat(nodeTaxCodeUpdateEvent.getEventUrl(), is("producthierarchy-service-local.dev.platform.mnscorp.net/api/producthierarchy/v1/characteristics/nodeTaxCodes"));
         assertThat(nodeTaxCodeUpdateEvent.getEventTime(), is(Instant.parse("2018-05-10T12:31:16.732Z")));
         assertThat(nodeTaxCodeUpdateEvent.getEventMessages().size(), is(4));
         assertThat(nodeTaxCodeUpdateEvent.getEventMessages().get(0).getNodeId(), is("G5-T07"));

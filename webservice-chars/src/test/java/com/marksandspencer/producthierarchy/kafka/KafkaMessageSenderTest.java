@@ -25,7 +25,7 @@ public class KafkaMessageSenderTest {
     @ClassRule
     public static KafkaEmbedded embeddedKafka = new KafkaEmbedded(1, false);
 
-    private static final String url = "/api/producthierarchy/v1/characteristics/nodeIdTaxCodes";
+    private static final String EVENT_URL = "/api/producthierarchy/v1/characteristics/nodeTaxCodes";
 
     private static KafkaProducer kafkaProducer;
 
@@ -64,7 +64,7 @@ public class KafkaMessageSenderTest {
         nodeTaxCodeUpdateEvent.setEventTime(Instant.now());
         nodeTaxCodeUpdateEvent.setEventType(EventType.UPDATE.toString());
         nodeTaxCodeUpdateEvent.setEventMessages(asList(new NodeTaxCodeUpdateEvent.EventMessage("node1", "tax1")));
-        nodeTaxCodeUpdateEvent.setEventUrl(url);
+        nodeTaxCodeUpdateEvent.setEventUrl(EVENT_URL);
         return nodeTaxCodeUpdateEvent;
     }
 

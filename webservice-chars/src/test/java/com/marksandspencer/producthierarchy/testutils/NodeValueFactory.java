@@ -1,19 +1,19 @@
 package com.marksandspencer.producthierarchy.testutils;
 
-import com.marksandspencer.producthierarchy.domain.wrappers.request.NodeIdTaxCode;
+import com.marksandspencer.producthierarchy.domain.wrappers.request.NodeTaxCode;
 
 import java.util.ArrayList;
 import java.util.List;
 
 public class NodeValueFactory {
 
-    public static String buildPostBodyRequestValues(List<NodeIdTaxCode> nodeIdTaxCodes) {
+    public static String buildPostBodyRequestValues(final List<NodeTaxCode> nodeTaxCodes) {
         StringBuilder s = new StringBuilder();
         s.append("[{");
 
-        if (nodeIdTaxCodes != null && !nodeIdTaxCodes.isEmpty()) {
-            for (NodeIdTaxCode nodeIdTaxCode : nodeIdTaxCodes) {
-                s.append("\"nodeId\":\"").append(nodeIdTaxCode.getNodeId()).append("\",\"taxCode\":\"").append(nodeIdTaxCode.getTaxCode()).append("\"},{");
+        if (nodeTaxCodes != null && !nodeTaxCodes.isEmpty()) {
+            for (NodeTaxCode nodeTaxCode : nodeTaxCodes) {
+                s.append("\"nodeId\":\"").append(nodeTaxCode.getNodeId()).append("\",\"taxCode\":\"").append(nodeTaxCode.getTaxCode()).append("\"},{");
             }
         }
         String finalStr = s.substring(0, s.length() - 2);
@@ -22,15 +22,15 @@ public class NodeValueFactory {
         return finalStr;
     }
 
-    public static List<NodeIdTaxCode> buildTestChildValues(int noOfValues) {
-        List<NodeIdTaxCode> nodeIdTaxCodes = new ArrayList<>();
+    public static List<NodeTaxCode> buildTestChildValues(int noOfValues) {
+        List<NodeTaxCode> nodeTaxCodes = new ArrayList<>();
 
         for (int i = 0 ; i < noOfValues; i++) {
-            NodeIdTaxCode nodeIdTaxCode = new NodeIdTaxCode("nodeId" + i , "taxCode" + i);
-            nodeIdTaxCodes.add(nodeIdTaxCode);
+            NodeTaxCode nodeTaxCode = new NodeTaxCode("nodeId" + i , "taxCode" + i);
+            nodeTaxCodes.add(nodeTaxCode);
         }
 
-        return nodeIdTaxCodes;
+        return nodeTaxCodes;
     }
 
 }
