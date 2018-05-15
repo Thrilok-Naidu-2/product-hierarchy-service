@@ -143,11 +143,11 @@ storage:
     resourceContext:
       productHierarchyExtract:
         containerName:  prod-producthierarchyextracts
-        estimatedTimeToCreateInSec: 20
+        estimatedTimeToCreateInSec: 30
       productHierarchyTreeViewExtract:
         containerName:  prod-producthierarchyextracts
-        estimatedTimeToCreateInSec: 20
+        estimatedTimeToCreateInSec: 15
       nodeCharacteristicsExtract:
         containerName:  prod-producthierarchyextracts
-        estimatedTimeToCreateInSec: 20
+        estimatedTimeToCreateInSec: 15
 ---

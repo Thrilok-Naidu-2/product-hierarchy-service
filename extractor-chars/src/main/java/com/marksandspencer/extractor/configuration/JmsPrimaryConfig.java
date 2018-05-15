@@ -10,12 +10,7 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Primary;
 import org.springframework.jms.annotation.EnableJms;
 import org.springframework.jms.config.DefaultJmsListenerContainerFactory;
-import org.springframework.jms.connection.CachingConnectionFactory;
-import org.springframework.jms.connection.JmsTransactionManager;
-import org.springframework.jms.connection.UserCredentialsConnectionFactoryAdapter;
-import org.springframework.jms.core.JmsOperations;
 import org.springframework.jms.core.JmsTemplate;
-import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.annotation.EnableTransactionManagement;
 
 import javax.jms.ConnectionFactory;
@@ -52,10 +47,9 @@ public class JmsPrimaryConfig {
 	private long receiveTimeout;
 
 	@Bean
-	public DefaultJmsListenerContainerFactory defaultJmsListenerContainerFactory1(@Qualifier("transactionManager1") PlatformTransactionManager transactionManager, @Qualifier("ConnectionFactory1") ConnectionFactory mqQueueConnectionFactory1) {
+	public DefaultJmsListenerContainerFactory defaultJmsListenerContainerFactory1(@Qualifier("ConnectionFactory1") ConnectionFactory mqQueueConnectionFactory1) {
 		DefaultJmsListenerContainerFactory factory = new DefaultJmsListenerContainerFactory();
 		factory.setConnectionFactory(mqQueueConnectionFactory1);
-		factory.setTransactionManager(transactionManager);
 		factory.setConcurrency("5-10");
 		factory.setSessionAcknowledgeMode(Session.CLIENT_ACKNOWLEDGE);
 		factory.setSessionTransacted(true);
@@ -86,46 +80,6 @@ public class JmsPrimaryConfig {
 
 
 		return mqQueueConnectionFactory;
-	}
-
-
-
-	@Bean("ConnectionFactoryAdapter1")
-	UserCredentialsConnectionFactoryAdapter userCredentialsConnectionFactoryAdapter1(@Qualifier("ConnectionFactory1") MQQueueConnectionFactory mqQueueConnectionFactory1) {
-		UserCredentialsConnectionFactoryAdapter userCredentialsConnectionFactoryAdapter = new UserCredentialsConnectionFactoryAdapter();
-		userCredentialsConnectionFactoryAdapter.setUsername(username);
-		userCredentialsConnectionFactoryAdapter.setPassword(password);
-		userCredentialsConnectionFactoryAdapter.setTargetConnectionFactory(mqQueueConnectionFactory1);
-		return userCredentialsConnectionFactoryAdapter;
-	}
-
-
-
-
-	@Bean("cachingConnection1")
-	public CachingConnectionFactory cachingConnectionFactory1(@Qualifier("ConnectionFactoryAdapter1") UserCredentialsConnectionFactoryAdapter userCredentialsConnectionFactoryAdapter1) {
-		CachingConnectionFactory cachingConnectionFactory = new CachingConnectionFactory();
-		cachingConnectionFactory.setTargetConnectionFactory(userCredentialsConnectionFactoryAdapter1);
-		cachingConnectionFactory.setSessionCacheSize(500);
-		cachingConnectionFactory.setReconnectOnException(true);
-		return cachingConnectionFactory;
-	}
-
-
-
-	@Bean("transactionManager1")
-	public PlatformTransactionManager transactionManager1(@Qualifier("cachingConnection1") CachingConnectionFactory cachingConnectionFactory1) {
-		JmsTransactionManager jmsTransactionManager = new JmsTransactionManager();
-		jmsTransactionManager.setConnectionFactory(cachingConnectionFactory1);
-		return jmsTransactionManager;
-	}
-
-	@Bean("jmsOperations1")
-	@Primary
-	public JmsOperations jmsOperations1(@Qualifier("cachingConnection1") CachingConnectionFactory cachingConnectionFactory1) {
-		JmsTemplate jmsTemplate = new JmsTemplate(cachingConnectionFactory1);
-		jmsTemplate.setReceiveTimeout(receiveTimeout);
-		return jmsTemplate;
 	}
 
 	@Bean

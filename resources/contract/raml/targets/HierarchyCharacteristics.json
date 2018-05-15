@@ -8,8 +8,9 @@
 			"maxLength": 18
 		},
 		"staffDiscount": {
-			"description": "Defines if staff discount is allowed for all products in the hierarchy node, True = staff discount allowed.Mapped from I0160 ArtHierNode/ArtHierNodeAttributes/AttGroup = GRD01 and first char of AttValue. If first char = S then set to true, else to false  OR AttGroup = FRD01 and first char of AttValue. If first char = Y then set to true, else to false ",
-			"type": "boolean"
+			"description": "This defines the amount of staff discount, and could be a percentage later. Hence just taking the values as exposed from SAP .Mapped from I0160 ArtHierNode/ArtHierNodeAttributes/AttGroup = GRD01 and first char of AttValue, OR AttGroup = FRD01 and first char of AttValue",
+			"type": "string",
+			"maxLength": 3
 		},
 		"giftReceipt": {
 			"description": "Defines if gift receipt is allowed. True = gift receipt allowed for all products in the hierarchy node. Mapped from I0160 ArtHierNode/ArtHierNodeAttributes/AttGroup = GRD01 or FRD01 and 2nd char of AttValue. If 2nd char = Y then set to true, else to false ",
@@ -26,10 +27,11 @@
 		},
 		"vatTaxCode": {
 			"description": "Defines the tax code to be used if the product can not be identified and therefore the sale is seen as a department sale. Mapped from a table maintained in the cloud - which aligns to SAP tax classifications. 0\tNo tax, 1 Standard (full) tax, 2 Reduced tax, 3 Super Reduced tax, 4 Intermediate Tax, 9 Mixed(split rate)tax",
-			"type": "string"
+			"type": "string",
+			"maxLength": 1
 		},
 		"hospitalityInd": {
-			"description": "Defines where a category is used in hosipitality. MMapped from I0160 ArtHierNode/ArtHierNodeAttributes/AttGroup = FRD01 and 8th char of AttValue. H = hospitality, S = hybrid, 'O' = core. If blank drop the attribute - it can assume to be core, as core is the default",
+			"description": "Defines where a category is used in hosipitality. Mapped from I0160 ArtHierNode/ArtHierNodeAttributes/AttGroup = FRD01 and 8th char of AttValue. H = hospitality, S = hybrid, 'O' = core. If blank drop the attribute - it can assume to be core, as core is the default",
 			"type": "string",
 			"enum": [
 				"hospitality",
@@ -37,6 +39,11 @@
 				"hybrid",
 				"NotDefined"
 			]
+		},
+		"reportSeqNr": {
+			"description": "Reporting sequence number for legacy reports - TACTICAL as should be mastered in reporting application. Provides a priority for the report. Mapped from I0160 ArtHierNode/ArtHierNodeAttributes/AttGroup = FRD01 and 1st and 2nd char of AttValue. ",
+			"type": "string",
+			"maxLength": 2
 		}
 	},
 	"required": [
