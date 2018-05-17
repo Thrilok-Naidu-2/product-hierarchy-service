@@ -2,6 +2,7 @@ package com.marksandspencer.extractor.parser;
 
 import com.github.fge.jsonschema.core.exceptions.ProcessingException;
 import com.marksandspencer.extractor.domain.mq.I0160Message;
+import com.marksandspencer.extractor.domain.persistence.HospitalityIndicator;
 import com.marksandspencer.extractor.domain.persistence.NodeCharacteristics;
 import com.marksandspencer.helper.date.LocalDateTimeConverter;
 import com.marksandspencer.utils.json.util.ValidationJsonUtils;
@@ -49,6 +50,7 @@ public class I0160CharsValidateParserTest {
 
 	public static final String NODE_ID = "MS";
 
+	public static final String FRD01 = "FRD01";
 
 	@Before
 	public void setup() {
@@ -86,7 +88,7 @@ public class I0160CharsValidateParserTest {
 	public void testInvalidWastePercGivesNotDefined() throws IOException, ProcessingException {
 		final I0160Message sapMessage = createI0160Message();
 		final I0160Message.ArtHierNodeAttributes nodeAttributes = new I0160Message.ArtHierNodeAttributes();
-		nodeAttributes.setAttGroup("FRD01");
+		nodeAttributes.setAttGroup(FRD01);
 		// we only care that the third value is not a or b
 		nodeAttributes.setAttValue("xxx");
 		sapMessage.getPayload().getArtHierId().getArtHierNode().get(0).setArtHierNodeAttributes(Collections.singletonList(nodeAttributes));
@@ -168,5 +170,33 @@ public class I0160CharsValidateParserTest {
 		integrationExtension.setiDocNum(null);
 		header.setIntegrationExtension(integrationExtension);
 		return header;
+	}
+
+	@Test
+	public void testSetHospitalityIndForValidAttValue() throws IOException, ProcessingException {
+		validateHospitalityIndicator("xxxxxxxH", HospitalityIndicator.HOSPITALITY);
+		validateHospitalityIndicator("xxxxxxxS", HospitalityIndicator.HYBRID);
+		validateHospitalityIndicator("xxxxxxxO", HospitalityIndicator.CORE);
+		validateHospitalityIndicator("xxxxxxxA", HospitalityIndicator.NOT_DEFINED);
+	}
+
+	@Test
+	public void testSetNullHospitalityIndForMissingValidAttValue() throws IOException, ProcessingException {
+		validateHospitalityIndicator("xxxxxxx", null);
+		validateHospitalityIndicator(null, null);
+	}
+
+	private void validateHospitalityIndicator(final String inputAttValue, final HospitalityIndicator expectedHospitalityIndicator) throws IOException, ProcessingException {
+		final I0160Message sapMessage = createI0160Message();
+		final I0160Message.ArtHierNodeAttributes nodeAttributes = new I0160Message.ArtHierNodeAttributes();
+		nodeAttributes.setAttGroup(FRD01);
+		nodeAttributes.setAttValue(inputAttValue);
+		sapMessage.getPayload().getArtHierId().getArtHierNode().get(0).setArtHierNodeAttributes(Collections.singletonList(nodeAttributes));
+
+		final List<NodeCharacteristics> nodeCharacteristics = i0160UpdateParser.parse(sapMessage);
+
+		assertTrue(validationJsonUtils.getJsonValidationReport(nodeCharacteristics.get(0)).isSuccess());
+		assertEquals(1, nodeCharacteristics.size());
+		assertEquals(expectedHospitalityIndicator, nodeCharacteristics.get(0).getHospitalityInd());
 	}
 }

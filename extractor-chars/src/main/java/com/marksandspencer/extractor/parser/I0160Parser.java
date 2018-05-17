@@ -155,9 +155,9 @@ public class I0160Parser {
 
 	private HospitalityIndicator getHospitalityIndicatorFromAttValue(final I0160Message.ArtHierNodeAttributes nodeAttributes) {
 
-		if (nodeAttributes.getAttValue().length() >= 9) {
+		if (nodeAttributes.getAttValue().length() >= 8) {
 
-			char nodeAttributeValue = nodeAttributes.getAttValue().charAt(8);
+			char nodeAttributeValue = nodeAttributes.getAttValue().charAt(7);
 
 			switch (nodeAttributeValue) {
 				case 'H':
