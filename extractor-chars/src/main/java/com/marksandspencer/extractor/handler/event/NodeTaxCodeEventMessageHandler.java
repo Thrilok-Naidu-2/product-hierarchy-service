@@ -62,7 +62,7 @@ public class NodeTaxCodeEventMessageHandler implements MessageHandler {
         return defaultTaxCode;
     }
 
-    public List<DefaultTaxCode.DefaultTaxCodeRecord> buildFilteredDefaultTaxCodes(final List<DefaultTaxCode.DefaultTaxCodeRecord> defaultTaxCodeRecordsFromDb, final List<DefaultTaxCode.DefaultTaxCodeRecord> defaultTaxCodeRecordsToUpdate) {
+    protected List<DefaultTaxCode.DefaultTaxCodeRecord> buildFilteredDefaultTaxCodes(List<DefaultTaxCode.DefaultTaxCodeRecord> defaultTaxCodeRecordsFromDb, List<DefaultTaxCode.DefaultTaxCodeRecord> defaultTaxCodeRecordsToUpdate) {
 
         final List<String> nodeIds = defaultTaxCodeRecordsToUpdate.stream().map(defaultTaxCodeRecord -> defaultTaxCodeRecord.getNodeId())
                 .collect(Collectors.toList());

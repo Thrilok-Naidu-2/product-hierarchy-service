@@ -1,10 +1,9 @@
-package com.marksandspencer.extractor.handler;
+package com.marksandspencer.extractor.handler.event;
 
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.marksandspencer.extractor.exception.EventMessageHandlerException;
-import com.marksandspencer.extractor.handler.event.NodeTaxCodeEventMessageHandler;
 import com.marksandspencer.utils.middleware.domain.DefaultTaxCode;
 import com.marksandspencer.utils.middleware.domain.LookUp;
 import com.marksandspencer.utils.middleware.domain.LookupTableObject;
