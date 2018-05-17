@@ -136,7 +136,7 @@ public class NodeCharacteristicsMqAcceptanceTest {
 
 	@After
 	public void tearDown() throws Exception {
-		nodeCharacteristicsRepository.delete(nodeCharacteristicsRepository.findAll());
+		//FnodeCharacteristicsRepository.delete(nodeCharacteristicsRepository.findAll());
 	}
 
 	@Test

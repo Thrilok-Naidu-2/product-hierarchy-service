@@ -14,7 +14,8 @@ import org.springframework.data.mongodb.core.mapping.Document;
         "staffDiscount",
         "giftReceipt",
         "wasteDiscountPerc",
-        "vatTaxCode"})
+        "vatTaxCode",
+        "hospitalityInd"})
 @Document(collection = "ProductHierarchyCharacteristics")
 public class NodeCharacteristics {
     @Id
@@ -32,6 +33,9 @@ public class NodeCharacteristics {
 
     @JsonProperty
     private String vatTaxCode;
+
+    @JsonProperty
+    private HospitalityIndicator hospitalityInd;
 
     public String getNodeID() {
         return nodeID;
@@ -73,12 +77,21 @@ public class NodeCharacteristics {
         this.vatTaxCode = vatTaxCode;
     }
 
-    public NodeCharacteristics(final String nodeID, final boolean staffDiscount, final boolean giftReceipt, final String wasteDiscountPerc, final String vatTaxCode) {
+    public HospitalityIndicator getHospitalityInd() {
+        return hospitalityInd;
+    }
+
+    public void setHospitalityInd(final HospitalityIndicator hospitalityInd) {
+        this.hospitalityInd = hospitalityInd;
+    }
+
+    public NodeCharacteristics(final String nodeID, final boolean staffDiscount, final boolean giftReceipt, final String wasteDiscountPerc, final String vatTaxCode, final HospitalityIndicator hospitalityInd) {
         this.nodeID = nodeID;
         this.staffDiscount = staffDiscount;
         this.giftReceipt = giftReceipt;
         this.wasteDiscountPerc = wasteDiscountPerc;
         this.vatTaxCode = vatTaxCode;
+        this.hospitalityInd = hospitalityInd;
     }
 
     @Override
@@ -95,6 +108,7 @@ public class NodeCharacteristics {
                 .append(giftReceipt, node.giftReceipt)
                 .append(wasteDiscountPerc, node.wasteDiscountPerc)
                 .append(vatTaxCode, node.vatTaxCode)
+                .append(hospitalityInd, node.hospitalityInd)
                 .isEquals();
     }
 
@@ -106,6 +120,7 @@ public class NodeCharacteristics {
                 .append(giftReceipt)
                 .append(wasteDiscountPerc)
                 .append(vatTaxCode)
+                .append(hospitalityInd)
                 .toHashCode();
     }
 
@@ -117,6 +132,7 @@ public class NodeCharacteristics {
                 + ", giftReceipt='" + giftReceipt + '\''
                 + ", wasteDiscountPerc=" + wasteDiscountPerc + '\''
                 + ", vatTaxCode=" + vatTaxCode
+                + ", hospitalityInd=" + hospitalityInd
                 + '}';
     }
 }
