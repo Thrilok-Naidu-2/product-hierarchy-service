@@ -52,10 +52,10 @@ public class NodeCharacteristicsDataFactory {
 
 	}
 
-	public static NodeCharacteristics createTestNodeWithWasteDiscountPercentage() {
+	public static NodeCharacteristics createTestNodeWithWasteDiscountPercentageAndHospitalityIndicator() {
 		List<NodeAttribute> attributes = new ArrayList<>(1);
 		addAttribute(attributes, NODE_ATTR_GROUP_2_1, NODE_ATTR_NAME_2_2, NODE_ATTR_VALUE_2_3);
-		return new NodeCharacteristics(NODE_ID_2, NODE_ID_2_STAFF_DISCOUNT, NODE_ID_2_GIFT_RECEIPT, NODE_ID_2_WASTE_DISCOUNT_PERCENT, null, attributes, null);
+		return new NodeCharacteristics(NODE_ID_2, NODE_ID_2_STAFF_DISCOUNT, NODE_ID_2_GIFT_RECEIPT, NODE_ID_2_WASTE_DISCOUNT_PERCENT, null, attributes, HospitalityIndicator.HOSPITALITY);
 
 	}
 
@@ -63,13 +63,6 @@ public class NodeCharacteristicsDataFactory {
 		List<NodeAttribute> attributes = new ArrayList<>(1);
 		addAttribute(attributes, NODE_ATTR_GROUP_2_1, NODE_ATTR_NAME_2_2, NODE_ATTR_VALUE_2_3);
 		return new NodeCharacteristics("G5-T01", NODE_ID_2_STAFF_DISCOUNT, NODE_ID_2_GIFT_RECEIPT, NODE_ID_2_WASTE_DISCOUNT_PERCENT, "1", attributes, null);
-
-	}
-
-	public static NodeCharacteristics createTestNodeWithHospitalityIndicator() {
-		List<NodeAttribute> attributes = new ArrayList<>(1);
-		addAttribute(attributes, NODE_ATTR_GROUP_2_1, NODE_ATTR_NAME_2_2, NODE_ATTR_VALUE_2_3);
-		return new NodeCharacteristics(NODE_ID_1, NODE_ID_2_STAFF_DISCOUNT, NODE_ID_2_GIFT_RECEIPT, NODE_ID_2_WASTE_DISCOUNT_PERCENT, null, attributes, HospitalityIndicator.HOSPITALITY);
 
 	}
 
