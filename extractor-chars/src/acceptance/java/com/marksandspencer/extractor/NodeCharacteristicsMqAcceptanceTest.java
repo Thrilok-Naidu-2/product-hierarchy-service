@@ -102,7 +102,9 @@ public class NodeCharacteristicsMqAcceptanceTest {
 
 	private static final NodeAttribute NODE_ATTRIBUTE_1_UPDATED = new NodeAttribute("GEN02", "Y", "TEST");
 
-	private static final NodeAttribute NODE_ATTRIBUTE_2 = new NodeAttribute("FRD01", null, "YNB2Y");
+	private static final NodeAttribute NODE_ATTRIBUTE_2 = new NodeAttribute("FRD01", null, "YNB2Y  O");
+
+	private static final NodeAttribute NODE_ATTRIBUTE_2_UPDATED = new NodeAttribute("FRD01", null, "YNB2Y");
 
 	private static final int TOTAL_NODE_CHARACTERISTICS = 124;
 
@@ -175,7 +177,7 @@ public class NodeCharacteristicsMqAcceptanceTest {
 
 		assertNodeHasNumberOfCharacteristics(1);
 
-		assertNodeContainsAttribute(NODE_ATTRIBUTE_2);
+		assertNodeContainsAttribute(NODE_ATTRIBUTE_2_UPDATED);
 	}
 
 	@Test
@@ -192,7 +194,7 @@ public class NodeCharacteristicsMqAcceptanceTest {
 
 		assertNodeContainsAttribute(NODE_ATTRIBUTE_1_UPDATED);
 
-		assertNodeContainsAttribute(NODE_ATTRIBUTE_2);
+		assertNodeContainsAttribute(NODE_ATTRIBUTE_2_UPDATED);
 	}
 
 	@Test

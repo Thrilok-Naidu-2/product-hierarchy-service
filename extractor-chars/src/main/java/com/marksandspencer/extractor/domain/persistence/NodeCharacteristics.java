@@ -52,6 +52,9 @@ public class NodeCharacteristics {
 	@JsonProperty
  	private List<NodeAttribute> attributes;
 
+	@JsonProperty
+	private HospitalityIndicator hospitalityInd;
+
 	public String getNodeID() {
 		return nodeID;
 	}
@@ -124,6 +127,14 @@ public class NodeCharacteristics {
 		this.sourceTransactionId = sourceTransactionId;
 	}
 
+	public HospitalityIndicator getHospitalityInd() {
+		return hospitalityInd;
+	}
+
+	public void setHospitalityInd(final HospitalityIndicator hospitalityInd) {
+		this.hospitalityInd = hospitalityInd;
+	}
+
 	@Override
 	public boolean equals(Object o) {
 		if (this == o) {
@@ -146,6 +157,7 @@ public class NodeCharacteristics {
 				.append(lastUpdatedSource, that.lastUpdatedSource)
 				.append(sourceTransactionId, that.sourceTransactionId)
 				.append(attributes, that.attributes)
+				.append(hospitalityInd, that.hospitalityInd)
 				.isEquals();
 	}
 
@@ -161,6 +173,7 @@ public class NodeCharacteristics {
 				.append(lastUpdatedSource)
 				.append(sourceTransactionId)
 				.append(attributes)
+				.append(hospitalityInd)
 				.toHashCode();
 	}
 
@@ -177,6 +190,7 @@ public class NodeCharacteristics {
 				.append("wasteDiscountPerc", wasteDiscountPerc)
 				.append("vatTaxCode", vatTaxCode)
 				.append("attributes", attributes)
+				.append("hospitalityInd", hospitalityInd)
 				.toString();
 	}
 
