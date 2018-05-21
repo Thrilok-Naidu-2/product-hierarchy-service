@@ -91,7 +91,7 @@ mq:
 kafka:
   bootstrap-server: dev-eun-kafka-pip-0001.northeurope.cloudapp.azure.com:9092
   timeout: 10000
-  topic: I0160
+  topic: I0160_dev
   group: TaxCode_v1
   concurrency: 2
   handler:
@@ -122,7 +122,7 @@ mq:
 kafka:
   bootstrap-server: dev-eun-kafka-pip-0001.northeurope.cloudapp.azure.com:9092
   timeout: 10000
-  topic: I0160_stage
+  topic: I0160
   group: TaxCode_v1
   concurrency: 2
   handler:
@@ -154,12 +154,12 @@ mq:
   queue-manager1: AZMQES01
 
 kafka:
-  bootstrap-server: prod-eun-kafka-pip-0001.northeurope.cloudapp.azure.com:9092
+  bootstrap-server: prod-eun-kafka-cls-pip-0001.northeurope.cloudapp.azure.com:9092,prod-eun-kafka-cls-pip-0002.northeurope.cloudapp.azure.com:9092,prod-eun-kafka-cls-pip-0003.northeurope.cloudapp.azure.com:9092
   timeout: 10000
   topic: I0160
   group: TaxCode_v1
   concurrency: 2
   handler:
-      baseProductUrl: producthierarchy-service-local.dev.platform.mnscorp.net
+      baseProductUrl: producthierarchy-service.prod.services.mnscorp.net
 
 ---

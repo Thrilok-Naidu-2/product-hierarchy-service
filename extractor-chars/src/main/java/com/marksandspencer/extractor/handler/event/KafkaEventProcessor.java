@@ -24,16 +24,19 @@ public class KafkaEventProcessor {
         this. nodeTaxCodeEventMessageHandler = nodeTaxCodeEventMessageHandler;
     }
 
-
+    /**
+     * Currently we do have only one event with name  NodeTaxCodeUpdate and we may get other type of event messages and require specific Event Handlers.
+     * Included the below conditional logic to check for event name(unique) and select the event handler accordingly.
+     */
     public void  processMessage(final String eventMessage) throws Exception {
-        logger.info("STARTED: Reading message from Kafka for Product Hierarchy Characteristics.");
+
         try {
             ObjectMapper mapper = new ObjectMapper();
             JsonNode actualObj = mapper.readTree(eventMessage);
             String eventName = actualObj.get(EVENT_NAME).textValue();
             MessageHandler messageHandler = selectMessageHandler(eventName);
             if (messageHandler != null) {
-                logger.info("Processing event Message");
+                logger.info("Started: Processing the Event Message");
                 messageHandler.processMessage(eventMessage);
                 logger.info("Finished: Successfully  processed the Event Message.");
             }

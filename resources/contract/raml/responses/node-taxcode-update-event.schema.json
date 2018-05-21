@@ -1,0 +1,54 @@
+{
+  "$schema": "http://json-schema.org/draft-06/schema#",
+  "type": "object",
+  "properties": {
+    "eventId": {
+      "type": "string",
+      "description": "universally unique id"
+    },
+    "eventName": {
+      "type": "string",
+      "description": "Unique name of the event"
+    },
+    "eventType": {
+      "type": "string",
+      "description": "type to describe what triggered the event"
+    },
+    "eventTime": {
+      "type": "string",
+      "description": "time of event in milliseconds"
+    },
+    "eventUrl": {
+      "type": "string",
+      "description": "url relating to event, eg. for product Hierarchy update url"
+    },
+    "eventMessages": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "nodeId": {
+            "description": "Unique ID of the node within the hierarchy.",
+            "type": "string"
+          },
+          "taxCode": {
+            "description": "Default Tax Code for the Node Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "nodeId",
+          "taxCode"
+        ]
+      }
+    }
+  },
+  "required": [
+    "eventId",
+    "eventName",
+    "eventType",
+    "eventTime",
+    "eventUrl",
+    "eventMessages"
+  ]
+}

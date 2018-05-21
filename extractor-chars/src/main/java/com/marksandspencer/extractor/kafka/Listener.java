@@ -6,6 +6,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.slf4j.MDC;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.kafka.annotation.KafkaListener;
 import org.springframework.kafka.support.Acknowledgment;
 
@@ -18,6 +19,9 @@ public class Listener {
 
     @Autowired
     private KafkaEventProcessor kafkaEventProcessor;
+
+    @Value("${kafka.topic}")
+    private String topic;
 
     public CountDownLatch getLatch() {
         return latch;
@@ -34,6 +38,7 @@ public class Listener {
         try {
             MDC.put("transactionId", UUID.randomUUID().toString());
             MDC.put("offset", String.valueOf(record.offset()));
+            logger.info("STARTED: Reading message from Kafka from topic: " + topic);
             String eventMessage = (String) record.value();
             kafkaEventProcessor.processMessage(eventMessage);
         } catch (final Exception e) {

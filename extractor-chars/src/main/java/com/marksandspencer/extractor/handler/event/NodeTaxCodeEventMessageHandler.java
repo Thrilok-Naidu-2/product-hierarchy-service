@@ -53,6 +53,8 @@ public class NodeTaxCodeEventMessageHandler implements MessageHandler {
         final List<DefaultTaxCode.DefaultTaxCodeRecord> filteredDefaultTaxCodeRecordsToUpdate = buildFilteredDefaultTaxCodes(defaultTaxCodeRecordsFromDb, defaultTaxCodeRecordsToUpdate);
 
         defaultTaxCodeService.save(filteredDefaultTaxCodeRecordsToUpdate);
+
+        logger.info("Tax Code records are processed and saved successfully");
     }
 
     private DefaultTaxCode.DefaultTaxCodeRecord buildDefaultTaxCodes(final NodeTaxCodeUpdateEvent.EventMessage eventMessage) {

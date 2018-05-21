@@ -65,7 +65,7 @@ spring:
 kafka:
   bootstrap-server: dev-eun-kafka-pip-0001.northeurope.cloudapp.azure.com:9092
   timeout: 10000
-  topic: I0160_stage
+  topic: I0160
   handler:
         baseProductUrl: producthierarchy-service-stage.dev.platform.mnscorp.net
 
@@ -89,7 +89,7 @@ spring:
 kafka:
   bootstrap-server: dev-eun-kafka-pip-0001.northeurope.cloudapp.azure.com:9092
   timeout: 10000
-  topic: I0160
+  topic: I0160_dev
   handler:
       baseProductUrl: producthierarchy-service.dev.platform.mnscorp.net
 
@@ -110,11 +110,11 @@ spring:
       authentication-database: admin
 
 kafka:
-  bootstrap-server: prod-eun-kafka-pip-0001.northeurope.cloudapp.azure.com:9092
+  bootstrap-server: prod-eun-kafka-cls-pip-0001.northeurope.cloudapp.azure.com:9092,prod-eun-kafka-cls-pip-0002.northeurope.cloudapp.azure.com:9092,prod-eun-kafka-cls-pip-0003.northeurope.cloudapp.azure.com:9092
   timeout: 10000
   topic: I0160
   handler:
-      baseProductUrl: producthierarchy-service-local.dev.platform.mnscorp.net
+      baseProductUrl: producthierarchy-service.prod.services.mnscorp.net
 
 security:
   azureConn: true
