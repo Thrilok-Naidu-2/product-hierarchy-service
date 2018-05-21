@@ -163,6 +163,28 @@ traits: !include common/common-traits.yaml
             schema: !include responses/get-node-characteristics.schema.json
             example: !include responses/get-node-characteristics.example.json
 
+/characteristics/nodeTaxCodes:
+  displayName: Update the Default Tax Codes for list of Node Ids.
+  description: Update the Default Tax Codes for a posted list of Node Ids.
+  type: general-types
+  post:
+    displayName: POST_NodeIds_With_TaxCodes_For_Update
+    description:  Post a list of Node ids with Tax code values to update
+    securedBy: basic
+    is: [with-common-error-responses-json]
+    body:
+      application/json:
+        schema: !include requests/request-details-nodeTaxCodes.schema.json
+        example: !include requests/request-details-nodeTaxCodes.example.json
+    responses:
+      200:
+        description: Returns the message stating that Update request is successful
+        body :
+          application/json:
+            schema: !include common/common-success-response.schema.json
+            example: |
+              { "message" : "The Node Ids: [F8-FD] with Tax codes have been successfully sent for update" }
+
 /dataextract:
   displayName: Extract_full_product_hierarchy_in_bottom_up_nodes_view
   description: Extracting the full product hierarchy in bottom-up nodes view

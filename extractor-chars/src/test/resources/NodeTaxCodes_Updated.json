@@ -1,0 +1,19 @@
+[
+  {
+    "NodeId": "Node1",
+    "TaxCode": "1a"
+  },
+  {
+    "NodeId": "Node2",
+    "TaxCode": "2a"
+  },
+  {
+    "NodeId": "Node3",
+    "TaxCode": "3a"
+  },
+  {
+    "NodeId": "Node4",
+    "TaxCode": "4"
+  }
+
+]

@@ -15,7 +15,9 @@ import com.marksandspencer.extractor.mq.MqPrimaryListener;
 import com.marksandspencer.extractor.repository.NodeCharacteristicsRepository;
 import com.marksandspencer.utils.middleware.domain.DefaultTaxCode;
 import com.marksandspencer.utils.middleware.service.DefaultTaxCodeService;
+import com.netflix.hystrix.Hystrix;
 import org.junit.After;
+import org.junit.AfterClass;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -25,6 +27,7 @@ import org.springframework.boot.autoconfigure.EnableAutoConfiguration;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jms.annotation.EnableJms;
 import org.springframework.jms.core.JmsTemplate;
+import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.junit4.SpringRunner;
 
@@ -51,6 +54,7 @@ import static org.springframework.boot.test.context.SpringBootTest.WebEnvironmen
 @EnableAutoConfiguration
 @ActiveProfiles("test")
 @EnableJms
+@DirtiesContext
 public class NodeCharacteristicsMqAcceptanceTest {
 
 	@Resource
@@ -139,6 +143,11 @@ public class NodeCharacteristicsMqAcceptanceTest {
 	@After
 	public void tearDown() throws Exception {
 		nodeCharacteristicsRepository.delete(nodeCharacteristicsRepository.findAll());
+	}
+
+	@AfterClass
+	public static void tearDownAfterClass() {
+		Hystrix.reset();
 	}
 
 	@Test

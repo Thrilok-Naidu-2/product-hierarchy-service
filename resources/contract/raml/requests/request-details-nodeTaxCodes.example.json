@@ -1,0 +1,30 @@
+[
+  {
+    "nodeId": "G5-T01",
+    "taxCode": "1"
+  },
+  {
+    "nodeId": "G5-T02",
+    "taxCode": "1"
+  },
+  {
+    "nodeId": "G5-T03",
+    "taxCode": "2"
+  },
+  {
+    "nodeId": "G5-T04",
+    "taxCode": "1"
+  },
+  {
+    "nodeId": "G5-T05",
+    "taxCode": "1"
+  },
+  {
+    "nodeId": "G5-T06",
+    "taxCode": "3"
+  },
+  {
+    "nodeId": "G5-T07",
+    "taxCode": "1"
+  }
+]

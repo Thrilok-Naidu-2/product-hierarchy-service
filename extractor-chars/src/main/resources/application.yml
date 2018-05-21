@@ -39,6 +39,16 @@ mq:
   channel: CONNECT.SVRCONN
   username: admin
   receive-timeout: 10000
+
+kafka:
+  bootstrap-server: localhost:9092
+  timeout: 10000
+  topic: I0160
+  group: TaxCode_local
+  concurrency: 2
+  acks: all
+  handler:
+      baseProductUrl: producthierarchy-service-local.dev.platform.mnscorp.net
 ---
 spring:
   profiles: test
@@ -78,6 +88,15 @@ mq:
   queue-manager1: AZMQES01
   queue-manager2: AZMQES02
 
+kafka:
+  bootstrap-server: dev-eun-kafka-pip-0001.northeurope.cloudapp.azure.com:9092
+  timeout: 10000
+  topic: I0160_dev
+  group: TaxCode_v1
+  concurrency: 2
+  handler:
+      baseProductUrl: producthierarchy-service.dev.platform.mnscorp.net
+
 security:
   azureConn: true
 
@@ -99,6 +118,15 @@ mq:
   queue: MS_AZ.PRODHIER_CHR_CDF_I160.STAGE.ERQ
   queue-manager1: AZMQES01
   queue-manager2: AZMQES02
+
+kafka:
+  bootstrap-server: dev-eun-kafka-pip-0001.northeurope.cloudapp.azure.com:9092
+  timeout: 10000
+  topic: I0160
+  group: TaxCode_v1
+  concurrency: 2
+  handler:
+        baseProductUrl: producthierarchy-service-stage.dev.platform.mnscorp.net
 
 security:
   azureConn: true
@@ -124,5 +152,14 @@ mq:
   port: 9414
   queue: MS_AZ.PRODHIER_CHR_CDF_I160.ERQ
   queue-manager1: AZMQES01
+
+kafka:
+  bootstrap-server: prod-eun-kafka-cls-pip-0001.northeurope.cloudapp.azure.com:9092,prod-eun-kafka-cls-pip-0002.northeurope.cloudapp.azure.com:9092,prod-eun-kafka-cls-pip-0003.northeurope.cloudapp.azure.com:9092
+  timeout: 10000
+  topic: I0160
+  group: TaxCode_v1
+  concurrency: 2
+  handler:
+      baseProductUrl: producthierarchy-service.prod.services.mnscorp.net
 
 ---
