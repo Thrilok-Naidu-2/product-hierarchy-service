@@ -1,5 +1,6 @@
 package com.marksandspencer.producthierarchy.service;
 
+import com.marksandspencer.producthierarchy.domain.HospitalityIndicator;
 import com.marksandspencer.producthierarchy.domain.NodeCharacteristics;
 import com.marksandspencer.producthierarchy.domain.response.MessageResponse;
 import com.marksandspencer.producthierarchy.domain.wrappers.request.NodeTaxCode;
@@ -63,6 +64,7 @@ public class ProductHierarchyCharacteristicsServiceTest {
         assertThat(nodeCharacteristics.isStaffDiscount(), is(true));
         assertThat(nodeCharacteristics.isGiftReceipt(), is(true));
         assertThat(nodeCharacteristics.getWasteDiscountPerc(), is("75"));
+        assertThat(nodeCharacteristics.getHospitalityInd(), is(HospitalityIndicator.HOSPITALITY));
     }
 
     @Test

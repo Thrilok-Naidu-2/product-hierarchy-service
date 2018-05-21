@@ -6,6 +6,7 @@ import org.apache.kafka.clients.producer.KafkaProducer;
 import org.springframework.kafka.support.serializer.JsonSerializer;
 import com.marksandspencer.producthierarchy.configuration.ProductHierarchyConfig;
 import com.marksandspencer.producthierarchy.configuration.UserConfig;
+import com.marksandspencer.producthierarchy.domain.HospitalityIndicator;
 import com.marksandspencer.producthierarchy.domain.NodeCharacteristics;
 import com.marksandspencer.producthierarchy.repository.ProductHierarchyCharacteristicsRepository;
 import io.restassured.RestAssured;
@@ -144,7 +145,7 @@ public class DownstreamIntegrationTest {
 
 
     private void buildTestFixture() {
-        testNodeCharacteristics = new NodeCharacteristics("F2-FD", true, true, "75", null);
+        testNodeCharacteristics = new NodeCharacteristics("F2-FD", true, true, "75", null, HospitalityIndicator.HYBRID);
         productHierarchyCharacteristicsRepository.save(testNodeCharacteristics);
     }
 

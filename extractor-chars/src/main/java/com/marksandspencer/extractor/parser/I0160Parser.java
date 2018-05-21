@@ -1,6 +1,7 @@
 package com.marksandspencer.extractor.parser;
 
 import com.marksandspencer.extractor.domain.mq.I0160Message;
+import com.marksandspencer.extractor.domain.persistence.HospitalityIndicator;
 import com.marksandspencer.extractor.domain.persistence.NodeAttribute;
 import com.marksandspencer.extractor.domain.persistence.NodeCharacteristics;
 import com.marksandspencer.extractor.domain.persistence.WasteDiscountPercent;
@@ -68,6 +69,7 @@ public class I0160Parser {
 			nodeCharacteristics.setGiftReceipt(isNodeWithGiftReceipt(node));
 			nodeCharacteristics.setStaffDiscount(isNodeWithStaffDiscount(node));
 			nodeCharacteristics.setWasteDiscountPerc(getNodeWasteDiscountPerc(node));
+			nodeCharacteristics.setHospitalityInd(getNodeHospitalityIndicator(node));
 
 			if (nodeId.substring(0, 2).equalsIgnoreCase("G5")) {
 				nodeCharacteristics.setVatTaxCode(getNodeDefaultTaxCode(nodeId));
@@ -131,6 +133,41 @@ public class I0160Parser {
 					return WasteDiscountPercent.SEVENTY_FIVE_PERCENT.getPercent();
 				default:
 					return WasteDiscountPercent.NOT_DEFINED.getPercent();
+			}
+		}
+
+		return null;
+	}
+
+	private HospitalityIndicator getNodeHospitalityIndicator(final I0160Message.ArtHierNode node) {
+
+		final I0160Message.ArtHierNodeAttributes nodeAttributes = node.getArtHierNodeAttributes().stream().filter(f -> f.getAttGroup() != null && f.getAttValue() != null)
+				.filter(x -> x.getAttGroup().equals(FRD01)).findFirst().orElse(null);
+
+		HospitalityIndicator hospitalityIndicator = null;
+
+		if (nodeAttributes != null) {
+			hospitalityIndicator = getHospitalityIndicatorFromAttValue(nodeAttributes);
+		}
+
+		return hospitalityIndicator;
+	}
+
+	private HospitalityIndicator getHospitalityIndicatorFromAttValue(final I0160Message.ArtHierNodeAttributes nodeAttributes) {
+
+		if (nodeAttributes.getAttValue().length() >= 8) {
+
+			char nodeAttributeValue = nodeAttributes.getAttValue().charAt(7);
+
+			switch (nodeAttributeValue) {
+				case 'H':
+					return HospitalityIndicator.HOSPITALITY;
+				case 'S':
+					return HospitalityIndicator.HYBRID;
+				case 'O':
+					return HospitalityIndicator.CORE;
+				default:
+					return HospitalityIndicator.NOT_DEFINED;
 			}
 		}
 

@@ -22,6 +22,16 @@
     "vatTaxCode": {
       "description": "Defines the tax code to be used if the product can not be identified and therefore the sale is seen as a department sale. Mapped from a table maintained in the cloud",
       "type": "string"
+    },
+    "hospitalityInd": {
+      "description": "Defines where a category is used in hosipitality. Mapped from I0160 ArtHierNode/ArtHierNodeAttributes/AttGroup = FRD01 and 8th char of AttValue. H = hospitality, S = hybrid, 'O' = core. If blank drop the attribute - it can assume to be core, as core is the default",
+      "type": "string",
+      "enum": [
+        "hospitality",
+        "core",
+        "hybrid",
+        "NotDefined"
+      ]
     }
   },
   "required": [
