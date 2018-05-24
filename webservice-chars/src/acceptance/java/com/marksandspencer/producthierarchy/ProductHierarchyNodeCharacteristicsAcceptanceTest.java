@@ -4,6 +4,7 @@ import com.marksandspencer.producthierarchy.configuration.ProductHierarchyConfig
 import com.marksandspencer.producthierarchy.configuration.UserConfig;
 import com.marksandspencer.producthierarchy.domain.HospitalityIndicator;
 import com.marksandspencer.producthierarchy.domain.NodeCharacteristics;
+import com.marksandspencer.producthierarchy.domain.StaffDiscountIndicator;
 import com.marksandspencer.producthierarchy.domain.wrappers.request.NodeTaxCode;
 import com.marksandspencer.producthierarchy.repository.ProductHierarchyCharacteristicsRepository;
 import io.restassured.RestAssured;
@@ -166,7 +167,7 @@ public class ProductHierarchyNodeCharacteristicsAcceptanceTest {
     }
 
     private void buildTestFixture() {
-        testNodeCharacteristics = new NodeCharacteristics("F8-FD", true, true, "75", null, HospitalityIndicator.HYBRID, "YN");
+        testNodeCharacteristics = new NodeCharacteristics("F8-FD", StaffDiscountIndicator.M, true, "75", null, HospitalityIndicator.HYBRID, "YN");
         productHierarchyCharacteristicsRepository.save(testNodeCharacteristics);
     }
 
