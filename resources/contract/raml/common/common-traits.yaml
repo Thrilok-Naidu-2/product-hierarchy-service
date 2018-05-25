@@ -1,4 +1,4 @@
- with-paging:
+with-paging:
    queryParameters:
      page?:
        displayName: Page number
@@ -13,7 +13,7 @@
        example: 7
        maximum: 50
        minimum: 1
-  with-common-params:
+with-common-params:
     description: Adds query parameters for the entries in the fl3x common api wrapper.
     queryParameters:
       language:
