@@ -22,24 +22,24 @@ securitySchemes:
 securedBy: [basic]
 types:
 BasicProductHierarchyNode:
-      type: !include responses/get-node-characteristics.type.json
+      type: !include responses/get-node-characteristics.schema.json
       example: !include responses/get-node-characteristics.example.json
-  BasicProductHierarchyParentNode:
-      type: !include responses/get-parent-node.type.json
+BasicProductHierarchyParentNode:
+      type: !include responses/get-parent-node.schema.json
       example: !include responses/get-parent-node.example.json
-  BasicProductHierarchyMultiChild:
-      type: !include responses/get-parent-nodes-multiple-child-nodes.type.json
+BasicProductHierarchyMultiChild:
+      type: !include responses/get-parent-nodes-multiple-child-nodes.schema.json
       example: !include responses/get-parent-nodes-multiple-child-nodes.example.json
-  DataExtract-NodeCharacteristics:
-      type: !include responses/dataextract-node-characteristics.type.json
+DataExtract-NodeCharacteristics:
+      type: !include responses/dataextract-node-characteristics.schema.json
       example: !include responses/dataextract-node-characteristics.example.json
-  DataExtract-NodeWithParent:
-      type: !include responses/dataextract-nodes-with-parents.type.json
+DataExtract-NodeWithParent:
+      type: !include responses/dataextract-nodes-with-parents.schema.json
       example: !include responses/dataextract-nodes-with-parents.example.json
-  DataExtract-Tree:
-      type: !include responses/dataextract-tree.type.json
+DataExtract-Tree:
+      type: !include responses/dataextract-tree.schema.json
       example: !include responses/dataextract-tree.example.json
-  common-error-response-json: !include common/common-error-response.type.json
+  common-error-response-json: !include common/common-error-response.schema.json
 documentation:
   - title: Home
     content: This is the **producthierarchy service Frontend RESTful web service API**.
@@ -76,7 +76,7 @@ traits: !include common/common-traits.yaml
       200:
         body:
           application/json:
-            type: !include responses/get-parent-node.type.json
+            type: !include responses/get-parent-node.schema.json
             example: !include responses/get-parent-node.example.json
 
 /nodes/levels/{nodeLevel}/parents/levels/{parentNodeLevel}:
@@ -101,14 +101,14 @@ traits: !include common/common-traits.yaml
     is: [with-common-error-responses-json]
     body:
       application/json:
-        type: !include requests/request-details-nodeIds.type.json
+        type: !include requests/request-details-nodeIds.schema.json
         example: !include requests/request-details-nodeIds.example.json
     responses:
       200:
         description: Successfully returns parent nodes for a list of the child nodes submitted
         body :
           application/json:
-            type: !include responses/get-parent-nodes-multiple-child-nodes.type.json
+            type: !include responses/get-parent-nodes-multiple-child-nodes.schema.json
             example: !include responses/get-parent-nodes-multiple-child-nodes.example.json
 
 /nodes/levels/{nodeLevel}/{nodeValue}/children/levels/{childNodeLevel}:
@@ -140,7 +140,7 @@ traits: !include common/common-traits.yaml
       200:
         body:
           application/json:
-            type: !include responses/get-child-nodes.type.json
+            type: !include responses/get-child-nodes.schema.json
             example: !include responses/get-child-nodes.example.json
 
 /characteristics/{nodeID}:
@@ -161,7 +161,7 @@ traits: !include common/common-traits.yaml
       200:
         body:
           application/json:
-            type: !include responses/get-node-characteristics.type.json
+            type: !include responses/get-node-characteristics.schema.json
             example: !include responses/get-node-characteristics.example.json
 
 /characteristics/nodeTaxCodes:
@@ -174,14 +174,14 @@ traits: !include common/common-traits.yaml
     is: [with-common-error-responses-json]
     body:
       application/json:
-        type: !include requests/request-details-nodeTaxCodes.type.json
+        type: !include requests/request-details-nodeTaxCodes.schema.json
         example: !include requests/request-details-nodeTaxCodes.example.json
     responses:
       200:
         description: Returns the message stating that Update request is successful
         body :
           application/json:
-            type: !include common/common-success-response.type.json
+            type: !include common/common-success-response.schema.json
             example: |
               { "message" : "The Node Ids: [F8-FD] with Tax codes have been successfully sent for update" }
 
@@ -197,12 +197,12 @@ traits: !include common/common-traits.yaml
       201:
         body:
           application/json:
-            type: !include responses/get-dataextract-completed-response.type.json
+            type: !include responses/get-dataextract-completed-response.schema.json
             example: !include responses/get-dataextract-completed-response.example.json
       202:
         body:
           application/json:
-            type: !include responses/get-dataextract-ongoing-response.type.json
+            type: !include responses/get-dataextract-ongoing-response.schema.json
             example: !include responses/get-dataextract-ongoing-response.example.json
 
 /dataextract/treeview:
@@ -217,12 +217,12 @@ traits: !include common/common-traits.yaml
       201:
         body:
           application/json:
-            type: !include responses/get-dataextract-completed-response.type.json
+            type: !include responses/get-dataextract-completed-response.schema.json
             example: !include responses/get-dataextract-completed-response.example.json
       202:
         body:
           application/json:
-            type: !include responses/get-dataextract-ongoing-response.type.json
+            type: !include responses/get-dataextract-ongoing-response.schema.json
             example: !include responses/get-dataextract-ongoing-response.example.json
 
 /characteristics/dataextract:
@@ -237,10 +237,10 @@ traits: !include common/common-traits.yaml
       201:
         body:
           application/json:
-            type: !include responses/get-dataextract-completed-response.type.json
+            type: !include responses/get-dataextract-completed-response.schema.json
             example: !include responses/get-dataextract-completed-response.example.json
       202:
         body:
           application/json:
-            type: !include responses/get-dataextract-ongoing-response.type.json
+            type: !include responses/get-dataextract-ongoing-response.schema.json
             example: !include responses/get-dataextract-ongoing-response.example.json
