@@ -21,24 +21,24 @@ securitySchemes:
     type: Basic Authentication
 securedBy: [basic]
 types:
-BasicProductHierarchyNode:
-      type: !include responses/get-node-characteristics.schema.json
-      example: !include responses/get-node-characteristics.example.json
-BasicProductHierarchyParentNode:
-      type: !include responses/get-parent-node.schema.json
-      example: !include responses/get-parent-node.example.json
-BasicProductHierarchyMultiChild:
-      type: !include responses/get-parent-nodes-multiple-child-nodes.schema.json
-      example: !include responses/get-parent-nodes-multiple-child-nodes.example.json
-DataExtract-NodeCharacteristics:
-      type: !include responses/dataextract-node-characteristics.schema.json
-      example: !include responses/dataextract-node-characteristics.example.json
-DataExtract-NodeWithParent:
-      type: !include responses/dataextract-nodes-with-parents.schema.json
-      example: !include responses/dataextract-nodes-with-parents.example.json
-DataExtract-Tree:
-      type: !include responses/dataextract-tree.schema.json
-      example: !include responses/dataextract-tree.example.json
+  BasicProductHierarchyNode:
+    type: !include responses/get-node-characteristics.schema.json
+    example: !include responses/get-node-characteristics.example.json
+  BasicProductHierarchyParentNode:
+    type: !include responses/get-parent-node.schema.json
+    example: !include responses/get-parent-node.example.json
+  BasicProductHierarchyMultiChild:
+    type: !include responses/get-parent-nodes-multiple-child-nodes.schema.json
+    example: !include responses/get-parent-nodes-multiple-child-nodes.example.json
+  DataExtract-NodeCharacteristics:
+    type: !include responses/dataextract-node-characteristics.schema.json
+    example: !include responses/dataextract-node-characteristics.example.json
+  DataExtract-NodeWithParent:
+    type: !include responses/dataextract-nodes-with-parents.schema.json
+    example: !include responses/dataextract-nodes-with-parents.example.json
+  DataExtract-Tree:
+    type: !include responses/dataextract-tree.schema.json
+    example: !include responses/dataextract-tree.example.json
   common-error-response-json: !include common/common-error-response.schema.json
 documentation:
   - title: Home
