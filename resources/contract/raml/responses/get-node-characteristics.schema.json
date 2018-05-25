@@ -32,6 +32,11 @@
         "hybrid",
         "NotDefined"
       ]
+    },
+    "reportSeqNr": {
+      "description": "Reporting sequence number for legacy reports - TACTICAL as should be mastered in reporting application. Provides a priority for the report. Mapped from I0160 ArtHierNode/ArtHierNodeAttributes/AttGroup = FRD01 and 1st and 2nd char of AttValue. ",
+      "type": "string",
+      "maxLength": 2
     }
   },
   "required": [
