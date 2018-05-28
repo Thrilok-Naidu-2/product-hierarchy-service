@@ -13,7 +13,9 @@ public enum StaffDiscountIndicator {
 	M("M"),
 	W("W"),
 	Y("Y"),
-	N("N");
+	N("N"),
+	NIL("NIL");
+
 
 	private String value;
 

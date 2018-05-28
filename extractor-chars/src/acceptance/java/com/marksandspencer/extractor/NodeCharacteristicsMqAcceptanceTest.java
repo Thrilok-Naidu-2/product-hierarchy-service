@@ -328,17 +328,18 @@ public class NodeCharacteristicsMqAcceptanceTest {
 	}
 
 	private void assertNodeCharacteristicsStaffDiscountAndGiftReceiptForTrue() {
-		assertTrue(nodeCharacteristics.getStaffDiscount());
+		assertNotNull(nodeCharacteristics.getStaffDiscount());
 		assertTrue(nodeCharacteristics.getGiftReceipt());
 	}
 
 	private void assertNodeCharacteristicsStaffDiscountAndGiftReceiptForFalse() {
-		assertTrue(!nodeCharacteristics.getStaffDiscount());
+		assertNotNull(nodeCharacteristics.getStaffDiscount());
 		assertTrue(!nodeCharacteristics.getGiftReceipt());
 	}
 
 	private void assertNodeCharacteristicsValuesWithOutAttributes() {
-		assertTrue(!nodeCharacteristics.getStaffDiscount());
+
+		assertNotNull(nodeCharacteristics.getStaffDiscount());
 		assertTrue(!nodeCharacteristics.getGiftReceipt());
 		assertNull(nodeCharacteristics.getWasteDiscountPerc());
 	}

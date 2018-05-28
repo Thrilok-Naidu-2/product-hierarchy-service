@@ -4,6 +4,7 @@ import com.github.fge.jsonschema.core.exceptions.ProcessingException;
 import com.marksandspencer.extractor.domain.mq.I0160Message;
 import com.marksandspencer.extractor.domain.persistence.HospitalityIndicator;
 import com.marksandspencer.extractor.domain.persistence.NodeCharacteristics;
+import com.marksandspencer.extractor.domain.persistence.StaffDiscountIndicator;
 import com.marksandspencer.helper.date.LocalDateTimeConverter;
 import com.marksandspencer.utils.json.util.ValidationJsonUtils;
 import com.marksandspencer.utils.logging.LoggingConstants;
@@ -187,16 +188,39 @@ public class I0160CharsValidateParserTest {
 	}
 
 	private void validateHospitalityIndicator(final String inputAttValue, final HospitalityIndicator expectedHospitalityIndicator) throws IOException, ProcessingException {
+		final List<NodeCharacteristics> nodeCharacteristics = processNodeCharacteristics(inputAttValue);
+
+		assertTrue(validationJsonUtils.getJsonValidationReport(nodeCharacteristics.get(0)).isSuccess());
+		assertEquals(1, nodeCharacteristics.size());
+		assertEquals(expectedHospitalityIndicator, nodeCharacteristics.get(0).getHospitalityInd());
+	}
+
+	@Test
+	public void testSetStaffIndicatorValidAttValue() throws IOException, ProcessingException {
+		validateStaffDiscountIndicator("S", StaffDiscountIndicator.S);
+		validateStaffDiscountIndicator("Z", StaffDiscountIndicator.Z);
+		validateStaffDiscountIndicator("M", StaffDiscountIndicator.M);
+		validateStaffDiscountIndicator("W", StaffDiscountIndicator.W);
+		validateStaffDiscountIndicator("Y", StaffDiscountIndicator.Y);
+		validateStaffDiscountIndicator("N", StaffDiscountIndicator.N);
+		validateStaffDiscountIndicator("NIL", StaffDiscountIndicator.NIL);
+	}
+
+	private void validateStaffDiscountIndicator(final String inputAttValue, final StaffDiscountIndicator expectedStaffDiscountIndicator) throws IOException, ProcessingException {
+		final List<NodeCharacteristics> nodeCharacteristics = processNodeCharacteristics(inputAttValue);
+
+		assertTrue(validationJsonUtils.getJsonValidationReport(nodeCharacteristics.get(0)).isSuccess());
+		assertEquals(1, nodeCharacteristics.size());
+		assertEquals(expectedStaffDiscountIndicator, nodeCharacteristics.get(0).getStaffDiscount());
+	}
+
+	private List<NodeCharacteristics> processNodeCharacteristics(String inputAttValue) {
 		final I0160Message sapMessage = createI0160Message();
 		final I0160Message.ArtHierNodeAttributes nodeAttributes = new I0160Message.ArtHierNodeAttributes();
 		nodeAttributes.setAttGroup(FRD01);
 		nodeAttributes.setAttValue(inputAttValue);
 		sapMessage.getPayload().getArtHierId().getArtHierNode().get(0).setArtHierNodeAttributes(Collections.singletonList(nodeAttributes));
 
-		final List<NodeCharacteristics> nodeCharacteristics = i0160UpdateParser.parse(sapMessage);
-
-		assertTrue(validationJsonUtils.getJsonValidationReport(nodeCharacteristics.get(0)).isSuccess());
-		assertEquals(1, nodeCharacteristics.size());
-		assertEquals(expectedHospitalityIndicator, nodeCharacteristics.get(0).getHospitalityInd());
+		return i0160UpdateParser.parse(sapMessage);
 	}
 }

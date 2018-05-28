@@ -2,6 +2,7 @@ package com.marksandspencer.extractor.parser;
 
 import com.marksandspencer.extractor.domain.mq.I0160Message;
 import com.marksandspencer.extractor.domain.persistence.HospitalityIndicator;
+import com.marksandspencer.extractor.domain.persistence.StaffDiscountIndicator;
 import com.marksandspencer.extractor.domain.persistence.NodeAttribute;
 import com.marksandspencer.extractor.domain.persistence.NodeCharacteristics;
 import com.marksandspencer.extractor.domain.persistence.WasteDiscountPercent;
@@ -67,7 +68,7 @@ public class I0160Parser {
 
 		if (node.getArtHierNodeAttributes() != null) {
 			nodeCharacteristics.setGiftReceipt(isNodeWithGiftReceipt(node));
-			nodeCharacteristics.setStaffDiscount(isNodeWithStaffDiscount(node));
+			nodeCharacteristics.setStaffDiscount(getNodeWithStaffDiscount(node));
 			nodeCharacteristics.setWasteDiscountPerc(getNodeWasteDiscountPerc(node));
 			nodeCharacteristics.setHospitalityInd(getNodeHospitalityIndicator(node));
 			nodeCharacteristics.setReportSeqNr(getReportingSequenceNumber(node));
@@ -83,23 +84,52 @@ public class I0160Parser {
 		} else {
 			logger.debug("No attribute for node: " + nodeId);
 			nodeCharacteristics.setGiftReceipt(false);
-			nodeCharacteristics.setStaffDiscount(false);
+			nodeCharacteristics.setStaffDiscount(StaffDiscountIndicator.NIL);
 		}
 		return nodeCharacteristics;
 	}
 
-	private boolean isNodeWithStaffDiscount(final I0160Message.ArtHierNode node) {
+	private StaffDiscountIndicator getNodeWithStaffDiscount(final I0160Message.ArtHierNode node) {
 
-		return node.getArtHierNodeAttributes().stream().filter(x -> x.getAttGroup() != null && x.getAttValue() != null).anyMatch(this::isNodeWithStaffDiscountWithMatchingValues);
+		final I0160Message.ArtHierNodeAttributes nodeAttributes = node.getArtHierNodeAttributes().stream().filter(f -> f.getAttGroup() != null && f.getAttValue() != null)
+				.filter(x -> x.getAttGroup().equals(FRD01)).findFirst().orElse(null);
+
+		StaffDiscountIndicator staffDiscountIndicator = StaffDiscountIndicator.NIL;
+
+		if (nodeAttributes != null) {
+			staffDiscountIndicator = getStaffDiscountIndicatorFromAttValue(nodeAttributes);
+		}
+
+		return staffDiscountIndicator;
 	}
 
-	private boolean isNodeWithStaffDiscountWithMatchingValues(final I0160Message.ArtHierNodeAttributes nodeAttributes) {
+	private StaffDiscountIndicator getStaffDiscountIndicatorFromAttValue(final I0160Message.ArtHierNodeAttributes nodeAttributes) {
 
-		String nodeAttributeGroup = nodeAttributes.getAttGroup();
-		char nodeAttributeValue = nodeAttributes.getAttValue().charAt(0);
+		if (nodeAttributes.getAttValue().length() >= 1) {
 
-		return (nodeAttributeGroup.equals(GRD01) && nodeAttributeValue == 'S') || (nodeAttributeGroup.equals(FRD01) && nodeAttributeValue == 'Y');
+			String nodeAttributeValue = nodeAttributes.getAttValue();
+
+			switch (nodeAttributeValue) {
+				case "S":
+					return StaffDiscountIndicator.S;
+				case "Z":
+					return StaffDiscountIndicator.Z;
+				case "M":
+					return StaffDiscountIndicator.M;
+				case "W":
+					return StaffDiscountIndicator.W;
+				case "Y":
+					return StaffDiscountIndicator.Y;
+				case "N":
+					return StaffDiscountIndicator.N;
+				default:
+					return StaffDiscountIndicator.NIL;
+			}
+		}
+
+		return null;
 	}
+
 
 	private boolean isNodeWithGiftReceipt(final I0160Message.ArtHierNode node) {
 
