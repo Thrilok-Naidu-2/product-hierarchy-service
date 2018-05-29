@@ -15,9 +15,7 @@ import com.marksandspencer.extractor.mq.MqPrimaryListener;
 import com.marksandspencer.extractor.repository.NodeCharacteristicsRepository;
 import com.marksandspencer.utils.middleware.domain.DefaultTaxCode;
 import com.marksandspencer.utils.middleware.service.DefaultTaxCodeService;
-import com.netflix.hystrix.Hystrix;
 import org.junit.After;
-import org.junit.AfterClass;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -143,11 +141,6 @@ public class NodeCharacteristicsMqAcceptanceTest {
 	@After
 	public void tearDown() throws Exception {
 		nodeCharacteristicsRepository.delete(nodeCharacteristicsRepository.findAll());
-	}
-
-	@AfterClass
-	public static void tearDownAfterClass() {
-		Hystrix.reset();
 	}
 
 	@Test
