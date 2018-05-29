@@ -21,6 +21,7 @@ securitySchemes:
     type: Basic Authentication
 securedBy: [basic]
 types:
+  common-error-response-json: !include common/common-error-response.schema.json
   BasicProductHierarchyNode:
     type: !include responses/get-node-characteristics.schema.json
     example: !include responses/get-node-characteristics.example.json
@@ -39,7 +40,7 @@ types:
   DataExtract-Tree:
     type: !include responses/dataextract-tree.schema.json
     example: !include responses/dataextract-tree.example.json
-  common-error-response-json: !include common/common-error-response.schema.json
+
 documentation:
   - title: Home
     content: This is the **producthierarchy service Frontend RESTful web service API**.
