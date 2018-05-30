@@ -142,8 +142,10 @@ public class I0160Parser {
 
 	private String getReportingSequenceNumber(final I0160Message.ArtHierNode node) {
 
-		final I0160Message.ArtHierNodeAttributes nodeAttributes = node.getArtHierNodeAttributes().stream().filter(f -> f.getAttGroup() != null && f.getAttValue() != null)
-				.filter(x -> x.getAttGroup().equals(FRD01)).findFirst().orElse(null);
+		final I0160Message.ArtHierNodeAttributes nodeAttributes = node.getArtHierNodeAttributes().stream()
+				.filter(this::isAttributeGroupWithReportSequenceNumber)
+				.findFirst()
+				.orElse(null);
 
 		String reportingSequenceNumber = null;
 
@@ -154,10 +156,16 @@ public class I0160Parser {
 		return reportingSequenceNumber;
 	}
 
+	private boolean isAttributeGroupWithReportSequenceNumber(final I0160Message.ArtHierNodeAttributes artHierNodeAttribute) {
+		return (artHierNodeAttribute.getAttGroup() != null && artHierNodeAttribute.getAttValue() != null && artHierNodeAttribute.getAttGroup().equals(FRD01));
+	}
+
 	private String getReportingSequenceNumberFromAttValue(final I0160Message.ArtHierNodeAttributes nodeAttributes) {
 
 		if (nodeAttributes.getAttValue().length() >= 2) {
 			return nodeAttributes.getAttValue().substring(0, 2);
+		} else {
+			logger.warn("Matching attribute value is not found");
 		}
 
 		return null;
