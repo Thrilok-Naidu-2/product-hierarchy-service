@@ -43,8 +43,7 @@
       }
     },
     "required": [
-      "id",
-      "staffDiscount"
+      "id"
     ]
   }
 }

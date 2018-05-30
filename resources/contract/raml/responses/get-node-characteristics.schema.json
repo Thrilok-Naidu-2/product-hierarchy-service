@@ -42,8 +42,7 @@
     }
   },
   "required": [
-    "nodeID",
-    "staffDiscount"
+    "nodeID"
   ],
   "type": "object"
 }

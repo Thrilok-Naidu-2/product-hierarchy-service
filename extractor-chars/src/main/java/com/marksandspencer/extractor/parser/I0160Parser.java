@@ -94,7 +94,7 @@ public class I0160Parser {
 		final I0160Message.ArtHierNodeAttributes nodeAttributes = node.getArtHierNodeAttributes().stream().filter(f -> f.getAttGroup() != null && f.getAttValue() != null)
 				.filter(x -> x.getAttGroup().equals(FRD01)).findFirst().orElse(null);
 
-		StaffDiscountIndicator staffDiscountIndicator = StaffDiscountIndicator.NIL;
+		StaffDiscountIndicator staffDiscountIndicator = null;
 
 		if (nodeAttributes != null) {
 			staffDiscountIndicator = getStaffDiscountIndicatorFromAttValue(nodeAttributes);
