@@ -146,7 +146,7 @@ public class DownstreamIntegrationTest {
 
 
     private void buildTestFixture() {
-        testNodeCharacteristics = new NodeCharacteristics("F2-FD", StaffDiscountIndicator.M, true, "75", null, HospitalityIndicator.HYBRID);
+        testNodeCharacteristics = new NodeCharacteristics("F2-FD", StaffDiscountIndicator.M, true, "75", null, HospitalityIndicator.HYBRID, "YN");
         productHierarchyCharacteristicsRepository.save(testNodeCharacteristics);
     }
 

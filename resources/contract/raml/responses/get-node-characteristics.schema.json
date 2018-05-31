@@ -9,8 +9,7 @@
     "staffDiscount": {
       "description": "This defines the amount of staff discount, and could be a percentage later. Hence just taking the values as exposed from SAP .Mapped from I0160 ArtHierNode/ArtHierNodeAttributes/AttGroup = GRD01 and first char of AttValue, OR AttGroup = FRD01 and first char of AttValue",
       "type": "string",
-      "maxLength": 3,
-      "enum":["S","Z","M","W","Y","N","NIL"]
+      "maxLength": 3
     },
     "giftReceipt": {
       "description": "Defines if gift receipt is allowed. True = gift receipt allowed for all products in the hierarchy node. Mapped from I0160 ArtHierNode/ArtHierNodeAttributes/AttGroup = GRD01 or FRD01 and 2nd char of AttValue. If 2nd char = Y then set to true, else to false ",

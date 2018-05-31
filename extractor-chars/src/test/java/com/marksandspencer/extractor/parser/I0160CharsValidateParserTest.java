@@ -203,7 +203,6 @@ public class I0160CharsValidateParserTest {
 		validateStaffDiscountIndicator("W", StaffDiscountIndicator.W);
 		validateStaffDiscountIndicator("Y", StaffDiscountIndicator.Y);
 		validateStaffDiscountIndicator("N", StaffDiscountIndicator.N);
-		validateStaffDiscountIndicator("NIL", StaffDiscountIndicator.NIL);
 	}
 
 	private void validateStaffDiscountIndicator(final String inputAttValue, final StaffDiscountIndicator expectedStaffDiscountIndicator) throws IOException, ProcessingException {

@@ -123,7 +123,7 @@ public class I0160Parser {
 				case "N":
 					return StaffDiscountIndicator.N;
 				default:
-					return StaffDiscountIndicator.NIL;
+					logger.warn("Staff Discount Indicator is null for Attribute Group - {} Atrribute Name - {}", nodeAttributes.getAttGroup(), nodeAttributes.getAttName());
 			}
 		}
 
