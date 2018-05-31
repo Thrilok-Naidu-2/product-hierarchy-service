@@ -166,7 +166,7 @@ public class ProductHierarchyNodeCharacteristicsAcceptanceTest {
     }
 
     private void buildTestFixture() {
-        testNodeCharacteristics = new NodeCharacteristics("F8-FD", true, true, "75", null, HospitalityIndicator.HYBRID);
+        testNodeCharacteristics = new NodeCharacteristics("F8-FD", true, true, "75", null, HospitalityIndicator.HYBRID, "YN");
         productHierarchyCharacteristicsRepository.save(testNodeCharacteristics);
     }
 

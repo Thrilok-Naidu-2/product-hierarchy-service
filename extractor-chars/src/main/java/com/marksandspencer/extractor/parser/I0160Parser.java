@@ -70,6 +70,7 @@ public class I0160Parser {
 			nodeCharacteristics.setStaffDiscount(isNodeWithStaffDiscount(node));
 			nodeCharacteristics.setWasteDiscountPerc(getNodeWasteDiscountPerc(node));
 			nodeCharacteristics.setHospitalityInd(getNodeHospitalityIndicator(node));
+			nodeCharacteristics.setReportSeqNr(getReportingSequenceNumber(node));
 
 			if (nodeId.substring(0, 2).equalsIgnoreCase("G5")) {
 				nodeCharacteristics.setVatTaxCode(getNodeDefaultTaxCode(nodeId));
@@ -134,6 +135,37 @@ public class I0160Parser {
 				default:
 					return WasteDiscountPercent.NOT_DEFINED.getPercent();
 			}
+		}
+
+		return null;
+	}
+
+	private String getReportingSequenceNumber(final I0160Message.ArtHierNode node) {
+
+		final I0160Message.ArtHierNodeAttributes nodeAttributes = node.getArtHierNodeAttributes().stream()
+				.filter(this::isAttributeGroupWithReportSequenceNumber)
+				.findFirst()
+				.orElse(null);
+
+		String reportingSequenceNumber = null;
+
+		if (nodeAttributes != null) {
+			reportingSequenceNumber = getReportingSequenceNumberFromAttValue(nodeAttributes);
+		}
+
+		return reportingSequenceNumber;
+	}
+
+	private boolean isAttributeGroupWithReportSequenceNumber(final I0160Message.ArtHierNodeAttributes artHierNodeAttribute) {
+		return (artHierNodeAttribute.getAttGroup() != null && artHierNodeAttribute.getAttValue() != null && artHierNodeAttribute.getAttGroup().equals(FRD01));
+	}
+
+	private String getReportingSequenceNumberFromAttValue(final I0160Message.ArtHierNodeAttributes nodeAttributes) {
+
+		if (nodeAttributes.getAttValue().length() >= 2) {
+			return nodeAttributes.getAttValue().substring(0, 2);
+		} else {
+			logger.warn("Matching attribute value is not found");
 		}
 
 		return null;

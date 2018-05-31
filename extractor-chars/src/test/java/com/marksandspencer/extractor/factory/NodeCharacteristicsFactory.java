@@ -20,6 +20,7 @@ public class NodeCharacteristicsFactory {
         nodeCharacteristics.setStaffDiscount(true);
         nodeCharacteristics.setGiftReceipt(true);
         nodeCharacteristics.setWasteDiscountPerc("75");
+        nodeCharacteristics.setReportSeqNr("YN");
         nodeCharacteristics.setAttributes(Arrays.asList(new NodeAttribute(attGroup, attGroupName, attGroupValue)));
         return nodeCharacteristics;
     }

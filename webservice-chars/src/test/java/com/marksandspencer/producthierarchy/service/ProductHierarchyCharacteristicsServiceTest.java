@@ -38,6 +38,8 @@ public class ProductHierarchyCharacteristicsServiceTest {
 
     private static final String URL = "producthierarchy-service.dev.platform.mnscorp.net";
 
+    private static final String REPORT_SEQUENCE_NUMBER = "YN";
+
     private final ProductHierarchyCharacteristicsRepository productHierarchyCharacteristicsRepository = mock(ProductHierarchyCharacteristicsRepository.class);
 
     @Mock
@@ -65,6 +67,7 @@ public class ProductHierarchyCharacteristicsServiceTest {
         assertThat(nodeCharacteristics.isGiftReceipt(), is(true));
         assertThat(nodeCharacteristics.getWasteDiscountPerc(), is("75"));
         assertThat(nodeCharacteristics.getHospitalityInd(), is(HospitalityIndicator.HOSPITALITY));
+        assertThat(nodeCharacteristics.getReportSeqNr(), is(REPORT_SEQUENCE_NUMBER));
     }
 
     @Test

@@ -4,5 +4,6 @@
   "giftReceipt": true,
   "wasteDiscountPerc": "75",
   "vatTaxCode": "1",
-  "hospitalityInd": "hospitality"
+  "hospitalityInd": "hospitality",
+  "reportSeqNr":"YN"
 }

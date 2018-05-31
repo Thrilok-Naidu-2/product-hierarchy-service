@@ -102,6 +102,8 @@ public class NodeCharacteristicsMqAcceptanceTest {
 
 	private static final String NODE_CHARACTERISTICS_WASTE_DISCOUNT_PERC = "75";
 
+	private static final String NODE_CHARACTERISTICS_REPORTING_SEQUENCE_NUMBER = "YN";
+
 	private static final NodeAttribute NODE_ATTRIBUTE_1 = new NodeAttribute("GEN02", "X", null);
 
 	private static final NodeAttribute NODE_ATTRIBUTE_1_UPDATED = new NodeAttribute("GEN02", "Y", "TEST");
@@ -252,6 +254,13 @@ public class NodeCharacteristicsMqAcceptanceTest {
 	}
 
 	@Test
+	public void shouldHaveReportingSequenceNumber() throws Exception {
+		processFile(nodeCharacteristicsCompleteMessage);
+		findNodeCharacteristics(NODE_CHARACTERISTICS_ID);
+		assertNodeCharacteristicsContainsReportingSequenceNumber();
+	}
+
+	@Test
 	public void shouldHandleWasteDiscointPercLessThanThreeChars() throws Exception {
 		processFile(nodeCharacteristicsCompleteMessage);
 		findNodeCharacteristics(NODE_CHARACTERISTICS_WASTE_DISCOUNT_ID_LESS_THAN_THREE_CHARS);
@@ -341,6 +350,12 @@ public class NodeCharacteristicsMqAcceptanceTest {
 	private void assertNodeCharactesristicsNotContainWasteDiscount() {
 		assertNull(nodeCharacteristics.getWasteDiscountPerc());
 	}
+
+	private void assertNodeCharacteristicsContainsReportingSequenceNumber() {
+		assertTrue(nodeCharacteristics.getReportSeqNr().equals(NODE_CHARACTERISTICS_REPORTING_SEQUENCE_NUMBER));
+	}
+
+
 
 	public void assertHeaderAuditValues(String messageId, String lastUpdatedSource, String sourceTrandactionId) {
 		NodeCharacteristics nodeCharacteristics = nodeCharacteristicsRepository.findOne(NODE_CHARACTERISTICS_ID);

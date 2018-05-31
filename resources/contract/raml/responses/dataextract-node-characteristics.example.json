@@ -13,7 +13,8 @@
         "value": "01"
       }
     ],
-    "wasteDiscountPerc": "50"
+    "wasteDiscountPerc": "50",
+    "reportSeqNr":"YN"
   },
   {
     "id": "G5-T01",

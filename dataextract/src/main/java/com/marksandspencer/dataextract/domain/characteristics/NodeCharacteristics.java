@@ -19,7 +19,8 @@ import java.util.List;
         "wasteDiscountPerc",
         "vatTaxCode",
         "attributes",
-        "hospitalityInd"})
+        "hospitalityInd",
+        "reportSeqNr"})
 @Document(collection = "ProductHierarchyCharacteristics")
 public class NodeCharacteristics {
 
@@ -45,10 +46,13 @@ public class NodeCharacteristics {
     @JsonProperty
     private HospitalityIndicator hospitalityInd;
 
+    @JsonProperty
+    private String reportSeqNr;
+
     public NodeCharacteristics() {
     }
 
-    public NodeCharacteristics(String id, boolean staffDiscount, boolean giftReceipt, String wasteDiscountPerc, String vatTaxCode, List<NodeAttribute> attributes, HospitalityIndicator hospitalityInd) {
+    public NodeCharacteristics(String id, boolean staffDiscount, boolean giftReceipt, String wasteDiscountPerc, String vatTaxCode, List<NodeAttribute> attributes, HospitalityIndicator hospitalityInd, String reportSeqNr) {
         this.id = id;
         this.staffDiscount = staffDiscount;
         this.giftReceipt = giftReceipt;
@@ -56,6 +60,7 @@ public class NodeCharacteristics {
         this.vatTaxCode = vatTaxCode;
         this.attributes = attributes;
         this.hospitalityInd = hospitalityInd;
+        this.reportSeqNr = reportSeqNr;
     }
 
     public String getId() {
@@ -106,6 +111,14 @@ public class NodeCharacteristics {
         this.hospitalityInd = hospitalityInd;
     }
 
+    public String getReportSeqNr() {
+        return reportSeqNr;
+    }
+
+    public void setReportSeqNr(final String reportSeqNr) {
+        this.reportSeqNr = reportSeqNr;
+    }
+
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
@@ -122,6 +135,7 @@ public class NodeCharacteristics {
                 .append(vatTaxCode, that.vatTaxCode)
                 .append(attributes, that.attributes)
                 .append(hospitalityInd, that.hospitalityInd)
+                .append(reportSeqNr, that.reportSeqNr)
                 .isEquals();
     }
 
@@ -135,6 +149,7 @@ public class NodeCharacteristics {
                 .append(vatTaxCode)
                 .append(attributes)
                 .append(hospitalityInd)
+                .append(reportSeqNr)
                 .toHashCode();
     }
 
@@ -147,6 +162,7 @@ public class NodeCharacteristics {
                 + ", wasteDiscountPerc='" + wasteDiscountPerc
                 + ", vatTaxCode='" + vatTaxCode + '\''
                 + ", hospitalityInd='" + hospitalityInd + '\''
+                + ", reportSeqNr='" + reportSeqNr + '\''
                 + '}';
     }
 

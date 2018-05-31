@@ -20,7 +20,8 @@ import java.util.List;
 		"giftReceipt",
 		"wasteDiscountPerc",
 		"vatTaxCode",
-		"attributes"})
+		"attributes",
+		"reportSeqNr"})
 @Document(collection = "ProductHierarchyCharacteristics")
 public class NodeCharacteristics {
 
@@ -54,6 +55,9 @@ public class NodeCharacteristics {
 
 	@JsonProperty
 	private HospitalityIndicator hospitalityInd;
+
+	@JsonProperty
+	private String reportSeqNr;
 
 	public String getNodeID() {
 		return nodeID;
@@ -135,6 +139,14 @@ public class NodeCharacteristics {
 		this.hospitalityInd = hospitalityInd;
 	}
 
+	public String getReportSeqNr() {
+		return reportSeqNr;
+	}
+
+	public void setReportSeqNr(final String reportSeqNr) {
+		this.reportSeqNr = reportSeqNr;
+	}
+
 	@Override
 	public boolean equals(Object o) {
 		if (this == o) {
@@ -158,6 +170,7 @@ public class NodeCharacteristics {
 				.append(sourceTransactionId, that.sourceTransactionId)
 				.append(attributes, that.attributes)
 				.append(hospitalityInd, that.hospitalityInd)
+				.append(reportSeqNr, that.reportSeqNr)
 				.isEquals();
 	}
 
@@ -174,6 +187,7 @@ public class NodeCharacteristics {
 				.append(sourceTransactionId)
 				.append(attributes)
 				.append(hospitalityInd)
+				.append(reportSeqNr)
 				.toHashCode();
 	}
 
@@ -191,6 +205,7 @@ public class NodeCharacteristics {
 				.append("vatTaxCode", vatTaxCode)
 				.append("attributes", attributes)
 				.append("hospitalityInd", hospitalityInd)
+				.append("reportSeqNr", reportSeqNr)
 				.toString();
 	}
 
