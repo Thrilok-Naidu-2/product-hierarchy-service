@@ -3,7 +3,6 @@ package com.marksandspencer.dataextract.testdata;
 import com.marksandspencer.dataextract.domain.characteristics.HospitalityIndicator;
 import com.marksandspencer.dataextract.domain.characteristics.NodeAttribute;
 import com.marksandspencer.dataextract.domain.characteristics.NodeCharacteristics;
-import com.marksandspencer.dataextract.domain.characteristics.StaffDiscountIndicator;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -61,7 +60,7 @@ public class NodeCharacteristicsDataFactory {
 	public static NodeCharacteristics createTestNodeWithVatTaxCode() {
 		List<NodeAttribute> attributes = new ArrayList<>(1);
 		addAttribute(attributes, NODE_ATTR_GROUP_2_1, NODE_ATTR_NAME_2_2, NODE_ATTR_VALUE_2_3);
-		return new NodeCharacteristics("G5-T01", StaffDiscountIndicator.M, NODE_ID_2_GIFT_RECEIPT, NODE_ID_2_WASTE_DISCOUNT_PERCENT, "1", attributes, null, NODE_REPORT_SEQUENCE_NUMBER);
+		return new NodeCharacteristics("G5-T01", null, NODE_ID_2_GIFT_RECEIPT, NODE_ID_2_WASTE_DISCOUNT_PERCENT, "1", attributes, null, NODE_REPORT_SEQUENCE_NUMBER);
 
 	}
 

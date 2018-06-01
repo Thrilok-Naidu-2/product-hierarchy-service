@@ -4,7 +4,6 @@ import com.github.fge.jsonschema.core.exceptions.ProcessingException;
 import com.marksandspencer.extractor.domain.mq.I0160Message;
 import com.marksandspencer.extractor.domain.persistence.HospitalityIndicator;
 import com.marksandspencer.extractor.domain.persistence.NodeCharacteristics;
-import com.marksandspencer.extractor.domain.persistence.StaffDiscountIndicator;
 import com.marksandspencer.helper.date.LocalDateTimeConverter;
 import com.marksandspencer.utils.json.util.ValidationJsonUtils;
 import com.marksandspencer.utils.logging.LoggingConstants;
@@ -25,6 +24,7 @@ import java.util.List;
 import static junit.framework.TestCase.assertTrue;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNull;
+import static org.mockito.Matchers.anyString;
 import static org.mockito.Mockito.when;
 
 public class I0160CharsValidateParserTest {
@@ -197,15 +197,11 @@ public class I0160CharsValidateParserTest {
 
 	@Test
 	public void testSetStaffIndicatorValidAttValue() throws IOException, ProcessingException {
-		validateStaffDiscountIndicator("S", StaffDiscountIndicator.S);
-		validateStaffDiscountIndicator("Z", StaffDiscountIndicator.Z);
-		validateStaffDiscountIndicator("M", StaffDiscountIndicator.M);
-		validateStaffDiscountIndicator("W", StaffDiscountIndicator.W);
-		validateStaffDiscountIndicator("Y", StaffDiscountIndicator.Y);
-		validateStaffDiscountIndicator("N", StaffDiscountIndicator.N);
+		validateStaffDiscountIndicator("Z", "Z");
+
 	}
 
-	private void validateStaffDiscountIndicator(final String inputAttValue, final StaffDiscountIndicator expectedStaffDiscountIndicator) throws IOException, ProcessingException {
+	private void validateStaffDiscountIndicator(final String inputAttValue, final String expectedStaffDiscountIndicator) throws IOException, ProcessingException {
 		final List<NodeCharacteristics> nodeCharacteristics = processNodeCharacteristics(inputAttValue);
 
 		assertTrue(validationJsonUtils.getJsonValidationReport(nodeCharacteristics.get(0)).isSuccess());

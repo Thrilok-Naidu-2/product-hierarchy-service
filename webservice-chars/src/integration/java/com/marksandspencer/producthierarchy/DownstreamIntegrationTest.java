@@ -1,6 +1,5 @@
 package com.marksandspencer.producthierarchy;
 
-import com.marksandspencer.producthierarchy.domain.StaffDiscountIndicator;
 import com.marksandspencer.producthierarchy.domain.wrappers.request.NodeTaxCode;
 import io.restassured.http.ContentType;
 import org.apache.kafka.clients.producer.KafkaProducer;
@@ -146,7 +145,7 @@ public class DownstreamIntegrationTest {
 
 
     private void buildTestFixture() {
-        testNodeCharacteristics = new NodeCharacteristics("F2-FD", StaffDiscountIndicator.M, true, "75", null, HospitalityIndicator.HYBRID, "YN");
+        testNodeCharacteristics = new NodeCharacteristics("F2-FD", "Z", true, "75", null, HospitalityIndicator.HYBRID, "YN");
         productHierarchyCharacteristicsRepository.save(testNodeCharacteristics);
     }
 

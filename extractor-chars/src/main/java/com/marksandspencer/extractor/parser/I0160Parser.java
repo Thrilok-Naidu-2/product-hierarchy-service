@@ -2,7 +2,6 @@ package com.marksandspencer.extractor.parser;
 
 import com.marksandspencer.extractor.domain.mq.I0160Message;
 import com.marksandspencer.extractor.domain.persistence.HospitalityIndicator;
-import com.marksandspencer.extractor.domain.persistence.StaffDiscountIndicator;
 import com.marksandspencer.extractor.domain.persistence.NodeAttribute;
 import com.marksandspencer.extractor.domain.persistence.NodeCharacteristics;
 import com.marksandspencer.extractor.domain.persistence.WasteDiscountPercent;
@@ -84,17 +83,19 @@ public class I0160Parser {
 		} else {
 			logger.debug("No attribute for node: " + nodeId);
 			nodeCharacteristics.setGiftReceipt(false);
-			nodeCharacteristics.setStaffDiscount(StaffDiscountIndicator.NIL);
+			nodeCharacteristics.setStaffDiscount(null);
 		}
 		return nodeCharacteristics;
 	}
 
-	private StaffDiscountIndicator getNodeWithStaffDiscount(final I0160Message.ArtHierNode node) {
+	private String getNodeWithStaffDiscount(final I0160Message.ArtHierNode node) {
+
+		//Change below logic
 
 		final I0160Message.ArtHierNodeAttributes nodeAttributes = node.getArtHierNodeAttributes().stream().filter(f -> f.getAttGroup() != null && f.getAttValue() != null)
-				.filter(x -> x.getAttGroup().equals(FRD01)).findFirst().orElse(null);
+				.filter(x -> x.getAttGroup().equals(FRD01) || x.getAttGroup().equals(GRD01)).findFirst().orElse(null);
 
-		StaffDiscountIndicator staffDiscountIndicator = null;
+		String staffDiscountIndicator = null;
 
 		if (nodeAttributes != null) {
 			staffDiscountIndicator = getStaffDiscountIndicatorFromAttValue(nodeAttributes);
@@ -103,28 +104,11 @@ public class I0160Parser {
 		return staffDiscountIndicator;
 	}
 
-	private StaffDiscountIndicator getStaffDiscountIndicatorFromAttValue(final I0160Message.ArtHierNodeAttributes nodeAttributes) {
+	private String getStaffDiscountIndicatorFromAttValue(final I0160Message.ArtHierNodeAttributes nodeAttributes) {
 
 		if (nodeAttributes.getAttValue().length() >= 1) {
 
-			String nodeAttributeValue = nodeAttributes.getAttValue();
-
-			switch (nodeAttributeValue) {
-				case "S":
-					return StaffDiscountIndicator.S;
-				case "Z":
-					return StaffDiscountIndicator.Z;
-				case "M":
-					return StaffDiscountIndicator.M;
-				case "W":
-					return StaffDiscountIndicator.W;
-				case "Y":
-					return StaffDiscountIndicator.Y;
-				case "N":
-					return StaffDiscountIndicator.N;
-				default:
-					logger.warn("Staff Discount Indicator is null for Attribute Group - {} Atrribute Name - {}", nodeAttributes.getAttGroup(), nodeAttributes.getAttName());
-			}
+			return nodeAttributes.getAttValue();
 		}
 
 		return null;
