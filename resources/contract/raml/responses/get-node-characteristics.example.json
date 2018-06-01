@@ -1,6 +1,6 @@
 {
   "nodeID": "F8-FD",
-  "staffDiscount": true,
+  "staffDiscount": "M",
   "giftReceipt": true,
   "wasteDiscountPerc": "75",
   "vatTaxCode": "1",

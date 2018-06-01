@@ -10,7 +10,7 @@ import java.util.List;
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public class NodeCharacteristicsPlaceholder extends Placeholder {
 
-    private boolean staffDiscount;
+    private String staffDiscount;
 
     private boolean giftReceipt;
 
@@ -18,7 +18,7 @@ public class NodeCharacteristicsPlaceholder extends Placeholder {
 
     private String vatTaxCode;
 
-    public boolean getStaffDiscount() {
+    public String getStaffDiscount() {
         return staffDiscount;
     }
 

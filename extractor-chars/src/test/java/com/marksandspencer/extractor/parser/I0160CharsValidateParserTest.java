@@ -24,6 +24,7 @@ import java.util.List;
 import static junit.framework.TestCase.assertTrue;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNull;
+import static org.mockito.Matchers.anyString;
 import static org.mockito.Mockito.when;
 
 public class I0160CharsValidateParserTest {
@@ -187,16 +188,34 @@ public class I0160CharsValidateParserTest {
 	}
 
 	private void validateHospitalityIndicator(final String inputAttValue, final HospitalityIndicator expectedHospitalityIndicator) throws IOException, ProcessingException {
+		final List<NodeCharacteristics> nodeCharacteristics = processNodeCharacteristics(inputAttValue);
+
+		assertTrue(validationJsonUtils.getJsonValidationReport(nodeCharacteristics.get(0)).isSuccess());
+		assertEquals(1, nodeCharacteristics.size());
+		assertEquals(expectedHospitalityIndicator, nodeCharacteristics.get(0).getHospitalityInd());
+	}
+
+	@Test
+	public void testSetStaffIndicatorValidAttValue() throws IOException, ProcessingException {
+		validateStaffDiscountIndicator("Z", "Z");
+
+	}
+
+	private void validateStaffDiscountIndicator(final String inputAttValue, final String expectedStaffDiscountIndicator) throws IOException, ProcessingException {
+		final List<NodeCharacteristics> nodeCharacteristics = processNodeCharacteristics(inputAttValue);
+
+		assertTrue(validationJsonUtils.getJsonValidationReport(nodeCharacteristics.get(0)).isSuccess());
+		assertEquals(1, nodeCharacteristics.size());
+		assertEquals(expectedStaffDiscountIndicator, nodeCharacteristics.get(0).getStaffDiscount());
+	}
+
+	private List<NodeCharacteristics> processNodeCharacteristics(String inputAttValue) {
 		final I0160Message sapMessage = createI0160Message();
 		final I0160Message.ArtHierNodeAttributes nodeAttributes = new I0160Message.ArtHierNodeAttributes();
 		nodeAttributes.setAttGroup(FRD01);
 		nodeAttributes.setAttValue(inputAttValue);
 		sapMessage.getPayload().getArtHierId().getArtHierNode().get(0).setArtHierNodeAttributes(Collections.singletonList(nodeAttributes));
 
-		final List<NodeCharacteristics> nodeCharacteristics = i0160UpdateParser.parse(sapMessage);
-
-		assertTrue(validationJsonUtils.getJsonValidationReport(nodeCharacteristics.get(0)).isSuccess());
-		assertEquals(1, nodeCharacteristics.size());
-		assertEquals(expectedHospitalityIndicator, nodeCharacteristics.get(0).getHospitalityInd());
+		return i0160UpdateParser.parse(sapMessage);
 	}
 }

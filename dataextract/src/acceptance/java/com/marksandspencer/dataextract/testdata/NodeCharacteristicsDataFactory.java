@@ -13,11 +13,7 @@ public class NodeCharacteristicsDataFactory {
 
 	private static final String NODE_ID_2 = "testNodeId2";
 
-	private static final Boolean NODE_ID_1_STAFF_DISCOUNT = false;
-
 	private static final Boolean NODE_ID_1_GIFT_RECEIPT = false;
-
-	private static final Boolean NODE_ID_2_STAFF_DISCOUNT = true;
 
 	private static final Boolean NODE_ID_2_GIFT_RECEIPT = true;
 
@@ -39,7 +35,7 @@ public class NodeCharacteristicsDataFactory {
 
 	private static final String NODE_ATTR_GROUP_2_1 = "FRD01";
 
-	private static final String NODE_ATTR_NAME_2_2 = "X";
+	private static final String NODE_ATTR_NAME_2_2 = "M";
 
 	private static final String NODE_ATTR_VALUE_2_3 = "YYA10";
 
@@ -50,21 +46,21 @@ public class NodeCharacteristicsDataFactory {
 		addAttribute(attributes, NODE_ATTR_GROUP_1_1, NODE_ATTR_NAME_1_1, NODE_ATTR_VALUE_1_1);
 		addAttribute(attributes, NODE_ATTR_GROUP_1_2, NODE_ATTR_NAME_1_2, null);
 		addAttribute(attributes, NODE_ATTR_GROUP_1_3, null, NODE_ATTR_VALUE_1_3);
-		return new NodeCharacteristics(NODE_ID_1, NODE_ID_1_STAFF_DISCOUNT, NODE_ID_1_GIFT_RECEIPT, null, null, attributes, null, NODE_REPORT_SEQUENCE_NUMBER);
+		return new NodeCharacteristics(NODE_ID_1, null, NODE_ID_1_GIFT_RECEIPT, null, null, attributes, null, NODE_REPORT_SEQUENCE_NUMBER);
 
 	}
 
 	public static NodeCharacteristics createTestNodeWithWasteDiscountPercentageAndHospitalityIndicator() {
 		List<NodeAttribute> attributes = new ArrayList<>(1);
 		addAttribute(attributes, NODE_ATTR_GROUP_2_1, NODE_ATTR_NAME_2_2, NODE_ATTR_VALUE_2_3);
-		return new NodeCharacteristics(NODE_ID_2, NODE_ID_2_STAFF_DISCOUNT, NODE_ID_2_GIFT_RECEIPT, NODE_ID_2_WASTE_DISCOUNT_PERCENT, null, attributes, HospitalityIndicator.HOSPITALITY, NODE_REPORT_SEQUENCE_NUMBER);
+		return new NodeCharacteristics(NODE_ID_2, null, NODE_ID_2_GIFT_RECEIPT, NODE_ID_2_WASTE_DISCOUNT_PERCENT, null, attributes, HospitalityIndicator.HOSPITALITY, NODE_REPORT_SEQUENCE_NUMBER);
 
 	}
 
 	public static NodeCharacteristics createTestNodeWithVatTaxCode() {
 		List<NodeAttribute> attributes = new ArrayList<>(1);
 		addAttribute(attributes, NODE_ATTR_GROUP_2_1, NODE_ATTR_NAME_2_2, NODE_ATTR_VALUE_2_3);
-		return new NodeCharacteristics("G5-T01", NODE_ID_2_STAFF_DISCOUNT, NODE_ID_2_GIFT_RECEIPT, NODE_ID_2_WASTE_DISCOUNT_PERCENT, "1", attributes, null, NODE_REPORT_SEQUENCE_NUMBER);
+		return new NodeCharacteristics("G5-T01", null, NODE_ID_2_GIFT_RECEIPT, NODE_ID_2_WASTE_DISCOUNT_PERCENT, "1", attributes, null, NODE_REPORT_SEQUENCE_NUMBER);
 
 	}
 

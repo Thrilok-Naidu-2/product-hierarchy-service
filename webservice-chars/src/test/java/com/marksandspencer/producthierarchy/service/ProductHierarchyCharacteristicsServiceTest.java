@@ -63,7 +63,7 @@ public class ProductHierarchyCharacteristicsServiceTest {
 
         assertNotNull(nodeCharacteristics);
         assertThat(nodeCharacteristics.getNodeID(), is(NODE_ID));
-        assertThat(nodeCharacteristics.isStaffDiscount(), is(true));
+        assertThat(nodeCharacteristics.getStaffDiscount(), is("Z"));
         assertThat(nodeCharacteristics.isGiftReceipt(), is(true));
         assertThat(nodeCharacteristics.getWasteDiscountPerc(), is("75"));
         assertThat(nodeCharacteristics.getHospitalityInd(), is(HospitalityIndicator.HOSPITALITY));

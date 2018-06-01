@@ -10,7 +10,7 @@
       },
       "staffDiscount": {
         "description": "Defines if staff discount is allowed for all products in the hierarchy node, True = staff discount allowed.Mapped from I0160 ArtHierNode/ArtHierNodeAttributes/AttGroup = GRD01 and first char of AttValue. If first char = S then set to true, else to false  OR AttGroup = FRD01 and first char of AttValue. If first char = Y then set to true, else to false ",
-        "type": "boolean"
+        "type": "string"
       },
       "giftReceipt": {
         "description": "Defines if gift receipt is allowed. True = gift receipt allowed for all products in the hierarchy node. Mapped from I0160 ArtHierNode/ArtHierNodeAttributes/AttGroup = GRD01 or FRD01 and 2nd char of AttValue. If 2nd char = Y then set to true, else to false ",
@@ -41,8 +41,7 @@
       }
     },
     "required": [
-      "id",
-      "staffDiscount"
+      "id"
     ]
   }
 }

@@ -39,7 +39,7 @@ public class NodeCharacteristics {
 	private String sourceTransactionId;
 
 	@JsonProperty
-	private boolean staffDiscount;
+	private String staffDiscount;
 
 	@JsonProperty
 	private boolean giftReceipt;
@@ -67,11 +67,11 @@ public class NodeCharacteristics {
 		this.nodeID = nodeID;
 	}
 
-	public boolean getStaffDiscount() {
+	public String getStaffDiscount() {
 		return staffDiscount;
 	}
 
-	public void setStaffDiscount(boolean staffDiscount) {
+	public void setStaffDiscount(final String staffDiscount) {
 		this.staffDiscount = staffDiscount;
 	}
 

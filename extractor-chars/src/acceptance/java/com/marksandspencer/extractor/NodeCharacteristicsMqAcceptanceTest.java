@@ -90,9 +90,9 @@ public class NodeCharacteristicsMqAcceptanceTest {
 
 	private static final String NODE_CHARACTERISTICS_ZERO_ATTRIBUTES_ID = "F3-EX07";
 
-	private static final String NODE_CHARACTERISTICS_STAFF_DISCOUNT_GIFT_RECEIPT_TRUE = "F5-F02";
+	private static final String NODE_CHARACTERISTICS_GIFT_RECEIPT_TRUE = "F5-F02";
 
-	private static final String NODE_CHARACTERISTICS_STAFF_DISCOUNT_GIFT_RECEIPT_FALSE = "F4-MM26";
+	private static final String NODE_CHARACTERISTICS_GIFT_RECEIPT_FALSE = "F4-MM26";
 
 	private static final String NODE_CHARACTERISTICS_WASTE_DISCOUNT_ID = "F5-F03";
 
@@ -226,17 +226,17 @@ public class NodeCharacteristicsMqAcceptanceTest {
 	}
 
 	@Test
-	public void testNodeStaffDiscountAndGiftReceipt_ValidValues() throws Exception {
+	public void testNodeGiftReceipt_ValidValues() throws Exception {
 		processFile(nodeCharacteristicsCompleteMessage);
-		findNodeCharacteristics(NODE_CHARACTERISTICS_STAFF_DISCOUNT_GIFT_RECEIPT_TRUE);
-		assertNodeCharacteristicsStaffDiscountAndGiftReceiptForTrue();
+		findNodeCharacteristics(NODE_CHARACTERISTICS_GIFT_RECEIPT_TRUE);
+		assertNodeCharacteristicsGiftReceiptForTrue();
 	}
 
 	@Test
-	public void testNodeStaffDiscountAndGiftReceipt_InValidValues() throws Exception {
+	public void testNodeGiftReceipt_InValidValues() throws Exception {
 		processFile(nodeCharacteristicsCompleteMessage);
-		findNodeCharacteristics(NODE_CHARACTERISTICS_STAFF_DISCOUNT_GIFT_RECEIPT_FALSE);
-		assertNodeCharacteristicsStaffDiscountAndGiftReceiptForFalse();
+		findNodeCharacteristics(NODE_CHARACTERISTICS_GIFT_RECEIPT_FALSE);
+		assertNodeCharacteristicsGiftReceiptForFalse();
 	}
 
 	@Test
@@ -327,18 +327,15 @@ public class NodeCharacteristicsMqAcceptanceTest {
 		assertEquals(size, nodeCharacteristicsRepository.count());
 	}
 
-	private void assertNodeCharacteristicsStaffDiscountAndGiftReceiptForTrue() {
-		assertTrue(nodeCharacteristics.getStaffDiscount());
+	private void assertNodeCharacteristicsGiftReceiptForTrue() {
 		assertTrue(nodeCharacteristics.getGiftReceipt());
 	}
 
-	private void assertNodeCharacteristicsStaffDiscountAndGiftReceiptForFalse() {
-		assertTrue(!nodeCharacteristics.getStaffDiscount());
+	private void assertNodeCharacteristicsGiftReceiptForFalse() {
 		assertTrue(!nodeCharacteristics.getGiftReceipt());
 	}
 
 	private void assertNodeCharacteristicsValuesWithOutAttributes() {
-		assertTrue(!nodeCharacteristics.getStaffDiscount());
 		assertTrue(!nodeCharacteristics.getGiftReceipt());
 		assertNull(nodeCharacteristics.getWasteDiscountPerc());
 	}

@@ -67,7 +67,7 @@ public class I0160Parser {
 
 		if (node.getArtHierNodeAttributes() != null) {
 			nodeCharacteristics.setGiftReceipt(isNodeWithGiftReceipt(node));
-			nodeCharacteristics.setStaffDiscount(isNodeWithStaffDiscount(node));
+			nodeCharacteristics.setStaffDiscount(getNodeWithStaffDiscount(node));
 			nodeCharacteristics.setWasteDiscountPerc(getNodeWasteDiscountPerc(node));
 			nodeCharacteristics.setHospitalityInd(getNodeHospitalityIndicator(node));
 			nodeCharacteristics.setReportSeqNr(getReportingSequenceNumber(node));
@@ -83,23 +83,37 @@ public class I0160Parser {
 		} else {
 			logger.debug("No attribute for node: " + nodeId);
 			nodeCharacteristics.setGiftReceipt(false);
-			nodeCharacteristics.setStaffDiscount(false);
+			nodeCharacteristics.setStaffDiscount(null);
 		}
 		return nodeCharacteristics;
 	}
 
-	private boolean isNodeWithStaffDiscount(final I0160Message.ArtHierNode node) {
+	private String getNodeWithStaffDiscount(final I0160Message.ArtHierNode node) {
 
-		return node.getArtHierNodeAttributes().stream().filter(x -> x.getAttGroup() != null && x.getAttValue() != null).anyMatch(this::isNodeWithStaffDiscountWithMatchingValues);
+		//Change below logic
+
+		final I0160Message.ArtHierNodeAttributes nodeAttributes = node.getArtHierNodeAttributes().stream().filter(f -> f.getAttGroup() != null && f.getAttValue() != null)
+				.filter(x -> x.getAttGroup().equals(FRD01) || x.getAttGroup().equals(GRD01)).findFirst().orElse(null);
+
+		String staffDiscountIndicator = null;
+
+		if (nodeAttributes != null) {
+			staffDiscountIndicator = getStaffDiscountIndicatorFromAttValue(nodeAttributes);
+		}
+
+		return staffDiscountIndicator;
 	}
 
-	private boolean isNodeWithStaffDiscountWithMatchingValues(final I0160Message.ArtHierNodeAttributes nodeAttributes) {
+	private String getStaffDiscountIndicatorFromAttValue(final I0160Message.ArtHierNodeAttributes nodeAttributes) {
 
-		String nodeAttributeGroup = nodeAttributes.getAttGroup();
-		char nodeAttributeValue = nodeAttributes.getAttValue().charAt(0);
+		if (nodeAttributes.getAttValue().length() >= 1) {
 
-		return (nodeAttributeGroup.equals(GRD01) && nodeAttributeValue == 'S') || (nodeAttributeGroup.equals(FRD01) && nodeAttributeValue == 'Y');
+			return nodeAttributes.getAttValue();
+		}
+
+		return null;
 	}
+
 
 	private boolean isNodeWithGiftReceipt(final I0160Message.ArtHierNode node) {
 

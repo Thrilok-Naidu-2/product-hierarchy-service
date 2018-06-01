@@ -1,7 +1,7 @@
 [
   {
     "id": "F8-F0113",
-    "staffDiscount": true,
+    "staffDiscount": "M",
     "giftReceipt": false,
     "attributes": [
       {
@@ -18,7 +18,7 @@
   },
   {
     "id": "G5-T01",
-    "staffDiscount": true,
+    "staffDiscount": "M",
     "giftReceipt": false,
     "vatTaxCode": "1",
     "attributes": [
