@@ -194,6 +194,7 @@ public class StackTest {
 		setRepository(productHierarchyCharacteristicsRepository);
 		setMqQueue2(queueCharacteristics);
 	}
+
 	private void setRepository(final MongoRepository repository) {
 		this.repository = repository;
 	}
@@ -223,6 +224,7 @@ public class StackTest {
 		final String message = serialize(document);
 		jmsTemplate2.send(session -> session.createTextMessage(message));
 	}
+
 	private void assertExpectedInDatabaseAfterWaiting() throws Exception {
 		pollDatabaseForElement();
 		assertNotNull(databaseObject);

@@ -25,9 +25,6 @@ import org.springframework.web.method.support.HandlerMethodArgumentResolver;
 import org.springframework.web.servlet.config.annotation.EnableWebMvc;
 import org.springframework.web.servlet.config.annotation.ResourceHandlerRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurerAdapter;
-import org.thymeleaf.spring4.SpringTemplateEngine;
-import org.thymeleaf.spring4.view.ThymeleafViewResolver;
-import org.thymeleaf.templateresolver.ClassLoaderTemplateResolver;
 
 import java.util.Collection;
 import java.util.List;
@@ -80,28 +77,6 @@ public class ApplicationConfig extends WebMvcConfigurerAdapter {
 		final Jaxb2Marshaller marshaller = new Jaxb2Marshaller();
 		marshaller.setPackagesToScan("com.marksandspencer.producthierarchy.domain");
 		return marshaller;
-	}
-
-	@Bean(name = "templateResolver")
-	public ClassLoaderTemplateResolver getTemplateResolver() {
-		final ClassLoaderTemplateResolver templateResolver = new ClassLoaderTemplateResolver();
-		templateResolver.setSuffix(".html");
-		templateResolver.setTemplateMode("HTML5");
-		return templateResolver;
-	}
-
-	@Bean(name = "templateEngine")
-	public SpringTemplateEngine getTemplateEngine() {
-		final SpringTemplateEngine templateEngine = new SpringTemplateEngine();
-		templateEngine.setTemplateResolver(getTemplateResolver());
-		return templateEngine;
-	}
-
-	@Bean(name = "viewResolver")
-	public ThymeleafViewResolver getViewResolver() {
-		final ThymeleafViewResolver viewResolver = new ThymeleafViewResolver();
-		viewResolver.setTemplateEngine(getTemplateEngine());
-		return viewResolver;
 	}
 
 	@Bean

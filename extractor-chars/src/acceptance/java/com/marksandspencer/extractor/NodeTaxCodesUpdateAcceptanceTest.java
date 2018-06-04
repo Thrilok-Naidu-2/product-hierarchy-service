@@ -10,10 +10,9 @@ import com.marksandspencer.utils.middleware.domain.DefaultTaxCode;
 import com.marksandspencer.utils.middleware.domain.LookUp;
 import com.marksandspencer.utils.middleware.repository.LookupRepository;
 import com.marksandspencer.utils.middleware.service.DefaultTaxCodeService;
-import com.netflix.hystrix.Hystrix;
 import org.json.JSONArray;
+import org.json.JSONException;
 import org.junit.After;
-import org.junit.AfterClass;
 import org.junit.Before;
 import org.junit.BeforeClass;
 import org.junit.ClassRule;
@@ -103,12 +102,7 @@ public class NodeTaxCodesUpdateAcceptanceTest {
 
     }
 
-    @AfterClass
-    public static void tearDownAfterClass() {
-        Hystrix.reset();
-    }
-
-    private void buildDefaultTaxCodeLookupRecords() throws IOException {
+    private void buildDefaultTaxCodeLookupRecords() throws IOException, JSONException {
         final JsonNode json = getJsonFromFile(FILENAME_JSON_TAX_CODES);
         ObjectMapper mapper = new ObjectMapper();
         List<DefaultTaxCode.DefaultTaxCodeRecord> taxCodeLoadedList = new ArrayList<DefaultTaxCode.DefaultTaxCodeRecord>();
