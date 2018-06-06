@@ -5,3 +5,5 @@ huh?! Whats up with the comment above?
 Trigger
 trigger
 trigger dev build after soap ui update
+* trigger for MFS-1418
+
