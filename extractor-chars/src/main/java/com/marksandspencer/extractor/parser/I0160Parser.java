@@ -108,7 +108,7 @@ public class I0160Parser {
 
 		if (nodeAttributes.getAttValue().length() >= 1) {
 
-			return nodeAttributes.getAttValue();
+			return nodeAttributes.getAttValue().substring(0, 1);
 		}
 
 		return null;
