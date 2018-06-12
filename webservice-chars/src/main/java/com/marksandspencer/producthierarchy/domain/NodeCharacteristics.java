@@ -27,7 +27,7 @@ public class NodeCharacteristics {
     private String staffDiscount;
 
     @JsonProperty
-    private boolean giftReceipt;
+    private Boolean giftReceipt;
 
     @JsonProperty
     private String wasteDiscountPerc;
@@ -57,11 +57,11 @@ public class NodeCharacteristics {
         this.staffDiscount = staffDiscount;
     }
 
-    public boolean isGiftReceipt() {
+    public Boolean isGiftReceipt() {
         return giftReceipt;
     }
 
-    public void setGiftReceipt(boolean giftReceipt) {
+    public void setGiftReceipt(Boolean giftReceipt) {
         this.giftReceipt = giftReceipt;
     }
 

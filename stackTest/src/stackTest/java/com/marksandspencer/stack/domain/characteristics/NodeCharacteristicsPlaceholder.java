@@ -12,7 +12,7 @@ public class NodeCharacteristicsPlaceholder extends Placeholder {
 
     private String staffDiscount;
 
-    private boolean giftReceipt;
+    private Boolean giftReceipt;
 
     private String wasteDiscountPerc;
 
@@ -22,7 +22,7 @@ public class NodeCharacteristicsPlaceholder extends Placeholder {
         return staffDiscount;
     }
 
-    public boolean getGiftReceipt() {
+    public Boolean getGiftReceipt() {
         return giftReceipt;
     }
 
