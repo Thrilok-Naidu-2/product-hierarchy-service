@@ -27,7 +27,7 @@ public class NodeCharacteristics {
     private String staffDiscount;
 
     @JsonProperty
-    private boolean giftReceipt;
+    private Boolean giftReceipt;
 
     @JsonProperty
     private String wasteDiscountPerc;
@@ -57,11 +57,11 @@ public class NodeCharacteristics {
         this.staffDiscount = staffDiscount;
     }
 
-    public boolean isGiftReceipt() {
+    public Boolean isGiftReceipt() {
         return giftReceipt;
     }
 
-    public void setGiftReceipt(boolean giftReceipt) {
+    public void setGiftReceipt(Boolean giftReceipt) {
         this.giftReceipt = giftReceipt;
     }
 
@@ -97,7 +97,7 @@ public class NodeCharacteristics {
         this.reportSeqNr = reportSeqNr;
     }
 
-    public NodeCharacteristics(final String nodeID, final String staffDiscount, final boolean giftReceipt, final String wasteDiscountPerc, final String vatTaxCode, final HospitalityIndicator hospitalityInd, final String reportSeqNr) {
+    public NodeCharacteristics(final String nodeID, final String staffDiscount, final Boolean giftReceipt, final String wasteDiscountPerc, final String vatTaxCode, final HospitalityIndicator hospitalityInd, final String reportSeqNr) {
         this.nodeID = nodeID;
         this.staffDiscount = staffDiscount;
         this.giftReceipt = giftReceipt;
