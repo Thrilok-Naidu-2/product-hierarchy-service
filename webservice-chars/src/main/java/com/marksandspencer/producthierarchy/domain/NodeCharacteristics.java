@@ -97,7 +97,7 @@ public class NodeCharacteristics {
         this.reportSeqNr = reportSeqNr;
     }
 
-    public NodeCharacteristics(final String nodeID, final String staffDiscount, final boolean giftReceipt, final String wasteDiscountPerc, final String vatTaxCode, final HospitalityIndicator hospitalityInd, final String reportSeqNr) {
+    public NodeCharacteristics(final String nodeID, final String staffDiscount, final Boolean giftReceipt, final String wasteDiscountPerc, final String vatTaxCode, final HospitalityIndicator hospitalityInd, final String reportSeqNr) {
         this.nodeID = nodeID;
         this.staffDiscount = staffDiscount;
         this.giftReceipt = giftReceipt;
