@@ -23,7 +23,7 @@ dependencies {
     compile "org.springframework:spring-oxm:4.3.6.RELEASE"
     compile "com.thoughtworks.xstream:xstream:1.4.9"
     compile "org.javers:javers-core:3.1.0"
-    compile "com.marksandspencer:common-utils:0.10"
+    compile "com.marksandspencer:common-utils:1.0.13"
 
     acceptanceTestCompile "de.flapdoodle.embed:de.flapdoodle.embed.mongo:2.0.3"
     acceptanceTestCompile "io.rest-assured:rest-assured:3.0.2"
