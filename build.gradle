@@ -63,6 +63,13 @@ subprojects {
         flatDir {
             dirs "$rootDir/gradle/dependencies"
         }
+        maven{
+            credentials {
+                username nexusUsername
+                password nexusPassword
+            }
+            url  "${nexusUrl}/repository/maven-releases/"
+        }
     }
 }
 

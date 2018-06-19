@@ -35,7 +35,7 @@ dependencies {
     compile "com.microsoft.azure:azure-storage:5.3.1"
     compile "org.apache.tomcat.embed:tomcat-embed-core"
     compile "com.marksandspencer:blob-framework:0.6"
-    compile "com.marksandspencer:common-utils:0.10"
+    compile "com.marksandspencer:common-utils:1.0.13"
     compile "org.apache.httpcomponents:httpclient:4.3.6"
     acceptanceTestCompile "de.flapdoodle.embed:de.flapdoodle.embed.mongo:2.0.3"
 }
