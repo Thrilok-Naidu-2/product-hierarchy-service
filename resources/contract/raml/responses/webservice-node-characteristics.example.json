@@ -1,0 +1,39 @@
+[
+  {
+    "id": "F8-F0113",
+    "staffDiscount": "M",
+    "giftReceipt": false,
+    "attributes": [
+      {
+        "group": "FRD03",
+        "value": "F6-F01C"
+      },
+      {
+        "group": "FRD01",
+        "value": "01"
+      }
+    ],
+    "wasteDiscountPerc": "50",
+    "reportSeqNr":"YN"
+  },
+  {
+    "id": "G5-T01",
+    "staffDiscount": "M",
+    "giftReceipt": false,
+    "vatTaxCode": "1",
+    "attributes": [
+      {
+        "group": "GEN02",
+        "name": "X"
+      },
+      {
+        "group": "GRD01",
+        "value": "SYY"
+      },
+      {
+        "group": "GRD02",
+        "value": "G3-01"
+      }
+    ]
+  }
+]
