@@ -26,7 +26,7 @@ public class HierarchyTreeViewExtractAcceptanceTest extends BaseExtractAcceptanc
 
     private static final String RESOURCE_URL_HEAD = "https://devdataextractblob.blob.core.windows.net";
 
-    private static final String EXTRACT_CONTENT_SCHEMA_JSON = "contract/raml/responses/dataextract-tree.schema.json";
+    private static final String EXTRACT_CONTENT_SCHEMA_JSON = "contract/raml/responses/dataextract-tree.xschema.json";
 
     private static final int BREADTH_OF_TEST_TREE = 3;
 

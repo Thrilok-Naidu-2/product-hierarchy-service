@@ -3,14 +3,17 @@
     "id": "F8-F0113",
     "staffDiscount": "M",
     "giftReceipt": false,
+    "vatTaxCode": "1",
     "attributes": [
       {
-        "group": "FRD03",
-        "value": "F6-F01C"
+        "group": "GEN02",
+        "value": "F6-F01C",
+        "name": "X"
       },
       {
         "group": "FRD01",
-        "value": "01"
+        "value": "YNB2Y Y",
+        "name": "Y"
       }
     ],
     "wasteDiscountPerc": "50",
@@ -24,16 +27,21 @@
     "attributes": [
       {
         "group": "GEN02",
+        "value": "F6-F01C",
         "name": "X"
       },
       {
         "group": "GRD01",
-        "value": "SYY"
+        "value": "SYY",
+        "name": "S"
       },
       {
         "group": "GRD02",
-        "value": "G3-01"
+        "value": "G3-01",
+        "name": "X"
       }
-    ]
+    ],
+    "wasteDiscountPerc": "75",
+    "reportSeqNr":"SY"
   }
 ]

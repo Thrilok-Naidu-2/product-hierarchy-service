@@ -6,6 +6,7 @@ import com.marksandspencer.producthierarchy.domain.HospitalityIndicator;
 import com.marksandspencer.producthierarchy.domain.NodeCharacteristics;
 import com.marksandspencer.producthierarchy.domain.wrappers.request.NodeTaxCode;
 import com.marksandspencer.producthierarchy.repository.ProductHierarchyCharacteristicsRepository;
+import com.marksandspencer.utils.raml.RamlValidator;
 import io.restassured.RestAssured;
 import io.restassured.http.ContentType;
 import org.apache.kafka.clients.producer.KafkaProducer;
@@ -38,6 +39,7 @@ import static io.restassured.RestAssured.given;
 import static io.restassured.module.jsv.JsonSchemaValidator.matchesJsonSchemaInClasspath;
 import static java.util.Arrays.asList;
 import static org.hamcrest.Matchers.is;
+import static org.junit.Assert.assertTrue;
 import static org.springframework.boot.test.context.SpringBootTest.WebEnvironment.RANDOM_PORT;
 
 @RunWith(SpringRunner.class)
@@ -56,6 +58,10 @@ public class ProductHierarchyNodeCharacteristicsAcceptanceTest {
     private static final String CONTRACT_RAML_RESPONSES_ERROR_JSON = "contract/raml/common/common-error-response.schema.json";
 
     private static final int INVALID_MAX_NODE_VALUE = 51;
+
+    private static final String RAML_FOLDER_PATH = "contract/raml-deref/";
+
+    private static final String[] SCHEMA_EXTENSIONS = {"schema.json"};
 
 
     @Autowired
@@ -182,4 +188,10 @@ public class ProductHierarchyNodeCharacteristicsAcceptanceTest {
         return productHierarchyConfig.getEndpoint() + ":" + port + NODE_TAX_CODES_POST_REQUEST_PATH;
     }
 
+    @Test
+    public void shouldValidateRamlForApiConsole() {
+        final List<String> validationResults = RamlValidator.validateRamlForApiConsole(RAML_FOLDER_PATH, "api.raml", SCHEMA_EXTENSIONS);
+        validationResults.forEach(validationResult -> System.out.println(validationResult));
+        assertTrue(validationResults.isEmpty());
+    }
 }
