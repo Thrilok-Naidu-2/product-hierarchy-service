@@ -56,3 +56,16 @@ api-console/node_modules
 producthierarchy-service.iml
 
 /gradle.properties
+/dataextract/deref.js
+/dataextract/node_modules
+/dataextract/package-lock.json
+/dataextract/package.json
+/webservice-chars/deref.js
+/webservice-chars/node_modules
+/webservice-chars/package-lock.json
+/webservice-chars/package.json
+/webservice/deref.js
+/webservice/node_modules
+/webservice/package-lock.json
+/webservice/package.json
+/resources/contract/raml-deref

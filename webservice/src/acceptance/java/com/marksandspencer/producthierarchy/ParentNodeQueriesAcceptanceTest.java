@@ -6,6 +6,7 @@ import com.marksandspencer.producthierarchy.domain.HierarchyLevel;
 import com.marksandspencer.producthierarchy.domain.ProductHierarchyNode;
 import com.marksandspencer.producthierarchy.repository.ProductHierarchyRepository;
 import com.marksandspencer.producthierarchy.testutils.ProductHierarchyTreeFactory;
+import com.marksandspencer.utils.raml.RamlValidator;
 import io.restassured.RestAssured;
 import io.restassured.http.ContentType;
 import org.hamcrest.Matchers;
@@ -31,6 +32,7 @@ import static org.hamcrest.CoreMatchers.hasItem;
 import static org.hamcrest.CoreMatchers.hasItems;
 import static org.hamcrest.Matchers.is;
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertTrue;
 import static org.springframework.boot.test.context.SpringBootTest.WebEnvironment.RANDOM_PORT;
 import static org.springframework.http.MediaType.APPLICATION_JSON_VALUE;
 
@@ -82,6 +84,10 @@ public class ParentNodeQueriesAcceptanceTest {
     private static final String NOT_EXISTING_NODE_VALUE1 = "mfsTestNotExistingNodeValue1";
 
     private static final int TEST_DEFAULT_NODE_SIZE = 3;
+
+    private static final String RAML_FOLDER_PATH = "contract/raml-deref/";
+
+    private static final String[] SCHEMA_EXTENSIONS = {"schema.json"};
 
     private List<ProductHierarchyNode> defaultNodes;
 
@@ -507,4 +513,10 @@ public class ParentNodeQueriesAcceptanceTest {
         return HIERARCHY_LEVELS[level - 1].getCode();
     }
 
+    @Test
+    public void shouldValidateRamlForApiConsole() {
+        final List<String> validationResults = RamlValidator.validateRamlForApiConsole(RAML_FOLDER_PATH, "api.raml", SCHEMA_EXTENSIONS);
+        validationResults.forEach(validationResult -> System.out.println(validationResult));
+        assertTrue(validationResults.isEmpty());
+    }
 }
