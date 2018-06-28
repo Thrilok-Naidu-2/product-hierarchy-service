@@ -10,4 +10,3 @@ infra/k8s/platform-kubeconfig.yaml
 infra/k8s/prod-kubeconfig.yaml
 infra/k8s/staging-kubeconfig.yaml
 infra/k8s/test-kubeconfig.yaml
-webservice-chars/src/main/resources/application-credentials.yml
