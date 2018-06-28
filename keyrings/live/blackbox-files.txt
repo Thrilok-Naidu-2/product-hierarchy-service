@@ -1,4 +1,3 @@
-extractor-chars/src/main/resources/application-credentials.yml
 gradle.properties
 infra/concourse/credentials.yml
 infra/concourse/gpg-public.key
