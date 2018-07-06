@@ -36,6 +36,9 @@ public class ProductHierarchy {
 	@JsonProperty
 	private List<LanguageDescription> descriptions;
 
+	@JsonProperty
+	private boolean leafNode;
+
 	@LastModifiedDate
 	private Instant lastUpdated;
 
@@ -120,6 +123,14 @@ public class ProductHierarchy {
 		this.sourceTransactionId = sourceTransactionId;
 	}
 
+	public boolean isLeafNode() {
+		return leafNode;
+	}
+
+	public void setLeafNode(final boolean leafNode) {
+		this.leafNode = leafNode;
+	}
+
 	@Override
 	public boolean equals(final Object o) {
 		if (this == o) {
@@ -137,6 +148,7 @@ public class ProductHierarchy {
 				.append(level, productHierarchy.level)
 				.append(description, productHierarchy.description)
 				.append(descriptions, productHierarchy.descriptions)
+				.append(leafNode, productHierarchy.leafNode)
 				.append(messageId, productHierarchy.messageId)
 				.append(lastUpdatedSource, productHierarchy.lastUpdatedSource)
 				.append(sourceTransactionId, productHierarchy.sourceTransactionId)
@@ -151,6 +163,7 @@ public class ProductHierarchy {
 				.append(level)
 				.append(description)
 				.append(descriptions)
+				.append(leafNode)
 				.append(messageId)
 				.append(lastUpdatedSource)
 				.append(sourceTransactionId)
@@ -165,6 +178,7 @@ public class ProductHierarchy {
 				.append("level", level)
 				.append("description", description)
 				.append("descriptions", descriptions)
+				.append("leafNode", leafNode)
 				.append("lastUpdated", lastUpdated)
 				.append("lastUpdatedSource", lastUpdatedSource)
 				.append("messageId", messageId)

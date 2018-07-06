@@ -9,6 +9,7 @@ import com.marksandspencer.producthierarchy.domain.response.NodeWithParent;
 import com.marksandspencer.producthierarchy.domain.wrappers.request.NodeIds;
 import com.marksandspencer.producthierarchy.exception.ValidationException;
 import com.marksandspencer.producthierarchy.service.ProductHierarchyService;
+import com.marksandspencer.producthierarchy.service.impl.BaseNodeQueryService;
 import com.marksandspencer.utils.json.util.ValidationJsonUtils;
 import io.swagger.annotations.ApiImplicitParam;
 import io.swagger.annotations.ApiImplicitParams;
@@ -32,13 +33,16 @@ public class ProductHierarchyController {
 
     private final ProductHierarchyService productHierarchyService;
 
+    private final BaseNodeQueryService baseNodeQueryService;
+
     private static final String NODES_SCHEMA_JSON_PATH = "/contract/raml/requests/request-details-nodeIds.schema.json";
 
     private static final String NODES_SCHEMA_JSON_URL  = ProductHierarchyController.class.getResource(NODES_SCHEMA_JSON_PATH).toString();
 
     @Autowired
-    public ProductHierarchyController(final ProductHierarchyService productHierarchyService) {
+    public ProductHierarchyController(final ProductHierarchyService productHierarchyService, final BaseNodeQueryService baseNodeQueryService) {
         this.productHierarchyService = productHierarchyService;
+        this.baseNodeQueryService = baseNodeQueryService;
     }
 
     @RequestMapping(value = "/v1/nodes/levels/{nodeLevel}/{nodeValue}/parents/levels/{parentNodeLevel}", method = RequestMethod.GET)
@@ -50,7 +54,7 @@ public class ProductHierarchyController {
         validateLevel(nodeLevel);
         validateParentLevel(nodeLevel, parentNodeLevel);
 
-        final NodeWithParent nodeWithParent = productHierarchyService.getNodeWithParentAtLevel(nodeValue, nodeLevel, parentNodeLevel);
+        final NodeWithParent nodeWithParent = baseNodeQueryService.getNodeWithParentAtLevel(nodeValue, nodeLevel, parentNodeLevel);
 
         return new ResponseEntity(nodeWithParent, HttpStatus.OK);
     }
@@ -63,7 +67,7 @@ public class ProductHierarchyController {
         validateParentLevel(nodeLevel, parentNodeLevel);
         validateNodeIds(nodeIds);
 
-        final List<NodeWithParent> nodesWithParents = productHierarchyService.getNodesWithParentAtLevel(nodeIds.getNodeIds(), nodeLevel, parentNodeLevel);
+        final List<NodeWithParent> nodesWithParents = baseNodeQueryService.getNodesWithParentAtLevel(nodeIds.getNodeIds(), nodeLevel, parentNodeLevel);
 
         return new ResponseEntity<>(nodesWithParents, HttpStatus.OK);
     }
@@ -83,7 +87,7 @@ public class ProductHierarchyController {
         validateLevel(nodeLevel);
         validateChildLevel(nodeLevel, childNodeLevel);
 
-        final NodeWithChildren nodeWithChildren = productHierarchyService.getNodeWithChildrenAtLevel(nodeValue, nodeLevel, childNodeLevel, pageable);
+        final NodeWithChildren nodeWithChildren = baseNodeQueryService.getNodeWithChildrenAtLevel(nodeValue, nodeLevel, childNodeLevel, pageable);
 
         return new ResponseEntity(nodeWithChildren, HttpStatus.OK);
     }

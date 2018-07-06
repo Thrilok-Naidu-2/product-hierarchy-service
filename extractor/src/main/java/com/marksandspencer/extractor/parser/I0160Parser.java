@@ -43,7 +43,6 @@ public class I0160Parser {
 
 
 	public List<ProductHierarchy> parse(final I0160Message i0160Message) {
-		String childNodeLevel = "0" + String.valueOf(maxNodeLevel);
 
 		final List<I0160Message.ArtHierNode> completeList = i0160Message.getPayload().getArtHierId().getArtHierNode();
 		logger.info("Number of all parsed nodes: " + completeList.size());
@@ -54,14 +53,22 @@ public class I0160Parser {
 
 		String sourceTransactionId = retrieveSourceTransactionId(i0160Message);
 
+		final List<ProductHierarchy> productHierarchyListComplete = new ArrayList<>();
 
-		final List<I0160Message.ArtHierNode> childNodeList = i0160Message.getPayload().getArtHierId().getArtHierNode().stream().filter(ph -> getRequiredHierLevel(ph).equalsIgnoreCase(childNodeLevel)).collect(Collectors.toList());
-		logger.info("Number of parsed level " + childNodeLevel + " child nodes: " + childNodeList.size());
+		for (int nodeLevel = minNodeLevel; nodeLevel <= maxNodeLevel; nodeLevel++) {
 
-		final List<ProductHierarchy> productHierarchyList = childNodeList.stream().map(x -> createProductHierarchyForChild(x, completeList, messageId, lastUpdatedSource, sourceTransactionId)).collect(Collectors.toList());
-		logger.info("Number of created model nodes: " + productHierarchyList.size());
+			String childNodeLevel = "0" + String.valueOf(nodeLevel);
 
-		return productHierarchyList;
+			final List<I0160Message.ArtHierNode> childNodeList = i0160Message.getPayload().getArtHierId().getArtHierNode().stream().filter(ph -> getRequiredHierLevel(ph).equalsIgnoreCase(childNodeLevel)).collect(Collectors.toList());
+			logger.info("Number of parsed level " + childNodeLevel + " child nodes: " + childNodeList.size());
+
+			final List<ProductHierarchy> productHierarchyList = childNodeList.stream().map(x -> createProductHierarchyForChild(x, completeList, messageId, lastUpdatedSource, sourceTransactionId)).collect(Collectors.toList());
+			logger.info("Number of created model nodes: " + productHierarchyList.size());
+
+			productHierarchyListComplete.addAll(productHierarchyList);
+		}
+
+		return productHierarchyListComplete;
 	}
 
 	private ProductHierarchy createProductHierarchyForChild(final I0160Message.ArtHierNode node, final List<I0160Message.ArtHierNode> completeList, String messageId, Instant lastUpdatedSource, String sourceTransactionId) {
@@ -85,6 +92,7 @@ public class I0160Parser {
 		productHierarchy.setDescription(getRequiredHierDesc(productHierarchy.getDescriptions()));
 		productHierarchy.setValue(getRequiredHierNode(node));
 		productHierarchy.setLevel(getRequiredHierLevel(node));
+		productHierarchy.setLeafNode(isLeafNode(node, completeList));
 		productHierarchy.setLastUpdatedSource(lastUpdatedSource);
 		productHierarchy.setMessageId(messageId);
 		productHierarchy.setSourceTransactionId(sourceTransactionId);
@@ -153,5 +161,18 @@ public class I0160Parser {
 		I0160Message.Header header = i0160Message.getHeader();
 		String iDocNum = (header != null && header.getIntegrationExtension() != null) ? i0160Message.getHeader().getIntegrationExtension().getiDocNum() : null;
 		return (String) commonUtils.requiredFieldConversion(iDocNum, "IDocNum");
+	}
+
+	private boolean isLeafNode(final I0160Message.ArtHierNode artHierNode, final List<I0160Message.ArtHierNode> completeList) {
+		return isLevel08Node(artHierNode) || !doesNodeHaveChildNode(artHierNode, completeList);
+	}
+
+	private boolean isLevel08Node(final I0160Message.ArtHierNode artHierNode) {
+		String maxHierarchyLevel = "0" + String.valueOf(maxNodeLevel);
+		return artHierNode.getHierLevel().equals(maxHierarchyLevel);
+	}
+
+	private boolean doesNodeHaveChildNode(final I0160Message.ArtHierNode artHierNode, final List<I0160Message.ArtHierNode> completeList) {
+		return completeList.stream().anyMatch(n -> artHierNode.getHierNode().equalsIgnoreCase(n.getParentNode()));
 	}
 }
