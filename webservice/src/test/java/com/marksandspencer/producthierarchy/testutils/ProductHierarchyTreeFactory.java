@@ -48,9 +48,16 @@ public class ProductHierarchyTreeFactory {
         isTrue(topLevel >= 1 && topLevel <= LEVELS.length - 1);
         isTrue((topLevel + depth) <= LEVELS.length);
 
-        List<String[]> fullPathIds = createIds(topLevel, depth, breadth);
+        List<String[]> fullPathIdList = new ArrayList<>();
 
-        List<ProductHierarchyNode> nodes = fullPathIds.stream().map(fpids -> createBaseNodeWithParents(topLevel, fpids)).collect(toList());
+        for(int i = 1; i < depth; i++) {
+
+            List<String[]> fullPathIds = createIds(topLevel, i, breadth);
+
+            fullPathIdList.addAll(fullPathIds);
+        }
+
+        List<ProductHierarchyNode> nodes = fullPathIdList.stream().map(fpids -> createBaseNodeWithParents(topLevel, fpids)).collect(toList());
 
         return nodes;
     }
