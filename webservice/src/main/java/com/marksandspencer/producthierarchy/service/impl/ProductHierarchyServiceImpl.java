@@ -6,6 +6,7 @@ import com.marksandspencer.producthierarchy.domain.response.NodeWithChildren;
 import com.marksandspencer.producthierarchy.domain.response.NodeWithParent;
 import com.marksandspencer.producthierarchy.exception.NoNodeFoundException;
 import com.marksandspencer.producthierarchy.repository.ProductHierarchyRepository;
+import com.marksandspencer.producthierarchy.service.ProductHierarchyService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -21,7 +22,7 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 @Service
-public class ProductHierarchyServiceImpl {
+public class ProductHierarchyServiceImpl implements ProductHierarchyService {
 
     Logger logger = LoggerFactory.getLogger(this.getClass());
 
@@ -32,6 +33,7 @@ public class ProductHierarchyServiceImpl {
         this.productHierarchyRepository = productHierarchyRepository;
     }
 
+    @Override
     public NodeWithParent getNodeWithParentAtLevel(String nodeValue, String nodeLevel, String parentLevel) {
         ProductHierarchyNode node = findNodeWithParentAtLevel(nodeValue, nodeLevel, parentLevel);
 
@@ -40,6 +42,7 @@ public class ProductHierarchyServiceImpl {
         return new NodeWithParent(node, parentNode);
     }
 
+    @Override
     public List<NodeWithParent> getNodesWithParentAtLevel(List<String> nodeValues, String nodeLevel, String parentLevel) {
         List<ProductHierarchyNode> nodes = findNodesWithParentAtLevel(nodeValues, nodeLevel, parentLevel);
 
@@ -50,6 +53,7 @@ public class ProductHierarchyServiceImpl {
         return nodesWithParents;
     }
 
+	@Override
     public NodeWithChildren getNodeWithChildrenAtLevel(String nodeValue, String nodeLevel, String childrenLevel, Pageable pageable) {
         Page<ProductHierarchyNode> childNodesPage = findChildNodes(nodeValue, nodeLevel, childrenLevel, pageable);
 
