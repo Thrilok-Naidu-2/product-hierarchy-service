@@ -19,6 +19,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.junit4.SpringRunner;
 
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashSet;
 import java.util.List;
@@ -335,10 +336,21 @@ public class ChildNodeQueriesAcceptanceTest {
     private void buildTestFixture() {
         testNodes = ProductHierarchyTreeFactory.buildFullTree(TEST_TREE_BREADTH);
         numOfTestNodes = testNodes.size();
-        int defaultIndex = randomIndex(testNodes);
-        defaultNode = testNodes.get(defaultIndex);
+        defaultNode = buildDefaultNode();
 
         productHierarchyRepository.save(testNodes);
+    }
+
+    private ProductHierarchyNode buildDefaultNode() {
+
+        int defaultIndex;
+        do {
+            defaultIndex = randomIndex(testNodes);
+            if (isBaseLevel(Integer.parseInt(testNodes.get(defaultIndex).getLevel()))) {
+                defaultNode = testNodes.get(defaultIndex);
+            }
+        } while (defaultNode == null);
+        return defaultNode;
     }
 
     private int randomIndex(List<ProductHierarchyNode> testNodes) {

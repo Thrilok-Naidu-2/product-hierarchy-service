@@ -79,6 +79,8 @@ public class ProductHierarchyServiceTest {
 
     private List<ProductHierarchyNode> defaultNodes = new ArrayList<>();
 
+    private static final int LEVEL_8 = 8;
+
     @Mock
     private ProductHierarchyRepository productHierarchyRepository;
 
@@ -199,10 +201,9 @@ public class ProductHierarchyServiceTest {
 
         testNodes = allNodes.subList(0, NUM_OF_CHILDREN);
 
-        defaultNode = testNodes.get(0);
+        buildDefaultNodes();
 
-        defaultNodes.add(testNodes.get(0));
-        defaultNodes.add(testNodes.get(1));
+        defaultNode = defaultNodes.get(0);
 
         defaultNodeWithParent = new NodeWithParent(defaultNode, defaultNode.getParents().get(parentIndex(PARENT_LEVEL)));
 
@@ -244,6 +245,21 @@ public class ProductHierarchyServiceTest {
 
     private String getLevelCode(int level) {
         return HIERARCHY_LEVELS[level - 1].getCode();
+    }
+
+    private List<ProductHierarchyNode> buildDefaultNodes() {
+        defaultNodes = new ArrayList<>();
+        for (int i = 0 ; i <= 3 ; ) {
+            if (isLevel8Node(Integer.parseInt(testNodes.get(i).getLevel()))) {
+                defaultNodes.add(testNodes.get(i));
+                i++;
+            }
+        }
+        return defaultNodes;
+    }
+
+    private boolean isLevel8Node(int level) {
+        return level == LEVEL_8;
     }
 
 }

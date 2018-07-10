@@ -50,7 +50,7 @@ public class ProductHierarchyTreeFactory {
 
         List<String[]> fullPathIdList = new ArrayList<>();
 
-        for(int i = 1; i < depth; i++) {
+        for (int i = 0; i <= depth; i++) {
 
             List<String[]> fullPathIds = createIds(topLevel, i, breadth);
 
@@ -77,7 +77,17 @@ public class ProductHierarchyTreeFactory {
 
     private static void createAndAddIds(int topLevel, int depth, int breadth, int currentDepth, int childIndex, String[] idStack, List<String[]> fullPathIds) {
 
-        if (currentDepth == 0) {
+        if (currentDepth == 0 && currentDepth == depth) {
+
+            String topId = getTopId(topLevel);
+
+            idStack[currentDepth] = topId;
+
+            String[] ids = Arrays.copyOf(idStack, idStack.length);
+
+            fullPathIds.add(ids);
+
+        } else if (currentDepth == 0) {
 
             String topId = getTopId(topLevel);
 

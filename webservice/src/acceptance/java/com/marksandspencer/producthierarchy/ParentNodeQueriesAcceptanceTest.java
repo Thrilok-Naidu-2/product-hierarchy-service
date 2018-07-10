@@ -3,6 +3,7 @@ package com.marksandspencer.producthierarchy;
 import com.marksandspencer.producthierarchy.configuration.ProductHierarchyConfig;
 import com.marksandspencer.producthierarchy.configuration.UserConfig;
 import com.marksandspencer.producthierarchy.domain.HierarchyLevel;
+import com.marksandspencer.producthierarchy.domain.NodeData;
 import com.marksandspencer.producthierarchy.domain.ProductHierarchyNode;
 import com.marksandspencer.producthierarchy.repository.ProductHierarchyRepository;
 import com.marksandspencer.producthierarchy.testutils.ProductHierarchyTreeFactory;
@@ -23,6 +24,7 @@ import org.springframework.test.context.junit4.SpringRunner;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.ThreadLocalRandom;
+import java.util.stream.Collectors;
 
 import static com.marksandspencer.producthierarchy.testutils.NodeValueFactory.buildPostBodyRequestValues;
 import static io.restassured.RestAssured.basic;
@@ -392,7 +394,6 @@ public class ParentNodeQueriesAcceptanceTest {
                 .body("parent.level", hasItem(parentLevelCode))
                 .body("parent.description", hasItems(parentDescription1, parentDescription2));
 
-
     }
 
     @Test
@@ -426,18 +427,21 @@ public class ParentNodeQueriesAcceptanceTest {
 
     private void buildTestFixture() {
         testNodes = ProductHierarchyTreeFactory.buildFullTree(TEST_TREE_BREADTH);
-        int defaultIndex = randomIndex(testNodes);
-        defaultNode = testNodes.get(defaultIndex);
         defaultNodes = buildDefaultNodes();
+        int defaultIndex = randomIndex(defaultNodes);
+        defaultNode = defaultNodes.get(defaultIndex);
 
         productHierarchyRepository.save(testNodes);
     }
 
     private List<ProductHierarchyNode> buildDefaultNodes() {
         defaultNodes = new ArrayList<>();
-        for (int i = 0 ; i <= TEST_DEFAULT_NODE_SIZE ; i++) {
+        for (int i = 0 ; i <= TEST_DEFAULT_NODE_SIZE ; ) {
             int defaultIndex = randomIndex(testNodes);
-            defaultNodes.add(testNodes.get(defaultIndex));
+            if (isBaseLevel(Integer.parseInt(testNodes.get(defaultIndex).getLevel()))) {
+                defaultNodes.add(testNodes.get(defaultIndex));
+                i++;
+            }
         }
         return defaultNodes;
     }
@@ -454,10 +458,12 @@ public class ParentNodeQueriesAcceptanceTest {
         deleteTestFixture();
         buildTestFixture();
 
-        testNodes.forEach(tn -> tn.getParents().remove(parentIndex(missingLevel)));
-        int defaultIndex = randomIndex(testNodes);
-        defaultNode = testNodes.get(defaultIndex);
+        testNodes = removeParentNodesAtLevel(testNodes, missingLevel);
+        //testNodes.forEach(tn -> tn.getParents().remove(parentIndex(missingLevel, getLevelValueAsInt(tn.getLevel()))));
+        //testNodes = testNodes.stream().filter(tn -> Integer.parseInt(tn.getLevel()) != missingLevel).collect(Collectors.toList());
         defaultNodes = buildDefaultNodes();
+        int defaultIndex = randomIndex(defaultNodes);
+        defaultNode = defaultNodes.get(defaultIndex);
         productHierarchyRepository.save(testNodes);
     }
 
@@ -473,15 +479,15 @@ public class ParentNodeQueriesAcceptanceTest {
         return level == LEVEL_8;
     }
 
-    private int parentIndex(int level) {
-        return NUM_OF_LEVELS - level - 1;
+    private int parentIndex(int level, int currentLevel) {
+        return currentLevel - level - 1;
     }
 
     private String getDefaultValue(int level) {
         if (isBaseLevel(level)) {
             return defaultNode.getValue();
         } else {
-            return defaultNode.getParents().get(parentIndex(level)).getValue();
+            return defaultNode.getParents().get(parentIndex(level, getLevelValueAsInt(defaultNode.getLevel()))).getValue();
         }
     }
 
@@ -489,7 +495,7 @@ public class ParentNodeQueriesAcceptanceTest {
         if (isBaseLevel(level)) {
             return defaultNodes.get(index).getValue();
         } else {
-            return defaultNodes.get(index).getParents().get(parentIndex(level)).getValue();
+            return defaultNodes.get(index).getParents().get(parentIndex(level, getLevelValueAsInt(defaultNodes.get(index).getLevel()))).getValue();
         }
     }
 
@@ -497,7 +503,7 @@ public class ParentNodeQueriesAcceptanceTest {
         if (isBaseLevel(level)) {
             return defaultNode.getDescription();
         } else {
-            return defaultNode.getParents().get(parentIndex(level)).getDescription();
+            return defaultNode.getParents().get(parentIndex(level, getLevelValueAsInt(defaultNode.getLevel()))).getDescription();
         }
     }
 
@@ -505,12 +511,34 @@ public class ParentNodeQueriesAcceptanceTest {
         if (isBaseLevel(level)) {
             return defaultNodes.get(index).getDescription();
         } else {
-            return defaultNodes.get(index).getParents().get(parentIndex(level)).getDescription();
+            return defaultNodes.get(index).getParents().get(parentIndex(level, getLevelValueAsInt(defaultNodes.get(index).getLevel()))).getDescription();
         }
     }
 
     private String getLevelCode(int level) {
         return HIERARCHY_LEVELS[level - 1].getCode();
+    }
+
+    private int getLevelValueAsInt(String level) {
+        return Integer.parseInt(level);
+    }
+
+    private List<ProductHierarchyNode> removeParentNodesAtLevel(List<ProductHierarchyNode> phNodes, int levelToDelete) {
+        List<ProductHierarchyNode> nodesParentNodesAtLevelRemoved = phNodes.stream().filter(tn -> Integer.parseInt(tn.getLevel()) != levelToDelete).collect(Collectors.toList());
+        int index;
+        for (ProductHierarchyNode nodeParentNodesAtLevelRemoved : nodesParentNodesAtLevelRemoved) {
+            if (getLevelValueAsInt(nodeParentNodesAtLevelRemoved.getLevel()) > levelToDelete) {
+                index = 0;
+                for (NodeData node : nodeParentNodesAtLevelRemoved.getParents()) {
+                    if (getLevelValueAsInt(node.getLevel()) == levelToDelete) {
+                        nodeParentNodesAtLevelRemoved.getParents().remove(index);
+                        break;
+                    }
+                    index++;
+                }
+            }
+        }
+        return nodesParentNodesAtLevelRemoved;
     }
 
     @Test
