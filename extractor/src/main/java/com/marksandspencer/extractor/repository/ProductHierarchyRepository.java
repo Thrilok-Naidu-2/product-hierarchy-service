@@ -7,4 +7,6 @@ import org.springframework.stereotype.Repository;
 @Repository
 public interface ProductHierarchyRepository extends MongoRepository<ProductHierarchy, String> {
 
+	int countByLevel(String level);
+
 }

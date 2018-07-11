@@ -173,6 +173,7 @@ public class I0160Parser {
 	}
 
 	private boolean doesNodeHaveChildNode(final I0160Message.ArtHierNode artHierNode, final List<I0160Message.ArtHierNode> completeList) {
-		return completeList.stream().anyMatch(n -> artHierNode.getHierNode().equalsIgnoreCase(n.getParentNode()));
+		return completeList.stream().anyMatch(n -> (artHierNode.getHierNode() != null && artHierNode.getHierNode().equalsIgnoreCase(n.getParentNode()))
+		);
 	}
 }

@@ -61,8 +61,8 @@ public class I0160ValidateParserTest {
 		final List<ProductHierarchy> resultProductHierarchyList = i0160UpdateParser.parse(sapMessage);
 
 		assertTrue(validationJsonUtils.getJsonValidationReport(resultProductHierarchyList.get(0)).isSuccess());
-		assertTrue(validationJsonUtils.getJsonValidationReport(resultProductHierarchyList.get(0).getParents().get(0)).isSuccess());
-		assertTrue(validationJsonUtils.getJsonValidationReport(resultProductHierarchyList.get(0).getParents().get(1)).isSuccess());
+		assertTrue(validationJsonUtils.getJsonValidationReport(resultProductHierarchyList.get(1).getParents().get(0)).isSuccess());
+		assertTrue(validationJsonUtils.getJsonValidationReport(resultProductHierarchyList.get(2).getParents().get(1)).isSuccess());
 	}
 
 	@Test
@@ -89,26 +89,25 @@ public class I0160ValidateParserTest {
 
 		final List<ProductHierarchy> resultProductHierarchyList = i0160UpdateParser.parse(sapMessage);
 
-		assertEquals(LoggingConstants.STRING_NOT_DEFINED, resultProductHierarchyList.get(0).getParents().get(1).getLevel());
+		assertEquals(LoggingConstants.STRING_NOT_DEFINED, resultProductHierarchyList.get(1).getParents().get(1).getLevel());
 		// The current schema has set an array of specific levels which does not include the NotDefined constant.
 		// This is because the schema is for the outwards bound of results, and if the level never matches it shouldn't be saved into the database in the first place.
 		// assertTrue(validationJsonUtils.getJsonValidationReport(resultProductHierarchyList.get(0).getParents().get(1)).isSuccess());
 	}
 
 	/**
-	 * If the level is null, set it to the NotDefined constant.
-	 * Due to the parser logic, if the child most level does not match any parent, it does not make a hierarchy.
+	 * All available parent hierarchy levels should be present, even if it does not have children till level 08
 	 * This is expected behaviour.
 	 */
 	@Test
-	public void testRequiredChildLevelValidationProductHierarchy() {
+	public void testParentLevelHierarchyNodesPresentIfLowerLevelNodesNotPresent() {
 		final I0160Message sapMessage = createI0160Message();
 		// this is the lowest node, aka the child in the resulting list
-		sapMessage.getPayload().getArtHierId().getArtHierNode().get(2).setHierLevel(null);
+		sapMessage.getPayload().getArtHierId().getArtHierNode().remove(2);
 
 		final List<ProductHierarchy> resultProductHierarchyList = i0160UpdateParser.parse(sapMessage);
 
-		assertEquals(0, resultProductHierarchyList.size());
+		assertEquals(2, resultProductHierarchyList.size());
 	}
 
 	/**
@@ -127,8 +126,8 @@ public class I0160ValidateParserTest {
 
 		final List<ProductHierarchy> resultProductHierarchyList = i0160UpdateParser.parse(sapMessage);
 
-		assertEquals(1, resultProductHierarchyList.get(0).getParents().size());
-		assertTrue(validationJsonUtils.getJsonValidationReport(resultProductHierarchyList.get(0)).isSuccess());
+		assertEquals(1, resultProductHierarchyList.get(2).getParents().size());
+		assertTrue(validationJsonUtils.getJsonValidationReport(resultProductHierarchyList.get(2)).isSuccess());
 	}
 
 	/**
@@ -147,8 +146,8 @@ public class I0160ValidateParserTest {
 
 		final List<ProductHierarchy> resultProductHierarchyList = i0160UpdateParser.parse(sapMessage);
 
-		assertEquals(LoggingConstants.STRING_NOT_DEFINED, resultProductHierarchyList.get(0).getValue());
-		assertTrue(validationJsonUtils.getJsonValidationReport(resultProductHierarchyList.get(0)).isSuccess());
+		assertEquals(LoggingConstants.STRING_NOT_DEFINED, resultProductHierarchyList.get(2).getValue());
+		assertTrue(validationJsonUtils.getJsonValidationReport(resultProductHierarchyList.get(2)).isSuccess());
 	}
 
 	@Test
@@ -170,8 +169,8 @@ public class I0160ValidateParserTest {
 
 		final List<ProductHierarchy> resultProductHierarchyList = i0160UpdateParser.parse(sapMessage);
 
-		assertEquals(LoggingConstants.STRING_NOT_DEFINED, resultProductHierarchyList.get(0).getParents().get(1).getDescription());
-		assertTrue(validationJsonUtils.getJsonValidationReport(resultProductHierarchyList.get(0).getParents().get(1)).isSuccess());
+		assertEquals(LoggingConstants.STRING_NOT_DEFINED, resultProductHierarchyList.get(2).getParents().get(1).getDescription());
+		assertTrue(validationJsonUtils.getJsonValidationReport(resultProductHierarchyList.get(2).getParents().get(1)).isSuccess());
 	}
 
 	@Test
@@ -187,13 +186,13 @@ public class I0160ValidateParserTest {
 
 		final List<ProductHierarchy> resultProductHierarchyList = i0160UpdateParser.parse(sapMessage);
 
-		assertTrue(validationJsonUtils.getJsonValidationReport(resultProductHierarchyList.get(0)).isSuccess());
-		assertEquals(2, resultProductHierarchyList.get(0).getDescriptions().size());
-		assertEquals(artHierNodeTextEn.getLongText(), resultProductHierarchyList.get(0).getDescriptions().get(0).getDescription());
-		assertEquals(artHierNodeTextEn.getLangKeyIso(), resultProductHierarchyList.get(0).getDescriptions().get(0).getLanguage());
-		assertEquals(artHierNodeTextFr.getLongText(), resultProductHierarchyList.get(0).getDescriptions().get(1).getDescription());
-		assertEquals(artHierNodeTextFr.getLangKeyIso(), resultProductHierarchyList.get(0).getDescriptions().get(1).getLanguage());
-		assertEquals(artHierNodeTextEn.getLongText(), resultProductHierarchyList.get(0).getDescription());
+		assertTrue(validationJsonUtils.getJsonValidationReport(resultProductHierarchyList.get(2)).isSuccess());
+		assertEquals(2, resultProductHierarchyList.get(2).getDescriptions().size());
+		assertEquals(artHierNodeTextEn.getLongText(), resultProductHierarchyList.get(2).getDescriptions().get(0).getDescription());
+		assertEquals(artHierNodeTextEn.getLangKeyIso(), resultProductHierarchyList.get(2).getDescriptions().get(0).getLanguage());
+		assertEquals(artHierNodeTextFr.getLongText(), resultProductHierarchyList.get(2).getDescriptions().get(1).getDescription());
+		assertEquals(artHierNodeTextFr.getLangKeyIso(), resultProductHierarchyList.get(2).getDescriptions().get(1).getLanguage());
+		assertEquals(artHierNodeTextEn.getLongText(), resultProductHierarchyList.get(2).getDescription());
 
 
 	}
@@ -211,13 +210,13 @@ public class I0160ValidateParserTest {
 
 		final List<ProductHierarchy> resultProductHierarchyList = i0160UpdateParser.parse(sapMessage);
 
-		assertTrue(validationJsonUtils.getJsonValidationReport(resultProductHierarchyList.get(0)).isSuccess());
-		assertEquals(2, resultProductHierarchyList.get(0).getDescriptions().size());
-		assertEquals(artHierNodeTextEn.getLongText(), resultProductHierarchyList.get(0).getDescriptions().get(0).getDescription());
-		assertEquals(LoggingConstants.STRING_SHORT_NOT_DEFINED, resultProductHierarchyList.get(0).getDescriptions().get(0).getLanguage());
-		assertEquals(artHierNodeTextFr.getLongText(), resultProductHierarchyList.get(0).getDescriptions().get(1).getDescription());
-		assertEquals(LoggingConstants.STRING_SHORT_NOT_DEFINED, resultProductHierarchyList.get(0).getDescriptions().get(1).getLanguage());
-		assertEquals(LoggingConstants.STRING_NOT_DEFINED, resultProductHierarchyList.get(0).getDescription());
+		assertTrue(validationJsonUtils.getJsonValidationReport(resultProductHierarchyList.get(2)).isSuccess());
+		assertEquals(2, resultProductHierarchyList.get(2).getDescriptions().size());
+		assertEquals(artHierNodeTextEn.getLongText(), resultProductHierarchyList.get(2).getDescriptions().get(0).getDescription());
+		assertEquals(LoggingConstants.STRING_SHORT_NOT_DEFINED, resultProductHierarchyList.get(2).getDescriptions().get(0).getLanguage());
+		assertEquals(artHierNodeTextFr.getLongText(), resultProductHierarchyList.get(2).getDescriptions().get(1).getDescription());
+		assertEquals(LoggingConstants.STRING_SHORT_NOT_DEFINED, resultProductHierarchyList.get(2).getDescriptions().get(1).getLanguage());
+		assertEquals(LoggingConstants.STRING_NOT_DEFINED, resultProductHierarchyList.get(2).getDescription());
 
 	}
 
@@ -231,11 +230,11 @@ public class I0160ValidateParserTest {
 
 		final List<ProductHierarchy> resultProductHierarchyList = i0160UpdateParser.parse(sapMessage);
 
-		assertTrue(validationJsonUtils.getJsonValidationReport(resultProductHierarchyList.get(0)).isSuccess());
-		assertEquals(1, resultProductHierarchyList.get(0).getDescriptions().size());
-		assertEquals(LoggingConstants.STRING_NOT_DEFINED, resultProductHierarchyList.get(0).getDescriptions().get(0).getDescription());
-		assertEquals(artHierNodeTextEn.getLangKeyIso(), resultProductHierarchyList.get(0).getDescriptions().get(0).getLanguage());
-		assertEquals(LoggingConstants.STRING_NOT_DEFINED, resultProductHierarchyList.get(0).getDescription());
+		assertTrue(validationJsonUtils.getJsonValidationReport(resultProductHierarchyList.get(2)).isSuccess());
+		assertEquals(1, resultProductHierarchyList.get(2).getDescriptions().size());
+		assertEquals(LoggingConstants.STRING_NOT_DEFINED, resultProductHierarchyList.get(2).getDescriptions().get(0).getDescription());
+		assertEquals(artHierNodeTextEn.getLangKeyIso(), resultProductHierarchyList.get(2).getDescriptions().get(0).getLanguage());
+		assertEquals(LoggingConstants.STRING_NOT_DEFINED, resultProductHierarchyList.get(2).getDescription());
 
 	}
 
@@ -246,11 +245,11 @@ public class I0160ValidateParserTest {
 
 		final List<ProductHierarchy> resultProductHierarchyList = i0160UpdateParser.parse(sapMessage);
 
-		assertTrue(validationJsonUtils.getJsonValidationReport(resultProductHierarchyList.get(0)).isSuccess());
-		assertEquals(1, resultProductHierarchyList.get(0).getDescriptions().size());
-		assertEquals(LoggingConstants.STRING_NOT_DEFINED, resultProductHierarchyList.get(0).getDescriptions().get(0).getDescription());
-		assertEquals(LoggingConstants.STRING_SHORT_NOT_DEFINED, resultProductHierarchyList.get(0).getDescriptions().get(0).getLanguage());
-		assertEquals(LoggingConstants.STRING_NOT_DEFINED, resultProductHierarchyList.get(0).getDescription());
+		assertTrue(validationJsonUtils.getJsonValidationReport(resultProductHierarchyList.get(2)).isSuccess());
+		assertEquals(1, resultProductHierarchyList.get(2).getDescriptions().size());
+		assertEquals(LoggingConstants.STRING_NOT_DEFINED, resultProductHierarchyList.get(2).getDescriptions().get(0).getDescription());
+		assertEquals(LoggingConstants.STRING_SHORT_NOT_DEFINED, resultProductHierarchyList.get(2).getDescriptions().get(0).getLanguage());
+		assertEquals(LoggingConstants.STRING_NOT_DEFINED, resultProductHierarchyList.get(2).getDescription());
 
 	}
 
@@ -263,11 +262,11 @@ public class I0160ValidateParserTest {
 		sapMessage.getPayload().getArtHierId().getArtHierNode().get(2).setArtHierNodeTexts(Arrays.asList(artHierNodeTextFr));
 
 		final List<ProductHierarchy> resultProductHierarchyList = i0160UpdateParser.parse(sapMessage);
-		assertTrue(validationJsonUtils.getJsonValidationReport(resultProductHierarchyList.get(0)).isSuccess());
-		assertEquals(1, resultProductHierarchyList.get(0).getDescriptions().size());
-		assertEquals(artHierNodeTextFr.getLongText(), resultProductHierarchyList.get(0).getDescriptions().get(0).getDescription());
-		assertEquals(artHierNodeTextFr.getLangKeyIso(), resultProductHierarchyList.get(0).getDescriptions().get(0).getLanguage());
-		assertEquals(LoggingConstants.STRING_NOT_DEFINED, resultProductHierarchyList.get(0).getDescription());
+		assertTrue(validationJsonUtils.getJsonValidationReport(resultProductHierarchyList.get(2)).isSuccess());
+		assertEquals(1, resultProductHierarchyList.get(2).getDescriptions().size());
+		assertEquals(artHierNodeTextFr.getLongText(), resultProductHierarchyList.get(2).getDescriptions().get(0).getDescription());
+		assertEquals(artHierNodeTextFr.getLangKeyIso(), resultProductHierarchyList.get(2).getDescriptions().get(0).getLanguage());
+		assertEquals(LoggingConstants.STRING_NOT_DEFINED, resultProductHierarchyList.get(2).getDescription());
 
 
 	}
