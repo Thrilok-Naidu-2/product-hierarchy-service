@@ -459,8 +459,6 @@ public class ParentNodeQueriesAcceptanceTest {
         buildTestFixture();
 
         testNodes = removeParentNodesAtLevel(testNodes, missingLevel);
-        //testNodes.forEach(tn -> tn.getParents().remove(parentIndex(missingLevel, getLevelValueAsInt(tn.getLevel()))));
-        //testNodes = testNodes.stream().filter(tn -> Integer.parseInt(tn.getLevel()) != missingLevel).collect(Collectors.toList());
         defaultNodes = buildDefaultNodes();
         int defaultIndex = randomIndex(defaultNodes);
         defaultNode = defaultNodes.get(defaultIndex);
@@ -479,15 +477,15 @@ public class ParentNodeQueriesAcceptanceTest {
         return level == LEVEL_8;
     }
 
-    private int parentIndex(int level, int currentLevel) {
-        return currentLevel - level - 1;
+    private int parentIndex(int level) {
+        return NUM_OF_LEVELS - level - 1;
     }
 
     private String getDefaultValue(int level) {
         if (isBaseLevel(level)) {
             return defaultNode.getValue();
         } else {
-            return defaultNode.getParents().get(parentIndex(level, getLevelValueAsInt(defaultNode.getLevel()))).getValue();
+            return defaultNode.getParents().get(parentIndex(level)).getValue();
         }
     }
 
@@ -495,7 +493,7 @@ public class ParentNodeQueriesAcceptanceTest {
         if (isBaseLevel(level)) {
             return defaultNodes.get(index).getValue();
         } else {
-            return defaultNodes.get(index).getParents().get(parentIndex(level, getLevelValueAsInt(defaultNodes.get(index).getLevel()))).getValue();
+            return defaultNodes.get(index).getParents().get(parentIndex(level)).getValue();
         }
     }
 
@@ -503,7 +501,7 @@ public class ParentNodeQueriesAcceptanceTest {
         if (isBaseLevel(level)) {
             return defaultNode.getDescription();
         } else {
-            return defaultNode.getParents().get(parentIndex(level, getLevelValueAsInt(defaultNode.getLevel()))).getDescription();
+            return defaultNode.getParents().get(parentIndex(level)).getDescription();
         }
     }
 
@@ -511,7 +509,7 @@ public class ParentNodeQueriesAcceptanceTest {
         if (isBaseLevel(level)) {
             return defaultNodes.get(index).getDescription();
         } else {
-            return defaultNodes.get(index).getParents().get(parentIndex(level, getLevelValueAsInt(defaultNodes.get(index).getLevel()))).getDescription();
+            return defaultNodes.get(index).getParents().get(parentIndex(level)).getDescription();
         }
     }
 

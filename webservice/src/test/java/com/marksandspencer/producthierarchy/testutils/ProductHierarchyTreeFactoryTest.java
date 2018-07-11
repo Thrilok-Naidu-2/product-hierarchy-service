@@ -93,6 +93,12 @@ public class ProductHierarchyTreeFactoryTest {
 		List<ProductHierarchyNode> productHierarchyNodes = ProductHierarchyTreeFactory.buildTree(topLevel, depth, breadth);
 
 		List<ProductHierarchyNode> expectedNodes = new ArrayList<>();
+
+		expectedNodes.add(createNode(null, null, "_1"));
+
+		expectedNodes.add(createNode("_1", null, "_1_1"));
+		expectedNodes.add(createNode("_1", null, "_1_2"));
+
 		expectedNodes.add(createNode("_1", "_1_1", "_1_1_1"));
 		expectedNodes.add(createNode("_1", "_1_1", "_1_1_2"));
 		expectedNodes.add(createNode("_1", "_1_2", "_1_2_1"));
@@ -103,12 +109,22 @@ public class ProductHierarchyTreeFactoryTest {
 
 	private ProductHierarchyNode createNode(String idParent1, String idParent2, String idNode) {
 		List<NodeData> parents = new ArrayList<>();
-		parents.add(new NodeData(NODE_ID_BASE + idParent2, "02", NODE_DESC_BASE + idParent2,
-				descriptions(NODE_DESC_BASE + idParent2)));
-		parents.add(new NodeData(NODE_ID_BASE + idParent1, "01", NODE_DESC_BASE + idParent1,
-				descriptions(NODE_DESC_BASE + idParent1)));
+		String baseNodeLevel;
+		if (idParent1 != null && idParent2 != null) {
+			parents.add(new NodeData(NODE_ID_BASE + idParent2, "02", NODE_DESC_BASE + idParent2,
+					descriptions(NODE_DESC_BASE + idParent2)));
+			parents.add(new NodeData(NODE_ID_BASE + idParent1, "01", NODE_DESC_BASE + idParent1,
+					descriptions(NODE_DESC_BASE + idParent1)));
+			baseNodeLevel = "03";
+		} else if (idParent1 != null) {
+			parents.add(new NodeData(NODE_ID_BASE + idParent1, "01", NODE_DESC_BASE + idParent1,
+					descriptions(NODE_DESC_BASE + idParent1)));
+			baseNodeLevel = "02";
+		} else {
+			baseNodeLevel = "01";
+		}
 
-		ProductHierarchyNode node = new ProductHierarchyNode(NODE_ID_BASE + idNode, "03", NODE_DESC_BASE + idNode,
+		ProductHierarchyNode node = new ProductHierarchyNode(NODE_ID_BASE + idNode, baseNodeLevel, NODE_DESC_BASE + idNode,
 				descriptions(NODE_DESC_BASE + idNode), parents);
 
 		return node;
@@ -121,7 +137,7 @@ public class ProductHierarchyTreeFactoryTest {
 	@Test
 	public void buildFullTree() {
 		List<ProductHierarchyNode> fullTree = ProductHierarchyTreeFactory.buildFullTree(2);
-		assertEquals(128, fullTree.size());
+		assertEquals(255, fullTree.size());
 	}
 
 }

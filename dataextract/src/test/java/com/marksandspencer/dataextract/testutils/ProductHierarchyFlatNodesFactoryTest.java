@@ -92,6 +92,11 @@ public class ProductHierarchyFlatNodesFactoryTest {
         List<ProductHierarchyNode> productHierarchyNodes = ProductHierarchyFlatNodesFactory.buildTree(topLevel, depth  , breadth);
 
         List<ProductHierarchyNode> expectedNodes = new ArrayList<>();
+        expectedNodes.add(createNode(null, null, "_1"));
+
+        expectedNodes.add(createNode("_1", null, "_1_1"));
+        expectedNodes.add(createNode("_1", null, "_1_2"));
+
         expectedNodes.add(createNode("_1", "_1_1", "_1_1_1"));
         expectedNodes.add(createNode("_1", "_1_1", "_1_1_2"));
         expectedNodes.add(createNode("_1", "_1_2", "_1_2_1"));
@@ -102,13 +107,23 @@ public class ProductHierarchyFlatNodesFactoryTest {
 
     private ProductHierarchyNode createNode(String idParent1, String idParent2, String idNode) {
         List<NodeData> parents = new ArrayList<>();
-        parents.add(new NodeData(NODE_ID_BASE + idParent2, "02", NODE_DESC_BASE + idParent2,
-				Arrays.asList(new LanguageDescription(NODE_DESC_BASE + idParent2, "EN"))));
-        parents.add(new NodeData(NODE_ID_BASE + idParent1, "01", NODE_DESC_BASE + idParent1,
-				Arrays.asList(new LanguageDescription(NODE_DESC_BASE + idParent1, "EN"))));
+        String baseNodeLevel;
+        if (idParent1 != null && idParent2 != null) {
+            parents.add(new NodeData(NODE_ID_BASE + idParent2, "02", NODE_DESC_BASE + idParent2,
+                    Arrays.asList(new LanguageDescription(NODE_DESC_BASE + idParent2, "EN"))));
+            parents.add(new NodeData(NODE_ID_BASE + idParent1, "01", NODE_DESC_BASE + idParent1,
+                    Arrays.asList(new LanguageDescription(NODE_DESC_BASE + idParent1, "EN"))));
+            baseNodeLevel = "03";
+        } else if (idParent1 != null) {
+            parents.add(new NodeData(NODE_ID_BASE + idParent1, "01", NODE_DESC_BASE + idParent1,
+                    Arrays.asList(new LanguageDescription(NODE_DESC_BASE + idParent1, "EN"))));
+            baseNodeLevel = "02";
+        } else {
+            baseNodeLevel = "01";
+        }
 
-        ProductHierarchyNode node =  new ProductHierarchyNode(NODE_ID_BASE + idNode, "03", NODE_DESC_BASE + idNode,
-                Arrays.asList(new LanguageDescription(NODE_DESC_BASE + idNode, "EN")), parents);
+        ProductHierarchyNode node =  new ProductHierarchyNode(NODE_ID_BASE + idNode, baseNodeLevel, NODE_DESC_BASE + idNode,
+                Arrays.asList(new LanguageDescription(NODE_DESC_BASE + idNode, "EN")), parents, "03".equals(baseNodeLevel));
 
         return node;
     }
@@ -116,7 +131,7 @@ public class ProductHierarchyFlatNodesFactoryTest {
     @Test
     public void buildFullTree() {
         List<ProductHierarchyNode> fullTree = ProductHierarchyFlatNodesFactory.buildFullTree(2);
-        assertEquals(128, fullTree.size());
+        assertEquals(255, fullTree.size());
     }
 
 }

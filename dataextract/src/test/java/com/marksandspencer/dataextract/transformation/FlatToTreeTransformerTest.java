@@ -254,17 +254,17 @@ public class FlatToTreeTransformerTest {
 
 	private ProductHierarchyNode flatNode_1_1_1(NodeData... parents) {
 		return new ProductHierarchyNode(VALUE_1_1_1, LEVEL_3, DESCRIPTION_1_1_1,
-				descriptions(DESCRIPTION_1_1_1, DEFAULT_LANGUAGE), asList(parents));
+				descriptions(DESCRIPTION_1_1_1, DEFAULT_LANGUAGE), asList(parents), true);
 	}
 
 	private ProductHierarchyNode flatNode_1_1_2(NodeData... parents) {
 		return new ProductHierarchyNode(VALUE_1_1_2, LEVEL_3, DESCRIPTION_1_1_2,
-				descriptions(DESCRIPTION_1_1_2, DEFAULT_LANGUAGE), asList(parents));
+				descriptions(DESCRIPTION_1_1_2, DEFAULT_LANGUAGE), asList(parents), true);
 	}
 
 	private ProductHierarchyNode flatNode_1_2_1(NodeData... parents) {
 		return new ProductHierarchyNode(VALUE_1_2_1, LEVEL_3, DESCRIPTION_1_2_1,
-				descriptions(DESCRIPTION_1_2_1, DEFAULT_LANGUAGE), asList(parents));
+				descriptions(DESCRIPTION_1_2_1, DEFAULT_LANGUAGE), asList(parents), true);
 	}
 
 	private NodeData childNode_1_1() {

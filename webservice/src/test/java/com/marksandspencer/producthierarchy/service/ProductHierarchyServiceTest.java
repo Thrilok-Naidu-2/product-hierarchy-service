@@ -199,11 +199,12 @@ public class ProductHierarchyServiceTest {
 
         List<ProductHierarchyNode> allNodes = ProductHierarchyTreeFactory.buildFullTree(TEST_TREE_BREADTH);
 
-        testNodes = allNodes.subList(0, NUM_OF_CHILDREN);
+        testNodes =  buildDefaultNodes(allNodes);
 
-        buildDefaultNodes();
+        defaultNode = testNodes.get(0);
 
-        defaultNode = defaultNodes.get(0);
+        defaultNodes.add(testNodes.get(0));
+        defaultNodes.add(testNodes.get(1));
 
         defaultNodeWithParent = new NodeWithParent(defaultNode, defaultNode.getParents().get(parentIndex(PARENT_LEVEL)));
 
@@ -247,18 +248,19 @@ public class ProductHierarchyServiceTest {
         return HIERARCHY_LEVELS[level - 1].getCode();
     }
 
-    private List<ProductHierarchyNode> buildDefaultNodes() {
-        defaultNodes = new ArrayList<>();
-        for (int i = 0 ; i <= 3 ; ) {
-            if (isLevel8Node(Integer.parseInt(testNodes.get(i).getLevel()))) {
-                defaultNodes.add(testNodes.get(i));
-                i++;
+    private List<ProductHierarchyNode> buildDefaultNodes(List<ProductHierarchyNode>  allNodes) {
+        List<ProductHierarchyNode> phTestNodes = new ArrayList<>();
+        int index = 0;
+        for (int nodeCount = 0 ; nodeCount < NUM_OF_CHILDREN ; index++) {
+            if (isBaseLevel(Integer.parseInt(allNodes.get(index).getLevel()))) {
+                phTestNodes.add(allNodes.get(index));
+                nodeCount++;
             }
         }
-        return defaultNodes;
+        return phTestNodes;
     }
 
-    private boolean isLevel8Node(int level) {
+    private boolean isBaseLevel(int level) {
         return level == LEVEL_8;
     }
 
