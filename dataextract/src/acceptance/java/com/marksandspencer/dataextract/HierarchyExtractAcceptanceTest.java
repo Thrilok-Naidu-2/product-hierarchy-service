@@ -50,7 +50,7 @@ public class HierarchyExtractAcceptanceTest extends BaseExtractAcceptanceTests {
 
     private List<ProductHierarchyNode> testEntities;
 
-    private List<ProductHierarchyNode> beseNodes;
+    private List<ProductHierarchyNode> baseNodes;
 
     @Override
     protected String getExtractName() {
@@ -92,7 +92,7 @@ public class HierarchyExtractAcceptanceTest extends BaseExtractAcceptanceTests {
         testEntities = ProductHierarchyFlatNodesFactory.buildFullTree(BREADTH_OF_TEST_TREE);
         productHierarchyRepository.save(testEntities);
         assertThat(productHierarchyRepository.count(), equalTo((long) testEntities.size()));
-        beseNodes = testEntities.stream().filter(node -> node.isLeafNode()).collect(Collectors.toList());
+        baseNodes = testEntities.stream().filter(node -> node.isLeafNode()).collect(Collectors.toList());
     }
 
     @Override
@@ -107,6 +107,6 @@ public class HierarchyExtractAcceptanceTest extends BaseExtractAcceptanceTests {
                         .defaultParser(Parser.JSON) //need to specify the parser explicitly because the response comes back as application/octet-stream
                         .extract().as(ProductHierarchyNode[].class);
 
-        assertThat(asList(nodes), equalTo(beseNodes));
+        assertThat(asList(nodes), equalTo(baseNodes));
     }
 }
