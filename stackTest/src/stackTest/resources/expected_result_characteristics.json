@@ -2,9 +2,9 @@
 
 {
   "value": "TEST_NODE_ID",
-  "staffDiscount": "Z",
-  "giftReceipt": true,
-  "wasteDiscountPerc": "50",
+  "staffDiscount": "Y",
+  "giftReceipt": false,
+  "wasteDiscountPerc": "75",
   "attributes": [
     {
       "group": "FRD03",
@@ -15,7 +15,7 @@
       "value": "YNB2Y  O"
     }
   ],
-  "hospitalityInd": "core",
+  "hospitalityInd": "CORE",
   "reportSeqNr" : "YN"
 }
 
