@@ -34,17 +34,21 @@ public class ProductHierarchyNode implements NodeInfo {
     private List<LanguageDescription> descriptions;
 
     @JsonProperty
+    private boolean leafNode;
+
+    @JsonProperty
     private List<NodeData> parents;
 
     public ProductHierarchyNode() {
     }
 
-    public ProductHierarchyNode(final String value, final String level, final String description, final List<LanguageDescription> descriptions, final List<NodeData> parents) {
+    public ProductHierarchyNode(final String value, final String level, final String description, final List<LanguageDescription> descriptions, final List<NodeData> parents, final boolean isLeafNode) {
         this.value = value;
         this.level = level;
         this.description = description;
         this.descriptions = descriptions;
         this.parents = parents;
+        this.leafNode = isLeafNode;
     }
 
     @Override
@@ -91,6 +95,14 @@ public class ProductHierarchyNode implements NodeInfo {
         this.parents = parents;
     }
 
+    public boolean isLeafNode() {
+        return leafNode;
+    }
+
+    public void setLeafNode(final boolean leafNode) {
+        this.leafNode = leafNode;
+    }
+
     @Override
     public boolean equals(final Object o) {
         if (this == o) return true;
@@ -104,6 +116,7 @@ public class ProductHierarchyNode implements NodeInfo {
                 .append(level, node.level)
                 .append(description, node.description)
                 .append(descriptions, node.descriptions)
+                .append(leafNode, node.leafNode)
                 .append(parents, node.parents)
                 .isEquals();
     }
@@ -115,6 +128,7 @@ public class ProductHierarchyNode implements NodeInfo {
                 .append(level)
                 .append(description)
                 .append(descriptions)
+                .append(leafNode)
                 .append(parents)
                 .toHashCode();
     }
@@ -126,6 +140,7 @@ public class ProductHierarchyNode implements NodeInfo {
                 + ", level='" + level + '\''
                 + ", description='" + description + '\''
                 + ", descriptions='" + descriptions + '\''
+                + ", leafNode='" + leafNode + '\''
                 + ", parents=" + parents
                 + '}';
     }

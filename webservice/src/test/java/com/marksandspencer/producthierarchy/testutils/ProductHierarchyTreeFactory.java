@@ -48,9 +48,16 @@ public class ProductHierarchyTreeFactory {
         isTrue(topLevel >= 1 && topLevel <= LEVELS.length - 1);
         isTrue((topLevel + depth) <= LEVELS.length);
 
-        List<String[]> fullPathIds = createIds(topLevel, depth, breadth);
+        List<String[]> fullPathIdList = new ArrayList<>();
 
-        List<ProductHierarchyNode> nodes = fullPathIds.stream().map(fpids -> createBaseNodeWithParents(topLevel, fpids)).collect(toList());
+        for (int i = 0; i <= depth; i++) {
+
+            List<String[]> fullPathIds = createIds(topLevel, i, breadth);
+
+            fullPathIdList.addAll(fullPathIds);
+        }
+
+        List<ProductHierarchyNode> nodes = fullPathIdList.stream().map(fpids -> createBaseNodeWithParents(topLevel, fpids)).collect(toList());
 
         return nodes;
     }
@@ -70,7 +77,17 @@ public class ProductHierarchyTreeFactory {
 
     private static void createAndAddIds(int topLevel, int depth, int breadth, int currentDepth, int childIndex, String[] idStack, List<String[]> fullPathIds) {
 
-        if (currentDepth == 0) {
+        if (currentDepth == 0 && currentDepth == depth) {
+
+            String topId = getTopId(topLevel);
+
+            idStack[currentDepth] = topId;
+
+            String[] ids = Arrays.copyOf(idStack, idStack.length);
+
+            fullPathIds.add(ids);
+
+        } else if (currentDepth == 0) {
 
             String topId = getTopId(topLevel);
 

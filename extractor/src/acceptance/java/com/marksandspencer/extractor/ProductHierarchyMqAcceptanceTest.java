@@ -150,7 +150,8 @@ public class ProductHierarchyMqAcceptanceTest {
 
 		waitForCompletion(5000, 5000);
 
-		assertEquals(41, productHierarchyRepository.count());
+		assertEquals(41, productHierarchyRepository.countByLevel("08"));
+		assertEquals(769, productHierarchyRepository.count());
 
 		//check parent for product that will be updated in later test
 		ProductHierarchy productHierarchy = productHierarchyRepository.findOne("F8-F011088");
@@ -163,7 +164,8 @@ public class ProductHierarchyMqAcceptanceTest {
 
 		waitForCompletion(5000, 5000);
 
-		assertEquals(38, productHierarchyRepository.count());
+		assertEquals(38, productHierarchyRepository.countByLevel("08"));
+		assertEquals(766, productHierarchyRepository.count());
 		assertNull(productHierarchyRepository.findOne("F8-F135697"));  // this one was in the upload from the first test file but is now deleted
 		assertNull(productHierarchyRepository.findOne("F8-F138038"));  // this one was in the upload from the first test file but is now deleted
 		assertNull(productHierarchyRepository.findOne("F8-F138056"));  // this one was in the upload from the first test file but is now deleted
@@ -181,7 +183,8 @@ public class ProductHierarchyMqAcceptanceTest {
         assertTrue(updatedProductHierarchy.getParents().contains(new NodeData("G7-T35319", "07", "Design Bedsets", Arrays.asList(new LanguageDescription("Design Bedsets", "EN")))));
 
 		// The update file only has one child node of level 8, as we do a complete refresh there should only be one doc in mongo
-		assertEquals(1, productHierarchyRepository.count());
+		assertEquals(1, productHierarchyRepository.countByLevel("08"));
+		assertEquals(27, productHierarchyRepository.count());
 	}
 
 	public void sendAndProcessCompleteMessage(String productHierarchyMessage) throws Exception {

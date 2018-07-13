@@ -50,9 +50,16 @@ public class ProductHierarchyFlatNodesFactory {
         isTrue(topLevel >= 1 && topLevel <= LEVELS.length - 1);
         isTrue((topLevel + depth) <= LEVELS.length);
 
-        List<String[]> fullPathIds = createIds(topLevel, depth, breadth);
+        List<String[]> fullPathIdList = new ArrayList<>();
 
-        List<ProductHierarchyNode> nodes = fullPathIds.stream().map(fpids -> createBaseNodeWithParents(topLevel, fpids)).collect(toList());
+        for (int currentDepth = 0; currentDepth <= depth; currentDepth++) {
+
+            List<String[]> fullPathIds = createIds(topLevel, currentDepth, breadth);
+
+            fullPathIdList.addAll(fullPathIds);
+        }
+
+        List<ProductHierarchyNode> nodes = fullPathIdList.stream().map(fpids -> createBaseNodeWithParents(topLevel, depth, fpids)).collect(toList());
 
         return nodes;
     }
@@ -72,7 +79,17 @@ public class ProductHierarchyFlatNodesFactory {
 
     private static void createAndAddIds(int topLevel, int depth, int breadth, int currentDepth, int childIndex, String[] idStack, List<String[]> fullPathIds) {
 
-        if (currentDepth == 0) {
+        if (currentDepth == 0 && currentDepth == depth) {
+
+            String topId = getTopId(topLevel);
+
+            idStack[currentDepth] = topId;
+
+            String[] ids = Arrays.copyOf(idStack, idStack.length);
+
+            fullPathIds.add(ids);
+
+        } else if (currentDepth == 0) {
 
             String topId = getTopId(topLevel);
 
@@ -127,11 +144,11 @@ public class ProductHierarchyFlatNodesFactory {
         return parentId + "_" + currentId;
     }
 
-    private static ProductHierarchyNode createBaseNodeWithParents(int topLevel, String... ids) {
+    private static ProductHierarchyNode createBaseNodeWithParents(int topLevel, int depth, String... ids) {
 
         List<NodeData> parents = createParents(topLevel, ids);
 
-        ProductHierarchyNode baseNode = createBaseNode(topLevel, ids, parents);
+        ProductHierarchyNode baseNode = createBaseNode(topLevel, depth, ids, parents);
 
         return baseNode;
     }
@@ -156,18 +173,22 @@ public class ProductHierarchyFlatNodesFactory {
                Arrays.asList(new LanguageDescription(NODE_DESC_BASE + id, DEFAULT_LANGUAGE)));
     }
 
-    private static ProductHierarchyNode createBaseNode(int topLevel, String[] ids, List<NodeData> parents) {
+    private static ProductHierarchyNode createBaseNode(int topLevel, int depth, String[] ids, List<NodeData> parents) {
         int index = ids.length - 1;
         String id = ids[index];
         int level = topLevel + index;
 
-        return createBaseNode(level, id, parents);
+        return createBaseNode(level, depth, id, parents);
     }
 
-    private static ProductHierarchyNode createBaseNode(int level, String id, List<NodeData> parents) {
+    private static ProductHierarchyNode createBaseNode(int level, int depth, String id, List<NodeData> parents) {
         return new ProductHierarchyNode(NODE_ID_BASE + id, LEVELS[level - 1].getCode(), NODE_DESC_BASE + id,
                 Arrays.asList(new LanguageDescription(NODE_DESC_BASE + id, DEFAULT_LANGUAGE)),
-                parents);
+                parents, isBaseNode(level, depth));
+    }
+
+    private static boolean isBaseNode(final int level, final int depth) {
+        return level == (depth + 1);
     }
 
 }

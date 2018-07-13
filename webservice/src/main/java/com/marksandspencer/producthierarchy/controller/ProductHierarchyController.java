@@ -1,6 +1,5 @@
 package com.marksandspencer.producthierarchy.controller;
 
-
 import com.github.fge.jsonschema.core.exceptions.ProcessingException;
 import com.github.fge.jsonschema.core.report.ProcessingReport;
 import com.marksandspencer.producthierarchy.domain.HierarchyLevel;

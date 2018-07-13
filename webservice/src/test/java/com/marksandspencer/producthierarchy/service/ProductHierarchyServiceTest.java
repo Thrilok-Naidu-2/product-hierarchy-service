@@ -1,4 +1,4 @@
-package com.marksandspencer.producthierarchy.service.impl;
+package com.marksandspencer.producthierarchy.service;
 
 import com.marksandspencer.producthierarchy.domain.HierarchyLevel;
 import com.marksandspencer.producthierarchy.domain.NodeData;
@@ -7,6 +7,7 @@ import com.marksandspencer.producthierarchy.domain.response.NodeWithChildren;
 import com.marksandspencer.producthierarchy.domain.response.NodeWithParent;
 import com.marksandspencer.producthierarchy.exception.NoNodeFoundException;
 import com.marksandspencer.producthierarchy.repository.ProductHierarchyRepository;
+import com.marksandspencer.producthierarchy.service.impl.ProductHierarchyServiceImpl;
 import com.marksandspencer.producthierarchy.testutils.ProductHierarchyTreeFactory;
 import org.junit.Before;
 import org.junit.Test;
@@ -30,7 +31,7 @@ import static org.junit.Assert.assertThat;
 import static org.mockito.Mockito.when;
 
 @RunWith(MockitoJUnitRunner.class)
-public class BaseNodeQueryServiceTest {
+public class ProductHierarchyServiceTest {
 
     private static final HierarchyLevel[] HIERARCHY_LEVELS = HierarchyLevel.values();
 
@@ -78,11 +79,13 @@ public class BaseNodeQueryServiceTest {
 
     private List<ProductHierarchyNode> defaultNodes = new ArrayList<>();
 
+    private static final int LEVEL_8 = 8;
+
     @Mock
     private ProductHierarchyRepository productHierarchyRepository;
 
     @InjectMocks
-    public BaseNodeQueryService baseNodeQueryService;
+    public ProductHierarchyServiceImpl productHierarchyService;
 
     @Before
     public void setup() {
@@ -97,7 +100,7 @@ public class BaseNodeQueryServiceTest {
 
         when(productHierarchyRepository.findByValueAndLevelAndParentsLevel(childValue, childLevelCode, parentLevelCode)).thenReturn(defaultNode);
 
-        NodeWithParent nodeWithParent = baseNodeQueryService.getNodeWithParentAtLevel(childValue, childLevelCode, parentLevelCode);
+        NodeWithParent nodeWithParent = productHierarchyService.getNodeWithParentAtLevel(childValue, childLevelCode, parentLevelCode);
 
         assertThat(nodeWithParent, equalTo(defaultNodeWithParent));
     }
@@ -110,7 +113,7 @@ public class BaseNodeQueryServiceTest {
 
         when(productHierarchyRepository.findByValuesAndLevelAndParentsLevel(childValues, childLevelCode, parentLevelCode)).thenReturn(defaultNodes);
 
-        List<NodeWithParent> nodeWithParents = baseNodeQueryService.getNodesWithParentAtLevel(childValues, childLevelCode, parentLevelCode);
+        List<NodeWithParent> nodeWithParents = productHierarchyService.getNodesWithParentAtLevel(childValues, childLevelCode, parentLevelCode);
 
         assertThat(nodeWithParents, equalTo(defaultNodesWithParent));
     }
@@ -125,7 +128,7 @@ public class BaseNodeQueryServiceTest {
 
         when(productHierarchyRepository.findByValuesAndLevelAndParentsLevel(updatedChildValues, childLevelCode, parentLevelCode)).thenReturn(defaultNodes);
 
-        List<NodeWithParent> nodeWithParents = baseNodeQueryService.getNodesWithParentAtLevel(updatedChildValues, childLevelCode, parentLevelCode);
+        List<NodeWithParent> nodeWithParents = productHierarchyService.getNodesWithParentAtLevel(updatedChildValues, childLevelCode, parentLevelCode);
 
         assertThat(nodeWithParents, equalTo(defaultNodesWithParent));
         assertThat(nodeWithParents, hasSize(defaultNodes.size()));
@@ -139,7 +142,7 @@ public class BaseNodeQueryServiceTest {
 
         when(productHierarchyRepository.findByValueAndLevelAndParentsLevel(childValue, childLevelCode, parentLevelCode)).thenReturn(null);
 
-        baseNodeQueryService.getNodeWithParentAtLevel(childValue, childLevelCode, parentLevelCode);
+        productHierarchyService.getNodeWithParentAtLevel(childValue, childLevelCode, parentLevelCode);
     }
 
     @Test
@@ -150,7 +153,7 @@ public class BaseNodeQueryServiceTest {
 
         when(productHierarchyRepository.findByValuesAndLevelAndParentsLevel(childValues, childLevelCode, parentLevelCode)).thenReturn(new ArrayList<>());
 
-        List<NodeWithParent> nodesWithParent = baseNodeQueryService.getNodesWithParentAtLevel(childValues, childLevelCode, parentLevelCode);
+        List<NodeWithParent> nodesWithParent = productHierarchyService.getNodesWithParentAtLevel(childValues, childLevelCode, parentLevelCode);
         assertThat(nodesWithParent, hasSize(0));
     }
 
@@ -162,7 +165,7 @@ public class BaseNodeQueryServiceTest {
 
         when(productHierarchyRepository.findByLevelAndParentsValueAndParentsLevel(childLevelCode, parentValue, parentLevelCode, defaultPageRequest)).thenReturn(defaultPagedNodes);
 
-        NodeWithChildren nodeWithChildren = baseNodeQueryService.getNodeWithChildrenAtLevel(parentValue, parentLevelCode, childLevelCode, defaultPageRequest);
+        NodeWithChildren nodeWithChildren = productHierarchyService.getNodeWithChildrenAtLevel(parentValue, parentLevelCode, childLevelCode, defaultPageRequest);
 
         assertThat(nodeWithChildren, equalTo(defaultNodeWithChildren));
     }
@@ -176,7 +179,7 @@ public class BaseNodeQueryServiceTest {
         when(productHierarchyRepository.findByLevelAndParentsValueAndParentsLevel(childLevelCode, parentValue, parentLevelCode, outOfRangePageRequest)).thenReturn(outOfRangePage);
         when(productHierarchyRepository.findByLevelAndParentsValueAndParentsLevel(childLevelCode, parentValue, parentLevelCode, firstRecordOnlyPageRequest)).thenReturn(firstRecordOnlyPage);
 
-        NodeWithChildren nodeWithChildren = baseNodeQueryService.getNodeWithChildrenAtLevel(parentValue, parentLevelCode, childLevelCode, outOfRangePageRequest);
+        NodeWithChildren nodeWithChildren = productHierarchyService.getNodeWithChildrenAtLevel(parentValue, parentLevelCode, childLevelCode, outOfRangePageRequest);
 
         assertThat(nodeWithChildren, equalTo(firstRecordWithoutChildren));
     }
@@ -189,14 +192,14 @@ public class BaseNodeQueryServiceTest {
 
         when(productHierarchyRepository.findByLevelAndParentsValueAndParentsLevel(childLevelCode, parentValue, parentLevelCode, defaultPageRequest)).thenReturn(emptyPage);
 
-        baseNodeQueryService.getNodeWithChildrenAtLevel(parentValue, parentLevelCode, childLevelCode, defaultPageRequest);
+        productHierarchyService.getNodeWithChildrenAtLevel(parentValue, parentLevelCode, childLevelCode, defaultPageRequest);
     }
 
     private void initTestData() {
 
         List<ProductHierarchyNode> allNodes = ProductHierarchyTreeFactory.buildFullTree(TEST_TREE_BREADTH);
 
-        testNodes = allNodes.subList(0, NUM_OF_CHILDREN);
+        testNodes =  buildDefaultNodes(allNodes);
 
         defaultNode = testNodes.get(0);
 
@@ -243,6 +246,22 @@ public class BaseNodeQueryServiceTest {
 
     private String getLevelCode(int level) {
         return HIERARCHY_LEVELS[level - 1].getCode();
+    }
+
+    private List<ProductHierarchyNode> buildDefaultNodes(List<ProductHierarchyNode>  allNodes) {
+        List<ProductHierarchyNode> phTestNodes = new ArrayList<>();
+        int index = 0;
+        for (int nodeCount = 0 ; nodeCount < NUM_OF_CHILDREN ; index++) {
+            if (isBaseLevel(Integer.parseInt(allNodes.get(index).getLevel()))) {
+                phTestNodes.add(allNodes.get(index));
+                nodeCount++;
+            }
+        }
+        return phTestNodes;
+    }
+
+    private boolean isBaseLevel(int level) {
+        return level == LEVEL_8;
     }
 
 }
