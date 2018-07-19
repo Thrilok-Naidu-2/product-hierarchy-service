@@ -434,6 +434,15 @@ public class ParentNodeQueriesAcceptanceTest {
         productHierarchyRepository.save(testNodes);
     }
 
+    private void rebuildTestFixtureForNonBaseLeaf() {
+        testNodes = ProductHierarchyTreeFactory.buildFullTreeWithNonBaseLeafNodes(TEST_TREE_BREADTH);
+        defaultNodes = buildDefaultNodes();
+        int defaultIndex = randomIndex(defaultNodes);
+        defaultNode = defaultNodes.get(defaultIndex);
+
+        productHierarchyRepository.save(testNodes);
+    }
+
     private List<ProductHierarchyNode> buildDefaultNodes() {
         defaultNodes = new ArrayList<>();
         for (int i = 0 ; i <= TEST_DEFAULT_NODE_SIZE ; ) {
@@ -545,4 +554,5 @@ public class ParentNodeQueriesAcceptanceTest {
         validationResults.forEach(validationResult -> System.out.println(validationResult));
         assertTrue(validationResults.isEmpty());
     }
+    
 }
