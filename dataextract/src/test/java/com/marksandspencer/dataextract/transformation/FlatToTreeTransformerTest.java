@@ -42,6 +42,8 @@ public class FlatToTreeTransformerTest {
 
 	private static final String VALUE_1_2 = "value_1_2";
 
+	private static final String VALUE_1_3 = "value_1_3";
+
 	private static final String VALUE_1_2_1 = "value_1_2_1";
 
 	private static final String DESCRIPTION_1 = "description_1";
@@ -53,6 +55,8 @@ public class FlatToTreeTransformerTest {
 	private static final String DESCRIPTION_1_1_2 = "description_1_1_2";
 
 	private static final String DESCRIPTION_1_2 = "description_1_2";
+
+	private static final String DESCRIPTION_1_3 = "description_1_3";
 
 	private static final String DESCRIPTION_1_2_1 = "description_1_2_1";
 
@@ -186,6 +190,35 @@ public class FlatToTreeTransformerTest {
 	}
 
 	@Test
+	public void shouldCreateTreeNodesForFlatNodesWithNoChildrenAtLowerLevels() {
+		List<ProductHierarchyNode> flatNodes = asList(
+				flatNode_1_1_1(
+						parentNode_1_1(),
+						parentNode_1()
+				),
+				flatNode_1_2(
+						parentNode_1()
+				)
+		);
+
+		List<NodeWithChildren> treeNodes = transformer.process(flatNodes);
+
+		List<NodeWithChildren> expectedTreeNodes = asList(
+				treeNode_1(
+						childNode_1_1(),
+						childNode_1_2()
+				),
+				treeNode_1_1(
+						childNode_1_1_1()
+				),
+				treeNode_1_2(),
+				treeNode_1_1_1()
+		);
+
+		assertResult(treeNodes, expectedTreeNodes);
+	}
+
+	@Test
 	public void shouldCreateTreeNodesForAllTypesOfFlatNodes() {
 		List<ProductHierarchyNode> flatNodes = asList(
 				flatNode_1_1_1(
@@ -199,6 +232,9 @@ public class FlatToTreeTransformerTest {
 				flatNode_1_2_1(
 						parentNode_1_2(),
 						parentNode_1()
+				),
+				flatNode_1_3(
+						parentNode_1()
 				)
 		);
 
@@ -207,7 +243,8 @@ public class FlatToTreeTransformerTest {
 		List<NodeWithChildren> expectedTreeNodes = asList(
 				treeNode_1(
 						childNode_1_1(),
-						childNode_1_2()
+						childNode_1_2(),
+						childNode_1_3()
 				),
 				treeNode_1_1(
 						childNode_1_1_1(),
@@ -216,6 +253,7 @@ public class FlatToTreeTransformerTest {
 				treeNode_1_2(
 						childNode_1_2_1()
 				),
+				treeNode_1_3(),
 				treeNode_1_1_1(),
 				treeNode_1_1_2(),
 				treeNode_1_2_1()
@@ -267,6 +305,16 @@ public class FlatToTreeTransformerTest {
 				descriptions(DESCRIPTION_1_2_1, DEFAULT_LANGUAGE), asList(parents), true);
 	}
 
+	private ProductHierarchyNode flatNode_1_2(NodeData... parents) {
+		return new ProductHierarchyNode(VALUE_1_2, LEVEL_2, DESCRIPTION_1_2,
+				descriptions(DESCRIPTION_1_2, DEFAULT_LANGUAGE), asList(parents), true);
+	}
+
+	private ProductHierarchyNode flatNode_1_3(NodeData... parents) {
+		return new ProductHierarchyNode(VALUE_1_3, LEVEL_2, DESCRIPTION_1_3,
+				descriptions(DESCRIPTION_1_3, DEFAULT_LANGUAGE), asList(parents), true);
+	}
+
 	private NodeData childNode_1_1() {
 		return new NodeData(VALUE_1_1, LEVEL_2, DESCRIPTION_1_1,
 				descriptions(DESCRIPTION_1_1, DEFAULT_LANGUAGE));
@@ -275,6 +323,11 @@ public class FlatToTreeTransformerTest {
 	private NodeData childNode_1_2() {
 		return new NodeData(VALUE_1_2, LEVEL_2, DESCRIPTION_1_2,
 				descriptions(DESCRIPTION_1_2, DEFAULT_LANGUAGE));
+	}
+
+	private NodeData childNode_1_3() {
+		return new NodeData(VALUE_1_3, LEVEL_2, DESCRIPTION_1_3,
+				descriptions(DESCRIPTION_1_3, DEFAULT_LANGUAGE));
 	}
 
 	private NodeData childNode_1_1_1() {
@@ -305,6 +358,11 @@ public class FlatToTreeTransformerTest {
 	private NodeWithChildren treeNode_1_2(NodeData... children) {
 		return new NodeWithChildren(VALUE_1_2, LEVEL_2, DESCRIPTION_1_2,
 				descriptions(DESCRIPTION_1_2, DEFAULT_LANGUAGE), asList(children));
+	}
+
+	private NodeWithChildren treeNode_1_3(NodeData... children) {
+		return new NodeWithChildren(VALUE_1_3, LEVEL_2, DESCRIPTION_1_3,
+				descriptions(DESCRIPTION_1_3, DEFAULT_LANGUAGE), asList(children));
 	}
 
 	private NodeWithChildren treeNode_1_1_1() {
