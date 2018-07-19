@@ -554,5 +554,16 @@ public class ParentNodeQueriesAcceptanceTest {
         validationResults.forEach(validationResult -> System.out.println(validationResult));
         assertTrue(validationResults.isEmpty());
     }
-    
+
+    @Test
+    public void shouldGetAnyParentForBaseAndNonBaseLevel7Nodes() {
+        rebuildTestFixtureForNonBaseLeaf();
+
+        getParentForMultipleInputChildNodes(LEVEL_7, LEVEL_1);
+        getParentForMultipleInputChildNodes(LEVEL_7, LEVEL_2);
+        getParentForMultipleInputChildNodes(LEVEL_7, LEVEL_3);
+        getParentForMultipleInputChildNodes(LEVEL_7, LEVEL_4);
+        getParentForMultipleInputChildNodes(LEVEL_7, LEVEL_5);
+        getParentForMultipleInputChildNodes(LEVEL_7, LEVEL_6);
+    }
 }

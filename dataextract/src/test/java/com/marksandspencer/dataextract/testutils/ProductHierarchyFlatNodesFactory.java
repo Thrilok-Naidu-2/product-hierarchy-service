@@ -63,7 +63,7 @@ public class ProductHierarchyFlatNodesFactory {
         int childNodeIndexToDelete = nodes.size() - 1;
         int parentNodeIndex = childNodeIndexToDelete - Double.valueOf(Math.pow(breadth, depth)).intValue();
 
-        for(int count = 1; count <= breadth; count++) {
+        for (int count = 1; count <= breadth; count++) {
             nodes.remove(childNodeIndexToDelete--);
         }
 
