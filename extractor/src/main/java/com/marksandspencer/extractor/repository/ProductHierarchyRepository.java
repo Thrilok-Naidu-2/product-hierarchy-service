@@ -9,4 +9,5 @@ public interface ProductHierarchyRepository extends MongoRepository<ProductHiera
 
 	int countByLevel(String level);
 
+	ProductHierarchy findTopByOrderByLastUpdated();
 }

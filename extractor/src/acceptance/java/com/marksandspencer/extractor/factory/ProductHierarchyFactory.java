@@ -27,6 +27,10 @@ public class ProductHierarchyFactory {
         return FileUtils.readFile(i0160Message_deleteMessage);
     }
 
+    public static String getI0160Message_outOfSequenceMessage() {
+        return FileUtils.readFile(i0160Message_deleteMessage);
+    }
+
     public static String getI0160Message_CompleteMessageWithoutAuditParams() {
         return FileUtils.readFile(i0160Message_insertMessageWithoutAuditParams);
     }

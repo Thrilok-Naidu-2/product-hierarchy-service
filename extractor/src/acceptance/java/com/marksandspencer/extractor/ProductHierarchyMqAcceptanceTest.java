@@ -9,6 +9,7 @@ import com.marksandspencer.extractor.domain.persistence.NodeData;
 import com.marksandspencer.extractor.domain.persistence.ProductHierarchy;
 import com.marksandspencer.extractor.factory.DeptDescTranslationRecordFactory;
 import com.marksandspencer.extractor.factory.ProductHierarchyFactory;
+import com.marksandspencer.extractor.handler.MqMessageHandler;
 import com.marksandspencer.extractor.handler.ProductHierarchyDeletionHandler;
 import com.marksandspencer.extractor.handler.ProductHierarchyUpdateHandler;
 import com.marksandspencer.extractor.mq.MqListener;
@@ -47,7 +48,9 @@ import static org.springframework.boot.test.context.SpringBootTest.WebEnvironmen
 
 
 @RunWith(SpringRunner.class)
-@SpringBootTest(webEnvironment = RANDOM_PORT, classes = {TestMqConfig.class, ApplicationConfig.class, SecurityConfig.class, MqPrimaryListener.class, MqListener.class, ProductHierarchyUpdateHandler.class, ProductHierarchyDeletionHandler.class}, properties = {"spring.artemis.mode=embedded"})
+@SpringBootTest(webEnvironment = RANDOM_PORT,
+		classes = {TestMqConfig.class, ApplicationConfig.class, SecurityConfig.class, MqPrimaryListener.class, MqListener.class, ProductHierarchyUpdateHandler.class, ProductHierarchyDeletionHandler.class, MqMessageHandler.class},
+		properties = {"spring.artemis.mode=embedded"})
 @EnableAutoConfiguration
 @ActiveProfiles("test")
 @EnableJms
@@ -79,6 +82,8 @@ public class ProductHierarchyMqAcceptanceTest {
 	private final String productHierarchyUpdateMessage = ProductHierarchyFactory.getI0160Message_updateMessage();
 
 	private final String productHierarchyDeleteMessage = ProductHierarchyFactory.getI0160Message_deleteMessage();
+
+	private final String productHierarchyOutOfSequenceMessage = ProductHierarchyFactory.getI0160Message_outOfSequenceMessage();
 
 	public static final String LAST_UPDATED_SOURCE = "2016-12-07T17:41:36";
 
@@ -143,6 +148,13 @@ public class ProductHierarchyMqAcceptanceTest {
 		assertTimeBetween(lastUpdated, startTime, endTime);
 	}
 
+	@Test
+	public void shouldNotProcessMessageThatIsOlderThanTheProductHierarchyRecordInDb() throws Exception {
+		insertNewHierarchies();
+		sendOutOfSequenceMessageAndAssertNoUpdate();
+	}
+
+
 	public void insertNewHierarchies() throws Exception {
 		assertEquals(0, productHierarchyRepository.count());
 
@@ -185,6 +197,18 @@ public class ProductHierarchyMqAcceptanceTest {
 		// The update file only has one child node of level 8, as we do a complete refresh there should only be one doc in mongo
 		assertEquals(1, productHierarchyRepository.countByLevel("08"));
 		assertEquals(27, productHierarchyRepository.count());
+	}
+
+	public void sendOutOfSequenceMessageAndAssertNoUpdate() throws Exception {
+		jmsTemplate.convertAndSend(queue, productHierarchyOutOfSequenceMessage);
+
+		waitForCompletion(5000, 6000);
+
+		assertEquals(41, productHierarchyRepository.countByLevel("08"));
+		assertEquals(769, productHierarchyRepository.count());
+
+		ProductHierarchy productHierarchy = productHierarchyRepository.findOne("F8-F135697");
+		assertNotNull(productHierarchy);
 	}
 
 	public void sendAndProcessCompleteMessage(String productHierarchyMessage) throws Exception {
