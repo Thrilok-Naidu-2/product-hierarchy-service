@@ -329,6 +329,49 @@ public class ChildNodeQueriesAcceptanceTest {
         sendQueryAssert404(nodeValue, nodeLevelCode, childrenLevelCode);
     }
 
+    @Test
+    public void shouldGetTheNonBaseLeafChildNodeFromAllParentLevels() {
+        rebuildTestFixtureForNonBaseLeaf();
+        getChildrenWithNonBaseLeafForNodeAndAssertValues(LEVEL_1, LEVEL_7);
+        getChildrenWithNonBaseLeafForNodeAndAssertValues(LEVEL_2, LEVEL_7);
+        getChildrenWithNonBaseLeafForNodeAndAssertValues(LEVEL_3, LEVEL_7);
+        getChildrenWithNonBaseLeafForNodeAndAssertValues(LEVEL_4, LEVEL_7);
+        getChildrenWithNonBaseLeafForNodeAndAssertValues(LEVEL_5, LEVEL_7);
+        getChildrenWithNonBaseLeafForNodeAndAssertValues(LEVEL_6, LEVEL_7);
+    }
+
+    private void getChildrenWithNonBaseLeafForNodeAndAssertValues(int nodeLevel, int childrenLevel) {
+        String nodeValue = getDefaultValueNonBaseLeaf(nodeLevel);
+        String nodeLevelCode = getLevelCode(nodeLevel);
+        String nodeDescription = getDefaultDescriptionNonBaseLeaf(nodeLevel);
+
+        String childrenLevelCode = getLevelCode(childrenLevel);
+
+        int numOfChildren = getNumOfChildren(nodeLevel, childrenLevel);
+
+        int pageSize = numOfChildren + 1;
+
+        ValidatableResponse responseWithChildren = getChildrenResponseAssertSuccess(nodeValue, nodeLevelCode, nodeDescription, childrenLevelCode, pageSize, FIRST_PAGE);
+
+        ValidatableResponse childrenRoot = responseWithChildren.root("children.content");
+
+        childrenRoot.body("size()", is(numOfChildren));
+
+        for (int index = 0; index < numOfChildren; index++) {
+            childrenRoot.body("[%d].value", withArgs(index), startsWith(nodeValue)); //This is true only with the current test data set
+            childrenRoot.body("[%d].description", withArgs(index), startsWith(nodeDescription)); //This is true only with the current test data set
+            childrenRoot.body("[%d].level", withArgs(index), is(childrenLevelCode));
+        }
+    }
+
+    @Test
+    public void shouldReturn404ForChildNodeQueryOnNonBaseLeafNode() {
+        rebuildTestFixtureForNonBaseLeaf();
+        getChildrenForNonBaseLeafNodeAndAssert404();
+    }
+
+
+
     private void buildTestFixture() {
         testNodes = ProductHierarchyTreeFactory.buildFullTree(TEST_TREE_BREADTH);
         numOfTestNodes = testNodes.size();
@@ -342,7 +385,7 @@ public class ChildNodeQueriesAcceptanceTest {
 
         testNodes = ProductHierarchyTreeFactory.buildFullTreeWithNonBaseLeafNodes(TEST_TREE_BREADTH);
         numOfTestNodes = testNodes.size();
-        defaultNode = buildDefaultNode();
+        defaultNode = buildDefaultNonBaseLeafNode();
 
         productHierarchyRepository.save(testNodes);
     }
@@ -356,6 +399,15 @@ public class ChildNodeQueriesAcceptanceTest {
                 defaultNode = testNodes.get(defaultIndex);
             }
         } while (defaultNode == null);
+        return defaultNode;
+    }
+
+    private ProductHierarchyNode buildDefaultNonBaseLeafNode() {
+
+        int leafNodeIndex = 126;
+
+        defaultNode = testNodes.get(leafNodeIndex);
+
         return defaultNode;
     }
 
@@ -389,6 +441,26 @@ public class ChildNodeQueriesAcceptanceTest {
         } else {
             return defaultNode.getParents().get(parentIndex(level)).getDescription();
         }
+    }
+
+    private String getDefaultValueNonBaseLeaf(int level) {
+        if (isNonBaseLeafLevel(level)) {
+            return defaultNode.getValue();
+        } else {
+            return defaultNode.getParents().get(parentIndex(level + 1)).getValue();
+        }
+    }
+
+    private String getDefaultDescriptionNonBaseLeaf(int level) {
+        if (isNonBaseLeafLevel(level)) {
+            return defaultNode.getDescription();
+        } else {
+            return defaultNode.getParents().get(parentIndex(level + 1)).getDescription();
+        }
+    }
+
+    private boolean isNonBaseLeafLevel(int level) {
+        return level == LEVEL_7;
     }
 
     private String getLevelCode(int level) {
@@ -449,12 +521,6 @@ public class ChildNodeQueriesAcceptanceTest {
         .then()
                 .statusCode(404)
                 .body(matchesJsonSchemaInClasspath(ERROR_SCHEMA_JSON));
-    }
-
-    @Test
-    public void shouldReturn404ForChildNodeQueryOnNonBaseLeafNode() {
-        rebuildTestFixtureForNonBaseLeaf();
-        getChildrenForNonBaseLeafNodeAndAssert404();
     }
 
     private void getChildrenForNonBaseLeafNodeAndAssert404() {
