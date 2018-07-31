@@ -61,6 +61,8 @@ public class ChildNodeQueriesAcceptanceTest {
 
     private static final int TEST_TREE_BREADTH = 2;
 
+    private static final int NON_BASE_LEAF_NODE_START_INDEX_FOR_TREE_BREADTH_2 = 126;
+
     private static final String PARAM_PAGE_NO = "page";
 
     private static final String PARAM_PAGE_SIZE = "size";
@@ -98,8 +100,6 @@ public class ChildNodeQueriesAcceptanceTest {
     private List<ProductHierarchyNode> testNodes;
 
     private ProductHierarchyNode defaultNode;
-
-    private int numOfTestNodes;
 
     @Before
     public void setup() {
@@ -174,9 +174,32 @@ public class ChildNodeQueriesAcceptanceTest {
 
     private void getChildrenForNodeAndAssertValues(int nodeLevel, int childrenLevel) {
         String nodeValue = getDefaultValue(nodeLevel);
-        String nodeLevelCode = getLevelCode(nodeLevel);
         String nodeDescription = getDefaultDescription(nodeLevel);
 
+        getChildrenAndAssertValues(nodeLevel, childrenLevel, nodeValue, nodeDescription);
+    }
+
+    @Test
+    public void shouldGetNonBaseLeafChildNodeFromAllParentLevels() {
+        rebuildTestFixtureForNonBaseLeaf();
+        getChildrenWithNonBaseLeafForNodeAndAssertValues(LEVEL_1, LEVEL_7);
+        getChildrenWithNonBaseLeafForNodeAndAssertValues(LEVEL_2, LEVEL_7);
+        getChildrenWithNonBaseLeafForNodeAndAssertValues(LEVEL_3, LEVEL_7);
+        getChildrenWithNonBaseLeafForNodeAndAssertValues(LEVEL_4, LEVEL_7);
+        getChildrenWithNonBaseLeafForNodeAndAssertValues(LEVEL_5, LEVEL_7);
+        getChildrenWithNonBaseLeafForNodeAndAssertValues(LEVEL_6, LEVEL_7);
+    }
+
+    private void getChildrenWithNonBaseLeafForNodeAndAssertValues(int nodeLevel, int childrenLevel) {
+        String nodeValue = getDefaultNodeParentValue(nodeLevel);
+        String nodeDescription = getDefaultNodeParentDescription(nodeLevel);
+
+        getChildrenAndAssertValues(nodeLevel, childrenLevel, nodeValue, nodeDescription);
+    }
+
+    private void getChildrenAndAssertValues(int nodeLevel, int childrenLevel, String nodeValue, String nodeDescription) {
+
+        String nodeLevelCode = getLevelCode(nodeLevel);
         String childrenLevelCode = getLevelCode(childrenLevel);
 
         int numOfChildren = getNumOfChildren(nodeLevel, childrenLevel);
@@ -330,61 +353,27 @@ public class ChildNodeQueriesAcceptanceTest {
     }
 
     @Test
-    public void shouldGetTheNonBaseLeafChildNodeFromAllParentLevels() {
-        rebuildTestFixtureForNonBaseLeaf();
-        getChildrenWithNonBaseLeafForNodeAndAssertValues(LEVEL_1, LEVEL_7);
-        getChildrenWithNonBaseLeafForNodeAndAssertValues(LEVEL_2, LEVEL_7);
-        getChildrenWithNonBaseLeafForNodeAndAssertValues(LEVEL_3, LEVEL_7);
-        getChildrenWithNonBaseLeafForNodeAndAssertValues(LEVEL_4, LEVEL_7);
-        getChildrenWithNonBaseLeafForNodeAndAssertValues(LEVEL_5, LEVEL_7);
-        getChildrenWithNonBaseLeafForNodeAndAssertValues(LEVEL_6, LEVEL_7);
-    }
-
-    private void getChildrenWithNonBaseLeafForNodeAndAssertValues(int nodeLevel, int childrenLevel) {
-        String nodeValue = getDefaultValueNonBaseLeaf(nodeLevel);
-        String nodeLevelCode = getLevelCode(nodeLevel);
-        String nodeDescription = getDefaultDescriptionNonBaseLeaf(nodeLevel);
-
-        String childrenLevelCode = getLevelCode(childrenLevel);
-
-        int numOfChildren = getNumOfChildren(nodeLevel, childrenLevel);
-
-        int pageSize = numOfChildren + 1;
-
-        ValidatableResponse responseWithChildren = getChildrenResponseAssertSuccess(nodeValue, nodeLevelCode, nodeDescription, childrenLevelCode, pageSize, FIRST_PAGE);
-
-        ValidatableResponse childrenRoot = responseWithChildren.root("children.content");
-
-        childrenRoot.body("size()", is(numOfChildren));
-
-        for (int index = 0; index < numOfChildren; index++) {
-            childrenRoot.body("[%d].value", withArgs(index), startsWith(nodeValue)); //This is true only with the current test data set
-            childrenRoot.body("[%d].description", withArgs(index), startsWith(nodeDescription)); //This is true only with the current test data set
-            childrenRoot.body("[%d].level", withArgs(index), is(childrenLevelCode));
-        }
-    }
-
-    @Test
     public void shouldReturn404ForChildNodeQueryOnNonBaseLeafNode() {
         rebuildTestFixtureForNonBaseLeaf();
         getChildrenForNonBaseLeafNodeAndAssert404();
     }
 
-
-
     private void buildTestFixture() {
         testNodes = ProductHierarchyTreeFactory.buildFullTree(TEST_TREE_BREADTH);
-        numOfTestNodes = testNodes.size();
         defaultNode = buildDefaultNode();
 
         productHierarchyRepository.save(testNodes);
     }
 
     private void rebuildTestFixtureForNonBaseLeaf() {
+
+        // The parent of the last(rightmost) level8 node is made the non-base leaf, hence its index is 126 for tree of breadth 2
+        assert (TEST_TREE_BREADTH == 2);
+        assert (NON_BASE_LEAF_NODE_START_INDEX_FOR_TREE_BREADTH_2 == 126);
+
         deleteTestFixture();
 
         testNodes = ProductHierarchyTreeFactory.buildFullTreeWithNonBaseLeafNodes(TEST_TREE_BREADTH);
-        numOfTestNodes = testNodes.size();
         defaultNode = buildDefaultNonBaseLeafNode();
 
         productHierarchyRepository.save(testNodes);
@@ -404,7 +393,7 @@ public class ChildNodeQueriesAcceptanceTest {
 
     private ProductHierarchyNode buildDefaultNonBaseLeafNode() {
 
-        int leafNodeIndex = 126;
+        int leafNodeIndex = NON_BASE_LEAF_NODE_START_INDEX_FOR_TREE_BREADTH_2;
 
         defaultNode = testNodes.get(leafNodeIndex);
 
@@ -443,24 +432,12 @@ public class ChildNodeQueriesAcceptanceTest {
         }
     }
 
-    private String getDefaultValueNonBaseLeaf(int level) {
-        if (isNonBaseLeafLevel(level)) {
-            return defaultNode.getValue();
-        } else {
-            return defaultNode.getParents().get(parentIndex(level + 1)).getValue();
-        }
+    private String getDefaultNodeParentValue(int level) {
+        return defaultNode.getParents().get(parentIndex(level + 1)).getValue();
     }
 
-    private String getDefaultDescriptionNonBaseLeaf(int level) {
-        if (isNonBaseLeafLevel(level)) {
-            return defaultNode.getDescription();
-        } else {
-            return defaultNode.getParents().get(parentIndex(level + 1)).getDescription();
-        }
-    }
-
-    private boolean isNonBaseLeafLevel(int level) {
-        return level == LEVEL_7;
+    private String getDefaultNodeParentDescription(int level) {
+        return defaultNode.getParents().get(parentIndex(level + 1)).getDescription();
     }
 
     private String getLevelCode(int level) {
