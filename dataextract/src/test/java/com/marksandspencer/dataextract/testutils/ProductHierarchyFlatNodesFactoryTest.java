@@ -21,23 +21,26 @@ import static org.junit.Assert.assertEquals;
  */
 public class ProductHierarchyFlatNodesFactoryTest {
 
+    public static final String LEVEL_1 = "01";
+
+    public static final String LEVEL_2 = "02";
+
+    public static final String LEVEL_3 = "03";
+
     @Test
     public void createIds_rightNumber() {
-        createIdsAssertNumber(1, 3, 1, 1);
-        createIdsAssertNumber(1, 3, 2, 8);
-        createIdsAssertNumber(1, 3, 3, 27);
+        createIdsAssertNumber(1, 3, 1, 4);
+        createIdsAssertNumber(1, 3, 2, 15);
+        createIdsAssertNumber(1, 3, 3, 40);
 
-
-        createIdsAssertNumber(1, 7, 1, 1);
-        createIdsAssertNumber(1, 7, 2, 128);
-        createIdsAssertNumber(1, 7, 3, 2187);
+        createIdsAssertNumber(1, 7, 1, 8);
+        createIdsAssertNumber(1, 7, 2, 255);
+        createIdsAssertNumber(1, 7, 3, 3280);
     }
 
     private void createIdsAssertNumber(int topLevel, int depth, int breadth, int expectedNumberOfLeaves) {
         List<String[]> ids = ProductHierarchyFlatNodesFactory.createIds(topLevel, depth, breadth);
         assertEquals(expectedNumberOfLeaves, ids.size());
-        int expectedIdArrayLengthPerLeaf = depth + 1;
-        ids.forEach(idsa -> assertEquals(expectedIdArrayLengthPerLeaf, idsa.length));
     }
 
     @Test
@@ -47,7 +50,7 @@ public class ProductHierarchyFlatNodesFactoryTest {
         int depth = 3;
         int breadth = 1;
 
-        String[][] expectedIds = {{"_1", "_1_1", "_1_1_1", "_1_1_1_1"}};
+        String[][] expectedIds = {{"_1"}, {"_1", "_1_1"}, {"_1", "_1_1", "_1_1_1"}, {"_1", "_1_1", "_1_1_1", "_1_1_1_1"}};
         createIdsAssertValues(topLevel, depth, breadth, expectedIds);
     }
 
@@ -59,6 +62,10 @@ public class ProductHierarchyFlatNodesFactoryTest {
         int breadth = 3;
 
         String[][] expectedIds = {
+                {"_1"},
+                {"_1", "_1_1"},
+                {"_1", "_1_2"},
+                {"_1", "_1_3"},
                 {"_1", "_1_1", "_1_1_1"},
                 {"_1", "_1_1", "_1_1_2"},
                 {"_1", "_1_1", "_1_1_3"},
@@ -89,13 +96,13 @@ public class ProductHierarchyFlatNodesFactoryTest {
         int depth = 2;
         int breadth = 2;
 
-        List<ProductHierarchyNode> productHierarchyNodes = ProductHierarchyFlatNodesFactory.buildTree(topLevel, depth  , breadth);
+        List<ProductHierarchyNode> productHierarchyNodes = ProductHierarchyFlatNodesFactory.buildTree(topLevel, depth, breadth);
 
         List<ProductHierarchyNode> expectedNodes = new ArrayList<>();
-        expectedNodes.add(createNode(null, null, "_1"));
+        expectedNodes.add(createNode("_1"));
 
-        expectedNodes.add(createNode("_1", null, "_1_1"));
-        expectedNodes.add(createNode("_1", null, "_1_2"));
+        expectedNodes.add(createNode("_1", "_1_1"));
+        expectedNodes.add(createNode("_1", "_1_2"));
 
         expectedNodes.add(createNode("_1", "_1_1", "_1_1_1"));
         expectedNodes.add(createNode("_1", "_1_1", "_1_1_2"));
@@ -105,27 +112,65 @@ public class ProductHierarchyFlatNodesFactoryTest {
         assertEquals(expectedNodes, productHierarchyNodes);
     }
 
+    @Test
+    @SuppressWarnings("checkstyle:MultipleStringLiterals")
+    public void buildTreeWithNonBaseLeafNodes() {
+        int topLevel = 1;
+        int depth = 2;
+        int breadth = 2;
+
+        List<ProductHierarchyNode> productHierarchyNodes = ProductHierarchyFlatNodesFactory.buildTreeWithNonBaseLeafNodes(topLevel, depth, breadth);
+
+        List<ProductHierarchyNode> expectedNodes = new ArrayList<>();
+        expectedNodes.add(createNode("_1"));
+
+        expectedNodes.add(createNode("_1", "_1_1"));
+        expectedNodes.add(createNode("_1", "_1_2"));
+
+        expectedNodes.add(createNode("_1", "_1_1", "_1_1_1"));
+        expectedNodes.add(createNode("_1", "_1_1", "_1_1_2"));
+
+        expectedNodes.get(2).setLeafNode(true);
+
+        assertEquals(expectedNodes, productHierarchyNodes);
+    }
+
     private ProductHierarchyNode createNode(String idParent1, String idParent2, String idNode) {
         List<NodeData> parents = new ArrayList<>();
-        String baseNodeLevel;
-        if (idParent1 != null && idParent2 != null) {
-            parents.add(new NodeData(NODE_ID_BASE + idParent2, "02", NODE_DESC_BASE + idParent2,
-                    Arrays.asList(new LanguageDescription(NODE_DESC_BASE + idParent2, "EN"))));
-            parents.add(new NodeData(NODE_ID_BASE + idParent1, "01", NODE_DESC_BASE + idParent1,
-                    Arrays.asList(new LanguageDescription(NODE_DESC_BASE + idParent1, "EN"))));
-            baseNodeLevel = "03";
-        } else if (idParent1 != null) {
-            parents.add(new NodeData(NODE_ID_BASE + idParent1, "01", NODE_DESC_BASE + idParent1,
-                    Arrays.asList(new LanguageDescription(NODE_DESC_BASE + idParent1, "EN"))));
-            baseNodeLevel = "02";
-        } else {
-            baseNodeLevel = "01";
-        }
+        parents.add(createNodeData(idParent2, LEVEL_2));
+        parents.add(createNodeData(idParent1, LEVEL_1));
+        return createBaseNode(idNode, LEVEL_3, parents);
+    }
 
-        ProductHierarchyNode node =  new ProductHierarchyNode(NODE_ID_BASE + idNode, baseNodeLevel, NODE_DESC_BASE + idNode,
-                Arrays.asList(new LanguageDescription(NODE_DESC_BASE + idNode, "EN")), parents, "03".equals(baseNodeLevel));
+    private ProductHierarchyNode createNode(String idParent1, String idNode) {
+        List<NodeData> parents = new ArrayList<>();
+        parents.add(createNodeData(idParent1, LEVEL_1));
+        return createBaseNode(idNode, LEVEL_2, parents);
+    }
 
-        return node;
+    private ProductHierarchyNode createNode(String idNode) {
+        List<NodeData> parents = new ArrayList<>();
+        return createBaseNode(idNode, LEVEL_1, parents);
+    }
+
+    private NodeData createNodeData(String nodeValue, String nodeLevel) {
+        return new NodeData(NODE_ID_BASE + nodeValue, nodeLevel, NODE_DESC_BASE + nodeValue,
+                Arrays.asList(new LanguageDescription(NODE_DESC_BASE + nodeValue, "EN")));
+    }
+
+    private ProductHierarchyNode createBaseNode(String nodeValue, String nodeLevel, List<NodeData> parents) {
+        return new ProductHierarchyNode(NODE_ID_BASE + nodeValue, nodeLevel, NODE_DESC_BASE + nodeValue,
+                Arrays.asList(new LanguageDescription(NODE_DESC_BASE + nodeValue, "EN")), parents, isLeafNode(nodeLevel));
+    }
+
+    private boolean isLeafNode(String nodeLevel) {
+        return LEVEL_3.equals(nodeLevel);
+    }
+
+    @Test
+    public void buildFullTreeWithNonBaseLeafNodes() {
+        List<ProductHierarchyNode> fullTree = ProductHierarchyFlatNodesFactory.buildFullTreeWithNonBaseLeafNodes(2);
+        assertEquals(253, fullTree.size());
     }
 
     @Test

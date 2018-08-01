@@ -33,7 +33,6 @@ public class ProductHierarchyNode implements NodeInfo {
     @JsonProperty
     private List<LanguageDescription> descriptions;
 
-    @JsonProperty
     private boolean leafNode;
 
     @JsonProperty

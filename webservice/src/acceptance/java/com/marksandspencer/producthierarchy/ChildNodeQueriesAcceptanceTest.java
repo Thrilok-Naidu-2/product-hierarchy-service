@@ -1,6 +1,5 @@
 package com.marksandspencer.producthierarchy;
 
-import com.marksandspencer.producthierarchy.cache.ProductHierarchyCache;
 import com.marksandspencer.producthierarchy.configuration.ProductHierarchyConfig;
 import com.marksandspencer.producthierarchy.configuration.UserConfig;
 import com.marksandspencer.producthierarchy.domain.HierarchyLevel;
@@ -62,6 +61,8 @@ public class ChildNodeQueriesAcceptanceTest {
 
     private static final int TEST_TREE_BREADTH = 2;
 
+    private static final int NON_BASE_LEAF_NODE_START_INDEX_FOR_TREE_BREADTH_2 = 126;
+
     private static final String PARAM_PAGE_NO = "page";
 
     private static final String PARAM_PAGE_SIZE = "size";
@@ -82,11 +83,10 @@ public class ChildNodeQueriesAcceptanceTest {
 
     private static final String NOT_EXISTING_DEPARTMENT_VALUE = "mfsTestNotExistingDepartmentValue";
 
-    @Autowired
-    private ProductHierarchyRepository productHierarchyRepository;
+    private static final String NON_BASE_LEAF_NODE = "ID_1_2_2_2_2_2_2";
 
     @Autowired
-    private ProductHierarchyCache productHierarchyCache;
+    private ProductHierarchyRepository productHierarchyRepository;
 
     @Autowired
     private ProductHierarchyConfig productHierarchyConfig;
@@ -101,8 +101,6 @@ public class ChildNodeQueriesAcceptanceTest {
 
     private ProductHierarchyNode defaultNode;
 
-    private int numOfTestNodes;
-
     @Before
     public void setup() {
         assertEquals(NUM_OF_LEVELS, HIERARCHY_LEVELS.length);
@@ -111,7 +109,6 @@ public class ChildNodeQueriesAcceptanceTest {
         RestAssured.authentication = basic(user.getName(), user.getPassword());
 
         buildTestFixture();
-        productHierarchyCache.refresh();
     }
 
     @After
@@ -177,9 +174,32 @@ public class ChildNodeQueriesAcceptanceTest {
 
     private void getChildrenForNodeAndAssertValues(int nodeLevel, int childrenLevel) {
         String nodeValue = getDefaultValue(nodeLevel);
-        String nodeLevelCode = getLevelCode(nodeLevel);
         String nodeDescription = getDefaultDescription(nodeLevel);
 
+        getChildrenAndAssertValues(nodeLevel, childrenLevel, nodeValue, nodeDescription);
+    }
+
+    @Test
+    public void shouldGetNonBaseLeafChildNodeFromAllParentLevels() {
+        rebuildTestFixtureForNonBaseLeaf();
+        getChildrenWithNonBaseLeafForNodeAndAssertValues(LEVEL_1, LEVEL_7);
+        getChildrenWithNonBaseLeafForNodeAndAssertValues(LEVEL_2, LEVEL_7);
+        getChildrenWithNonBaseLeafForNodeAndAssertValues(LEVEL_3, LEVEL_7);
+        getChildrenWithNonBaseLeafForNodeAndAssertValues(LEVEL_4, LEVEL_7);
+        getChildrenWithNonBaseLeafForNodeAndAssertValues(LEVEL_5, LEVEL_7);
+        getChildrenWithNonBaseLeafForNodeAndAssertValues(LEVEL_6, LEVEL_7);
+    }
+
+    private void getChildrenWithNonBaseLeafForNodeAndAssertValues(int nodeLevel, int childrenLevel) {
+        String nodeValue = getDefaultNodeParentValue(nodeLevel);
+        String nodeDescription = getDefaultNodeParentDescription(nodeLevel);
+
+        getChildrenAndAssertValues(nodeLevel, childrenLevel, nodeValue, nodeDescription);
+    }
+
+    private void getChildrenAndAssertValues(int nodeLevel, int childrenLevel, String nodeValue, String nodeDescription) {
+
+        String nodeLevelCode = getLevelCode(nodeLevel);
         String childrenLevelCode = getLevelCode(childrenLevel);
 
         int numOfChildren = getNumOfChildren(nodeLevel, childrenLevel);
@@ -332,10 +352,29 @@ public class ChildNodeQueriesAcceptanceTest {
         sendQueryAssert404(nodeValue, nodeLevelCode, childrenLevelCode);
     }
 
+    @Test
+    public void shouldReturn404ForChildNodeQueryOnNonBaseLeafNode() {
+        rebuildTestFixtureForNonBaseLeaf();
+        getChildrenForNonBaseLeafNodeAndAssert404();
+    }
+
     private void buildTestFixture() {
         testNodes = ProductHierarchyTreeFactory.buildFullTree(TEST_TREE_BREADTH);
-        numOfTestNodes = testNodes.size();
         defaultNode = buildDefaultNode();
+
+        productHierarchyRepository.save(testNodes);
+    }
+
+    private void rebuildTestFixtureForNonBaseLeaf() {
+
+        // The parent of the last(rightmost) level8 node is made the non-base leaf, hence its index is 126 for tree of breadth 2
+        assert (TEST_TREE_BREADTH == 2);
+        assert (NON_BASE_LEAF_NODE_START_INDEX_FOR_TREE_BREADTH_2 == 126);
+
+        deleteTestFixture();
+
+        testNodes = ProductHierarchyTreeFactory.buildFullTreeWithNonBaseLeafNodes(TEST_TREE_BREADTH);
+        defaultNode = buildDefaultNonBaseLeafNode();
 
         productHierarchyRepository.save(testNodes);
     }
@@ -349,6 +388,15 @@ public class ChildNodeQueriesAcceptanceTest {
                 defaultNode = testNodes.get(defaultIndex);
             }
         } while (defaultNode == null);
+        return defaultNode;
+    }
+
+    private ProductHierarchyNode buildDefaultNonBaseLeafNode() {
+
+        int leafNodeIndex = NON_BASE_LEAF_NODE_START_INDEX_FOR_TREE_BREADTH_2;
+
+        defaultNode = testNodes.get(leafNodeIndex);
+
         return defaultNode;
     }
 
@@ -382,6 +430,14 @@ public class ChildNodeQueriesAcceptanceTest {
         } else {
             return defaultNode.getParents().get(parentIndex(level)).getDescription();
         }
+    }
+
+    private String getDefaultNodeParentValue(int level) {
+        return defaultNode.getParents().get(parentIndex(level + 1)).getValue();
+    }
+
+    private String getDefaultNodeParentDescription(int level) {
+        return defaultNode.getParents().get(parentIndex(level + 1)).getDescription();
     }
 
     private String getLevelCode(int level) {
@@ -442,6 +498,12 @@ public class ChildNodeQueriesAcceptanceTest {
         .then()
                 .statusCode(404)
                 .body(matchesJsonSchemaInClasspath(ERROR_SCHEMA_JSON));
+    }
+
+    private void getChildrenForNonBaseLeafNodeAndAssert404() {
+        String nodeLevelCode = getLevelCode(LEVEL_7);
+        String childrenLevelCode = getLevelCode(LEVEL_8);
+        sendQueryAssert404(NON_BASE_LEAF_NODE, nodeLevelCode, childrenLevelCode);
     }
 
 }

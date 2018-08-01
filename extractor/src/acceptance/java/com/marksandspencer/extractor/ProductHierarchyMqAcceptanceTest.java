@@ -80,6 +80,8 @@ public class ProductHierarchyMqAcceptanceTest {
 
 	private final String productHierarchyDeleteMessage = ProductHierarchyFactory.getI0160Message_deleteMessage();
 
+	private final String productHierarchyChildAddedMessage = ProductHierarchyFactory.getI0160Message_newChildAdded();
+
 	public static final String LAST_UPDATED_SOURCE = "2016-12-07T17:41:36";
 
 	public static final String MESSAGE_ID = "66426b1cbca411e68d9600001a66643e01";
@@ -115,7 +117,7 @@ public class ProductHierarchyMqAcceptanceTest {
 	public void runTestsInSpecificOrder() throws Exception {
 		insertNewHierarchies();
 
-		deleteThreeOldHierarchyLevel8Children();
+		deleteSevenOldHierarchyLevel8Children();
 
 		updateExistingHierarchyParentChanged();
 	}
@@ -148,10 +150,11 @@ public class ProductHierarchyMqAcceptanceTest {
 
 		jmsTemplate.convertAndSend(queue, productHierarchyCompleteMessage);
 
-		waitForCompletion(5000, 5000);
+		waitForCompletion(5000, 6000);
 
 		assertEquals(41, productHierarchyRepository.countByLevel("08"));
 		assertEquals(769, productHierarchyRepository.count());
+		assertEquals(604, productHierarchyRepository.countByLeafNodeTrue());
 
 		//check parent for product that will be updated in later test
 		ProductHierarchy productHierarchy = productHierarchyRepository.findOne("F8-F011088");
@@ -159,32 +162,56 @@ public class ProductHierarchyMqAcceptanceTest {
 	}
 
 
-	public void deleteThreeOldHierarchyLevel8Children() throws Exception {
+	public void deleteSevenOldHierarchyLevel8Children() throws Exception {
 		jmsTemplate.convertAndSend(queue, productHierarchyDeleteMessage);
 
-		waitForCompletion(5000, 5000);
+		waitForCompletion(5000, 6000);
 
-		assertEquals(38, productHierarchyRepository.countByLevel("08"));
-		assertEquals(766, productHierarchyRepository.count());
-		assertNull(productHierarchyRepository.findOne("F8-F135697"));  // this one was in the upload from the first test file but is now deleted
-		assertNull(productHierarchyRepository.findOne("F8-F138038"));  // this one was in the upload from the first test file but is now deleted
-		assertNull(productHierarchyRepository.findOne("F8-F138056"));  // this one was in the upload from the first test file but is now deleted
+		assertEquals(34, productHierarchyRepository.countByLevel("08"));
+		assertEquals(762, productHierarchyRepository.count());
+		assertEquals(598, productHierarchyRepository.countByLeafNodeTrue());
+
+		assertNull(productHierarchyRepository.findOne("F8-F018688"));  // this one was in the upload from the first test file but is now deleted
+		assertNull(productHierarchyRepository.findOne("F8-F018725"));  // this one was in the upload from the first test file but is now deleted
+		assertNull(productHierarchyRepository.findOne("F8-F018900"));  // this one was in the upload from the first test file but is now deleted
+		assertNull(productHierarchyRepository.findOne("F8-F018048"));  // this one was in the upload from the first test file but is now deleted
+		assertNull(productHierarchyRepository.findOne("F8-F013124"));  // this one was in the upload from the first test file but is now deleted
+		assertNull(productHierarchyRepository.findOne("F8-F013147"));  // this one was in the upload from the first test file but is now deleted
+		assertNull(productHierarchyRepository.findOne("F8-F014587"));  // this one was in the upload from the first test file but is now deleted
+
+		ProductHierarchy updatedProductHierarchy = productHierarchyRepository.findOne("F7-F01520");
+		assertTrue(updatedProductHierarchy.isLeafNode()); // since all the level 8 children are deleted level 7 node becomes leaf node
 	}
 
+	public void addChildToNonLevel8LeafNode() throws Exception {
+		jmsTemplate.convertAndSend(queue, productHierarchyChildAddedMessage);
+
+		assertEquals(39, productHierarchyRepository.countByLevel("08"));
+		assertEquals(767, productHierarchyRepository.count());
+		assertEquals(601, productHierarchyRepository.countByLeafNodeTrue());
+
+		waitForCompletion(5000, 6000);
+
+		ProductHierarchy level7ProductHierarchy = productHierarchyRepository.findOne("F7-F01520");
+		assertFalse(level7ProductHierarchy.isLeafNode()); // since a new child node at level 8 is added to this level 7 node, it becomes a non leaf node
+
+		ProductHierarchy level8ProductHierarchy = productHierarchyRepository.findOne("F8-F013124");
+		assertTrue(level8ProductHierarchy.isLeafNode()); // this level 8 node is the new leaf node
+	}
 
 	public void updateExistingHierarchyParentChanged() throws Exception {
 
 		jmsTemplate.convertAndSend(queue, productHierarchyUpdateMessage);
 
-		waitForCompletion(5000, 5000);
+		waitForCompletion(5000, 6000);
 
 		// check that new parent has been updated
         ProductHierarchy updatedProductHierarchy = productHierarchyRepository.findOne("F8-F011088");
         assertTrue(updatedProductHierarchy.getParents().contains(new NodeData("G7-T35319", "07", "Design Bedsets", Arrays.asList(new LanguageDescription("Design Bedsets", "EN")))));
 
-		// The update file only has one child node of level 8, as we do a complete refresh there should only be one doc in mongo
 		assertEquals(1, productHierarchyRepository.countByLevel("08"));
 		assertEquals(27, productHierarchyRepository.count());
+		assertEquals(13, productHierarchyRepository.countByLeafNodeTrue());
 	}
 
 	public void sendAndProcessCompleteMessage(String productHierarchyMessage) throws Exception {

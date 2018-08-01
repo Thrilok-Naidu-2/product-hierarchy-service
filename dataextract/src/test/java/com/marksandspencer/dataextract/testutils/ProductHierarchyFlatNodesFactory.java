@@ -50,21 +50,46 @@ public class ProductHierarchyFlatNodesFactory {
         isTrue(topLevel >= 1 && topLevel <= LEVELS.length - 1);
         isTrue((topLevel + depth) <= LEVELS.length);
 
-        List<String[]> fullPathIdList = new ArrayList<>();
-
-        for (int currentDepth = 0; currentDepth <= depth; currentDepth++) {
-
-            List<String[]> fullPathIds = createIds(topLevel, currentDepth, breadth);
-
-            fullPathIdList.addAll(fullPathIds);
-        }
+        List<String[]> fullPathIdList = createIds(topLevel, depth, breadth);
 
         List<ProductHierarchyNode> nodes = fullPathIdList.stream().map(fpids -> createBaseNodeWithParents(topLevel, depth, fpids)).collect(toList());
 
         return nodes;
     }
 
+    public static List<ProductHierarchyNode> buildTreeWithNonBaseLeafNodes(int topLevel, int depth, int breadth) {
+        List<ProductHierarchyNode> nodes = buildTree(topLevel, depth, breadth);
+
+        int childNodeIndexToDelete = nodes.size() - 1;
+        int parentNodeIndex = childNodeIndexToDelete - Double.valueOf(Math.pow(breadth, depth)).intValue();
+
+        for (int count = 1; count <= breadth; count++) {
+            nodes.remove(childNodeIndexToDelete--);
+        }
+
+        nodes.get(parentNodeIndex).setLeafNode(true);
+
+        return nodes;
+    }
+
+    public static List<ProductHierarchyNode> buildFullTreeWithNonBaseLeafNodes(int breadth) {
+        return buildTreeWithNonBaseLeafNodes(DEFAULT_TOP_LEVEL, DEFAULT_DEPTH, breadth);
+    }
+
     public static List<String[]> createIds(int topLevel, int depth, int breadth) {
+
+        List<String[]> fullPathIdList = new ArrayList<>();
+
+        for (int currentDepth = 0; currentDepth <= depth; currentDepth++) {
+
+            List<String[]> fullPathIds = createIdsForDepth(topLevel, currentDepth, breadth);
+
+            fullPathIdList.addAll(fullPathIds);
+        }
+        return fullPathIdList;
+    }
+
+    public static List<String[]> createIdsForDepth(int topLevel, int depth, int breadth) {
 
         int numberOfBaseNodes = Double.valueOf(Math.pow(breadth, depth)).intValue();
 

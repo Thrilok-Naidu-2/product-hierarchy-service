@@ -89,7 +89,7 @@ public class HierarchyExtractAcceptanceTest extends BaseExtractAcceptanceTests {
 
     @Override
     protected void createTestEntities() {
-        testEntities = ProductHierarchyFlatNodesFactory.buildFullTree(BREADTH_OF_TEST_TREE);
+        testEntities = ProductHierarchyFlatNodesFactory.buildFullTreeWithNonBaseLeafNodes(BREADTH_OF_TEST_TREE);
         productHierarchyRepository.save(testEntities);
         assertThat(productHierarchyRepository.count(), equalTo((long) testEntities.size()));
         baseNodes = testEntities.stream().filter(node -> node.isLeafNode()).collect(Collectors.toList());
