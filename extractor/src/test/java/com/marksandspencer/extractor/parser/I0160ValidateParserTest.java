@@ -23,6 +23,7 @@ import java.util.List;
 
 import static junit.framework.TestCase.assertTrue;
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNull;
 import static org.mockito.Matchers.anyString;
 import static org.mockito.Mockito.when;
@@ -61,7 +62,10 @@ public class I0160ValidateParserTest {
 		final List<ProductHierarchy> resultProductHierarchyList = i0160UpdateParser.parse(sapMessage);
 
 		assertTrue(validationJsonUtils.getJsonValidationReport(resultProductHierarchyList.get(0)).isSuccess());
+		assertTrue(validationJsonUtils.getJsonValidationReport(resultProductHierarchyList.get(1)).isSuccess());
 		assertTrue(validationJsonUtils.getJsonValidationReport(resultProductHierarchyList.get(1).getParents().get(0)).isSuccess());
+		assertTrue(validationJsonUtils.getJsonValidationReport(resultProductHierarchyList.get(2)).isSuccess());
+		assertTrue(validationJsonUtils.getJsonValidationReport(resultProductHierarchyList.get(2).getParents().get(0)).isSuccess());
 		assertTrue(validationJsonUtils.getJsonValidationReport(resultProductHierarchyList.get(2).getParents().get(1)).isSuccess());
 	}
 
@@ -89,6 +93,7 @@ public class I0160ValidateParserTest {
 
 		final List<ProductHierarchy> resultProductHierarchyList = i0160UpdateParser.parse(sapMessage);
 
+		assertEquals(LoggingConstants.STRING_NOT_DEFINED, resultProductHierarchyList.get(0).getParents().get(0).getLevel());
 		assertEquals(LoggingConstants.STRING_NOT_DEFINED, resultProductHierarchyList.get(1).getParents().get(1).getLevel());
 		// The current schema has set an array of specific levels which does not include the NotDefined constant.
 		// This is because the schema is for the outwards bound of results, and if the level never matches it shouldn't be saved into the database in the first place.
@@ -108,6 +113,29 @@ public class I0160ValidateParserTest {
 		final List<ProductHierarchy> resultProductHierarchyList = i0160UpdateParser.parse(sapMessage);
 
 		assertEquals(2, resultProductHierarchyList.size());
+	}
+
+	/**
+	 *	All nodes at any level that do not have a child node should be parsed with leafNode flag set as true.
+	 *	And nodes at any level that does have a child node should be parsed with leafNode flag set as false.
+	 */
+	@Test
+	public void testIfTheLeafNodeFlagIsSetCorrectly() {
+		final I0160Message sapMessage = createI0160Message();
+
+		final I0160Message.ArtHierNode artHierNode = new I0160Message.ArtHierNode();
+		artHierNode.setHierLevel("02");
+		artHierNode.setHierNode("G2-GM");
+
+		sapMessage.getPayload().getArtHierId().getArtHierNode().add(artHierNode);
+
+		final List<ProductHierarchy> resultProductHierarchyList = i0160UpdateParser.parse(sapMessage);
+
+		assertEquals(4, resultProductHierarchyList.size());
+		assertFalse(resultProductHierarchyList.get(0).isLeafNode());
+		assertFalse(resultProductHierarchyList.get(1).isLeafNode());
+		assertTrue(resultProductHierarchyList.get(2).isLeafNode());
+		assertTrue(resultProductHierarchyList.get(3).isLeafNode());
 	}
 
 	/**

@@ -17,6 +17,8 @@ public class ProductHierarchyFactory {
 
     private static final String i0160Message_insertMessageWithoutAuditParams = "partial_extract_without_audit_params.xml";
 
+    private static final String i0160Message_newChildAddedMessage = "partial_extract_child_added.xml";
+
     public static String getI0160Message_CompleteMessage() {
         return  FileUtils.readFile(i0160Message_insertMessage);
     }
@@ -37,9 +39,8 @@ public class ProductHierarchyFactory {
         return FileUtils.readFile(i0160Message_insertMessageWithoutAuditParams);
     }
 
-
-
-
-
+    public static String getI0160Message_newChildAdded() {
+        return FileUtils.readFile(i0160Message_newChildAddedMessage);
+    }
 
 }

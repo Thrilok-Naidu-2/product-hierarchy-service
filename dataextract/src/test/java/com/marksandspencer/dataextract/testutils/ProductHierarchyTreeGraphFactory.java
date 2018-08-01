@@ -45,4 +45,25 @@ public class ProductHierarchyTreeGraphFactory {
 		return node;
 	}
 
+	public static NodeWithChildReferences buildTreeWithNonBaseLeafNodes(int topLevel, int depth, int breadth) {
+		NodeWithChildReferences nodes = buildTree(topLevel, depth, breadth);
+
+		NodeWithChildReferences nonBaseLeafNode = getNonBaseLeafNode(nodes, breadth - 1);
+
+		nonBaseLeafNode.setChildren(null);
+
+		return nodes;
+	}
+
+	private static NodeWithChildReferences getNonBaseLeafNode(NodeWithChildReferences nodes, int childIndex) {
+		if (nodes.getChildren().get(0).getChildren() == null) {
+			return nodes;
+		} else {
+			return getNonBaseLeafNode(nodes.getChildren().get(childIndex), childIndex);
+		}
+	}
+
+	public static NodeWithChildReferences buildFullTreeWithNonBaseLeafNodes(int breadth) {
+		return buildTreeWithNonBaseLeafNodes(DEFAULT_TOP_LEVEL, DEFAULT_DEPTH, breadth);
+	}
 }

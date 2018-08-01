@@ -87,7 +87,7 @@ public class HierarchyTreeViewExtractAcceptanceTest extends BaseExtractAcceptanc
 
     @Override
     protected void createTestEntities() {
-        testEntities = ProductHierarchyFlatNodesFactory.buildFullTree(BREADTH_OF_TEST_TREE);
+        testEntities = ProductHierarchyFlatNodesFactory.buildFullTreeWithNonBaseLeafNodes(BREADTH_OF_TEST_TREE);
         productHierarchyRepository.save(testEntities);
         assertThat(productHierarchyRepository.count(), equalTo((long) testEntities.size()));
     }
@@ -104,7 +104,7 @@ public class HierarchyTreeViewExtractAcceptanceTest extends BaseExtractAcceptanc
                         .defaultParser(Parser.JSON) //need to specify the parser explicitly because the response comes back as application/octet-stream
                         .extract().as(NodeWithChildReferences.class);
 
-        NodeWithChildReferences expectedTree = ProductHierarchyTreeGraphFactory.buildFullTree(BREADTH_OF_TEST_TREE);
+        NodeWithChildReferences expectedTree = ProductHierarchyTreeGraphFactory.buildFullTreeWithNonBaseLeafNodes(BREADTH_OF_TEST_TREE);
 
         assertThat(tree, equalTo(expectedTree));
     }

@@ -40,6 +40,25 @@ public class ProductHierarchyTreeGraphFactoryTest {
 		assertEquals(expectedTree, tree);
 	}
 
+	@Test
+	public void buildTreeWithNonBaseLeafNodes() {
+		NodeWithChildReferences tree = ProductHierarchyTreeGraphFactory.buildTreeWithNonBaseLeafNodes(1, 2, 2);
+
+		NodeWithChildReferences expectedTree = node(1, "_1",
+				children(
+						node(2, "_1_1",
+								children(
+										node(3, "_1_1_1", children()),
+										node(3, "_1_1_2", children())
+								)
+						),
+						node(2, "_1_2", null)
+				)
+		);
+
+		assertEquals(expectedTree, tree);
+	}
+
 	private List<NodeWithChildReferences> children(NodeWithChildReferences... children) {
 		return children.length != 0 ? asList(children) : null;
 	}

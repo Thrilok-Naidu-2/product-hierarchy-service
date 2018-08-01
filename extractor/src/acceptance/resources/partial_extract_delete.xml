@@ -11569,25 +11569,6 @@
 			</ArtHierNode>
 			<ArtHierNode>
 				<ChangeType>CRE_KNT</ChangeType>
-				<HierNode>F8-F013124</HierNode>
-				<ParentNode>F7-F01520</ParentNode>
-				<HierLevel>08</HierLevel>
-				<ArtHierNodeAttributes>
-					<AttGroup>FRD03</AttGroup>
-					<AttValue>F6-F01C</AttValue>
-				</ArtHierNodeAttributes>
-				<ArtHierNodeAttributes>
-					<AttGroup>FRD01</AttGroup>
-					<AttValue>66</AttValue>
-				</ArtHierNodeAttributes>
-				<ArtHierNodeText>
-					<LangKey>E</LangKey>
-					<LongText>Co Turkey Jnts</LongText>
-					<LangKeyISO>EN</LangKeyISO>
-				</ArtHierNodeText>
-			</ArtHierNode>
-			<ArtHierNode>
-				<ChangeType>CRE_KNT</ChangeType>
 				<HierNode>F8-F013144</HierNode>
 				<ParentNode>F7-F011110</ParentNode>
 				<HierLevel>08</HierLevel>
@@ -11602,25 +11583,6 @@
 				<ArtHierNodeText>
 					<LangKey>E</LangKey>
 					<LongText>FR Bronze Turkey</LongText>
-					<LangKeyISO>EN</LangKeyISO>
-				</ArtHierNodeText>
-			</ArtHierNode>
-			<ArtHierNode>
-				<ChangeType>CRE_KNT</ChangeType>
-				<HierNode>F8-F013147</HierNode>
-				<ParentNode>F7-F01520</ParentNode>
-				<HierLevel>08</HierLevel>
-				<ArtHierNodeAttributes>
-					<AttGroup>FRD03</AttGroup>
-					<AttValue>F6-F01C</AttValue>
-				</ArtHierNodeAttributes>
-				<ArtHierNodeAttributes>
-					<AttGroup>FRD01</AttGroup>
-					<AttValue>64</AttValue>
-				</ArtHierNodeAttributes>
-				<ArtHierNodeText>
-					<LangKey>E</LangKey>
-					<LongText>Co Chestnut Jnt</LongText>
 					<LangKeyISO>EN</LangKeyISO>
 				</ArtHierNodeText>
 			</ArtHierNode>
@@ -11678,25 +11640,6 @@
 				<ArtHierNodeText>
 					<LangKey>E</LangKey>
 					<LongText>Game shop</LongText>
-					<LangKeyISO>EN</LangKeyISO>
-				</ArtHierNodeText>
-			</ArtHierNode>
-			<ArtHierNode>
-				<ChangeType>CRE_KNT</ChangeType>
-				<HierNode>F8-F014587</HierNode>
-				<ParentNode>F7-F01520</ParentNode>
-				<HierLevel>08</HierLevel>
-				<ArtHierNodeAttributes>
-					<AttGroup>FRD03</AttGroup>
-					<AttValue>F6-F01C</AttValue>
-				</ArtHierNodeAttributes>
-				<ArtHierNodeAttributes>
-					<AttGroup>FRD01</AttGroup>
-					<AttValue>70</AttValue>
-				</ArtHierNodeAttributes>
-				<ArtHierNodeText>
-					<LangKey>E</LangKey>
-					<LongText>CFTO Poultry Sauces</LongText>
 					<LangKeyISO>EN</LangKeyISO>
 				</ArtHierNodeText>
 			</ArtHierNode>
@@ -11811,25 +11754,6 @@
 				<ArtHierNodeText>
 					<LangKey>E</LangKey>
 					<LongText>Free Range</LongText>
-					<LangKeyISO>EN</LangKeyISO>
-				</ArtHierNodeText>
-			</ArtHierNode>
-			<ArtHierNode>
-				<ChangeType>CRE_KNT</ChangeType>
-				<HierNode>F8-F018048</HierNode>
-				<ParentNode>F7-F01520</ParentNode>
-				<HierLevel>08</HierLevel>
-				<ArtHierNodeAttributes>
-					<AttGroup>FRD03</AttGroup>
-					<AttValue>F6-F01C</AttValue>
-				</ArtHierNodeAttributes>
-				<ArtHierNodeAttributes>
-					<AttGroup>FRD01</AttGroup>
-					<AttValue>68</AttValue>
-				</ArtHierNodeAttributes>
-				<ArtHierNodeText>
-					<LangKey>E</LangKey>
-					<LongText>Co Spec Birds</LongText>
 					<LangKeyISO>EN</LangKeyISO>
 				</ArtHierNodeText>
 			</ArtHierNode>
