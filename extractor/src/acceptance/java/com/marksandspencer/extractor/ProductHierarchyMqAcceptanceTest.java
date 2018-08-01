@@ -99,6 +99,8 @@ public class ProductHierarchyMqAcceptanceTest {
 
 	public static final String NOT_DEFINED_SOURCE_TRANSACTION_ID = "NotDefined";
 
+	public static final String HIERARCHY_LEVEL_8 = "08";
+
 	@Before
 	public void setup() throws InterruptedException {
 		//TODO Introducing to mitigate the MQ Exception which occur randomly . Need to revisit Later
@@ -128,6 +130,12 @@ public class ProductHierarchyMqAcceptanceTest {
 	}
 
 	@Test
+	public void shouldNotProcessMessageThatIsOlderThanTheProductHierarchyRecordInDb() throws Exception {
+		insertNewHierarchies();
+		sendOutOfSequenceMessageAndAssertNoUpdate();
+	}
+
+	@Test
 	public void shouldSetHeaderAuditDataFromMessage() throws Exception {
 		sendAndProcessCompleteMessage(productHierarchyCompleteMessage);
 		assertHeaderAuditValues(MESSAGE_ID, LAST_UPDATED_SOURCE, SOURCE_TRANSACTION_ID);
@@ -150,14 +158,6 @@ public class ProductHierarchyMqAcceptanceTest {
 		assertTimeBetween(lastUpdated, startTime, endTime);
 	}
 
-
-	@Test
-	public void shouldNotProcessMessageThatIsOlderThanTheProductHierarchyRecordInDb() throws Exception {
-		insertNewHierarchies();
-		sendOutOfSequenceMessageAndAssertNoUpdate();
-	}
-
-
 	public void insertNewHierarchies() throws Exception {
 		assertEquals(0, productHierarchyRepository.count());
 
@@ -165,9 +165,7 @@ public class ProductHierarchyMqAcceptanceTest {
 
 		waitForCompletion(5000, 6000);
 
-		assertEquals(41, productHierarchyRepository.countByLevel("08"));
-		assertEquals(769, productHierarchyRepository.count());
-		assertEquals(604, productHierarchyRepository.countByLeafNodeTrue());
+		assertProductHierarchyNodeCount(41, 769, 604);
 
 		//check parent for product that will be updated in later test
 		ProductHierarchy productHierarchy = productHierarchyRepository.findOne("F8-F011088");
@@ -180,9 +178,7 @@ public class ProductHierarchyMqAcceptanceTest {
 
 		waitForCompletion(5000, 6000);
 
-		assertEquals(34, productHierarchyRepository.countByLevel("08"));
-		assertEquals(762, productHierarchyRepository.count());
-		assertEquals(598, productHierarchyRepository.countByLeafNodeTrue());
+		assertProductHierarchyNodeCount(34, 762, 598);
 
 		assertNull(productHierarchyRepository.findOne("F8-F018688"));  // this one was in the upload from the first test file but is now deleted
 		assertNull(productHierarchyRepository.findOne("F8-F018725"));  // this one was in the upload from the first test file but is now deleted
@@ -199,9 +195,7 @@ public class ProductHierarchyMqAcceptanceTest {
 	public void addChildToNonLevel8LeafNode() throws Exception {
 		jmsTemplate.convertAndSend(queue, productHierarchyChildAddedMessage);
 
-		assertEquals(39, productHierarchyRepository.countByLevel("08"));
-		assertEquals(767, productHierarchyRepository.count());
-		assertEquals(601, productHierarchyRepository.countByLeafNodeTrue());
+		assertProductHierarchyNodeCount(39, 767, 601);
 
 		waitForCompletion(5000, 6000);
 
@@ -222,9 +216,7 @@ public class ProductHierarchyMqAcceptanceTest {
         ProductHierarchy updatedProductHierarchy = productHierarchyRepository.findOne("F8-F011088");
         assertTrue(updatedProductHierarchy.getParents().contains(new NodeData("G7-T35319", "07", "Design Bedsets", Arrays.asList(new LanguageDescription("Design Bedsets", "EN")))));
 
-		assertEquals(1, productHierarchyRepository.countByLevel("08"));
-		assertEquals(27, productHierarchyRepository.count());
-		assertEquals(13, productHierarchyRepository.countByLeafNodeTrue());
+		assertProductHierarchyNodeCount(1, 27, 13);
 	}
 
 	public void sendOutOfSequenceMessageAndAssertNoUpdate() throws Exception {
@@ -232,8 +224,7 @@ public class ProductHierarchyMqAcceptanceTest {
 
 		waitForCompletion(5000, 6000);
 
-		assertEquals(41, productHierarchyRepository.countByLevel("08"));
-		assertEquals(769, productHierarchyRepository.count());
+		assertProductHierarchyNodeCount(41, 769, 604);
 
 		ProductHierarchy productHierarchyNode1 = productHierarchyRepository.findOne("F8-F018688");
 		assertNotNull(productHierarchyNode1);
@@ -241,6 +232,12 @@ public class ProductHierarchyMqAcceptanceTest {
 		assertNotNull(productHierarchyNode2);
 		ProductHierarchy productHierarchyNode3 = productHierarchyRepository.findOne("F8-F018900");
 		assertNotNull(productHierarchyNode3);
+	}
+
+	private void assertProductHierarchyNodeCount(int level8NodeCount, int totalNodeCount, int leafNodeCount) {
+		assertEquals(totalNodeCount, productHierarchyRepository.count());
+		assertEquals(leafNodeCount, productHierarchyRepository.countByLeafNodeTrue());
+		assertEquals(level8NodeCount, productHierarchyRepository.countByLevel(HIERARCHY_LEVEL_8));
 	}
 
 	public void sendAndProcessCompleteMessage(String productHierarchyMessage) throws Exception {
@@ -267,7 +264,5 @@ public class ProductHierarchyMqAcceptanceTest {
 				.until(testConfig::hasReceivedMessages);
 		Thread.sleep(receiveMessageDelay);  //additional wait for messages to be processed and database populated
 	}
-
-
 }
 

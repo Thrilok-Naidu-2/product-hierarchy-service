@@ -3,8 +3,6 @@ package com.marksandspencer.extractor.factory;
 import com.marksandspencer.helper.FileUtils;
 import org.springframework.stereotype.Component;
 
-
-
 @Component
 public class ProductHierarchyFactory {
     private static final String i0160Message_insertMessage = "partial_extract.xml";
