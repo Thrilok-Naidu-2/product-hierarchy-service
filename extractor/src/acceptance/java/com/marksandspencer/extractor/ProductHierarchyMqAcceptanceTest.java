@@ -148,6 +148,7 @@ public class ProductHierarchyMqAcceptanceTest {
 		assertTimeBetween(lastUpdated, startTime, endTime);
 	}
 
+
 	@Test
 	public void shouldNotProcessMessageThatIsOlderThanTheProductHierarchyRecordInDb() throws Exception {
 		insertNewHierarchies();
@@ -207,8 +208,12 @@ public class ProductHierarchyMqAcceptanceTest {
 		assertEquals(41, productHierarchyRepository.countByLevel("08"));
 		assertEquals(769, productHierarchyRepository.count());
 
-		ProductHierarchy productHierarchy = productHierarchyRepository.findOne("F8-F135697");
-		assertNotNull(productHierarchy);
+		ProductHierarchy productHierarchyNode1 = productHierarchyRepository.findOne("F8-F018688");
+		assertNotNull(productHierarchyNode1);
+		ProductHierarchy productHierarchyNode2 = productHierarchyRepository.findOne("F8-F018725");
+		assertNotNull(productHierarchyNode2);
+		ProductHierarchy productHierarchyNode3 = productHierarchyRepository.findOne("F8-F018900");
+		assertNotNull(productHierarchyNode3);
 	}
 
 	public void sendAndProcessCompleteMessage(String productHierarchyMessage) throws Exception {
