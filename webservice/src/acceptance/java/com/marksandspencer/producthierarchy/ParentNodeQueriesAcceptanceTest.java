@@ -416,10 +416,10 @@ public class ParentNodeQueriesAcceptanceTest {
                 .then()
                 .statusCode(200)
                 .body(matchesJsonSchemaInClasspath(GET_PARENT_NODE_SCHEMA_FOR_MULTIPLE_CHILD_NODES_JSON))
-                .body(VALUE, hasItems(nodeValue1, nodeValue2))
+                .body(VALUE, hasItems(nodeValue1, nodeValue2, nodeValue3))
                 .body(LEVEL, hasItem(nodeLevelCode))
                 .body(DESCRIPTION, hasItems(nodeDescription1, nodeDescription2, nodeDescription3))
-                .body(PARENT_VALUE, hasItems(parentValue1, parentValue2, parentValue3 ))
+                .body(PARENT_VALUE, hasItems(parentValue1, parentValue2, parentValue3))
                 .body(PARENT_LEVEL, hasItem(parentLevelCode))
                 .body(PARENT_DESCRIPTION, hasItems(parentDescription1, parentDescription2, parentDescription3));
     }
