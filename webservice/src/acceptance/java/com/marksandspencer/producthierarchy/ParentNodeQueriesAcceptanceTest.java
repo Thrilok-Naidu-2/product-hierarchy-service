@@ -105,6 +105,8 @@ public class ParentNodeQueriesAcceptanceTest {
 
     private static final String PARENT_DESCRIPTION = "parent.description";
 
+    private static final int NON_BASE_LEAF_NODE_START_INDEX_FOR_TREE_BREADTH_2 = 126;
+
     @Autowired
     private ProductHierarchyRepository productHierarchyRepository;
 
@@ -194,21 +196,49 @@ public class ParentNodeQueriesAcceptanceTest {
 
     private void getParentForNode(int nodeLevel, int parentLevel) {
         String nodeValue = getDefaultValue(nodeLevel);
-        String nodeLevelCode = getLevelCode(nodeLevel);
         String nodeDescription = getDefaultDescription(nodeLevel);
 
         String parentValue = getDefaultValue(parentLevel);
-        String parentLevelCode = getLevelCode(parentLevel);
         String parentDescription = getDefaultDescription(parentLevel);
+
+        getParentForNodeAndVerifyResponse(nodeLevel, parentLevel, nodeValue, nodeDescription, parentValue, parentDescription);
+    }
+
+    @Test
+    public void shouldGetAnyParentForLevel7LeafNode() {
+        rebuildTestFixtureForNonBaseLeaf();
+
+        getParentForNonBaseLeafNode(LEVEL_7, LEVEL_1);
+        getParentForNonBaseLeafNode(LEVEL_7, LEVEL_2);
+        getParentForNonBaseLeafNode(LEVEL_7, LEVEL_3);
+        getParentForNonBaseLeafNode(LEVEL_7, LEVEL_4);
+        getParentForNonBaseLeafNode(LEVEL_7, LEVEL_5);
+        getParentForNonBaseLeafNode(LEVEL_7, LEVEL_6);
+    }
+
+    private void getParentForNonBaseLeafNode(int nodeLevel, int parentLevel) {
+        String nodeValue = getDefaultValueNonBaseLeaf(nodeLevel);
+        String nodeDescription = getDefaultDescriptionNonBaseLeaf(nodeLevel);
+
+        String parentValue = getDefaultValueNonBaseLeaf(parentLevel);
+        String parentDescription = getDefaultDescriptionNonBaseLeaf(parentLevel);
+
+        getParentForNodeAndVerifyResponse(nodeLevel, parentLevel, nodeValue, nodeDescription, parentValue, parentDescription);
+    }
+
+    private void getParentForNodeAndVerifyResponse(int nodeLevel, int parentLevel, String nodeValue, String nodeDescription, String parentValue, String parentDescription) {
+
+        String nodeLevelCode = getLevelCode(nodeLevel);
+        String parentLevelCode = getLevelCode(parentLevel);
 
         given()
                 .accept(APPLICATION_JSON_VALUE)
                 .pathParam(PARAM_NODE_VALUE, nodeValue)
                 .pathParam(PARAM_NODE_LEVEL, nodeLevelCode)
                 .pathParam(PARAM_PARENT_NODE_LEVEL, parentLevelCode)
-        .when()
+                .when()
                 .get(getParentAtLevelPath())
-        .then()
+                .then()
                 .statusCode(200)
                 .body(matchesJsonSchemaInClasspath(GET_PARENT_NODE_SCHEMA_JSON))
                 .body(VALUE, is(nodeValue))
@@ -329,41 +359,69 @@ public class ParentNodeQueriesAcceptanceTest {
     }
 
     private void getParentForMultipleInputChildNodes(int nodeLevel, int parentLevel) {
-        String nodeLevelCode = getLevelCode(nodeLevel);
         String nodeValue1 = getDefaultValue(nodeLevel, 0);
         String nodeDescription1 = getDefaultDescription(nodeLevel, 0);
+
+        String parentValue1 = getDefaultValue(parentLevel, 0);
+        String parentDescription1 = getDefaultDescription(parentLevel, 0);
+
+        getParentForNodesAndVerifyResponse(nodeLevel, parentLevel, nodeValue1, nodeDescription1, parentValue1, parentDescription1);
+    }
+
+    @Test
+    public void shouldGetAnyParentForBaseAndNonBaseLevel7Nodes() {
+        rebuildTestFixtureForNonBaseLeaf();
+
+        getParentForBaseAndNonBaseChildNodes(LEVEL_7, LEVEL_1);
+        getParentForBaseAndNonBaseChildNodes(LEVEL_7, LEVEL_2);
+        getParentForBaseAndNonBaseChildNodes(LEVEL_7, LEVEL_3);
+        getParentForBaseAndNonBaseChildNodes(LEVEL_7, LEVEL_4);
+        getParentForBaseAndNonBaseChildNodes(LEVEL_7, LEVEL_5);
+        getParentForBaseAndNonBaseChildNodes(LEVEL_7, LEVEL_6);
+    }
+
+    private void getParentForBaseAndNonBaseChildNodes(int nodeLevel, int parentLevel) {
+
+        String nodeValue1 = getDefaultValueNonBaseLeaf(nodeLevel, 0);
+        String nodeDescription1 = getDefaultDescriptionNonBaseLeaf(nodeLevel, 0);
+
+        String parentValue1 = getDefaultValueNonBaseLeaf(parentLevel, 0);
+        String parentDescription1 = getDefaultDescriptionNonBaseLeaf(parentLevel, 0);
+
+        getParentForNodesAndVerifyResponse(nodeLevel, parentLevel, nodeValue1, nodeDescription1, parentValue1, parentDescription1);
+    }
+
+    private void getParentForNodesAndVerifyResponse(int nodeLevel, int parentLevel, String nodeValue1, String nodeDescription1, String parentValue1, String parentDescription1) {
+        String nodeLevelCode = getLevelCode(nodeLevel);
+
         String nodeValue2 = getDefaultValue(nodeLevel, 1);
         String nodeDescription2 = getDefaultDescription(nodeLevel, 1);
         String nodeValue3 = getDefaultValue(nodeLevel, 2);
         String nodeDescription3 = getDefaultDescription(nodeLevel, 2);
 
         String parentLevelCode = getLevelCode(parentLevel);
-        String parentValue1 = getDefaultValue(parentLevel, 0);
-        String parentDescription1 = getDefaultDescription(parentLevel, 0);
+
         String parentValue2 = getDefaultValue(parentLevel, 1);
         String parentDescription2 = getDefaultDescription(parentLevel, 1);
         String parentValue3 = getDefaultValue(parentLevel, 2);
         String parentDescription3 = getDefaultDescription(parentLevel, 2);
-
-
 
         given()
                 .pathParam(PARAM_NODE_LEVEL, nodeLevelCode)
                 .pathParam(PARAM_PARENT_NODE_LEVEL, parentLevelCode)
                 .contentType(ContentType.JSON)
                 .body(buildPostBodyRequestValues(nodeValue1, nodeValue2, nodeValue3))
-        .when()
+                .when()
                 .post(getParentAtLevelForMultipleChildNodesPath())
-        .then()
+                .then()
                 .statusCode(200)
                 .body(matchesJsonSchemaInClasspath(GET_PARENT_NODE_SCHEMA_FOR_MULTIPLE_CHILD_NODES_JSON))
-                .body(VALUE, hasItems(nodeValue1, nodeValue2, nodeValue3))
+                .body(VALUE, hasItems(nodeValue1, nodeValue2))
                 .body(LEVEL, hasItem(nodeLevelCode))
                 .body(DESCRIPTION, hasItems(nodeDescription1, nodeDescription2, nodeDescription3))
                 .body(PARENT_VALUE, hasItems(parentValue1, parentValue2, parentValue3 ))
                 .body(PARENT_LEVEL, hasItem(parentLevelCode))
                 .body(PARENT_DESCRIPTION, hasItems(parentDescription1, parentDescription2, parentDescription3));
-
     }
 
     @Test
@@ -437,93 +495,6 @@ public class ParentNodeQueriesAcceptanceTest {
 
     }
 
-    @Test
-    public void shouldGetAnyParentForBaseAndNonBaseLevel7Nodes() {
-        rebuildTestFixtureForNonBaseLeaf();
-
-        getParentForBaseAndNonBaseChildNodes(LEVEL_7, LEVEL_1);
-        getParentForBaseAndNonBaseChildNodes(LEVEL_7, LEVEL_2);
-        getParentForBaseAndNonBaseChildNodes(LEVEL_7, LEVEL_3);
-        getParentForBaseAndNonBaseChildNodes(LEVEL_7, LEVEL_4);
-        getParentForBaseAndNonBaseChildNodes(LEVEL_7, LEVEL_5);
-        getParentForBaseAndNonBaseChildNodes(LEVEL_7, LEVEL_6);
-    }
-
-    private void getParentForBaseAndNonBaseChildNodes(int nodeLevel, int parentLevel) {
-        String nodeLevelCode = getLevelCode(nodeLevel);
-        String nodeValue1 = getDefaultValueNonBaseLeaf(nodeLevel, 0);
-        String nodeDescription1 = getDefaultDescriptionNonBaseLeaf(nodeLevel, 0);
-        String nodeValue2 = getDefaultValue(nodeLevel, 1);
-        String nodeDescription2 = getDefaultDescription(nodeLevel, 1);
-        String nodeValue3 = getDefaultValue(nodeLevel, 2);
-        String nodeDescription3 = getDefaultDescription(nodeLevel, 2);
-
-        String parentLevelCode = getLevelCode(parentLevel);
-        String parentValue1 = getDefaultValueNonBaseLeaf(parentLevel, 0);
-        String parentDescription1 = getDefaultDescriptionNonBaseLeaf(parentLevel, 0);
-        String parentValue2 = getDefaultValue(parentLevel, 1);
-        String parentDescription2 = getDefaultDescription(parentLevel, 1);
-        String parentValue3 = getDefaultValue(parentLevel, 2);
-        String parentDescription3 = getDefaultDescription(parentLevel, 2);
-
-        given()
-                .pathParam(PARAM_NODE_LEVEL, nodeLevelCode)
-                .pathParam(PARAM_PARENT_NODE_LEVEL, parentLevelCode)
-                .contentType(ContentType.JSON)
-                .body(buildPostBodyRequestValues(nodeValue1, nodeValue2, nodeValue3))
-                .when()
-                .post(getParentAtLevelForMultipleChildNodesPath())
-                .then()
-                .statusCode(200)
-                .body(matchesJsonSchemaInClasspath(GET_PARENT_NODE_SCHEMA_FOR_MULTIPLE_CHILD_NODES_JSON))
-                .body(VALUE, hasItems(nodeValue1, nodeValue2, nodeValue3))
-                .body(LEVEL, hasItem(nodeLevelCode))
-                .body(DESCRIPTION, hasItems(nodeDescription1, nodeDescription2, nodeDescription3))
-                .body(PARENT_VALUE, hasItems(parentValue1, parentValue2, parentValue3 ))
-                .body(PARENT_LEVEL, hasItem(parentLevelCode))
-                .body(PARENT_DESCRIPTION, hasItems(parentDescription1, parentDescription2, parentDescription3));
-
-    }
-
-    @Test
-    public void shouldGetAnyParentForLevel7LeafNode() {
-        rebuildTestFixtureForNonBaseLeaf();
-
-        getParentForNonBaseLeafNode(LEVEL_7, LEVEL_1);
-        getParentForNonBaseLeafNode(LEVEL_7, LEVEL_2);
-        getParentForNonBaseLeafNode(LEVEL_7, LEVEL_3);
-        getParentForNonBaseLeafNode(LEVEL_7, LEVEL_4);
-        getParentForNonBaseLeafNode(LEVEL_7, LEVEL_5);
-        getParentForNonBaseLeafNode(LEVEL_7, LEVEL_6);
-    }
-
-    private void getParentForNonBaseLeafNode(int nodeLevel, int parentLevel) {
-        String nodeValue = getDefaultValueNonBaseLeaf(nodeLevel);
-        String nodeLevelCode = getLevelCode(nodeLevel);
-        String nodeDescription = getDefaultDescriptionNonBaseLeaf(nodeLevel);
-
-        String parentValue = getDefaultValueNonBaseLeaf(parentLevel);
-        String parentLevelCode = getLevelCode(parentLevel);
-        String parentDescription = getDefaultDescriptionNonBaseLeaf(parentLevel);
-
-        given()
-                .accept(APPLICATION_JSON_VALUE)
-                .pathParam(PARAM_NODE_VALUE, nodeValue)
-                .pathParam(PARAM_NODE_LEVEL, nodeLevelCode)
-                .pathParam(PARAM_PARENT_NODE_LEVEL, parentLevelCode)
-                .when()
-                .get(getParentAtLevelPath())
-                .then()
-                .statusCode(200)
-                .body(matchesJsonSchemaInClasspath(GET_PARENT_NODE_SCHEMA_JSON))
-                .body(VALUE, is(nodeValue))
-                .body(LEVEL, is(nodeLevelCode))
-                .body(DESCRIPTION, is(nodeDescription))
-                .body(PARENT_VALUE, is(parentValue))
-                .body(PARENT_LEVEL, is(parentLevelCode))
-                .body(PARENT_DESCRIPTION, is(parentDescription));
-    }
-
     private void buildTestFixture() {
         testNodes = ProductHierarchyTreeFactory.buildFullTree(TEST_TREE_BREADTH);
         defaultNodes = buildDefaultNodes();
@@ -534,6 +505,11 @@ public class ParentNodeQueriesAcceptanceTest {
     }
 
     private void rebuildTestFixtureForNonBaseLeaf() {
+
+        // The parent of the last(rightmost) level8 node is made the non-base leaf, hence its index is 126 for tree of breadth 2
+        assert (TEST_TREE_BREADTH == 2);
+        assert (NON_BASE_LEAF_NODE_START_INDEX_FOR_TREE_BREADTH_2 == 126);
+
         testNodes = ProductHierarchyTreeFactory.buildFullTreeWithNonBaseLeafNodes(TEST_TREE_BREADTH);
         defaultNodes = buildDefaultNodesWithNonBaseLeaf();
         defaultNode = defaultNodes.get(0);
@@ -555,7 +531,7 @@ public class ParentNodeQueriesAcceptanceTest {
 
     private List<ProductHierarchyNode> buildDefaultNodesWithNonBaseLeaf() {
         defaultNodes = new ArrayList<>();
-        int leafNodeIndex = 126;
+        int leafNodeIndex = NON_BASE_LEAF_NODE_START_INDEX_FOR_TREE_BREADTH_2;
         for (int i = 0; i <= TEST_DEFAULT_NODE_SIZE; ) {
             defaultNodes.add(testNodes.get(leafNodeIndex++));
             i++;
