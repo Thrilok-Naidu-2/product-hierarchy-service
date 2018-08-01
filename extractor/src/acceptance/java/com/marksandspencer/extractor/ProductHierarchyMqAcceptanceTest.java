@@ -132,6 +132,7 @@ public class ProductHierarchyMqAcceptanceTest {
 	@Test
 	public void shouldNotProcessMessageThatIsOlderThanTheProductHierarchyRecordInDb() throws Exception {
 		insertNewHierarchies();
+
 		sendOutOfSequenceMessageAndAssertNoUpdate();
 	}
 
@@ -224,7 +225,13 @@ public class ProductHierarchyMqAcceptanceTest {
 
 		waitForCompletion(5000, 6000);
 
+		// In the out of sequence message one node's description altered and three nodes deleted,
+		// we asset that this message is not processed by checking that the description is not altered and the three nodes still present.
 		assertProductHierarchyNodeCount(41, 769, 604);
+
+		ProductHierarchy updatedProductHierarchy = productHierarchyRepository.findOne("F8-F018238");
+		assertTrue(updatedProductHierarchy.getDescription().equals("Turkey Crowns"));
+		assertTrue(updatedProductHierarchy.getParents().contains(new NodeData("F7-F011110", "07", "Xmas Turkeys", Arrays.asList(new LanguageDescription("Xmas Turkeys", "EN")))));
 
 		ProductHierarchy productHierarchyNode1 = productHierarchyRepository.findOne("F8-F018688");
 		assertNotNull(productHierarchyNode1);

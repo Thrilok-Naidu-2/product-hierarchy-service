@@ -27,7 +27,7 @@
 			<ReceiverPort>SAPFQL</ReceiverPort>
 			<ReceiverPartnerType>LS</ReceiverPartnerType>
 			<ReceiverPartnerNum>FXLCLNT470</ReceiverPartnerNum>
-			<CreationDate>20161207</CreationDate>
+			<CreationDate>20161107</CreationDate>
 			<CreationTime>174129</CreationTime>
 			<Serialization>20161119071022</Serialization>
 		</ns0:IntegrationExtension>
@@ -11836,7 +11836,7 @@
 			<ArtHierNode>
 				<ChangeType>CRE_KNT</ChangeType>
 				<HierNode>F8-F018238</HierNode>
-				<ParentNode>F7-F011110</ParentNode>
+				<ParentNode>F7-F01520</ParentNode>
 				<HierLevel>08</HierLevel>
 				<ArtHierNodeAttributes>
 					<AttGroup>FRD03</AttGroup>
@@ -11848,7 +11848,7 @@
 				</ArtHierNodeAttributes>
 				<ArtHierNodeText>
 					<LangKey>E</LangKey>
-					<LongText>Turkey Crowns</LongText>
+					<LongText>Turkey Crowns new</LongText>
 					<LangKeyISO>EN</LangKeyISO>
 				</ArtHierNodeText>
 			</ArtHierNode>
