@@ -11,4 +11,5 @@ public interface ProductHierarchyRepository extends MongoRepository<ProductHiera
 
 	int countByLeafNodeTrue();
 
+	ProductHierarchy findTopByOrderByLastUpdated();
 }

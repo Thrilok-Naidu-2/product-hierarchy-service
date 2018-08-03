@@ -2,6 +2,7 @@ package com.marksandspencer.extractor.mq;
 
 import com.marksandspencer.extractor.domain.mq.I0160Message;
 import com.marksandspencer.extractor.domain.persistence.ProductHierarchy;
+import com.marksandspencer.extractor.handler.MqMessageHandler;
 import com.marksandspencer.extractor.handler.ProductHierarchyDeletionHandler;
 import com.marksandspencer.extractor.handler.ProductHierarchyUpdateHandler;
 import com.marksandspencer.extractor.logging.Tracer;
@@ -34,16 +35,20 @@ public class MqListener {
 
 	private final ProductHierarchyUpdateHandler productHierarchyUpdateHandler;
 
+	private final MqMessageHandler mqMessageHandler;
+
 	@Autowired
 	public MqListener(
 			Consumer<String> messageConsumer,
 			ProductHierarchyDeletionHandler productHierarchyDeletionHandler,
 			ProductHierarchyUpdateHandler productHierarchyUpdateHandler,
-			I0160Parser i0160Parser) {
+			I0160Parser i0160Parser,
+			MqMessageHandler mqMessageHandler) {
 		this.messageConsumer = messageConsumer;
 		this.productHierarchyDeletionHandler = productHierarchyDeletionHandler;
 		this.productHierarchyUpdateHandler = productHierarchyUpdateHandler;
 		this.i0160Parser = i0160Parser;
+		this.mqMessageHandler = mqMessageHandler;
 	}
 
 	public void messageProcessing(TextMessage message, String traceMessage)  throws JMSException {
@@ -54,10 +59,14 @@ public class MqListener {
 			messageConsumer.accept(message.getText()); //TODO: this is really used only for tests. Would be good to refactor not mixing with production code (if possible)
             I0160Message i0160Message = unmarshall(message);
 
-            List<ProductHierarchy> productHierarchyList = parse(i0160Message);
+            if (mqMessageHandler.shouldProcessMessage(i0160Message)) {
+				List<ProductHierarchy> productHierarchyList = parse(i0160Message);
 
-            productHierarchyDeletionHandler.processNodes(productHierarchyList);
-            productHierarchyUpdateHandler.processNodes(productHierarchyList);
+				productHierarchyDeletionHandler.processNodes(productHierarchyList);
+				productHierarchyUpdateHandler.processNodes(productHierarchyList);
+			} else {
+				logger.info("Message not most recent Ignoring");
+			}
 
             tracer.end(traceMessage);
         } catch (Exception exception) {
