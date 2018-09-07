@@ -64,6 +64,16 @@ public class ProductHierarchyServiceImpl implements ProductHierarchyService {
         return new NodeWithChildren(node, childrenDataPage);
     }
 
+    @Override
+    public Page<ProductHierarchyNode> getProductHierarchyListing(final Pageable pageable) {
+
+        Page<ProductHierarchyNode> productHierarchyListing = productHierarchyRepository.findAll(pageable);
+
+        return productHierarchyListing;
+    }
+
+
+
     private ProductHierarchyNode findNodeWithParentAtLevel(String nodeValue, String nodeLevel, String parentNodeLevel) {
         ProductHierarchyNode node = productHierarchyRepository.findByValueAndLevelAndParentsLevel(nodeValue, nodeLevel, parentNodeLevel);
         if (node == null) {
