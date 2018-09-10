@@ -76,7 +76,7 @@ subprojects {
 
 
 // These are all java code applications
-configure(subprojects.findAll {it.name in ["extractor","webservice","dataextract","extractor-chars", "webservice-chars","stackTest"]}){
+configure(subprojects.findAll {it.name in ["extractor","webservice","dataextract","extractor-chars", "webservice-chars","stackTest", "extractor-data-integrity"]}){
     // all java
     apply plugin: "application"
     apply plugin: "java"
@@ -132,7 +132,7 @@ configure(subprojects.findAll {it.name in ["extractor","webservice","dataextract
     }
 }
     // These are all exposed java modules now
-    configure(subprojects.findAll {it.name in ["extractor","webservice","dataextract","extractor-chars", "webservice-chars"]}){
+    configure(subprojects.findAll {it.name in ["extractor","webservice","dataextract","extractor-chars", "webservice-chars", "extractor-data-integrity"]}){
         // not stack
         apply plugin: "com.bmuschko.docker-remote-api"
         apply plugin: "com.bmuschko.docker-java-application"
@@ -196,7 +196,7 @@ configure(subprojects.findAll {it.name in ["extractor","webservice","dataextract
         }
 }
 
-configure(subprojects.findAll {it.name in ["webservice","webservice-chars","dataextract"]}) {
+configure(subprojects.findAll {it.name in ["webservice","webservice-chars","dataextract","extractor-data-integrity"]}) {
     apply plugin: "com.moowork.node"
 
     dependencies {
