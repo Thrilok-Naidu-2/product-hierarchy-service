@@ -57,6 +57,8 @@ public class ProductHierarchyControllerTest {
 
     private static final String PARAM_CHILDREN_NODE_LEVEL = "childrenNodeLevel";
 
+    private static final String PRODUCT_HIERARCHY_PATH_LISTING = "/api/producthierarchy/v1/listing";
+
     private static final String GET_PARENT_AT_LEVEL_PATH = "/api/producthierarchy/v1/nodes/levels/{" + PARAM_NODE_LEVEL + "}/{" + PARAM_NODE_VALUE + "}/parents/levels/{" + PARAM_PARENT_NODE_LEVEL + "}";
 
     private static final String GET_PARENT_AT_LEVEL_FOR_CHILD_NODES_POST_REQUEST_PATH = "/api/producthierarchy/v1/nodes/levels/{" + PARAM_NODE_LEVEL + "}/parents/levels/{" + PARAM_PARENT_NODE_LEVEL + "}";
@@ -620,6 +622,22 @@ public class ProductHierarchyControllerTest {
 
         verify(productHierarchyService, times(1)).getNodeWithChildrenAtLevel(any(), any(), any(), any());
     }
+
+    @Test
+    public void shouldThrowInternalServerErrorForListingErrorHandledByResponseEntityExceptionHandler() {
+        when(productHierarchyService.getProductHierarchyListing(any(Pageable.class))).thenThrow(new AsyncRequestTimeoutException());
+
+        given()
+                .accept(APPLICATION_JSON_VALUE)
+         .when()
+                .get(PRODUCT_HIERARCHY_PATH_LISTING)
+         .then()
+                .statusCode(503)
+                .body(containsString(HttpStatus.SERVICE_UNAVAILABLE.getReasonPhrase()));
+
+        verify(productHierarchyService, times(1)).getProductHierarchyListing(any());
+    }
+
 
     private void initTestData() {
         testNode = ProductHierarchyFactory.createDefaultItemWithDepartment();
