@@ -196,7 +196,7 @@ configure(subprojects.findAll {it.name in ["extractor","webservice","dataextract
         }
 }
 
-configure(subprojects.findAll {it.name in ["webservice","webservice-chars","dataextract","extractor-data-integrity"]}) {
+configure(subprojects.findAll {it.name in ["webservice","webservice-chars","dataextract"]}) {
     apply plugin: "com.moowork.node"
 
     dependencies {
