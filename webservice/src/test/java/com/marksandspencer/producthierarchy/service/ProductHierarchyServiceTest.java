@@ -85,6 +85,8 @@ public class ProductHierarchyServiceTest {
 
     private static final int LEVEL_8 = 8;
 
+    private static final String CHILD_NODE_LEVEL_08 = "08";
+
     @Mock
     private ProductHierarchyRepository productHierarchyRepository;
 
@@ -202,9 +204,9 @@ public class ProductHierarchyServiceTest {
     @Test
     public void shouldGetProductHierarchyListing() {
         Page<ProductHierarchyNode> pagedProductHierarchyData = new PageImpl(testNodes, defaultPageRequest, NUM_OF_CHILDREN);
-        when(productHierarchyRepository.findAll((Pageable) null)).thenReturn(pagedProductHierarchyData);
+        when(productHierarchyRepository.findByLevel(CHILD_NODE_LEVEL_08, (Pageable) null)).thenReturn(pagedProductHierarchyData);
         final Page<ProductHierarchyNode> productHierarchyListings = productHierarchyService.getProductHierarchyListing(null);
-        Mockito.verify(productHierarchyRepository, times(1)).findAll((Pageable) null);
+        Mockito.verify(productHierarchyRepository, times(1)).findByLevel(CHILD_NODE_LEVEL_08, (Pageable) null);
         assertEquals(3, productHierarchyListings.getNumberOfElements());
     }
 

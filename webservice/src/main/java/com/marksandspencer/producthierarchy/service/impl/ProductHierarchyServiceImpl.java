@@ -28,6 +28,8 @@ public class ProductHierarchyServiceImpl implements ProductHierarchyService {
 
     private final ProductHierarchyRepository productHierarchyRepository;
 
+    private static final String CHILD_NODE_LEVEL_08 = "08" ;
+
     @Autowired
     public ProductHierarchyServiceImpl(ProductHierarchyRepository productHierarchyRepository) {
         this.productHierarchyRepository = productHierarchyRepository;
@@ -67,7 +69,7 @@ public class ProductHierarchyServiceImpl implements ProductHierarchyService {
     @Override
     public Page<ProductHierarchyNode> getProductHierarchyListing(final Pageable pageable) {
 
-        Page<ProductHierarchyNode> productHierarchyListing = productHierarchyRepository.findAll(pageable);
+        Page<ProductHierarchyNode> productHierarchyListing = productHierarchyRepository.findByLevel(CHILD_NODE_LEVEL_08, pageable);
 
         return productHierarchyListing;
     }
