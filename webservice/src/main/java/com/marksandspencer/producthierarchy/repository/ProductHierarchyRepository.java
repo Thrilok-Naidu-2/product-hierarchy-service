@@ -20,4 +20,6 @@ public interface ProductHierarchyRepository extends MongoRepository<ProductHiera
 
     @Query(value = "{'level': ?0, parents : {$elemMatch : {'value' : ?1, 'level' : ?2}}}")
     Page<ProductHierarchyNode> findByLevelAndParentsValueAndParentsLevel(String nodeLevel, String parentNodeValue, String parentNodeLevel, Pageable pageable);
+
+    Page<ProductHierarchyNode> findByLevel(String childNodeLevel, Pageable pageable);
 }
