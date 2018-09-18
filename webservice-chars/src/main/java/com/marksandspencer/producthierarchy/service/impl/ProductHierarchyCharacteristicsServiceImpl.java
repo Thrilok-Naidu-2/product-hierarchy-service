@@ -40,11 +40,7 @@ public class ProductHierarchyCharacteristicsServiceImpl implements ProductHierar
 
     @Override
     public Page<NodeCharacteristics> getNodeCharacteristicsListing(final Pageable pageable) {
-
-        Page<NodeCharacteristics> nodeCharacteristicsListing = productHierarchyCharacteristicsRepository.findAll(pageable);
-
-        return nodeCharacteristicsListing;
+        return  productHierarchyCharacteristicsRepository.findAll(pageable);
     }
-
 
 }
