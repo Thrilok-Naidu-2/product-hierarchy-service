@@ -8,7 +8,8 @@ import com.marksandspencer.producthierarchy.repository.ProductHierarchyCharacter
 import com.marksandspencer.producthierarchy.service.ProductHierarchyCharacteristicsService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import java.util.Arrays;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -37,5 +38,9 @@ public class ProductHierarchyCharacteristicsServiceImpl implements ProductHierar
         return new MessageResponse("The Node Ids: " + Arrays.toString(nodeIds.toArray()) + " with Tax codes have been successfully sent for update");
     }
 
+    @Override
+    public Page<NodeCharacteristics> getNodeCharacteristicsListing(final Pageable pageable) {
+        return  productHierarchyCharacteristicsRepository.findAll(pageable);
+    }
 
 }
