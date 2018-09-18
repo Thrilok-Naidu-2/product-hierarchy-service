@@ -4,20 +4,24 @@ import com.github.fge.jsonschema.core.exceptions.ProcessingException;
 import com.github.fge.jsonschema.core.report.ProcessingReport;
 import com.marksandspencer.producthierarchy.domain.NodeCharacteristics;
 import com.marksandspencer.producthierarchy.domain.response.MessageResponse;
+import com.marksandspencer.producthierarchy.domain.response.NodeCharacteristicsList;
 import com.marksandspencer.producthierarchy.domain.wrappers.request.NodeTaxCode;
 import com.marksandspencer.producthierarchy.exception.NoNodeCharacteristicsFoundException;
 import com.marksandspencer.producthierarchy.exception.ValidationException;
 import com.marksandspencer.producthierarchy.service.ProductHierarchyCharacteristicsService;
 import com.marksandspencer.utils.json.util.ValidationJsonUtils;
+import io.swagger.annotations.ApiImplicitParam;
+import io.swagger.annotations.ApiImplicitParams;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RestController;
-
 import javax.validation.Valid;
 import java.io.IOException;
 import java.util.Arrays;
@@ -58,6 +62,25 @@ public class ProductHierarchyCharacteristicsController {
         validateNodeTaxCodes(nodeTaxCodes);
 
         return new ResponseEntity<MessageResponse>(productHierarchyCharacteristicsService.updateNodeTaxCodes(nodeTaxCodes), HttpStatus.OK);
+    }
+
+    /**
+     * Get Product Hierarchy Characteristics Listing.
+     * @return {@link NodeCharacteristics}
+     */
+
+    @RequestMapping(value = "/v1/characteristics/listing", method = RequestMethod.GET, produces = "application/json")
+    @ApiImplicitParams({
+            @ApiImplicitParam(name = "page", dataType = "integer", paramType = "query",
+                    value = "Results page you want to retrieve (0..N)"),
+            @ApiImplicitParam(name = "size", dataType = "integer", paramType = "query",
+                    value = "Number of records per page."),
+            @ApiImplicitParam(name = "sort", allowMultiple = true, dataType = "string", paramType = "query",
+                    value = "Sorting criteria in the format: property(,asc|desc). "
+                            + "Default sort order is ascending. "
+                            + "Multiple sort criteria are supported.")})
+    public ResponseEntity<NodeCharacteristicsList> getProductHierarchyListing(final Pageable pageable) {
+        return new ResponseEntity(new NodeCharacteristicsList((PageImpl<NodeCharacteristics>) productHierarchyCharacteristicsService.getNodeCharacteristicsListing(pageable)), HttpStatus.OK);
     }
 
     private void validateInputJson(final List<NodeTaxCode> nodeTaxCodes) {
