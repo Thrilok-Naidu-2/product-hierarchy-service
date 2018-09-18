@@ -3,8 +3,10 @@ package com.marksandspencer.producthierarchy.controller;
 import com.github.fge.jsonschema.core.exceptions.ProcessingException;
 import com.github.fge.jsonschema.core.report.ProcessingReport;
 import com.marksandspencer.producthierarchy.domain.HierarchyLevel;
+import com.marksandspencer.producthierarchy.domain.ProductHierarchyNode;
 import com.marksandspencer.producthierarchy.domain.response.NodeWithChildren;
 import com.marksandspencer.producthierarchy.domain.response.NodeWithParent;
+import com.marksandspencer.producthierarchy.domain.response.ProductHierarchyList;
 import com.marksandspencer.producthierarchy.domain.wrappers.request.NodeIds;
 import com.marksandspencer.producthierarchy.exception.ValidationException;
 import com.marksandspencer.producthierarchy.service.ProductHierarchyService;
@@ -12,14 +14,15 @@ import com.marksandspencer.utils.json.util.ValidationJsonUtils;
 import io.swagger.annotations.ApiImplicitParam;
 import io.swagger.annotations.ApiImplicitParams;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestMethod;
+import org.springframework.web.bind.annotation.RequestBody;
 
 import javax.validation.Valid;
 import java.io.IOException;
@@ -85,6 +88,25 @@ public class ProductHierarchyController {
         final NodeWithChildren nodeWithChildren = productHierarchyService.getNodeWithChildrenAtLevel(nodeValue, nodeLevel, childNodeLevel, pageable);
 
         return new ResponseEntity(nodeWithChildren, HttpStatus.OK);
+    }
+
+    /**
+     * Get Product Hierarchy Listing.
+     * @return {@link ProductHierarchyNode}
+     */
+
+    @RequestMapping(value = "/v1/listing", method = RequestMethod.GET, produces = "application/json")
+    @ApiImplicitParams({
+            @ApiImplicitParam(name = "page", dataType = "integer", paramType = "query",
+                    value = "Results page you want to retrieve (0..N)"),
+            @ApiImplicitParam(name = "size", dataType = "integer", paramType = "query",
+                    value = "Number of records per page."),
+            @ApiImplicitParam(name = "sort", allowMultiple = true, dataType = "string", paramType = "query",
+                    value = "Sorting criteria in the format: property(,asc|desc). "
+                            + "Default sort order is ascending. "
+                            + "Multiple sort criteria are supported.")})
+    public ResponseEntity<ProductHierarchyList> getProductHierarchyListing(final Pageable pageable) {
+        return new ResponseEntity(new ProductHierarchyList((PageImpl<ProductHierarchyNode>) productHierarchyService.getProductHierarchyListing(pageable)), HttpStatus.OK);
     }
 
     private void validateLevel(final String level) {

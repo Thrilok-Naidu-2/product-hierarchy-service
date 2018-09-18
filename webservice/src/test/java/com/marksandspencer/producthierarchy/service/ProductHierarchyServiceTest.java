@@ -14,10 +14,12 @@ import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.mockito.Mockito;
 import org.mockito.runners.MockitoJUnitRunner;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -27,7 +29,9 @@ import static java.util.Collections.emptyList;
 import static java.util.stream.Collectors.toList;
 import static org.hamcrest.Matchers.equalTo;
 import static org.hamcrest.Matchers.hasSize;
+import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertThat;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.when;
 
 @RunWith(MockitoJUnitRunner.class)
@@ -80,6 +84,8 @@ public class ProductHierarchyServiceTest {
     private List<ProductHierarchyNode> defaultNodes = new ArrayList<>();
 
     private static final int LEVEL_8 = 8;
+
+    private static final String CHILD_NODE_LEVEL_08 = "08";
 
     @Mock
     private ProductHierarchyRepository productHierarchyRepository;
@@ -193,6 +199,15 @@ public class ProductHierarchyServiceTest {
         when(productHierarchyRepository.findByLevelAndParentsValueAndParentsLevel(childLevelCode, parentValue, parentLevelCode, defaultPageRequest)).thenReturn(emptyPage);
 
         productHierarchyService.getNodeWithChildrenAtLevel(parentValue, parentLevelCode, childLevelCode, defaultPageRequest);
+    }
+
+    @Test
+    public void shouldGetProductHierarchyListing() {
+        Page<ProductHierarchyNode> pagedProductHierarchyData = new PageImpl(testNodes, defaultPageRequest, NUM_OF_CHILDREN);
+        when(productHierarchyRepository.findByLevel(CHILD_NODE_LEVEL_08, (Pageable) null)).thenReturn(pagedProductHierarchyData);
+        final Page<ProductHierarchyNode> productHierarchyListings = productHierarchyService.getProductHierarchyListing(null);
+        Mockito.verify(productHierarchyRepository, times(1)).findByLevel(CHILD_NODE_LEVEL_08, (Pageable) null);
+        assertEquals(3, productHierarchyListings.getNumberOfElements());
     }
 
     private void initTestData() {
