@@ -7,3 +7,4 @@ trigger
 trigger dev build after soap ui update
 * trigger for MFS-1418
 * trigger for MFS-1554
+* trigger for MFS-1789
