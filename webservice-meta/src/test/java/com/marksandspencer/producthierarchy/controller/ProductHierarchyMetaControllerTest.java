@@ -26,7 +26,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 
-public class ProductMetaControllerTest {
+public class ProductHierarchyMetaControllerTest {
 
 	private static final String META_SERVICE_PATH = "/api/meta/v1/";
 
@@ -38,9 +38,9 @@ public class ProductMetaControllerTest {
 
 	private final String toDateStr = "29-05-2018";
 
-	private final ProductHierarchyIntegrityData defaultProductIntegrityData = ProductHierarchyFactory.getProductHierarchyIntegrityData();
+	private final ProductHierarchyIntegrityData defaultProductHierarchyIntegrityData = ProductHierarchyFactory.getProductHierarchyIntegrityData();
 
-	private final ProductHierarchyMetaService productMetaService = mock(ProductHierarchyMetaServiceImpl.class);
+	private final ProductHierarchyMetaService productHierarchyMetaService = mock(ProductHierarchyMetaServiceImpl.class);
 
 	public static final String QUERY_PARAM_FROMDATE = "fromDate";
 
@@ -49,18 +49,18 @@ public class ProductMetaControllerTest {
 
 	private static final String CONTRACT_RAML_RESPONSES_PATH = "contract/raml/responses/";
 
-	private static final String CONTRACT_RAML_RESPONSES_GET_PRODUCT_INTEGRITY_DATA_200_SCHEMA_JSON = CONTRACT_RAML_RESPONSES_PATH + "get-product-integrity-data-200.schema.json";
+	private static final String CONTRACT_RAML_RESPONSES_GET_PRODUCT_HIERARCHY_INTEGRITY_DATA_200_SCHEMA_JSON = CONTRACT_RAML_RESPONSES_PATH + "get-producthierarchy-integrity-data-200.schema.json";
 
 
 	@Before
 	public void setup() {
-		final MockMvcBuilder mocMvcBuilder = MockMvcBuilders.standaloneSetup(new ProductHierarchyMetaController(productMetaService)).setCustomArgumentResolvers(new PageableHandlerMethodArgumentResolver()).setControllerAdvice(new RestResponseEntityExceptionHandler());
+		final MockMvcBuilder mocMvcBuilder = MockMvcBuilders.standaloneSetup(new ProductHierarchyMetaController(productHierarchyMetaService)).setCustomArgumentResolvers(new PageableHandlerMethodArgumentResolver()).setControllerAdvice(new RestResponseEntityExceptionHandler());
 		RestAssuredMockMvc.standaloneSetup(mocMvcBuilder);
 	}
 
 	@Test
-	public void shouldGetProductsCount() throws Exception {
-		when(productMetaService.getProductsCount()).thenReturn(new ProductHierarchyCountResponse(100L));
+	public void shouldGetProductHierarchyCount() throws Exception {
+		when(productHierarchyMetaService.getProductHierarchyCount()).thenReturn(new ProductHierarchyCountResponse(100L));
 
 		given()
 				.when()
@@ -68,14 +68,14 @@ public class ProductMetaControllerTest {
 				.then()
 				.statusCode(SC_OK)
 				.body("count", equalTo(100));
-		verify(productMetaService, times(1)).getProductsCount();
+		verify(productHierarchyMetaService, times(1)).getProductHierarchyCount();
 	}
 
 	@Test
-	public void shouldReturnSuccessForProductDataIntegrityCheck() throws Exception {
+	public void shouldReturnSuccessForProductHierarchyDataIntegrityCheck() throws Exception {
 		File file = new File(Thread.currentThread().getContextClassLoader().getResource("test-data.csv").getFile());
 		MockMultipartFile firstFile = new MockMultipartFile("data", "filename.txt", "text/plain", "0000001643171231".getBytes());
-		when(productMetaService.reconcileProductData(fromDateStr, toDateStr, firstFile)).thenReturn(defaultProductIntegrityData);
+		when(productHierarchyMetaService.reconcileProductHierarchyData(fromDateStr, toDateStr, firstFile)).thenReturn(defaultProductHierarchyIntegrityData);
 
 		given()
 				.multiPart(file)
@@ -88,8 +88,8 @@ public class ProductMetaControllerTest {
 	}
 
 	@Test
-	public void shouldReturnSuccessForProductIntegrityDataListForDateRange() throws Exception {
-		when(productMetaService.getProductHierarchyIntegrityDataForDateRange(fromDateStr, toDateStr)).thenReturn(defaultProductIntegrityData);
+	public void shouldReturnSuccessForProductHierarchyIntegrityDataListForDateRange() throws Exception {
+		when(productHierarchyMetaService.getProductHierarchyIntegrityDataForDateRange(fromDateStr, toDateStr)).thenReturn(defaultProductHierarchyIntegrityData);
 
 		given()
 				.queryParam(QUERY_PARAM_FROMDATE, fromDateStr)
@@ -98,8 +98,8 @@ public class ProductMetaControllerTest {
 				.get(DATA_INTEGRITY_PATH)
 				.then()
 				.statusCode(SC_OK)
-				.body(matchesJsonSchemaInClasspath(CONTRACT_RAML_RESPONSES_GET_PRODUCT_INTEGRITY_DATA_200_SCHEMA_JSON));
-		verify(productMetaService, times(1)).getProductHierarchyIntegrityDataForDateRange(fromDateStr, toDateStr);
+				.body(matchesJsonSchemaInClasspath(CONTRACT_RAML_RESPONSES_GET_PRODUCT_HIERARCHY_INTEGRITY_DATA_200_SCHEMA_JSON));
+		verify(productHierarchyMetaService, times(1)).getProductHierarchyIntegrityDataForDateRange(fromDateStr, toDateStr);
 	}
 
 }
