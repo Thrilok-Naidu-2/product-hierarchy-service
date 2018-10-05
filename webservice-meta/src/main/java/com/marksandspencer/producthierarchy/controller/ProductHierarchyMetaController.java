@@ -32,9 +32,8 @@ public class ProductHierarchyMetaController {
 	 * @return {@link ProductHierarchyCountResponse}
 	 */
 	@RequestMapping(value = "/v1/count", method = RequestMethod.GET, produces = "application/json")
-	public ResponseEntity<ProductHierarchyCountResponse> getProductHierarchyCount() {
-		final ProductHierarchyCountResponse result = productHierarchyMetaService.getProductHierarchyCount();
-		return new ResponseEntity(result, HttpStatus.OK);
+	public ResponseEntity<ProductHierarchyCountResponse> getProductHierarchyCount(@RequestParam(value="interfaceType") String interfaceType) {
+		return new ResponseEntity(productHierarchyMetaService.getProductHierarchyCount(interfaceType), HttpStatus.OK);
 	}
 
 	@ApiImplicitParams( {

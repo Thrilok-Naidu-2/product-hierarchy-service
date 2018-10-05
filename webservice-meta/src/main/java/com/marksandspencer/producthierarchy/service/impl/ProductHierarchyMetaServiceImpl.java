@@ -3,6 +3,8 @@ package com.marksandspencer.producthierarchy.service.impl;
 import com.marksandspencer.producthierarchy.domain.ProductHierarchyIntegrityData;
 import com.marksandspencer.producthierarchy.domain.response.ProductHierarchyCountResponse;
 import com.marksandspencer.producthierarchy.domain.wrappers.response.SourceTransactionIds;
+import com.marksandspencer.producthierarchy.domain.enums.InterfaceType;
+import com.marksandspencer.producthierarchy.exception.NoInterfaceTypeFoundException;
 import com.marksandspencer.producthierarchy.helper.DataReconciliationHelper;
 import com.marksandspencer.producthierarchy.repository.ProductHierarchyIntegrityDataRepository;
 import com.marksandspencer.producthierarchy.repository.ProductHierarchyRepository;
@@ -43,8 +45,13 @@ public class ProductHierarchyMetaServiceImpl implements ProductHierarchyMetaServ
 	}
 
 	@Override
-	public ProductHierarchyCountResponse getProductHierarchyCount() {
-		return new ProductHierarchyCountResponse(productHierarchyRepository.count());
+	public ProductHierarchyCountResponse getProductHierarchyCount(String interfaceType) {
+        String productHierarchyInterface = InterfaceType.I0160.value();
+        if (!(interfaceType.equals(productHierarchyInterface))) {
+            throw new NoInterfaceTypeFoundException("Invalid interface Type provided for supplier " + interfaceType);
+
+        }
+		return new ProductHierarchyCountResponse(productHierarchyIntegrityDataRepository.countByInterfaceType(interfaceType));
 	}
 
 	/*
@@ -73,7 +80,9 @@ public class ProductHierarchyMetaServiceImpl implements ProductHierarchyMetaServ
 		DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");
 		LocalDate dateFrom = LocalDate.parse(fromDate, formatter);
 		LocalDate dateTo = LocalDate.parse(toDate, formatter);
+        System.out.println("dateFrom\t" + dateFrom + "\tdateTo" + dateTo);
         System.out.println("count ph integrity..." + productHierarchyIntegrityDataRepository.count());
+        //System.out.println("repsonse ........" + productHierarchyIntegrityDataRepository.findById("WMATGRP01_0000001261205624"));
 		return productHierarchyIntegrityDataRepository.findByFromDateAndToDate(dateFrom, dateTo);
 	}
 
