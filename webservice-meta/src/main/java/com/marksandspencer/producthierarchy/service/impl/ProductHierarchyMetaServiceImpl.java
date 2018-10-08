@@ -3,8 +3,6 @@ package com.marksandspencer.producthierarchy.service.impl;
 import com.marksandspencer.producthierarchy.domain.ProductHierarchyIntegrityData;
 import com.marksandspencer.producthierarchy.domain.response.ProductHierarchyCountResponse;
 import com.marksandspencer.producthierarchy.domain.wrappers.response.SourceTransactionIds;
-import com.marksandspencer.producthierarchy.domain.enums.InterfaceType;
-import com.marksandspencer.producthierarchy.exception.NoInterfaceTypeFoundException;
 import com.marksandspencer.producthierarchy.helper.DataReconciliationHelper;
 import com.marksandspencer.producthierarchy.repository.ProductHierarchyIntegrityDataRepository;
 import com.marksandspencer.producthierarchy.repository.ProductHierarchyRepository;
@@ -45,13 +43,8 @@ public class ProductHierarchyMetaServiceImpl implements ProductHierarchyMetaServ
 	}
 
 	@Override
-	public ProductHierarchyCountResponse getProductHierarchyCount(String interfaceType) {
-        String productHierarchyInterface = InterfaceType.I0160.value();
-        if (!(interfaceType.equals(productHierarchyInterface))) {
-            throw new NoInterfaceTypeFoundException("Invalid interface Type provided for supplier " + interfaceType);
-
-        }
-		return new ProductHierarchyCountResponse(productHierarchyIntegrityDataRepository.countByInterfaceType(interfaceType));
+	public ProductHierarchyCountResponse getProductHierarchyCount() {
+        return new ProductHierarchyCountResponse( productHierarchyIntegrityDataRepository.count() );
 	}
 
 	/*
@@ -65,6 +58,7 @@ public class ProductHierarchyMetaServiceImpl implements ProductHierarchyMetaServ
 		LocalDate dateTo = LocalDate.parse(toDate, formatter);
 		logger.debug("reconcileProductHierarchyData for " + dateFrom + " - " + dateTo);
 		ProductHierarchyIntegrityData productHierarchyIntegrityData = productHierarchyIntegrityDataRepository.findByFromDateAndToDate(dateFrom, dateTo);
+        System.out.println("productHierarchyIntegrityData...." + productHierarchyIntegrityData);
 		if (productHierarchyIntegrityData != null) {
 			logger.debug("productHierarchyIntegrityData already present in productHierarchy admin document for " + dateFrom + " - " + dateTo);
 			return productHierarchyIntegrityData;
@@ -89,7 +83,8 @@ public class ProductHierarchyMetaServiceImpl implements ProductHierarchyMetaServ
 	@Async
 	@Override
 	public AsyncResult<ProductHierarchyIntegrityData> startDataIntegrityCheckAsync(ProductHierarchyIntegrityData productHierarchyIntegrityData, final MultipartFile multipartFile) {
-		try {
+        System.out.println("Inside Async check....");
+        try {
 			List<String> sourceTransactionIds = new ArrayList<String>();
 			List<String> presentInCsvNotInDb = new ArrayList<String>();
 			List<String> presentInDbNotInCsv = new ArrayList<String>();
@@ -114,6 +109,7 @@ public class ProductHierarchyMetaServiceImpl implements ProductHierarchyMetaServ
 
 	private void compareData(final ProductHierarchyIntegrityData productHierarchyIntegrityData, final MultipartFile multipartFile, final List<String> sourceTransactionIds, final List<String> presentInCsvNotInDb, final List<String> presentInDbNotInCsv) throws IOException {
 		List<String> iDocNumberList = DataReconciliationHelper.getCSVContents(multipartFile);
+        System.out.println("iDocNumberList...." + iDocNumberList);
 		iDocNumberList.sort(null);
 		List<SourceTransactionIds> productHierarchyList = productHierarchyRepository.findSourceTransactionIdsBetweenDates(productHierarchyIntegrityData.getFromDate(), productHierarchyIntegrityData.getToDate());
 		productHierarchyList.forEach(productHierarchy -> {
