@@ -58,7 +58,6 @@ public class ProductHierarchyMetaServiceImpl implements ProductHierarchyMetaServ
 		LocalDate dateTo = LocalDate.parse(toDate, formatter);
 		logger.debug("reconcileProductHierarchyData for " + dateFrom + " - " + dateTo);
 		ProductHierarchyIntegrityData productHierarchyIntegrityData = productHierarchyIntegrityDataRepository.findByFromDateAndToDate(dateFrom, dateTo);
-        System.out.println("productHierarchyIntegrityData...." + productHierarchyIntegrityData);
 		if (productHierarchyIntegrityData != null) {
 			logger.debug("productHierarchyIntegrityData already present in productHierarchy admin document for " + dateFrom + " - " + dateTo);
 			return productHierarchyIntegrityData;
@@ -74,16 +73,13 @@ public class ProductHierarchyMetaServiceImpl implements ProductHierarchyMetaServ
 		DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");
 		LocalDate dateFrom = LocalDate.parse(fromDate, formatter);
 		LocalDate dateTo = LocalDate.parse(toDate, formatter);
-        System.out.println("dateFrom\t" + dateFrom + "\tdateTo" + dateTo);
-        System.out.println("count ph integrity..." + productHierarchyIntegrityDataRepository.count());
-        //System.out.println("repsonse ........" + productHierarchyIntegrityDataRepository.findById("WMATGRP01_0000001261205624"));
+        ProductHierarchyIntegrityData data = productHierarchyIntegrityDataRepository.findByFromDateAndToDate(dateFrom, dateTo);
 		return productHierarchyIntegrityDataRepository.findByFromDateAndToDate(dateFrom, dateTo);
 	}
 
 	@Async
 	@Override
 	public AsyncResult<ProductHierarchyIntegrityData> startDataIntegrityCheckAsync(ProductHierarchyIntegrityData productHierarchyIntegrityData, final MultipartFile multipartFile) {
-        System.out.println("Inside Async check....");
         try {
 			List<String> sourceTransactionIds = new ArrayList<String>();
 			List<String> presentInCsvNotInDb = new ArrayList<String>();
@@ -109,7 +105,6 @@ public class ProductHierarchyMetaServiceImpl implements ProductHierarchyMetaServ
 
 	private void compareData(final ProductHierarchyIntegrityData productHierarchyIntegrityData, final MultipartFile multipartFile, final List<String> sourceTransactionIds, final List<String> presentInCsvNotInDb, final List<String> presentInDbNotInCsv) throws IOException {
 		List<String> iDocNumberList = DataReconciliationHelper.getCSVContents(multipartFile);
-        System.out.println("iDocNumberList...." + iDocNumberList);
 		iDocNumberList.sort(null);
 		List<SourceTransactionIds> productHierarchyList = productHierarchyRepository.findSourceTransactionIdsBetweenDates(productHierarchyIntegrityData.getFromDate(), productHierarchyIntegrityData.getToDate());
 		productHierarchyList.forEach(productHierarchy -> {

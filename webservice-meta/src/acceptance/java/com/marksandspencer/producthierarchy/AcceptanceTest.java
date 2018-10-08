@@ -121,7 +121,7 @@ public class AcceptanceTest {
 	}
 
 	@Test
-	public void shouldReturnProductIntegrityDataForDateRange() {
+	public void shouldReturnProductHierarchyIntegrityDataForDateRange() {
 		final String path = baseUrl + port + productHierarchyMetaServiceUri + getProductHierarchyDataIntegrityPath;
 		when(productHierarchyMetaService.getProductHierarchyIntegrityDataForDateRange(fromDateStr, toDateStr)).thenReturn(ProductHierarchyFactory.getProductHierarchyIntegrityData());
 

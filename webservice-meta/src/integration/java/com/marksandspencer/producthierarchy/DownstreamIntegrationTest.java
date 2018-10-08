@@ -41,10 +41,6 @@ import static org.springframework.boot.test.context.SpringBootTest.WebEnvironmen
 @ActiveProfiles("test")
 public class DownstreamIntegrationTest {
 
-	private static final String V1 = "v1/";
-
-	private static final String PRODUCTHIERARCHY_PATH = "id/";
-
 	private static final String COUNT_PATH = "/count/";
 
 	private static final String DATA_INTEGRITY_PATH = "/data/integrity/";
@@ -95,7 +91,6 @@ public class DownstreamIntegrationTest {
 
 	private final RestAssuredConfig relaxedValidationConfig = RestAssured.config().sslConfig(new SSLConfig().relaxedHTTPSValidation());
 
-
 	private static final String CONTRACT_RAML_RESPONSES_PATH = "contract/raml/responses/";
 	
 	private static final String CONTRACT_RAML_RESPONSES_GET_PRODUCTHIERARCHY_INTEGRITY_DATA_200_SCHEMA_JSON = CONTRACT_RAML_RESPONSES_PATH + "get-producthierarchy-integrity-data-200.schema.json";
@@ -143,7 +138,7 @@ public class DownstreamIntegrationTest {
 
 
 	@Test
-	public void shouldGetProductIntegrityDataListForDateRange() {
+	public void shouldGetProductHierarchyIntegrityDataListForDateRange() {
 		given()
 				.config(relaxedValidationConfig)
 				.queryParam(QUERY_PARAM_FROMDATE, fromDateStr)
@@ -155,7 +150,7 @@ public class DownstreamIntegrationTest {
 	}
 
 	@Test
-	public void shouldGetInternalServerErrorByProductIntegrityDataListForMissingQueryParam() {
+	public void shouldGetInternalServerErrorByProductHierarchyIntegrityDataListForMissingQueryParam() {
 		given()
 				.config(relaxedValidationConfig)
 				.queryParam(QUERY_PARAM_FROMDATE, fromDateStr)
@@ -167,7 +162,7 @@ public class DownstreamIntegrationTest {
 	}
 
 	@Test
-	public void shouldPostProductIntegrityDataListForDateRange() {
+	public void shouldPostProductHierarchyIntegrityDataListForDateRange() {
 		File file = new File(Thread.currentThread().getContextClassLoader().getResource("test-data.csv").getFile());
 		given()
 				.config(relaxedValidationConfig)
@@ -181,7 +176,7 @@ public class DownstreamIntegrationTest {
 	}
 
 	@Test
-	public void shouldThrowErrorIfFileIsMissingPostProductIntegrityDataListForDateRange() {
+	public void shouldThrowErrorIfFileIsMissingPostProductHierarchyIntegrityDataListForDateRange() {
 		given()
 				.config(relaxedValidationConfig)
 				.queryParam(QUERY_PARAM_FROMDATE, fromDateStr)
