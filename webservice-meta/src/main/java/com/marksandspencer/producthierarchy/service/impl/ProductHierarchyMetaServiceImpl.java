@@ -44,7 +44,7 @@ public class ProductHierarchyMetaServiceImpl implements ProductHierarchyMetaServ
 
 	@Override
 	public ProductHierarchyCountResponse getProductHierarchyCount() {
-        return new ProductHierarchyCountResponse( productHierarchyIntegrityDataRepository.count() );
+        return new ProductHierarchyCountResponse( productHierarchyRepository.count() );
 	}
 
 	/*

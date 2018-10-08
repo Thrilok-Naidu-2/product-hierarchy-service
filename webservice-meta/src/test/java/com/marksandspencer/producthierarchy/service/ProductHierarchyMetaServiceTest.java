@@ -76,7 +76,7 @@ public class ProductHierarchyMetaServiceTest {
 	}
 
 	@Test
-	public void shouldGetProductsCount() {
+	public void shouldGetProductHierarchyCount() {
 		when(productHierarchyRepository.count()).thenReturn(100L);
 		final ProductHierarchyCountResponse response = productHierarchyMetaService.getProductHierarchyCount();
 		assertThat(response.getCount(), is(100L));
