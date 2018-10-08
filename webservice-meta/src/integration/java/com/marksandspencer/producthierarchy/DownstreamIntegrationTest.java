@@ -43,7 +43,7 @@ public class DownstreamIntegrationTest {
 
 	private static final String V1 = "v1/";
 
-	private static final String PRODUCT_PATH = "id/";
+	private static final String PRODUCTHIERARCHY_PATH = "id/";
 
 	private static final String COUNT_PATH = "/count/";
 
@@ -55,14 +55,14 @@ public class DownstreamIntegrationTest {
 
 
 	@Autowired
-	private ProductHierarchyRepository productRepository;
+	private ProductHierarchyRepository productHierarchyRepository;
 
 	@Autowired
-	private ProductHierarchyIntegrityDataRepository productIntegrityDataRepository;
+	private ProductHierarchyIntegrityDataRepository productHierarchyIntegrityDataRepository;
 
 
 	@Autowired
-	private ProductHierarchyConfig productConfig;
+	private ProductHierarchyConfig productHierarchyConfig;
 
 	@Autowired
 	private UserConfig userConfig;
@@ -77,9 +77,9 @@ public class DownstreamIntegrationTest {
 
 	private int initialData;
 
-	private List<ProductHierarchy> newlyCreatedProducts;
+	private List<ProductHierarchy> newlyCreatedProductHierarchies;
 
-	private List<ProductHierarchyIntegrityData> productIntegrityDatas;
+	private List<ProductHierarchyIntegrityData> productHierarchyIntegrityDatas;
 
 	private ProductHierarchyIntegrityData testIntegrityDataService = buildTestIntegrityDataService();
 
@@ -87,9 +87,9 @@ public class DownstreamIntegrationTest {
 		return ProductHierarchyFactory.getProductHierarchyIntegrityData();
 	}
 
-	private ProductHierarchy testProducts = buildTestProducts();
+	private ProductHierarchy testProductHierarchies = buildTestProductHierarchies();
 
-	private ProductHierarchy buildTestProducts() {
+	private ProductHierarchy buildTestProductHierarchies() {
 		return ProductHierarchyFactory.getProductHierarchy();
 	}
 
@@ -98,7 +98,7 @@ public class DownstreamIntegrationTest {
 
 	private static final String CONTRACT_RAML_RESPONSES_PATH = "contract/raml/responses/";
 	
-	private static final String CONTRACT_RAML_RESPONSES_GET_PRODUCT_INTEGRITY_DATA_200_SCHEMA_JSON = CONTRACT_RAML_RESPONSES_PATH + "get-product-integrity-data-200.schema.json";
+	private static final String CONTRACT_RAML_RESPONSES_GET_PRODUCTHIERARCHY_INTEGRITY_DATA_200_SCHEMA_JSON = CONTRACT_RAML_RESPONSES_PATH + "get-producthierarchy-integrity-data-200.schema.json";
 
 	public static final String QUERY_PARAM_FROMDATE = "fromDate";
 
@@ -109,36 +109,36 @@ public class DownstreamIntegrationTest {
 	 */
 	@Before
 	public void setup() {
-		path = productConfig.getEndpoint() + ":" + port + "/api/meta/v1";
+		path = productHierarchyConfig.getEndpoint() + ":" + port + "/api/meta/v1";
 		final UserConfig.User user = userConfig.getUser();
 		RestAssured.authentication = basic(user.getName(), user.getPassword());
-		newlyCreatedProducts = new ArrayList<>();
+		newlyCreatedProductHierarchies = new ArrayList<>();
 
-		initialData = (int) productRepository.count();
-		productRepository.save(testProducts);
-		newlyCreatedProducts.add(testProducts);
+		initialData = (int) productHierarchyRepository.count();
+		productHierarchyRepository.save(testProductHierarchies);
+		newlyCreatedProductHierarchies.add(testProductHierarchies);
 
-		productIntegrityDatas = new ArrayList<>();
-		productIntegrityDatas.add(testIntegrityDataService);
-		productIntegrityDataRepository.save(productIntegrityDatas);
+		productHierarchyIntegrityDatas = new ArrayList<>();
+		productHierarchyIntegrityDatas.add(testIntegrityDataService);
+		productHierarchyIntegrityDataRepository.save(productHierarchyIntegrityDatas);
 	}
 
 	@After
 	public void tearDown() {
-		if (newlyCreatedProducts != null && newlyCreatedProducts.size() > 0) {
-			productRepository.delete(newlyCreatedProducts);
+		if (newlyCreatedProductHierarchies != null && newlyCreatedProductHierarchies.size() > 0) {
+			productHierarchyRepository.delete(newlyCreatedProductHierarchies);
 		}
 	}
 
 	@Test
-	public void getProductsCount() {
+	public void getProductHierarchiesCount() {
 		given()
 				.config(relaxedValidationConfig)
 				.when()
 				.get(path + COUNT_PATH)
 				.then()
 				.statusCode(200)
-				.body("count", equalTo(initialData + newlyCreatedProducts.size()));
+				.body("count", equalTo(initialData + newlyCreatedProductHierarchies.size()));
 	}
 
 
@@ -151,7 +151,7 @@ public class DownstreamIntegrationTest {
 				.when()
 				.get(path + DATA_INTEGRITY_PATH)
 				.then().statusCode(HttpStatus.SC_OK)
-				.body(matchesJsonSchemaInClasspath(CONTRACT_RAML_RESPONSES_GET_PRODUCT_INTEGRITY_DATA_200_SCHEMA_JSON));
+				.body(matchesJsonSchemaInClasspath(CONTRACT_RAML_RESPONSES_GET_PRODUCTHIERARCHY_INTEGRITY_DATA_200_SCHEMA_JSON));
 	}
 
 	@Test

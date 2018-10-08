@@ -51,15 +51,15 @@ public class AcceptanceTest {
 
 	private String baseUrl = "http://localhost:";
 
-	private String productMetaServiceUri = "/api/meta/v1/";
+	private String productHierarchyMetaServiceUri = "/api/meta/v1/";
 
-	@MockBean(name = "productMetaService")
-	private ProductHierarchyMetaService productMetaService;
+	@MockBean(name = "productHierarchyMetaService")
+	private ProductHierarchyMetaService productHierarchyMetaService;
 
 
-	private final String getProductCountsPath = "count/";
+	private final String getProductHierarchyCountsPath = "count/";
 
-	private final String getProductsDataIntegrityPath = "data/integrity";
+	private final String getProductHierarchyDataIntegrityPath = "data/integrity";
 
 	private final String fromDateStr = "28-05-2018";
 
@@ -84,32 +84,32 @@ public class AcceptanceTest {
 	}
 
 	@Test
-	public void shouldGetProductCount() {
-		final String path = baseUrl + port + productMetaServiceUri + getProductCountsPath;
-		when(productMetaService.getProductsCount()).thenReturn(new ProductHierarchyCountResponse(100L));
+	public void shouldGetProductHierarchyCount() {
+		final String path = baseUrl + port + productHierarchyMetaServiceUri + getProductHierarchyCountsPath;
+		when(productHierarchyMetaService.getProductHierarchyCount()).thenReturn(new ProductHierarchyCountResponse(100L));
 
 		given().config(relaxedValidationConfig).contentType(ContentType.JSON)
 				.get(path).then().statusCode(HttpStatus.SC_OK).body("count", equalTo(100));
-		verify(productMetaService, times(1)).getProductsCount();
+		verify(productHierarchyMetaService, times(1)).getProductHierarchyCount();
 	}
 
 	@Test
 	public void shouldThrowInternalServerErrorForDbDownException() {
-		final String path = baseUrl + port + productMetaServiceUri + getProductsDataIntegrityPath;
-		when(productMetaService.getProductHierarchyIntegrityDataForDateRange(fromDateStr, toDateStr)).thenThrow(new MongoException(hiddenErrorMessage));
+		final String path = baseUrl + port + productHierarchyMetaServiceUri + getProductHierarchyDataIntegrityPath;
+		when(productHierarchyMetaService.getProductHierarchyIntegrityDataForDateRange(fromDateStr, toDateStr)).thenThrow(new MongoException(hiddenErrorMessage));
 
 		given().config(relaxedValidationConfig)
 				.queryParam(QUERY_PARAM_FROMDATE, fromDateStr)
 				.queryParam(QUERY_PARAM_TODATE, toDateStr)
 				.get(path).then().statusCode(org.apache.http.HttpStatus.SC_INTERNAL_SERVER_ERROR)
 				.body(message, not(containsString(hiddenErrorMessage)));
-		verify(productMetaService, times(1)).getProductHierarchyIntegrityDataForDateRange(fromDateStr, toDateStr);
+		verify(productHierarchyMetaService, times(1)).getProductHierarchyIntegrityDataForDateRange(fromDateStr, toDateStr);
 	}
 
 	@Test
 	public void shouldThrowInternalServerErrorForErrorHandledByResponseEntityExceptionHandler() {
-		final String path = baseUrl + port + productMetaServiceUri + getProductsDataIntegrityPath;
-		when(productMetaService.getProductHierarchyIntegrityDataForDateRange(fromDateStr, toDateStr)).thenThrow(new AsyncRequestTimeoutException());
+		final String path = baseUrl + port + productHierarchyMetaServiceUri + getProductHierarchyDataIntegrityPath;
+		when(productHierarchyMetaService.getProductHierarchyIntegrityDataForDateRange(fromDateStr, toDateStr)).thenThrow(new AsyncRequestTimeoutException());
 
 		given().config(relaxedValidationConfig)
 				.queryParam(QUERY_PARAM_FROMDATE, fromDateStr)
@@ -117,19 +117,19 @@ public class AcceptanceTest {
 				.get(path).then().statusCode(HttpStatus.SC_SERVICE_UNAVAILABLE)
 				.body(message, not(containsString(hiddenErrorMessage)))
 				.and().body(message, containsString(org.springframework.http.HttpStatus.SERVICE_UNAVAILABLE.getReasonPhrase()));
-		verify(productMetaService, times(1)).getProductHierarchyIntegrityDataForDateRange(fromDateStr, toDateStr);
+		verify(productHierarchyMetaService, times(1)).getProductHierarchyIntegrityDataForDateRange(fromDateStr, toDateStr);
 	}
 
 	@Test
 	public void shouldReturnProductIntegrityDataForDateRange() {
-		final String path = baseUrl + port + productMetaServiceUri + getProductsDataIntegrityPath;
-		when(productMetaService.getProductHierarchyIntegrityDataForDateRange(fromDateStr, toDateStr)).thenReturn(ProductHierarchyFactory.getProductHierarchyIntegrityData());
+		final String path = baseUrl + port + productHierarchyMetaServiceUri + getProductHierarchyDataIntegrityPath;
+		when(productHierarchyMetaService.getProductHierarchyIntegrityDataForDateRange(fromDateStr, toDateStr)).thenReturn(ProductHierarchyFactory.getProductHierarchyIntegrityData());
 
 		given().config(relaxedValidationConfig)
 				.queryParam(QUERY_PARAM_FROMDATE, fromDateStr)
 				.queryParam(QUERY_PARAM_TODATE, toDateStr)
 				.get(path).then().statusCode(HttpStatus.SC_OK)
 				.body("status", equalTo("Completed"));
-		verify(productMetaService, times(1)).getProductHierarchyIntegrityDataForDateRange(fromDateStr, toDateStr);
+		verify(productHierarchyMetaService, times(1)).getProductHierarchyIntegrityDataForDateRange(fromDateStr, toDateStr);
 	}
 }
