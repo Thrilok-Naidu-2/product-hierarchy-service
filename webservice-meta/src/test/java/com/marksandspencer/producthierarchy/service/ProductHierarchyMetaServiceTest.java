@@ -86,6 +86,7 @@ public class ProductHierarchyMetaServiceTest {
 	public void shouldReturnCompletedIfCheckAlreadyCompleted() throws IOException, ParseException {
 		when(productHierarchyIntegrityDataRepository.findByFromDateAndToDate(dateFrom, dateTo)).thenReturn(defaultProductHierarchyIntegrityData);
 		MockMultipartFile firstFile = new MockMultipartFile(DATA, FILENAME_TXT, TEXT_PLAIN, "0000001643171231".getBytes());
+
 		final ProductHierarchyIntegrityData result = productHierarchyMetaService.reconcileProductHierarchyData(fromDateStr, toDateStr, firstFile);
 		verify(productHierarchyIntegrityDataRepository, times(1)).findByFromDateAndToDate(dateFrom, dateTo);
 		assertEquals(result.getStatus(), COMPLETED);
@@ -189,7 +190,7 @@ public class ProductHierarchyMetaServiceTest {
 	}
 
 	@Test
-	public void shouldReturnProductHierarchyIntegrityDataForDateRange() throws IOException, ParseException {
+	public void shouldReturnProductHierarchtIntegrityDataForDateRange() throws IOException, ParseException {
 		when(productHierarchyIntegrityDataRepository.findByFromDateAndToDate(dateFrom, dateTo)).thenReturn(null);
 		when(productHierarchyIntegrityDataRepository.findByFromDateAndToDate(dateFrom, dateTo)).thenReturn(defaultProductHierarchyIntegrityData);
 
