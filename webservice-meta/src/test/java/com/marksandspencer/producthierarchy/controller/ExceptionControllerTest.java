@@ -39,6 +39,8 @@ public class ExceptionControllerTest {
 
     private static final String META_SERVICE_PATH = "/api/meta/gettabdata";
 
+    private static final String AUTHENTICATION_CREDENTIALS = "wrong";
+
     private final RestAssuredConfig relaxedValidationConfig = RestAssured.config().sslConfig(new SSLConfig().relaxedHTTPSValidation());
 
 
@@ -54,7 +56,7 @@ public class ExceptionControllerTest {
 
     @Test()
     public void throwsUnauthorisedJson() {
-		RestAssured.authentication = basic("wrong", "wrong");
+		RestAssured.authentication = basic(AUTHENTICATION_CREDENTIALS, AUTHENTICATION_CREDENTIALS);
         given().config(relaxedValidationConfig).accept(MediaType.APPLICATION_JSON_VALUE).get(path + "/data/integrity")
                 .then()
                 .statusCode(HttpStatus.UNAUTHORIZED.value())
@@ -63,7 +65,7 @@ public class ExceptionControllerTest {
 
     @Test()
     public void testNoResourceFoundJson() {
-        RestAssured.authentication = basic("wrong", "wrong");
+        RestAssured.authentication = basic(AUTHENTICATION_CREDENTIALS, AUTHENTICATION_CREDENTIALS);
         given().config(relaxedValidationConfig).accept(MediaType.APPLICATION_JSON_VALUE).get(path + "/wrong")
                 .then()
                 .statusCode(HttpStatus.NOT_FOUND.value())
@@ -72,7 +74,7 @@ public class ExceptionControllerTest {
 
     @Test()
     public void throwsUnauthorisedUIJson() {
-        RestAssured.authentication = basic("wrong", "wrong");
+        RestAssured.authentication = basic(AUTHENTICATION_CREDENTIALS, AUTHENTICATION_CREDENTIALS);
         given().config(relaxedValidationConfig).accept(MediaType.APPLICATION_JSON_VALUE).get(path + META_SERVICE_PATH)
                 .then()
                 .statusCode(HttpStatus.UNAUTHORIZED.value())
