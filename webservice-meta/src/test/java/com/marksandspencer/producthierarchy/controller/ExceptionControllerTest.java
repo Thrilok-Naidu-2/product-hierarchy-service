@@ -63,6 +63,7 @@ public class ExceptionControllerTest {
 
     @Test()
     public void testNoResourceFoundJson() {
+        RestAssured.authentication = basic("wrong", "wrong");
         given().config(relaxedValidationConfig).accept(MediaType.APPLICATION_JSON_VALUE).get(path + "/wrong")
                 .then()
                 .statusCode(HttpStatus.NOT_FOUND.value())
