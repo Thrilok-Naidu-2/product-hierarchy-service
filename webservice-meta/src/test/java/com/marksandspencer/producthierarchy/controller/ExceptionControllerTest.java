@@ -54,7 +54,7 @@ public class ExceptionControllerTest {
 
     @Test()
     public void throwsUnauthorisedJson() {
-		RestAssured.authentication = basic("wrong", "wrong");
+        RestAssured.authentication = basic("wrong", "wrong");
         given().config(relaxedValidationConfig).accept(MediaType.APPLICATION_JSON_VALUE).get(path + "/data/integrity")
                 .then()
                 .statusCode(HttpStatus.UNAUTHORIZED.value())
