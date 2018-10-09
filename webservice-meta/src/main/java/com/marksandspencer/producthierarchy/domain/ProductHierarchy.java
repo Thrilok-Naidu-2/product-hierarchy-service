@@ -178,36 +178,36 @@ public class ProductHierarchy {
 			return false;
 		}
 
-		final ProductHierarchy product = (ProductHierarchy) o;
+		final ProductHierarchy producthierarchy = (ProductHierarchy) o;
 
-		if (!messageId.equals(product.messageId)) {
+		if (!messageId.equals(producthierarchy.messageId)) {
 			return false;
 		}
-		if (!sourceTransactionId.equals(product.sourceTransactionId)) {
+		if (!sourceTransactionId.equals(producthierarchy.sourceTransactionId)) {
 			return false;
 		}
-		if (!offset.equals(product.offset)) {
+		if (!offset.equals(producthierarchy.offset)) {
 			return false;
 		}
-		if (!lastUpdated.equals(product.lastUpdated)) {
+		if (!lastUpdated.equals(producthierarchy.lastUpdated)) {
 			return false;
 		}
-		if (!createdOn.equals(product.createdOn)) {
+		if (!createdOn.equals(producthierarchy.createdOn)) {
 			return false;
 		}
-		if (!nodeId.equals(product.nodeId)) {
+		if (!nodeId.equals(producthierarchy.nodeId)) {
 			return false;
 		}
-		if (!parentProductId.equals(product.parentProductId)) {
+		if (!parentProductId.equals(producthierarchy.parentProductId)) {
 			return false;
 		}
-		if (!lastUpdatedSource.equals(product.lastUpdatedSource)) {
+		if (!lastUpdatedSource.equals(producthierarchy.lastUpdatedSource)) {
 			return false;
 		}
-		if (!status.equals(product.status)) {
+		if (!status.equals(producthierarchy.status)) {
 			return false;
 		}
-		return suspendedDate != null ? suspendedDate.equals(product.suspendedDate) : product.suspendedDate == null;
+		return suspendedDate != null ? suspendedDate.equals(producthierarchy.suspendedDate) : producthierarchy.suspendedDate == null;
 	}
 
 	@Override

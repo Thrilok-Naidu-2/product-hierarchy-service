@@ -27,7 +27,7 @@ import static org.springframework.boot.test.context.SpringBootTest.WebEnvironmen
 public class ExceptionControllerTest {
 
     @Autowired
-    private ProductHierarchyConfig productConfig;
+    private ProductHierarchyConfig productHierarchyConfig;
 
     @Autowired
     private UserConfig userConfig;
@@ -47,7 +47,7 @@ public class ExceptionControllerTest {
      */
     @Before
     public void setup() {
-        path = productConfig.getEndpoint() + ":" + port + "/api/meta/v1";
+        path = productHierarchyConfig.getEndpoint() + ":" + port + "/api/meta/v1";
         final UserConfig.User user = userConfig.getUser();
         RestAssured.authentication = basic(user.getName(), user.getPassword());
     }
