@@ -73,7 +73,6 @@ public class ProductHierarchyMetaServiceImpl implements ProductHierarchyMetaServ
 		DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");
 		LocalDate dateFrom = LocalDate.parse(fromDate, formatter);
 		LocalDate dateTo = LocalDate.parse(toDate, formatter);
-        ProductHierarchyIntegrityData data = productHierarchyIntegrityDataRepository.findByFromDateAndToDate(dateFrom, dateTo);
 		return productHierarchyIntegrityDataRepository.findByFromDateAndToDate(dateFrom, dateTo);
 	}
 
