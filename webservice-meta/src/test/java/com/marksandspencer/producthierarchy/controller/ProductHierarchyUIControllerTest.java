@@ -13,7 +13,7 @@ import static org.apache.http.HttpStatus.SC_OK;
 import static org.springframework.http.MediaType.APPLICATION_JSON_VALUE;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 
-public class ProductHierarchyMetaUIControllerTest {
+public class ProductHierarchyUIControllerTest {
 
     private static final String META_SERVICE_GETTABDATA_PATH = "/api/meta/gettabdata";
 
