@@ -17,6 +17,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.context.embedded.LocalServerPort;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.http.MediaType;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.context.junit4.SpringRunner;
@@ -53,9 +54,10 @@ public class AcceptanceTest {
 
 	private String productHierarchyMetaServiceUri = "/api/meta/v1/";
 
-	@MockBean(name = "productHierarchyMetaService")
-	private ProductHierarchyMetaService productHierarchyMetaService;
+    private static final String META_SERVICE_GETTABDATA_PATH = "/api/meta/gettabdata";
 
+    @MockBean(name = "productHierarchyMetaService")
+	private ProductHierarchyMetaService productHierarchyMetaService;
 
 	private final String getProductHierarchyCountsPath = "count/";
 
@@ -132,4 +134,16 @@ public class AcceptanceTest {
 				.body("status", equalTo("Completed"));
 		verify(productHierarchyMetaService, times(1)).getProductHierarchyIntegrityDataForDateRange(fromDateStr, toDateStr);
 	}
+
+    @Test
+    public void shouldGetTabData() {
+        final String path = baseUrl + port + META_SERVICE_GETTABDATA_PATH;
+        given()
+                .config(relaxedValidationConfig)
+                .accept(MediaType.APPLICATION_JSON_VALUE)
+                .get(path)
+                .then()
+                .statusCode(HttpStatus.SC_OK)
+                .body(containsString("tabData"));
+    }
 }

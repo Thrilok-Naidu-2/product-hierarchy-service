@@ -50,7 +50,7 @@ spring:
       username: botman
       database: prod-es-0001
       authentication-database: admin
-      collectionName: ProductHierarchy_v3_06
+      collectionName: ProductHierarchy
 
 security:
   azureConn: true
@@ -60,12 +60,12 @@ spring:
   profiles: dev
   data:
     mongodb:
-      host: dev-es-azure-eun-0002-shard-00-00-o2trl.azure.mongodb.net
+      host: dev-es-azure-eun-0001-shard-00-00-o2trl.azure.mongodb.net
       port: 27017
       username: botman
-      database: prod-es-0001
+      database: dev-es-0001
       authentication-database: admin
-      collectionName: ProductHierarchy_v3_03
+      collectionName: ProductHierarchy
 
 security:
   azureConn: true
@@ -80,7 +80,7 @@ spring:
       username: botman
       database: prod-es-0001
       authentication-database: admin
-      collectionName: ProductHierarchy_06
+      collectionName: ProductHierarchy
 security:
   azureConn: true
 

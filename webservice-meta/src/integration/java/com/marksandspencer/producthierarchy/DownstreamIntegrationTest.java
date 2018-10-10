@@ -11,6 +11,7 @@ import io.restassured.RestAssured;
 import io.restassured.config.RestAssuredConfig;
 import io.restassured.config.SSLConfig;
 import org.apache.http.HttpStatus;
+import org.hamcrest.Matchers;
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
@@ -19,6 +20,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.context.embedded.LocalServerPort;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.data.mongodb.core.MongoTemplate;
+import org.springframework.http.MediaType;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.junit4.SpringRunner;
 
@@ -99,7 +101,11 @@ public class DownstreamIntegrationTest {
 
 	public static final String QUERY_PARAM_TODATE = "toDate";
 
-	/**
+    private static final String META_SERVICE_GETTABDATA_PATH = "/api/meta/gettabdata";
+
+    private String baseUrl = "http://localhost:";
+
+    /**
 	 * Pre-test method to prepare the database for the tests.
 	 */
 	@Before
@@ -184,6 +190,18 @@ public class DownstreamIntegrationTest {
 				.when()
 				.post(path + DATA_INTEGRITY_PATH)
 				.then().statusCode(HttpStatus.SC_INTERNAL_SERVER_ERROR);
+	}
+
+	@Test()
+	public void shouldGetTabData() {
+		given()
+				.config(relaxedValidationConfig)
+				.accept(MediaType.APPLICATION_JSON_VALUE)
+				.when()
+				.get(baseUrl + port + META_SERVICE_GETTABDATA_PATH)
+				.then()
+				.statusCode(HttpStatus.SC_OK)
+				.body(Matchers.containsString("tabData"));
 	}
 
 }
