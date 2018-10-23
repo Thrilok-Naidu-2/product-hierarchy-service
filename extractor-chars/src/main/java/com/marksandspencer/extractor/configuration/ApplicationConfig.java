@@ -41,17 +41,17 @@ public class ApplicationConfig extends WebMvcConfigurerAdapter {
     @Bean
     @Profile("test")
     public MongoClientOptions mongoClientOptions() {
-            return MongoClientOptions
+        return MongoClientOptions
                         .builder()
                         .sslEnabled(azureConn)
                         .maxConnectionIdleTime(maxConnectionIdleTimeInMs)
                         .build();
-        }
+    }
 
     @Bean
     @Profile("!test")
-        public MongoClientURI mongoClientURI(final DatabaseConfig databaseConfig) {
-                return new MongoClientURI(databaseConfig.getUri(),
+    public MongoClientURI mongoClientURI(final DatabaseConfig databaseConfig) {
+        return new MongoClientURI(databaseConfig.getUri(),
                         MongoClientOptions
                                 .builder()
                                 .sslEnabled(azureConn)
