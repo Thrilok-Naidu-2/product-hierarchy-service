@@ -39,13 +39,14 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
+import com.marksandspencer.stack.configuration.DatabaseConfig;
 
 
 /**
  * Tests for the MQ -> Webservice API connection.
  */
 @RunWith(SpringRunner.class)
-@SpringBootTest(classes = {ApplicationConfig.class, SecurityConfig.class, MongoConfig.class})
+@SpringBootTest(classes = {ApplicationConfig.class, SecurityConfig.class, MongoConfig.class, DatabaseConfig.class})
 public class StackTest {
 
 	private static final String EXPECTED_RESULT_JSON_FILENAME = "expected_result.json";
