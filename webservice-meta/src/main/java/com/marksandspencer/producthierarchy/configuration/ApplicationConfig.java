@@ -24,6 +24,9 @@ import org.springframework.web.method.support.HandlerMethodArgumentResolver;
 import org.springframework.web.servlet.config.annotation.EnableWebMvc;
 import org.springframework.web.servlet.config.annotation.ResourceHandlerRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurerAdapter;
+import com.mongodb.MongoClientURI;
+import com.mongodb.MongoClient;
+import org.springframework.context.annotation.Profile;
 
 import java.util.Collection;
 import java.util.List;
@@ -44,6 +47,9 @@ public class ApplicationConfig extends WebMvcConfigurerAdapter {
 
 	@Value("${spring.data.mongodb.maxConnectionIdleTimeInMs}")
 	private String maxConnectionIdleTimeInMs;
+
+	@Value("${security.azureConn:false}")
+	boolean azureConn;
 
 	public String getCollectionName() {
 		return collectionName;
@@ -70,12 +76,29 @@ public class ApplicationConfig extends WebMvcConfigurerAdapter {
 	}
 
 	@Bean
-	public MongoClientOptions mongoClientOptions(final SecurityConfig securityConfig) {
-		if (securityConfig.getAzureConn()) {
-			return MongoClientOptions.builder().sslEnabled(true).maxConnectionIdleTime(Integer.parseInt(maxConnectionIdleTimeInMs)).build();
-		} else {
-			return MongoClientOptions.builder().sslEnabled(false).maxConnectionIdleTime(Integer.parseInt(maxConnectionIdleTimeInMs)).build();
-		}
+	@Profile("!test")
+	public MongoClientURI mongoClientURI(final DatabaseConfig databaseConfig) {
+		return new MongoClientURI(databaseConfig.getUri(),
+			MongoClientOptions
+				.builder()
+				.sslEnabled(azureConn)
+				.maxConnectionIdleTime(Integer.parseInt(maxConnectionIdleTimeInMs)));
+	}
+
+	@Bean
+	@Profile("!test")
+	public MongoClient mongoClient(final DatabaseConfig databaseConfig) {
+		return new MongoClient(mongoClientURI(databaseConfig));
+	}
+
+	@Bean
+	@Profile("test")
+	public MongoClientOptions mongoClientOptions() {
+		return MongoClientOptions
+			.builder()
+			.sslEnabled(azureConn)
+			.maxConnectionIdleTime(Integer.parseInt(maxConnectionIdleTimeInMs))
+			.build();
 	}
 
 	@Bean

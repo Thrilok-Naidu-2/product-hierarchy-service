@@ -17,6 +17,9 @@ import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.web.servlet.config.annotation.EnableWebMvc;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurerAdapter;
+import org.springframework.context.annotation.Profile;
+import com.mongodb.MongoClient;
+import com.mongodb.MongoClientURI;
 
 import java.util.Collection;
 
@@ -35,13 +38,34 @@ public class ApplicationConfig extends WebMvcConfigurerAdapter {
 	@Value("${spring.data.mongodb.maxConnectionIdleTimeInMs}")
 	private int maxConnectionIdleTimeInMs;
 
+	@Value("${security.azureConn:false}")
+	boolean azureConn;
+
 	@Bean
-	public MongoClientOptions mongoClientOptions(final SecurityConfig securityConfig) {
-		if (securityConfig.getAzureConn()) {
-			return MongoClientOptions.builder().sslEnabled(true).sslInvalidHostNameAllowed(true).maxConnectionIdleTime(maxConnectionIdleTimeInMs).build();
-		} else {
-			return MongoClientOptions.builder().sslEnabled(false).sslInvalidHostNameAllowed(true).maxConnectionIdleTime(maxConnectionIdleTimeInMs).build();
-		}
+	@Profile("!acceptanceTest")
+	public MongoClientURI mongoClientURI(final DatabaseConfig databaseConfig) {
+		return new MongoClientURI(databaseConfig.getUri(),
+			MongoClientOptions
+				.builder()
+				.sslEnabled(azureConn)
+				.maxConnectionIdleTime(maxConnectionIdleTimeInMs));
+	}
+
+	@Bean
+	@Profile("!acceptanceTest")
+	public MongoClient mongoClient(final DatabaseConfig databaseConfig) {
+		return new MongoClient(mongoClientURI(databaseConfig));
+	}
+
+
+	@Bean
+	@Profile("acceptanceTest")
+	public MongoClientOptions mongoClientOptions() {
+		return MongoClientOptions
+			.builder()
+			.sslEnabled(azureConn)
+			.maxConnectionIdleTime(maxConnectionIdleTimeInMs)
+			.build();
 	}
 
 	public String getProductHierarchyCollectionName() {

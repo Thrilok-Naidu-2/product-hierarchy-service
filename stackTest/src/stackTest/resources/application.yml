@@ -25,13 +25,13 @@ spring:
   profiles: dev
   data:
     mongodb:
-      host: dev-es-azure-eun-0001-shard-00-00-o2trl.azure.mongodb.net
-      port: 27017
+      host: dev-es-azure-eun-0001-shard-00-00-o2trl.azure.mongodb.net:27017,dev-es-azure-eun-0001-shard-00-01-o2trl.azure.mongodb.net:27017,dev-es-azure-eun-0001-shard-00-02-o2trl.azure.mongodb.net:27017
       username: botman
       database: dev-es-0001
       authentication-database: admin
+      replicaSet: dev-es-azure-eun-0001-shard-0
 producthierarchy:
-  endpoint: http://producthierarchy-service.dev.platform.mnscorp.net
+  endpoint: https://producthierarchy-service.dev.platform.mnscorp.net
 mq:
   queue:
     nodes: MS_AZ.PRODHIER_CDF_I160.ERQ
@@ -42,11 +42,11 @@ spring:
   profiles: stage
   data:
     mongodb:
-      host: dev-es-azure-eun-0002-shard-00-00-o2trl.azure.mongodb.net
-      port: 27017
+      host: dev-es-azure-eun-0002-shard-00-00-o2trl.azure.mongodb.net:27017,dev-es-azure-eun-0002-shard-00-01-o2trl.azure.mongodb.net:27017,dev-es-azure-eun-0002-shard-00-02-o2trl.azure.mongodb.net:27017
       username: botman
       database: stage-es-0001
       authentication-database: admin
+      replicaSet: dev-es-azure-eun-0002-shard-0
 producthierarchy:
   endpoint: http://producthierarchy-service-stage.dev.platform.mnscorp.net
 mq:
