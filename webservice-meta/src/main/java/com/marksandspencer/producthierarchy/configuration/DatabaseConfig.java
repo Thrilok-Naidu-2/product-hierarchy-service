@@ -1,21 +1,16 @@
 package com.marksandspencer.producthierarchy.configuration;
 
-import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.context.annotation.Configuration;
 import javax.annotation.PostConstruct;
 import org.springframework.beans.factory.annotation.Value;
 
 @Configuration("DatabaseConfig")
-@ConfigurationProperties(prefix = "spring.data.mongodb")
 public class DatabaseConfig {
     @Value("${spring.data.mongodb.protocol}")
     private String protocol;
 
     @Value("${spring.data.mongodb.host}")
     private String host;
-
-    /*@NotNull
-    private int port;*/
 
     @Value("${spring.data.mongodb.database}")
     private String database;
@@ -32,7 +27,7 @@ public class DatabaseConfig {
     private String uri;
 
     @PostConstruct
-    public void generateMongoUri() throws Exception {
+    public void generateMongoUri() {
         if (this.host.contains("localhost")) {
             this.uri = "mongodb://" + getHost();
         } else {
@@ -59,14 +54,6 @@ public class DatabaseConfig {
     public void setHost(final String host) {
         this.host = host;
     }
-
-    /*public int getPort() {
-        return port;
-    }
-
-    public void setPort(final int port) {
-        this.port = port;
-    }*/
 
     public String getDatabase() {
         return database;
@@ -96,7 +83,7 @@ public class DatabaseConfig {
         return replicaSet;
     }
 
-    public void setReplicaSet(String replicaSet) {
+    public void setReplicaSet(final String replicaSet) {
         this.replicaSet = replicaSet;
     }
 
@@ -104,7 +91,7 @@ public class DatabaseConfig {
         return uri;
     }
 
-    public void setUri(String uri) {
+    public void setUri(final String uri) {
         this.uri = uri;
     }
 

@@ -62,15 +62,6 @@ public class ApplicationConfig extends WebMvcConfigurerAdapter {
 		argumentResolvers.add(resolver);
 	}
 
-/*	@Bean
-	public MongoClientOptions mongoClientOptions(final SecurityConfig securityConfig) {
-		if (securityConfig.getAzureConn()) {
-			return MongoClientOptions.builder().sslEnabled(true).maxConnectionIdleTime(maxConnectionIdleTimeInMs).build();
-		} else {
-			return MongoClientOptions.builder().sslEnabled(false).maxConnectionIdleTime(maxConnectionIdleTimeInMs).build();
-		}
-	}*/
-
 	@Bean
 	@Profile("!test")
 	public MongoClientURI mongoClientURI(final DatabaseConfig databaseConfig) {

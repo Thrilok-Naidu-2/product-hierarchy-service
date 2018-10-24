@@ -61,7 +61,7 @@ public class ApplicationConfig  extends WebMvcConfigurerAdapter {
 
     @Bean
     @Profile("!test")
-    public MongoClient mongoClient(final DatabaseConfig databaseConfig, final SecurityConfig securityConfig) {
+    public MongoClient mongoClient(final DatabaseConfig databaseConfig) {
         return new MongoClient(mongoClientURI(databaseConfig));
     }
 

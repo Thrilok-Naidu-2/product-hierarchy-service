@@ -39,7 +39,7 @@ public class MongoConfig {
 
     @Bean
     @Profile("!test")
-    public MongoClient mongoClient(final DatabaseConfig databaseConfig, final SecurityConfig securityConfig) {
+    public MongoClient mongoClient(final DatabaseConfig databaseConfig) {
         return new MongoClient(mongoClientURI(databaseConfig));
     }
 }

@@ -43,7 +43,7 @@ public class ApplicationConfig extends WebMvcConfigurerAdapter {
 
 	@Bean
 	@Profile("!acceptanceTest")
-	public MongoClientURI mongoClientURI(final DatabaseConfig databaseConfig, final SecurityConfig securityConfig) {
+	public MongoClientURI mongoClientURI(final DatabaseConfig databaseConfig) {
 		return new MongoClientURI(databaseConfig.getUri(),
 			MongoClientOptions
 				.builder()
@@ -53,8 +53,8 @@ public class ApplicationConfig extends WebMvcConfigurerAdapter {
 
 	@Bean
 	@Profile("!acceptanceTest")
-	public MongoClient mongoClient(final DatabaseConfig databaseConfig, final SecurityConfig securityConfig) {
-		return new MongoClient(mongoClientURI(databaseConfig, securityConfig));
+	public MongoClient mongoClient(final DatabaseConfig databaseConfig) {
+		return new MongoClient(mongoClientURI(databaseConfig));
 	}
 
 
