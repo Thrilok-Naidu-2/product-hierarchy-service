@@ -14,7 +14,7 @@ public class MongoConfig {
     @Bean
     public MongoClientURI mongoClientURI(final DatabaseConfig databaseConfig) {
 
-        return new MongoClientURI(databaseConfig.getUri(), MongoClientOptions.builder().sslEnabled(true).sslInvalidHostNameAllowed(true));
+        return new MongoClientURI(databaseConfig.getUri(), MongoClientOptions.builder().sslEnabled(true));
 
     }
 
