@@ -13,11 +13,13 @@
   },
   {
     "NodeId": "G5-T04",
-    "TaxCode": "1"
+    "TaxCode": "1",
+    "TimeStamp": "2018-05-10T12:31:16.732Z"
   },
   {
     "NodeId": "G5-T05",
-    "TaxCode": "1"
+    "TaxCode": "1",
+    "TimeStamp": "2018-10-30T05:48:49.491Z"
   },
   {
     "NodeId": "G5-T06",
