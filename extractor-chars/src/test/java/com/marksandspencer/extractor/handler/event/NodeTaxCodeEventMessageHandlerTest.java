@@ -26,9 +26,7 @@ import static java.util.Arrays.asList;
 import static java.util.Collections.emptyList;
 import static org.hamcrest.core.Is.is;
 import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertThat;
-import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
 import static org.mockito.Matchers.any;
 import static org.mockito.Mockito.times;
@@ -67,7 +65,8 @@ public class NodeTaxCodeEventMessageHandlerTest {
 
     private static final String NODE_TAX_CODE_WITHOUT_TIMESTAMP_IN_DB = "NodeTaxCodesToUpdateWithTimeStampForDbWithOutTimeStamp.json";
 
-    private static  final String NODE_TAX_CODE_WITH_GREATER_TIMESTAMP_IN_DB ="NodeTaxCodeWithGreaterTimeStamp_DB.json";
+    private static final String NODE_TAX_CODE_WITH_GREATER_TIMESTAMP_IN_DB = "NodeTaxCodeWithGreaterTimeStamp_DB.json";
+
     @Test
     public void shouldProcessInputDefaultTaxCodes() throws Exception {
         when(lookupRepository.findByTableId(DEFAULT_TAX_CODE_TABLE)).thenReturn(buildDefaultTaxCodeRecords());
