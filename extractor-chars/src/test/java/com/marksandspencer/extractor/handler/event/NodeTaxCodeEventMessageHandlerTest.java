@@ -63,8 +63,6 @@ public class NodeTaxCodeEventMessageHandlerTest {
 
     private static final String NODE_TAX_CODE_WITH_NO_TIMESTAMP = "NodeTaxCodesWithOutTimeStamp_DB.json";
 
-    private static final String NODE_TAX_CODE_WITHOUT_TIMESTAMP_IN_DB = "NodeTaxCodesToUpdateWithTimeStampForDbWithOutTimeStamp.json";
-
     private static final String NODE_TAX_CODE_WITH_GREATER_TIMESTAMP_IN_DB = "NodeTaxCodeWithGreaterTimeStamp_DB.json";
 
     @Test
@@ -121,13 +119,13 @@ public class NodeTaxCodeEventMessageHandlerTest {
     @Test
     public void shouldFilterNodeTaxCodesForUpdateIfRecordsAvailableInDbAndTimeStampIsNull() throws Exception {
         List<DefaultTaxCode.DefaultTaxCodeRecord> defaultTaxCodeRecordsInDb = getDefaultTaxCodesFromJsonFile(NODE_TAX_CODE_WITH_NO_TIMESTAMP);
-        List<DefaultTaxCode.DefaultTaxCodeRecord> defaultTaxCodeRecordsToUpdate = getDefaultTaxCodesFromJsonFile(NODE_TAX_CODE_WITHOUT_TIMESTAMP_IN_DB);
+        List<DefaultTaxCode.DefaultTaxCodeRecord> defaultTaxCodeRecordsToUpdate = getDefaultTaxCodesFromJsonFile(NODE_TAX_CODE_WITH_TIMESTAMP_UPDATED);
 
         List<DefaultTaxCode.DefaultTaxCodeRecord> defaultTaxCodeRecordsUpdated = nodeTaxCodeEventMessageHandler.buildFilteredDefaultTaxCodes(defaultTaxCodeRecordsInDb, defaultTaxCodeRecordsToUpdate);
         assertThat(defaultTaxCodeRecordsUpdated.size(), is(1));
         assertThat(defaultTaxCodeRecordsUpdated.get(0).getNodeId(), is("Node5"));
         assertThat(defaultTaxCodeRecordsUpdated.get(0).getTaxCode(), is("6"));
-        assertThat(defaultTaxCodeRecordsUpdated.get(0).getTimeStamp().toString(), is("2018-05-30T05:48:49.491Z"));
+        assertThat(defaultTaxCodeRecordsUpdated.get(0).getTimeStamp().toString(), is("2018-10-30T05:48:49.491Z"));
 
     }
 

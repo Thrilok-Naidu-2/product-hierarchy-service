@@ -83,10 +83,9 @@ public class NodeTaxCodeEventMessageHandler implements MessageHandler {
 
     }
 
-
     private List<DefaultTaxCode.DefaultTaxCodeRecord> filterDefaultTaxCodeRecordsToUpdate(final List<DefaultTaxCode.DefaultTaxCodeRecord> defaultTaxCodeRecordsFromDb, final List<DefaultTaxCode.DefaultTaxCodeRecord> defaultTaxCodeRecordsToUpdate) {
 
-        return defaultTaxCodeRecordsToUpdate.stream().filter(defaultTaxCodeRecordToUpdate -> !isRecentDefaultTaxCode(getDefaultTaxCodeRecordByNodeId(defaultTaxCodeRecordsFromDb, defaultTaxCodeRecordToUpdate.getNodeId()), defaultTaxCodeRecordToUpdate)).collect(Collectors.toList());
+        return defaultTaxCodeRecordsToUpdate.stream().filter(defaultTaxCodeRecordToUpdate -> isRecentDefaultTaxCode(getDefaultTaxCodeRecordByNodeId(defaultTaxCodeRecordsFromDb, defaultTaxCodeRecordToUpdate.getNodeId()), defaultTaxCodeRecordToUpdate)).collect(Collectors.toList());
     }
 
     private DefaultTaxCode.DefaultTaxCodeRecord getDefaultTaxCodeRecordByNodeId(final List<DefaultTaxCode.DefaultTaxCodeRecord> defaultTaxCodeRecordsFromDb, final String nodeId) {
@@ -94,16 +93,9 @@ public class NodeTaxCodeEventMessageHandler implements MessageHandler {
         return defaultTaxCodeRecordsFromDb.stream().filter(defaultTaxCodeRecordFromDb -> defaultTaxCodeRecordFromDb.getNodeId().equals(nodeId)).findFirst().orElse(null);
     }
 
-    private boolean isRecentDefaultTaxCode(DefaultTaxCode.DefaultTaxCodeRecord defaultTaxCodeRecordsFromDb, DefaultTaxCode.DefaultTaxCodeRecord defaultTaxCodeRecordsToUpdate) {
-        if (defaultTaxCodeRecordsFromDb == null) {
-            return false;
-        } else if (defaultTaxCodeRecordsFromDb != null && defaultTaxCodeRecordsFromDb.getTimeStamp() != null && defaultTaxCodeRecordsToUpdate.getTimeStamp().isAfter(defaultTaxCodeRecordsFromDb.getTimeStamp())) {
-            return false;
-        } else if (defaultTaxCodeRecordsFromDb != null && defaultTaxCodeRecordsFromDb.getTimeStamp() != null && defaultTaxCodeRecordsToUpdate.getTimeStamp().isBefore(defaultTaxCodeRecordsFromDb.getTimeStamp())) {
-            return true;
-        } else {
-            return false;
-        }
+    private boolean isRecentDefaultTaxCode(DefaultTaxCode.DefaultTaxCodeRecord defaultTaxCodeRecordFromDb, DefaultTaxCode.DefaultTaxCodeRecord defaultTaxCodeRecordsToUpdate) {
+
+        return defaultTaxCodeRecordFromDb == null || defaultTaxCodeRecordFromDb.getTimeStamp() == null || defaultTaxCodeRecordsToUpdate.getTimeStamp().isAfter(defaultTaxCodeRecordFromDb.getTimeStamp());
     }
 }
 
