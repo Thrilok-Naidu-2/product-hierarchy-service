@@ -39,6 +39,9 @@ public class NodeTaxCodeEventMessageHandler implements MessageHandler {
 
         final NodeTaxCodeUpdateEvent nodeTaxCodeUpdateEvent = (NodeTaxCodeUpdateEvent) EventMessageUtils.getEventObjectFromJsonMessage(eventMessage, NodeTaxCodeUpdateEvent.class);
         final List<NodeTaxCodeUpdateEvent.EventMessage> eventMessages = nodeTaxCodeUpdateEvent.getEventMessages();
+
+        eventMessages.stream().forEach(eventMessage1 -> eventMessage1.setTimeStamp(nodeTaxCodeUpdateEvent.getEventTime()));
+
         if (eventMessages == null || eventMessages.isEmpty()) {
             throw new EventMessageHandlerException("Node Tax code Update Event Messages are Empty. Unable to process further");
         }
@@ -61,23 +64,67 @@ public class NodeTaxCodeEventMessageHandler implements MessageHandler {
         final DefaultTaxCode.DefaultTaxCodeRecord defaultTaxCode = new DefaultTaxCode.DefaultTaxCodeRecord();
         defaultTaxCode.setNodeId(eventMessage.getNodeId());
         defaultTaxCode.setTaxCode(eventMessage.getTaxCode());
+        defaultTaxCode.setTimeStamp(eventMessage.getTimeStamp());
         return defaultTaxCode;
     }
 
     protected List<DefaultTaxCode.DefaultTaxCodeRecord> buildFilteredDefaultTaxCodes(final List<DefaultTaxCode.DefaultTaxCodeRecord> defaultTaxCodeRecordsFromDb, final List<DefaultTaxCode.DefaultTaxCodeRecord> defaultTaxCodeRecordsToUpdate) {
 
-        final List<String> nodeIds = defaultTaxCodeRecordsToUpdate.stream().map(defaultTaxCodeRecord -> defaultTaxCodeRecord.getNodeId())
-                .collect(Collectors.toList());
+
+        final List<DefaultTaxCode.DefaultTaxCodeRecord> filteredDefaultTaxCodeRecordsToUpdate = filterDefaultTaxCodeRecordsToUpdate(defaultTaxCodeRecordsFromDb, defaultTaxCodeRecordsToUpdate);
+
+        final List<String> nodeIds = filteredDefaultTaxCodeRecordsToUpdate.stream().map(defaultTaxCodeRecord -> defaultTaxCodeRecord.getNodeId()).collect(Collectors.toList());
 
         final List<DefaultTaxCode.DefaultTaxCodeRecord> filteredDefaultTaxCodeRecords = defaultTaxCodeRecordsFromDb.stream().filter(defaultTaxCodeRecord -> (!nodeIds.contains(defaultTaxCodeRecord.getNodeId()))).collect(Collectors.toList());
 
-        filteredDefaultTaxCodeRecords.addAll(defaultTaxCodeRecordsToUpdate);
+        filteredDefaultTaxCodeRecords.addAll(filteredDefaultTaxCodeRecordsToUpdate);
 
         return filteredDefaultTaxCodeRecords;
 
     }
 
 
+    private List<DefaultTaxCode.DefaultTaxCodeRecord> filterDefaultTaxCodeRecordsToUpdate(final List<DefaultTaxCode.DefaultTaxCodeRecord> defaultTaxCodeRecordsFromDb, final List<DefaultTaxCode.DefaultTaxCodeRecord> defaultTaxCodeRecordsToUpdate) {
 
+        return defaultTaxCodeRecordsToUpdate.stream().filter(defaultTaxCodeRecordToUpdate -> !isRecentDefaultTaxCode(getDefaultTaxCodeRecordByNodeId(defaultTaxCodeRecordsFromDb, defaultTaxCodeRecordToUpdate.getNodeId()), defaultTaxCodeRecordToUpdate)).collect(Collectors.toList());
+    }
 
+    private DefaultTaxCode.DefaultTaxCodeRecord getDefaultTaxCodeRecordByNodeId(final List<DefaultTaxCode.DefaultTaxCodeRecord> defaultTaxCodeRecordsFromDb, final String nodeId) {
+
+        return defaultTaxCodeRecordsFromDb.stream().filter(defaultTaxCodeRecordFromDb -> defaultTaxCodeRecordFromDb.getNodeId().equals(nodeId)).findFirst().orElse(null);
+    }
+
+    private boolean isRecentDefaultTaxCode(DefaultTaxCode.DefaultTaxCodeRecord defaultTaxCodeRecordsFromDb, DefaultTaxCode.DefaultTaxCodeRecord defaultTaxCodeRecordsToUpdate) {
+        if (defaultTaxCodeRecordsFromDb == null) {
+            return false;
+        } else if (defaultTaxCodeRecordsFromDb != null && defaultTaxCodeRecordsFromDb.getTimeStamp() != null && defaultTaxCodeRecordsToUpdate.getTimeStamp().isAfter(defaultTaxCodeRecordsFromDb.getTimeStamp())) {
+            return false;
+        } else if (defaultTaxCodeRecordsFromDb != null && defaultTaxCodeRecordsFromDb.getTimeStamp() != null && defaultTaxCodeRecordsToUpdate.getTimeStamp().isBefore(defaultTaxCodeRecordsFromDb.getTimeStamp())) {
+            return true;
+        } else {
+            return false;
+        }
+    }
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

@@ -132,13 +132,18 @@ public class NodeTaxCodeUpdateEvent {
 
         private String taxCode;
 
+        @JsonSerialize(using = CustomInstantIsoSerializer.class)
+        @JsonDeserialize(using = CustomInstantIsoDeserializer.class)
+        private Instant timeStamp;
+
         public EventMessage() {
 
         }
 
-        public EventMessage(final String nodeId, final String taxCode) {
+        public EventMessage(final String nodeId, final String taxCode, final Instant timeStamp) {
             this.nodeId = nodeId;
             this.taxCode = taxCode;
+            this.timeStamp = timeStamp;
         }
 
         public String getNodeId() {
@@ -157,6 +162,14 @@ public class NodeTaxCodeUpdateEvent {
             this.taxCode = taxCode;
         }
 
+        public Instant getTimeStamp() {
+            return timeStamp;
+        }
+
+        public void setTimeStamp(final Instant timeStamp) {
+            this.timeStamp = timeStamp;
+        }
+
         @Override
         public boolean equals(Object o) {
             if (this == o) return true;
@@ -168,6 +181,7 @@ public class NodeTaxCodeUpdateEvent {
             return new EqualsBuilder()
                     .append(nodeId, that.nodeId)
                     .append(taxCode, that.taxCode)
+                    .append(timeStamp, that.timeStamp)
                     .isEquals();
         }
 
@@ -176,6 +190,7 @@ public class NodeTaxCodeUpdateEvent {
             return new HashCodeBuilder(17, 37)
                     .append(nodeId)
                     .append(taxCode)
+                    .append(timeStamp)
                     .toHashCode();
         }
 
@@ -184,6 +199,7 @@ public class NodeTaxCodeUpdateEvent {
             return new ToStringBuilder(this)
                     .append("nodeId", nodeId)
                     .append("taxCode", taxCode)
+                    .append("timeStamp", timeStamp)
                     .toString();
         }
     }
