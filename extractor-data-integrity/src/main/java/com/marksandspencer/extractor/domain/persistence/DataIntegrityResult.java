@@ -54,13 +54,13 @@ public class DataIntegrityResult {
 
 	@JsonProperty
 	@LastModifiedDate
-	@Indexed(name = "lastUpdated_1")
+	@Indexed(name = "lastUpdated_1", background = true)
 	@JsonSerialize(using = CustomLocalDateIsoSerializer.class)
 	@JsonDeserialize(using = CustomLocalDateIsoDeserializer.class)
 	private Instant lastUpdated;
 
 	@JsonProperty
-	@Indexed(name = "lastUpdatedSource_1")
+	@Indexed(name = "lastUpdatedSource_1", background = true)
 	@JsonDeserialize(using = CustomInstantIsoDeserializer.class)
 	@JsonSerialize(using = CustomInstantIsoSerializer.class)
 	private Instant lastUpdatedSource;
