@@ -5,7 +5,9 @@
     "extractor/src/main/resources/application-credentials":"producthierarchy-service-extractor-credentials",
     "stackTest/src/stackTest/resources/application-credentials":"producthierarchy-service-stackTest-credentials",
     "extractor-chars/src/main/resources/application-credentials":"producthierarchy-service-extractor-chars-credentials",
-    "webservice-chars/src/main/resources/application-credentials":"producthierarchy-service-webservice-chars-credentials"
+    "webservice-chars/src/main/resources/application-credentials":"producthierarchy-service-webservice-chars-credentials",
+	"webservice-meta/src/main/resources/application-credentials":"producthierarchy-service-webservice-meta-credentials"
+
   },
   "keys" : {
   }

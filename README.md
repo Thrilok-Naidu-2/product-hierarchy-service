@@ -1,29 +1,29 @@
 
-|  Job |  Status |
+|  Webservice: Job |  Status |
 |---|---|
-| Webservice | - |
-| Unit and Acceptance Test  | [![ci.dachs.dog](https://ci.dachs.dog/api/v1/teams/mainframe-services/pipelines/product-service-webservice/jobs/unit-and-acceptance-test/badge)](https://ci.dachs.dog/?groups=mainframe-services)|
-| Integration Test  | [![ci.dachs.dog](https://ci.dachs.dog/api/v1/teams/mainframe-services/pipelines/product-service-webservice/jobs/Integration-test/badge)](https://ci.dachs.dog/?groups=mainframe-services)  |
-| Docker Push  | [![ci.dachs.dog](https://ci.dachs.dog/api/v1/teams/mainframe-services/pipelines/product-service-webservice/jobs/build-and-push-docker-image/badge)](https://ci.dachs.dog/?groups=mainframe-services)  |
-| Kubernetes Deploy  | [![ci.dachs.dog](https://ci.dachs.dog/api/v1/teams/mainframe-services/pipelines/product-service-webservice/jobs/deploy-to-kube-dev/badge)](https://ci.dachs.dog/?groups=mainframe-services)  |
+| Unit and Acceptance Test  | [![concourse-mainframeservices.platform.mnscorp.net](https://concourse-mainframeservices.platform.mnscorp.net/api/v1/teams/mainframeservices/pipelines/producthierarchy-service-webservice/jobs/unit-and-acceptance-test/badge)](https://concourse-mainframeservices.platform.mnscorp.net/?groups=mainframeservices)|
+| Integration Test  | [![concourse-mainframeservices.platform.mnscorp.net](https://concourse-mainframeservices.platform.mnscorp.net/api/v1/teams/mainframeservices/pipelines/producthierarchy-service-webservice/jobs/Integration-test/badge)](https://concourse-mainframeservices.platform.mnscorp.net/?groups=mainframeservices)  |
+| Docker Push  | [![concourse-mainframeservices.platform.mnscorp.net](https://concourse-mainframeservices.platform.mnscorp.net/api/v1/teams/mainframeservices/pipelines/producthierarchy-service-webservice/jobs/build-and-push-docker-image/badge)](https://concourse-mainframeservices.platform.mnscorp.net/?groups=mainframeservices)  |
+| Kubernetes Deploy  | [![concourse-mainframeservices.platform.mnscorp.net](https://concourse-mainframeservices.platform.mnscorp.net/api/v1/teams/mainframeservices/pipelines/producthierarchy-service-webservice/jobs/deploy-to-kube-dev/badge)](https://concourse-mainframeservices.platform.mnscorp.net/?groups=mainframeservices)  |
 
 
 ###### Pull Request Status
 | app | status|
 |---|---|
-| webservice | [![ci.dachs.dog](https://ci.dachs.dog/api/v1/teams/mainframe-services/pipelines/product-service-webservice/jobs/test-prs/badge)](https://ci.dachs.dog/?groups=mainframe-services) |
-| extractor | [![ci.dachs.dog](https://ci.dachs.dog/api/v1/teams/mainframe-services/pipelines/product-service-extractor/jobs/test-prs/badge)](https://ci.dachs.dog/?groups=mainframe-services) |
-| dataextract | [![ci.dachs.dog](https://ci.dachs.dog/api/v1/teams/mainframe-services/pipelines/product-service-dataextract/jobs/test-prs/badge)](https://ci.dachs.dog/?groups=mainframe-services) |
+| webservice | [![concourse-mainframeservices.platform.mnscorp.net](https://concourse-mainframeservices.platform.mnscorp.net/api/v1/teams/mainframeservices/pipelines/producthierarchy-service-webservice/jobs/test-prs/badge)](https://concourse-mainframeservices.platform.mnscorp.net/?groups=mainframeservices) |
+| extractor | [![concourse-mainframeservices.platform.mnscorp.net](https://concourse-mainframeservices.platform.mnscorp.net/api/v1/teams/mainframeservices/pipelines/producthierarchy-service-extractor/jobs/test-prs/badge)](https://concourse-mainframeservices.platform.mnscorp.net/?groups=mainframeservices) |
+| dataextract | [![concourse-mainframeservices.platform.mnscorp.net](https://concourse-mainframeservices.platform.mnscorp.net/api/v1/teams/mainframeservices/pipelines/producthierarchy-service-dataextract/jobs/test-prs/badge)](https://concourse-mainframeservices.platform.mnscorp.net/?groups=mainframeservices) |
 
 ###### Merge Status
-[![ci.dachs.dog](https://ci.dachs.dog/api/v1/teams/mainframe-services/pipelines/product-service-webservice/jobs/test-pr-merge/badge)](https://ci.dachs.dog/?groups=mainframe-services)
-
+[![concourse-mainframeservices.platform.mnscorp.net](https://concourse-mainframeservices.platform.mnscorp.net/api/v1/teams/mainframeservices/pipelines/producthierarchy-service-webservice/jobs/test-pr-merge/badge)](https://concourse-mainframeservices.platform.mnscorp.net/?groups=mainframeservices)
 
 # producthierarchy-service
 Service to hold the product hierarchy.
+- Domain group : Merchandise
 
 ## Setup
 This service uses Java, Gradle, and MongoDB.
+
 #### Git hooks
 You need to install the git hooks found in git/hooks into your own machine.  Do this by copying the hooks into the .git/hooks folder.  
 ```
@@ -46,6 +46,14 @@ Run the build.sh script from a terminal. This will create a jar file in the buil
 To run via the command line navigate to the root folder and type `gradlew bootRun`. This script will use gradle if it is already on your machine, otherwise it will download it. The gradle task bootRun will compile, run unit tests, and start the server. You can then navigate to [http://localhost:8080/producthierarchy-service](http://localhost:8080/producthierarchy-service).
 There is now a Dockerfile that will create a Docker image, you can then run using docker.
 
+### Module Description
+- Extractor    : Extracts the required data from SAP which is later processed and stored in Mongodb.
+  - MQ : prod - MS_AZ.PRODHIER_CDF_I160.ERQ
+  - SAP interface: i0160
+- Data Extract : Calls the API of the data extract required. A Json message response, with information about the status of data extraction process and the json response link is returned.
+- Webservice   : Exposes the data from Mongodb to the other enterprise service consumers.
+- Api Console  : Provides users with user interface controls and displays the webservice endpoints of the application along with schema and the sample data.
+
 ### Tests
 To run the Unit Tests type `gradlew test`. These are standalone tests. The controller tests check output against the expected schema.
 <br>
@@ -64,9 +72,10 @@ gradlew test integrationTest acceptanceTest -PprojVersion=1.0.0 -Dspring.profile
 
 ### Endpoints
 - This service uses Swagger. Once the app is running navigate to [http://localhost:8080/swagger-ui.html](http://localhost:8080/swagger-ui.html)
-- Navigate to the project root to view the basic UI.
+- See the API console for endpoints. [API-Console](https://producthierarchy-service-console.prod.services.mnscorp.net/)
 - For git information on the current build visit [http://localhost:8080/info](http://localhost:8080/info)
-- Concourse pipeline found [here](https://ci.dachs.dog/teams/mainframe-services/pipelines/product-service).
+- Concourse pipeline found [here](https://concourse-mainframeservices.platform.mnscorp.net/teams/mainframeservices/pipelines/producthierarchy-service)
+- Concourse results for Supplier service stack test found [here](https://concourse-mainframeservices.platform.mnscorp.net/teams/mainframeservices/pipelines/producthierarchy-service-webservice/jobs/StackTest-dev)
 <hr>
 
 #### Further Information

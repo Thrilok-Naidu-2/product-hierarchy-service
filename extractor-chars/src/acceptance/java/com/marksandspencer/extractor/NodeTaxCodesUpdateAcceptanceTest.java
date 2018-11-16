@@ -79,6 +79,11 @@ public class NodeTaxCodesUpdateAcceptanceTest {
 
     private static final String NODE_TAX_CODE_EVENT_MESSAGE_INVALID = "i0160_node_tax_code_event_message_invalid.json";
 
+    private static final String NODE_TAX_CODE_EVENT_MESSAGE_TIMESTAMP_GREATER = "i0160_node_tax_code_greater_timestamp.json";
+
+    private static final String NODE_TAX_CODE_EVENT_MESSAGE_TIMESTAMP_SMALLER = "i0160_node_tax_code_smaller_timestamp.json";
+
+    private static final String NODE_TAX_CODE_EVENT_MESSAGE_TIMESTAMP_NOT_IN_DB = "i0160_node_tax_code_no_timestamp_in_db.json";
 
     private static final String DEFAULT_TAX_CODE_TABLE = "Default_Tax_Code";
 
@@ -148,6 +153,31 @@ public class NodeTaxCodesUpdateAcceptanceTest {
 
     }
 
+    @Test
+    public void shouldUpdateTaxCodeForGreaterTimeStamp() throws InterruptedException, IOException {
+        NodeTaxCodeUpdateEvent nodeTaxCodeUpdateEvent = getTaxCodesToBeUpdated(NODE_TAX_CODE_EVENT_MESSAGE_TIMESTAMP_GREATER);
+        putFileOnKafka(NODE_TAX_CODE_EVENT_MESSAGE_TIMESTAMP_GREATER);
+        assertTaxCodesUpdatedAsExpected(nodeTaxCodeUpdateEvent, 99);
+    }
+
+    @Test
+    public void shouldNotUpdateTaxCodesForSmallerTimeStamp() throws InterruptedException, IOException {
+        LookUp lookup = lookupRepository.findByTableId(DEFAULT_TAX_CODE_TABLE);
+        List<DefaultTaxCode.DefaultTaxCodeRecord> defaultTaxCodeRecordsFromDbBeforeCall = (List<DefaultTaxCode.DefaultTaxCodeRecord>) lookup.getLookup().getRecords();
+        putFileOnKafka(NODE_TAX_CODE_EVENT_MESSAGE_TIMESTAMP_SMALLER);
+        lookup = lookupRepository.findByTableId(DEFAULT_TAX_CODE_TABLE);
+        List<DefaultTaxCode.DefaultTaxCodeRecord> defaultTaxCodeRecordsFromDbAfterCall = (List<DefaultTaxCode.DefaultTaxCodeRecord>) lookup.getLookup().getRecords();
+        assertEquals(defaultTaxCodeRecordsFromDbBeforeCall, defaultTaxCodeRecordsFromDbAfterCall);
+    }
+
+    @Test
+    public void shouldUpdateForNullTimeStamp() throws InterruptedException, IOException {
+        NodeTaxCodeUpdateEvent nodeTaxCodeUpdateEvent = getTaxCodesToBeUpdated(NODE_TAX_CODE_EVENT_MESSAGE_TIMESTAMP_NOT_IN_DB);
+        putFileOnKafka(NODE_TAX_CODE_EVENT_MESSAGE_TIMESTAMP_NOT_IN_DB);
+        assertTaxCodesUpdatedAsExpected(nodeTaxCodeUpdateEvent, 99);
+    }
+
+
     private NodeTaxCodeUpdateEvent getTaxCodesToBeUpdated(String fileName) throws IOException {
         JsonNode jsonNode = FileUtils.getJsonFromFile(fileName);
         String eventMessage = jsonNode.toString();
@@ -182,7 +212,6 @@ public class NodeTaxCodesUpdateAcceptanceTest {
         }
 
     }
-
 }
 
 

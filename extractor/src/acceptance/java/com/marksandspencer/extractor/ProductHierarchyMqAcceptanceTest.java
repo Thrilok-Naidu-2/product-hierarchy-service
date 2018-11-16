@@ -2,7 +2,6 @@ package com.marksandspencer.extractor;
 
 
 import com.marksandspencer.extractor.configuration.ApplicationConfig;
-import com.marksandspencer.extractor.configuration.SecurityConfig;
 import com.marksandspencer.extractor.configuration.TestMqConfig;
 import com.marksandspencer.extractor.domain.persistence.LanguageDescription;
 import com.marksandspencer.extractor.domain.persistence.NodeData;
@@ -49,7 +48,7 @@ import static org.springframework.boot.test.context.SpringBootTest.WebEnvironmen
 
 @RunWith(SpringRunner.class)
 @SpringBootTest(webEnvironment = RANDOM_PORT,
-		classes = {TestMqConfig.class, ApplicationConfig.class, SecurityConfig.class, MqPrimaryListener.class, MqListener.class, ProductHierarchyUpdateHandler.class, ProductHierarchyDeletionHandler.class, MqMessageHandler.class},
+		classes = {TestMqConfig.class, ApplicationConfig.class, MqPrimaryListener.class, MqListener.class, ProductHierarchyUpdateHandler.class, ProductHierarchyDeletionHandler.class, MqMessageHandler.class},
 		properties = {"spring.artemis.mode=embedded"})
 @EnableAutoConfiguration
 @ActiveProfiles("test")

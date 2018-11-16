@@ -1,0 +1,12 @@
+[
+  {
+    "NodeId": "Node1",
+    "TaxCode": "6",
+    "TimeStamp": "2017-10-30T05:48:49.491Z"
+  },
+  {
+    "NodeId": "Node3",
+    "TaxCode": "6",
+    "TimeStamp": "2017-05-30T05:48:49.491Z"
+  }
+]
