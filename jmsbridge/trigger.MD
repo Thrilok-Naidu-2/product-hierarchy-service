@@ -5,4 +5,5 @@
 - triggering a new build to check the cluster resource values
 - updating jmsbridge
 - updating jmsbridge again   
-- dev cluster v3 
+- dev cluster v3
+* trigger new build for blackbox removal

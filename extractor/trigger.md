@@ -16,4 +16,5 @@
 * concourse
 * trigger to check memory increase
 * trigger for MFS-1418
+* trigger for blackbox removal
 

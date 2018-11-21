@@ -26,18 +26,7 @@ hs_err_pid*
 /aml/target/*
 /aml/apiproxy/resources/node/node_modules/*
 npm-debug.log
-/keyrings/live/pubring.gpg~
-/keyrings/live/pubring.kbx~
-/keyrings/live/secring.gpg
-/infra/k8s/dev-kubeconfig.yaml
-/infra/k8s/platform-kubeconfig.yaml
-/infra/k8s/test-kubeconfig.yaml
 /keystore.p12
-/infra/concourse/gpg-public.key
-/infra/concourse/gpg_private.key
-/infra/helm/producthierarchy-service-jmsbridge/credentials_dev.yaml
-/infra/helm/producthierarchy-service-jmsbridge/credentials_prod.yaml
-/infra/helm/producthierarchy-service-jmsbridge/credentials_stage.yaml
 /dataextract/build/*
 /stackTest/build/
 /soapui/.gradle
@@ -57,7 +46,6 @@ api-console/expanded-raml/responses
 api-console/node_modules
 producthierarchy-service.iml
 
-/gradle.properties
 /dataextract/deref.js
 /dataextract/node_modules
 /dataextract/package-lock.json
