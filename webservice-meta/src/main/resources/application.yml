@@ -28,6 +28,7 @@ spring:
 logging:
   level.ROOT: ERROR
 logging.level.com.marksandspencer: INFO
+logging.level.producthierarchy-service-webservice-meta-aop: off
 ---
 spring:
   profiles: test

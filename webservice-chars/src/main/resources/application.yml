@@ -25,6 +25,7 @@ mocked:
 logging:
   level: debug
 logging.level.org.springframework: INFO
+logging.level.producthierarchy-service-webservice-chars-aop: off
 # This port needs to be 8080 for the webservice to be exposed in the production clusters.
 server:
   port: 8080

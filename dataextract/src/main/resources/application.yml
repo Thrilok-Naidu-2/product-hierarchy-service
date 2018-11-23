@@ -24,6 +24,7 @@ spring:
 logging:
   level.root: ERROR
 logging.level.com.marksandspencer: INFO
+logging.level.producthierarchy-service-dataextract-aop: off
 storage:
   blob:
     account:

@@ -25,6 +25,7 @@ spring:
 logging:
   level.root: ERROR
 logging.level.com.marksandspencer: info
+logging.level.producthierarchy-service-extractor-dataintegrity-aop: off
 
 kafka:
   bootstrap-server: dev-eun-kafka-pip-0001.northeurope.cloudapp.azure.com:9092, dev-eun-kafka-pip-0002.northeurope.cloudapp.azure.com:9092, dev-eun-kafka-pip-0003.northeurope.cloudapp.azure.com:9092

@@ -30,6 +30,7 @@ security:
 logging:
   level.root: ERROR
 logging.level.com.marksandspencer: INFO
+logging.level.producthierarchy-service-extractor-aop: off
 
 mq:
   host1: dev-eun-mqqm-es-pip-0001.northeurope.cloudapp.azure.com

@@ -23,6 +23,7 @@ spring:
 logging:
   level.root: ERROR
 logging.level.com.marksandspencer: INFO
+logging.level.producthierarchy-service-webservice-aop: off
 # This port needs to be 8080 for the webservice to be exposed in the production clusters.
 server:
   port: 8080
