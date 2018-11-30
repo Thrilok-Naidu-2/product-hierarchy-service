@@ -47,6 +47,39 @@ types:
 documentation:
   - title: Home
     content: This is the **producthierarchy service Frontend RESTful web service API**.
+
+  - title: Internal URLs
+    content: |
+      The internal URLs that can be accessed within Kubernetes
+      It can be derived from the service details the following way
+      Internal URL Syntax: http://< my-svc >.< my-namespace >.svc.cluster.local
+
+      where:
+        - http: The protocol is always http and not https
+        - < my-svc >: the Kubernetes service name
+          - The service name, that can be listed by: kubectl get services
+          producthierarchy-service-dataextract
+          producthierarchy-service-webservice
+          producthierarchy-service-webservice-chars
+        - < my-namespace >: the Kubernetes namespace for the target environment
+          - Dev: centralservices
+          - Stage: centralservices-staging
+          - Prod: centralservices
+
+      The URLs for services in each target enviroment:
+        - Dev:
+          - http://producthierarchy-service-dataextract.centralservices.svc.cluster.local
+          - http://producthierarchy-service-webservice.centralservices.svc.cluster.local
+          - http://producthierarchy-service-webservice-chars.centralservices.svc.cluster.local
+        - Stage:
+          - http://producthierarchy-service-dataextract.centralservices-staging.svc.cluster.local
+          - http://producthierarchy-service-webservice.centralservices-staging.svc.cluster.local
+          - http://producthierarchy-service-webservice-chars.centralservices-staging.svc.cluster.local
+        - Prod:
+         - http://producthierarchy-service-dataextract.centralservices.svc.cluster.local
+         - http://product-service-dataextract-supplychain.centralservices.svc.cluster.local
+         - http://producthierarchy-service-webservice-chars.centralservices.svc.cluster.local
+
 resourceTypes:
   general-types: !include common/header-resourcetypes-trait.yaml
 traits: !include common/common-traits.yaml
