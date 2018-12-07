@@ -22,3 +22,4 @@
 * retriggering build for MFS-1418
 * trigger for MFS-1554
 * trigger for blackbox removal
+* trigger for MFS-2301
