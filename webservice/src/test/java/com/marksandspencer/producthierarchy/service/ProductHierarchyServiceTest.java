@@ -9,13 +9,16 @@ import com.marksandspencer.producthierarchy.exception.NoNodeFoundException;
 import com.marksandspencer.producthierarchy.repository.ProductHierarchyRepository;
 import com.marksandspencer.producthierarchy.service.impl.ProductHierarchyServiceImpl;
 import com.marksandspencer.producthierarchy.testutils.ProductHierarchyTreeFactory;
-import org.junit.Before;
-import org.junit.Test;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Mockito;
-import org.mockito.runners.MockitoJUnitRunner;
+import org.mockito.junit.jupiter.MockitoExtension;
+import org.mockito.junit.jupiter.MockitoSettings;
+import org.mockito.quality.Strictness;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
@@ -34,7 +37,8 @@ import static org.junit.Assert.assertThat;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.when;
 
-@RunWith(MockitoJUnitRunner.class)
+@ExtendWith(MockitoExtension.class)
+@MockitoSettings(strictness = Strictness.LENIENT)
 public class ProductHierarchyServiceTest {
 
     private static final HierarchyLevel[] HIERARCHY_LEVELS = HierarchyLevel.values();
@@ -93,7 +97,7 @@ public class ProductHierarchyServiceTest {
     @InjectMocks
     public ProductHierarchyServiceImpl productHierarchyService;
 
-    @Before
+    @BeforeEach
     public void setup() {
         initTestData();
     }
@@ -140,15 +144,17 @@ public class ProductHierarchyServiceTest {
         assertThat(nodeWithParents, hasSize(defaultNodes.size()));
     }
 
-    @Test(expected = NoNodeFoundException.class)
-    public void shouldGetExceptionIfNodeWithParentNotFound() {
-        String childValue = getDefaultBaseValue();
-        String childLevelCode = getLevelCode(CHILD_LEVEL);
-        String parentLevelCode = getLevelCode(PARENT_LEVEL);
+    @Test
+    public void shouldGetExceptionIfNodeWithParentNotFound() throws NoNodeFoundException {
+        Assertions.assertThrows(NoNodeFoundException.class, () -> {
+            String childValue = getDefaultBaseValue();
+            String childLevelCode = getLevelCode(CHILD_LEVEL);
+            String parentLevelCode = getLevelCode(PARENT_LEVEL);
 
-        when(productHierarchyRepository.findByValueAndLevelAndParentsLevel(childValue, childLevelCode, parentLevelCode)).thenReturn(null);
+            when(productHierarchyRepository.findByValueAndLevelAndParentsLevel(childValue, childLevelCode, parentLevelCode)).thenReturn(null);
 
-        productHierarchyService.getNodeWithParentAtLevel(childValue, childLevelCode, parentLevelCode);
+            productHierarchyService.getNodeWithParentAtLevel(childValue, childLevelCode, parentLevelCode);
+        });
     }
 
     @Test
@@ -190,15 +196,18 @@ public class ProductHierarchyServiceTest {
         assertThat(nodeWithChildren, equalTo(firstRecordWithoutChildren));
     }
 
-    @Test(expected = NoNodeFoundException.class)
-    public void shouldGetExceptionIfNoChildrenFound() {
-        String childLevelCode = getLevelCode(CHILD_LEVEL);
-        String parentValue = getDefaultParentValue(PARENT_LEVEL);
-        String parentLevelCode = getLevelCode(PARENT_LEVEL);
+    @Test
+    public void shouldGetExceptionIfNoChildrenFound() throws NoNodeFoundException {
+        Assertions.assertThrows(NoNodeFoundException.class, () ->
+        {
+            String childLevelCode = getLevelCode(CHILD_LEVEL);
+            String parentValue = getDefaultParentValue(PARENT_LEVEL);
+            String parentLevelCode = getLevelCode(PARENT_LEVEL);
 
-        when(productHierarchyRepository.findByLevelAndParentsValueAndParentsLevel(childLevelCode, parentValue, parentLevelCode, defaultPageRequest)).thenReturn(emptyPage);
+            when(productHierarchyRepository.findByLevelAndParentsValueAndParentsLevel(childLevelCode, parentValue, parentLevelCode, defaultPageRequest)).thenReturn(emptyPage);
 
-        productHierarchyService.getNodeWithChildrenAtLevel(parentValue, parentLevelCode, childLevelCode, defaultPageRequest);
+            productHierarchyService.getNodeWithChildrenAtLevel(parentValue, parentLevelCode, childLevelCode, defaultPageRequest);
+        });
     }
 
     @Test

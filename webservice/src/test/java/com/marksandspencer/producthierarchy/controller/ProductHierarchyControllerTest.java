@@ -10,11 +10,12 @@ import com.marksandspencer.producthierarchy.testutils.ProductHierarchyFactory;
 import com.mongodb.MongoException;
 import io.restassured.http.ContentType;
 import io.restassured.module.mockmvc.RestAssuredMockMvc;
-import org.junit.Before;
-import org.junit.Test;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.TestInstance;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.junit.jupiter.MockitoExtension;
 import org.mockito.Mock;
-import org.mockito.runners.MockitoJUnitRunner;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -42,7 +43,8 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.http.MediaType.APPLICATION_JSON_VALUE;
 
-@RunWith(MockitoJUnitRunner.class)
+@ExtendWith(MockitoExtension.class)
+@TestInstance(TestInstance.Lifecycle.PER_CLASS)
 public class ProductHierarchyControllerTest {
 
     private static final String PARAM_PAGE_NO = "page";
@@ -100,7 +102,7 @@ public class ProductHierarchyControllerTest {
 
     private PageRequest defaultPageRequest;
 
-    @Before
+    @BeforeEach
     public void setup() {
         final MockMvcBuilder mocMvcBuilder = MockMvcBuilders.standaloneSetup(new ProductHierarchyController(productHierarchyService)).setCustomArgumentResolvers(new PageableHandlerMethodArgumentResolver()).setControllerAdvice(new RestResponseEntityExceptionHandler());
         RestAssuredMockMvc.standaloneSetup(mocMvcBuilder);
@@ -114,9 +116,9 @@ public class ProductHierarchyControllerTest {
 
         given()
                 .accept(APPLICATION_JSON_VALUE)
-        .when()
+                .when()
                 .get(GET_PARENT_AT_LEVEL_PATH, childLevel(), childValue(), parentLevel())
-        .then()
+                .then()
                 .statusCode(200)
                 .body(matchesJsonSchemaInClasspath(GET_PARENT_NODE_SCHEMA_JSON))
                 .body("value", is(childValue()))
@@ -135,9 +137,9 @@ public class ProductHierarchyControllerTest {
         given()
                 .contentType(ContentType.JSON)
                 .body(buildPostBodyRequestValues(childValue()))
-        .when()
+                .when()
                 .post(GET_PARENT_AT_LEVEL_FOR_CHILD_NODES_POST_REQUEST_PATH, childLevel(), parentLevel())
-        .then()
+                .then()
                 .statusCode(200)
                 .body(matchesJsonSchemaInClasspath(GET_PARENT_NODE_SCHEMA_FOR_CHILD_NODES_POST_REQUEST_JSON))
                 .body("[0].value", is(childValue()))
@@ -154,9 +156,9 @@ public class ProductHierarchyControllerTest {
 
         given()
                 .accept(APPLICATION_JSON_VALUE)
-        .when()
+                .when()
                 .get(GET_PARENT_AT_LEVEL_PATH, childLevel(), childValue(), parentLevel())
-        .then()
+                .then()
                 .statusCode(404)
                 .body(matchesJsonSchemaInClasspath(ERROR_SCHEMA_JSON))
                 .body("message", is(ERROR_MESSAGE_TEXT));
@@ -170,9 +172,9 @@ public class ProductHierarchyControllerTest {
         given()
                 .contentType(ContentType.JSON)
                 .body(buildPostBodyRequestValues(childValue()))
-        .when()
+                .when()
                 .post(GET_PARENT_AT_LEVEL_FOR_CHILD_NODES_POST_REQUEST_PATH, childLevel(), parentLevel())
-        .then()
+                .then()
                 .statusCode(200);
 
     }
@@ -183,9 +185,9 @@ public class ProductHierarchyControllerTest {
 
         given()
                 .accept(APPLICATION_JSON_VALUE)
-        .when()
+                .when()
                 .get(GET_PARENT_AT_LEVEL_PATH, childLevel(), childValue, parentLevel())
-        .then()
+                .then()
                 .statusCode(405);
 
         verify(productHierarchyService, never()).getNodeWithParentAtLevel(any(), any(), any());
@@ -195,11 +197,11 @@ public class ProductHierarchyControllerTest {
     public void shouldReturn400IfChildValueNotProvidedWhenGettingParentForPostRequest() {
 
         given()
-               .contentType(ContentType.JSON)
+                .contentType(ContentType.JSON)
                 .body(buildPostBodyRequestValues(null))
-       .when()
+                .when()
                 .post(GET_PARENT_AT_LEVEL_FOR_CHILD_NODES_POST_REQUEST_PATH, childLevel(), parentLevel())
-       .then()
+                .then()
                 .statusCode(400);
 
         verify(productHierarchyService, never()).getNodesWithParentAtLevel(any(), any(), any());
@@ -211,9 +213,9 @@ public class ProductHierarchyControllerTest {
         given()
                 .contentType(ContentType.JSON)
                 .body(buildPostBodyRequestValues(buildTestChildValues(INVALID_MAX_NODE_VALUE)))
-        .when()
+                .when()
                 .post(GET_PARENT_AT_LEVEL_FOR_CHILD_NODES_POST_REQUEST_PATH, childLevel(), parentLevel())
-        .then()
+                .then()
                 .statusCode(400);
 
         verify(productHierarchyService, never()).getNodesWithParentAtLevel(any(), any(), any());
@@ -225,9 +227,9 @@ public class ProductHierarchyControllerTest {
 
         given()
                 .accept(APPLICATION_JSON_VALUE)
-        .when()
+                .when()
                 .get(GET_PARENT_AT_LEVEL_PATH, childLevel, childValue(), parentLevel())
-        .then()
+                .then()
                 .statusCode(405);
 
         verify(productHierarchyService, never()).getNodeWithParentAtLevel(any(), any(), any());
@@ -239,9 +241,9 @@ public class ProductHierarchyControllerTest {
         given()
                 .contentType(ContentType.JSON)
                 .body(buildPostBodyRequestValues(childValue()))
-        .when()
+                .when()
                 .post(GET_PARENT_AT_LEVEL_FOR_CHILD_NODES_POST_REQUEST_PATH, childLevel, parentLevel())
-        .then()
+                .then()
                 .statusCode(404);
 
         verify(productHierarchyService, never()).getNodesWithParentAtLevel(any(), any(), any());
@@ -253,9 +255,9 @@ public class ProductHierarchyControllerTest {
 
         given()
                 .accept(APPLICATION_JSON_VALUE)
-        .when()
+                .when()
                 .get(GET_PARENT_AT_LEVEL_PATH, childLevel(), childValue(), parentLevel)
-        .then()
+                .then()
                 .statusCode(404);
 
         verify(productHierarchyService, never()).getNodeWithParentAtLevel(any(), any(), any());
@@ -268,9 +270,9 @@ public class ProductHierarchyControllerTest {
         given()
                 .contentType(ContentType.JSON)
                 .body(buildPostBodyRequestValues(childValue()))
-        .when()
+                .when()
                 .post(GET_PARENT_AT_LEVEL_FOR_CHILD_NODES_POST_REQUEST_PATH, childLevel(), parentLevel)
-        .then()
+                .then()
                 .statusCode(404);
 
         verify(productHierarchyService, never()).getNodesWithParentAtLevel(any(), any(), any());
@@ -282,9 +284,9 @@ public class ProductHierarchyControllerTest {
 
         given()
                 .accept(APPLICATION_JSON_VALUE)
-        .when()
+                .when()
                 .get(GET_PARENT_AT_LEVEL_PATH, childLevel, childValue(), parentLevel())
-        .then()
+                .then()
                 .statusCode(400)
                 .body(matchesJsonSchemaInClasspath(ERROR_SCHEMA_JSON));
 
@@ -297,10 +299,11 @@ public class ProductHierarchyControllerTest {
 
         given()
                 .contentType(ContentType.JSON)
+                .accept(APPLICATION_JSON_VALUE)
                 .body(buildPostBodyRequestValues(childValue()))
-        .when()
+                .when()
                 .post(GET_PARENT_AT_LEVEL_FOR_CHILD_NODES_POST_REQUEST_PATH, childLevel, parentLevel())
-        .then()
+                .then()
                 .statusCode(400)
                 .body(matchesJsonSchemaInClasspath(ERROR_SCHEMA_JSON));
 
@@ -313,9 +316,9 @@ public class ProductHierarchyControllerTest {
 
         given()
                 .accept(APPLICATION_JSON_VALUE)
-        .when()
+                .when()
                 .get(GET_PARENT_AT_LEVEL_PATH, childLevel(), childValue(), parentLevel)
-        .then()
+                .then()
                 .statusCode(400)
                 .body(matchesJsonSchemaInClasspath(ERROR_SCHEMA_JSON));
 
@@ -328,10 +331,11 @@ public class ProductHierarchyControllerTest {
 
         given()
                 .contentType(ContentType.JSON)
+                .accept(APPLICATION_JSON_VALUE)
                 .body(buildPostBodyRequestValues(childValue()))
-        .when()
+                .when()
                 .post(GET_PARENT_AT_LEVEL_FOR_CHILD_NODES_POST_REQUEST_PATH, childLevel(), parentLevel)
-        .then()
+                .then()
                 .statusCode(400)
                 .body(matchesJsonSchemaInClasspath(ERROR_SCHEMA_JSON));
 
@@ -345,9 +349,9 @@ public class ProductHierarchyControllerTest {
 
         given()
                 .accept(APPLICATION_JSON_VALUE)
-        .when()
+                .when()
                 .get(GET_PARENT_AT_LEVEL_PATH, childLevel, childValue(), parentLevel)
-        .then()
+                .then()
                 .statusCode(400)
                 .body(matchesJsonSchemaInClasspath(ERROR_SCHEMA_JSON));
 
@@ -361,10 +365,11 @@ public class ProductHierarchyControllerTest {
 
         given()
                 .contentType(ContentType.JSON)
+                .accept(APPLICATION_JSON_VALUE)
                 .body(buildPostBodyRequestValues(childValue()))
-        .when()
+                .when()
                 .post(GET_PARENT_AT_LEVEL_FOR_CHILD_NODES_POST_REQUEST_PATH, childLevel, parentLevel)
-        .then()
+                .then()
                 .statusCode(400)
                 .body(matchesJsonSchemaInClasspath(ERROR_SCHEMA_JSON));
 
@@ -378,9 +383,9 @@ public class ProductHierarchyControllerTest {
 
         given()
                 .accept(APPLICATION_JSON_VALUE)
-        .when()
+                .when()
                 .get(GET_PARENT_AT_LEVEL_PATH, childLevel, childValue(), parentLevel)
-        .then()
+                .then()
                 .statusCode(400)
                 .body(matchesJsonSchemaInClasspath(ERROR_SCHEMA_JSON));
 
@@ -394,10 +399,11 @@ public class ProductHierarchyControllerTest {
 
         given()
                 .contentType(ContentType.JSON)
+                .accept(APPLICATION_JSON_VALUE)
                 .body(buildPostBodyRequestValues(childValue()))
-        .when()
+                .when()
                 .post(GET_PARENT_AT_LEVEL_FOR_CHILD_NODES_POST_REQUEST_PATH, childLevel, parentLevel)
-        .then()
+                .then()
                 .statusCode(400)
                 .body(matchesJsonSchemaInClasspath(ERROR_SCHEMA_JSON));
 
@@ -410,9 +416,9 @@ public class ProductHierarchyControllerTest {
 
         given()
                 .accept(APPLICATION_JSON_VALUE)
-        .when()
+                .when()
                 .get(GET_PARENT_AT_LEVEL_PATH, childLevel(), childValue(), parentLevel())
-        .then()
+                .then()
                 .statusCode(500)
                 .body(matchesJsonSchemaInClasspath(ERROR_SCHEMA_JSON))
                 .body("message", containsString("Internal Server Error  :  Error Reference:"));
@@ -424,9 +430,9 @@ public class ProductHierarchyControllerTest {
 
         given()
                 .accept(APPLICATION_JSON_VALUE)
-        .when()
+                .when()
                 .get(GET_CHILDREN_AT_LEVEL_PATH, parentLevel(), parentValue(), childLevel())
-        .then()
+                .then()
                 .statusCode(200)
                 .body(matchesJsonSchemaInClasspath(GET_CHILD_NODES_SCHEMA_JSON))
                 .body("value", is(parentValue()))
@@ -448,9 +454,9 @@ public class ProductHierarchyControllerTest {
                 .accept(APPLICATION_JSON_VALUE)
                 .queryParam(PARAM_PAGE_NO, PAGE_NO)
                 .queryParam(PARAM_PAGE_SIZE, PAGE_SIZE)
-        .when()
+                .when()
                 .get(GET_CHILDREN_AT_LEVEL_PATH, parentLevel(), parentValue(), childLevel())
-        .then()
+                .then()
                 .statusCode(200)
                 .root("children")
                 .body("content.size()", is(DEFAULT_NUM_OF_CHILDREN))
@@ -469,9 +475,9 @@ public class ProductHierarchyControllerTest {
 
         given()
                 .accept(APPLICATION_JSON_VALUE)
-        .when()
+                .when()
                 .get(GET_CHILDREN_AT_LEVEL_PATH, parentLevel(), parentValue(), childLevel())
-        .then()
+                .then()
                 .statusCode(404)
                 .body(matchesJsonSchemaInClasspath(ERROR_SCHEMA_JSON));
     }
@@ -482,9 +488,9 @@ public class ProductHierarchyControllerTest {
 
         given()
                 .accept(APPLICATION_JSON_VALUE)
-        .when()
+                .when()
                 .get(GET_CHILDREN_AT_LEVEL_PATH, parentLevel(), parentValue, childLevel())
-        .then()
+                .then()
                 .statusCode(404);
 
         verify(productHierarchyService, never()).getNodeWithChildrenAtLevel(any(), any(), any(), any());
@@ -496,9 +502,9 @@ public class ProductHierarchyControllerTest {
 
         given()
                 .accept(APPLICATION_JSON_VALUE)
-        .when()
+                .when()
                 .get(GET_CHILDREN_AT_LEVEL_PATH, parentLevel, parentValue(), childLevel())
-        .then()
+                .then()
                 .statusCode(404);
 
         verify(productHierarchyService, never()).getNodeWithChildrenAtLevel(any(), any(), any(), any());
@@ -510,9 +516,9 @@ public class ProductHierarchyControllerTest {
 
         given()
                 .accept(APPLICATION_JSON_VALUE)
-        .when()
+                .when()
                 .get(GET_CHILDREN_AT_LEVEL_PATH, parentLevel(), parentValue(), childrenLevel)
-        .then()
+                .then()
                 .statusCode(404);
 
         verify(productHierarchyService, never()).getNodeWithChildrenAtLevel(any(), any(), any(), any());
@@ -524,9 +530,9 @@ public class ProductHierarchyControllerTest {
 
         given()
                 .accept(APPLICATION_JSON_VALUE)
-        .when()
+                .when()
                 .get(GET_CHILDREN_AT_LEVEL_PATH, parentLevel, parentValue(), childLevel())
-        .then()
+                .then()
                 .statusCode(400)
                 .body(matchesJsonSchemaInClasspath(ERROR_SCHEMA_JSON));
 
@@ -539,9 +545,9 @@ public class ProductHierarchyControllerTest {
 
         given()
                 .accept(APPLICATION_JSON_VALUE)
-        .when()
+                .when()
                 .get(GET_CHILDREN_AT_LEVEL_PATH, parentLevel(), parentValue(), childrenLevel)
-        .then()
+                .then()
                 .statusCode(400)
                 .body(matchesJsonSchemaInClasspath(ERROR_SCHEMA_JSON));
 
@@ -555,9 +561,9 @@ public class ProductHierarchyControllerTest {
 
         given()
                 .accept(APPLICATION_JSON_VALUE)
-        .when()
+                .when()
                 .get(GET_CHILDREN_AT_LEVEL_PATH, parentLevel, parentValue(), childrenLevel)
-        .then()
+                .then()
                 .statusCode(400)
                 .body(matchesJsonSchemaInClasspath(ERROR_SCHEMA_JSON));
 
@@ -571,9 +577,9 @@ public class ProductHierarchyControllerTest {
 
         given()
                 .accept(APPLICATION_JSON_VALUE)
-        .when()
+                .when()
                 .get(GET_CHILDREN_AT_LEVEL_PATH, parentLevel, parentValue(), childrenLevel)
-        .then()
+                .then()
                 .statusCode(400)
                 .body(matchesJsonSchemaInClasspath(ERROR_SCHEMA_JSON));
 
@@ -586,9 +592,9 @@ public class ProductHierarchyControllerTest {
 
         given()
                 .accept(APPLICATION_JSON_VALUE)
-        .when()
+                .when()
                 .get(GET_CHILDREN_AT_LEVEL_PATH, parentLevel(), parentValue(), childLevel())
-        .then()
+                .then()
                 .statusCode(500)
                 .body(matchesJsonSchemaInClasspath(ERROR_SCHEMA_JSON));
     }
@@ -599,9 +605,9 @@ public class ProductHierarchyControllerTest {
 
         given()
                 .accept(APPLICATION_JSON_VALUE)
-        .when()
+                .when()
                 .get(GET_CHILDREN_AT_LEVEL_PATH, parentLevel(), parentValue(), childLevel())
-        .then()
+                .then()
                 .statusCode(500)
                 .body( not(containsString("my mongo ex"))).body( containsString(org.springframework.http.HttpStatus.INTERNAL_SERVER_ERROR.getReasonPhrase()));
 
@@ -614,9 +620,9 @@ public class ProductHierarchyControllerTest {
 
         given()
                 .accept(APPLICATION_JSON_VALUE)
-        .when()
+                .when()
                 .get(GET_CHILDREN_AT_LEVEL_PATH, parentLevel(), parentValue(), childLevel())
-        .then()
+                .then()
                 .statusCode(503)
                 .body(containsString(HttpStatus.SERVICE_UNAVAILABLE.getReasonPhrase()));
 
@@ -629,9 +635,9 @@ public class ProductHierarchyControllerTest {
 
         given()
                 .accept(APPLICATION_JSON_VALUE)
-         .when()
+                .when()
                 .get(PRODUCT_HIERARCHY_PATH_LISTING)
-         .then()
+                .then()
                 .statusCode(503)
                 .body(containsString(HttpStatus.SERVICE_UNAVAILABLE.getReasonPhrase()));
 

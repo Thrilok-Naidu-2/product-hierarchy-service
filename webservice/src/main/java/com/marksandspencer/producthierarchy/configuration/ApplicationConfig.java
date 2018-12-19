@@ -7,11 +7,10 @@ import com.mongodb.MongoClientOptions;
 import com.mongodb.MongoClientURI;
 import io.prometheus.client.exporter.MetricsServlet;
 import io.prometheus.client.hotspot.DefaultExports;
-import io.prometheus.client.spring.boot.SpringBootMetricsCollector;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.boot.actuate.endpoint.PublicMetrics;
-import org.springframework.boot.context.embedded.EmbeddedServletContainerFactory;
-import org.springframework.boot.context.embedded.tomcat.TomcatEmbeddedServletContainerFactory;
+import org.springframework.boot.web.embedded.tomcat.TomcatServletWebServerFactory;
+import org.springframework.boot.web.server.WebServerFactory;
+import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.boot.web.servlet.ServletRegistrationBean;
 import org.springframework.cache.annotation.EnableCaching;
@@ -25,12 +24,8 @@ import org.springframework.data.web.config.EnableSpringDataWebSupport;
 import org.springframework.web.method.support.HandlerMethodArgumentResolver;
 import org.springframework.web.servlet.config.annotation.EnableWebMvc;
 import org.springframework.web.servlet.config.annotation.ResourceHandlerRegistry;
-import org.springframework.web.servlet.config.annotation.WebMvcConfigurerAdapter;
-import org.thymeleaf.spring4.SpringTemplateEngine;
-import org.thymeleaf.spring4.view.ThymeleafViewResolver;
 import org.thymeleaf.templateresolver.ClassLoaderTemplateResolver;
 import org.springframework.context.annotation.Profile;
-import java.util.Collection;
 import java.util.List;
 
 @Configuration
@@ -39,7 +34,7 @@ import java.util.List;
 @EnableSpringDataWebSupport
 @PropertySource(value = "classpath:/producthierarchy.properties", ignoreResourceNotFound = true)
 @Order(0)
-public class ApplicationConfig extends WebMvcConfigurerAdapter {
+public class ApplicationConfig implements WebMvcConfigurer {
 
 	@Value("${spring.data.mongodb.maxConnectionIdleTimeInMs}")
 	private int maxConnectionIdleTimeInMs;
@@ -67,10 +62,10 @@ public class ApplicationConfig extends WebMvcConfigurerAdapter {
 	@Profile("!test")
 	public MongoClientURI mongoClientURI(final DatabaseConfig databaseConfig) {
 		return new MongoClientURI(databaseConfig.getUri(),
-			MongoClientOptions
-				.builder()
-				.sslEnabled(azureConn)
-				.maxConnectionIdleTime(maxConnectionIdleTimeInMs));
+				MongoClientOptions
+						.builder()
+						.sslEnabled(azureConn)
+						.maxConnectionIdleTime(maxConnectionIdleTimeInMs));
 	}
 
 	@Bean
@@ -83,10 +78,10 @@ public class ApplicationConfig extends WebMvcConfigurerAdapter {
 	@Profile("test")
 	public MongoClientOptions mongoClientOptions() {
 		return MongoClientOptions
-			.builder()
-			.sslEnabled(azureConn)
-			.maxConnectionIdleTime(maxConnectionIdleTimeInMs)
-			.build();
+				.builder()
+				.sslEnabled(azureConn)
+				.maxConnectionIdleTime(maxConnectionIdleTimeInMs)
+				.build();
 	}
 
 	@Bean(name = "templateResolver")
@@ -95,20 +90,6 @@ public class ApplicationConfig extends WebMvcConfigurerAdapter {
 		templateResolver.setSuffix(".html");
 		templateResolver.setTemplateMode("HTML5");
 		return templateResolver;
-	}
-
-	@Bean(name = "templateEngine")
-	public SpringTemplateEngine getTemplateEngine() {
-		final SpringTemplateEngine templateEngine = new SpringTemplateEngine();
-		templateEngine.setTemplateResolver(getTemplateResolver());
-		return templateEngine;
-	}
-
-	@Bean(name = "viewResolver")
-	public ThymeleafViewResolver getViewResolver() {
-		final ThymeleafViewResolver viewResolver = new ThymeleafViewResolver();
-		viewResolver.setTemplateEngine(getTemplateEngine());
-		return viewResolver;
 	}
 
 	@Bean
@@ -122,19 +103,12 @@ public class ApplicationConfig extends WebMvcConfigurerAdapter {
 	}
 
 	@Bean
-	public EmbeddedServletContainerFactory servletContainer() {
-		final TomcatEmbeddedServletContainerFactory tomcat = new TomcatEmbeddedServletContainerFactory();
+	public WebServerFactory servletContainer() {
+		final TomcatServletWebServerFactory  tomcat = new TomcatServletWebServerFactory();
 		final LogbackValve logbackValve = new LogbackValve();
 		logbackValve.setFilename("logback-access.xml");
 		tomcat.addContextValves(logbackValve);
 		return tomcat;
-	}
-
-	@Bean
-	SpringBootMetricsCollector springBootMetricsCollector(final Collection<PublicMetrics> publicMetrics) {
-		final SpringBootMetricsCollector springBootMetricsCollector = new SpringBootMetricsCollector(publicMetrics);
-		springBootMetricsCollector.register();
-		return springBootMetricsCollector;
 	}
 
 	/**

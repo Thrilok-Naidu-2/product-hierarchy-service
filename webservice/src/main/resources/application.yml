@@ -28,6 +28,21 @@ logging.level.producthierarchy-service-webservice-aop: off
 server:
   port: 8080
 
+management:
+  endpoint:
+    prometheus:
+      enabled: true
+  endpoints:
+    enabled-by-default: false
+    jmx:
+      exposure:
+        exclude: '*'
+    web:
+      base-path: /
+      path-mapping:
+        prometheus: metrics
+      exposure:
+        include: prometheus
 ---
 spring:
   profiles: test

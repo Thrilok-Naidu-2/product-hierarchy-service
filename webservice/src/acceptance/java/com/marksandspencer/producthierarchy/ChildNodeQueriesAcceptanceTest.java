@@ -8,14 +8,16 @@ import com.marksandspencer.producthierarchy.repository.ProductHierarchyRepositor
 import com.marksandspencer.producthierarchy.testutils.ProductHierarchyTreeFactory;
 import io.restassured.RestAssured;
 import io.restassured.response.ValidatableResponse;
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Test;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.TestInstance;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.context.embedded.LocalServerPort;
+import org.springframework.boot.web.server.LocalServerPort;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.junit.jupiter.SpringExtension;
 import org.springframework.test.context.junit4.SpringRunner;
 
 import java.util.Collection;
@@ -34,9 +36,10 @@ import static org.junit.Assert.assertEquals;
 import static org.springframework.boot.test.context.SpringBootTest.WebEnvironment.RANDOM_PORT;
 import static org.springframework.http.MediaType.APPLICATION_JSON_VALUE;
 
-@RunWith(SpringRunner.class)
+@ExtendWith(SpringExtension.class)
 @SpringBootTest(webEnvironment = RANDOM_PORT)
 @ActiveProfiles("test")
+@TestInstance(TestInstance.Lifecycle.PER_CLASS)
 public class ChildNodeQueriesAcceptanceTest {
 
     private static final HierarchyLevel[] HIERARCHY_LEVELS = HierarchyLevel.values();
@@ -101,7 +104,7 @@ public class ChildNodeQueriesAcceptanceTest {
 
     private ProductHierarchyNode defaultNode;
 
-    @Before
+    @BeforeEach
     public void setup() {
         assertEquals(NUM_OF_LEVELS, HIERARCHY_LEVELS.length);
 
@@ -111,7 +114,7 @@ public class ChildNodeQueriesAcceptanceTest {
         buildTestFixture();
     }
 
-    @After
+    @AfterEach
     public void tearDown() {
         deleteTestFixture();
     }
@@ -260,7 +263,6 @@ public class ChildNodeQueriesAcceptanceTest {
         int expectedContentSize = pageSize;
         boolean isFirst = true;
         boolean isLast = false;
-
         getChildrenForNodeAndAssertPagination(nodeLevel, childrenLevel, pageSize, pageNumber, expectedContentSize, numOfChildren, isFirst, isLast);
     }
 
@@ -362,7 +364,7 @@ public class ChildNodeQueriesAcceptanceTest {
         testNodes = ProductHierarchyTreeFactory.buildFullTree(TEST_TREE_BREADTH);
         defaultNode = buildDefaultNode();
 
-        productHierarchyRepository.save(testNodes);
+        productHierarchyRepository.saveAll(testNodes);
     }
 
     private void rebuildTestFixtureForNonBaseLeaf() {
@@ -376,7 +378,7 @@ public class ChildNodeQueriesAcceptanceTest {
         testNodes = ProductHierarchyTreeFactory.buildFullTreeWithNonBaseLeafNodes(TEST_TREE_BREADTH);
         defaultNode = buildDefaultNonBaseLeafNode();
 
-        productHierarchyRepository.save(testNodes);
+        productHierarchyRepository.saveAll(testNodes);
     }
 
     private ProductHierarchyNode buildDefaultNode() {
@@ -405,7 +407,8 @@ public class ChildNodeQueriesAcceptanceTest {
     }
 
     private void deleteTestFixture() {
-        productHierarchyRepository.delete(testNodes);
+        //  productHierarchyRepository.delete(testNodes);
+        productHierarchyRepository.deleteAll(testNodes);
     }
 
     private boolean isBaseLevel(int level) {
@@ -462,7 +465,6 @@ public class ChildNodeQueriesAcceptanceTest {
         String nodeDescription = getDefaultDescription(nodeLevel);
 
         String childrenLevelCode = getLevelCode(childrenLevel);
-
         return getChildrenResponseAssertSuccess(nodeValue, nodeLevelCode, nodeDescription, childrenLevelCode, pageSize, page);
     }
 
@@ -493,9 +495,9 @@ public class ChildNodeQueriesAcceptanceTest {
                 .pathParam(PARAM_NODE_VALUE, nodeValue)
                 .pathParam(PARAM_NODE_LEVEL, nodeLevelCode)
                 .pathParam(PARAM_CHILDREN_NODE_LEVEL, childrenLevelCode)
-        .when()
+                .when()
                 .get(getChildrenAtLevelPath())
-        .then()
+                .then()
                 .statusCode(404)
                 .body(matchesJsonSchemaInClasspath(ERROR_SCHEMA_JSON));
     }
