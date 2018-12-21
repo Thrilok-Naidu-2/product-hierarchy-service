@@ -24,7 +24,7 @@ import org.springframework.data.web.config.EnableSpringDataWebSupport;
 import org.springframework.web.method.support.HandlerMethodArgumentResolver;
 import org.springframework.web.servlet.config.annotation.EnableWebMvc;
 import org.springframework.web.servlet.config.annotation.ResourceHandlerRegistry;
-import org.thymeleaf.templateresolver.ClassLoaderTemplateResolver;
+//import org.thymeleaf.templateresolver.ClassLoaderTemplateResolver;
 import org.springframework.context.annotation.Profile;
 import java.util.List;
 
@@ -32,7 +32,6 @@ import java.util.List;
 @EnableWebMvc
 @EnableCaching
 @EnableSpringDataWebSupport
-@PropertySource(value = "classpath:/producthierarchy.properties", ignoreResourceNotFound = true)
 @Order(0)
 public class ApplicationConfig implements WebMvcConfigurer {
 
@@ -64,6 +63,7 @@ public class ApplicationConfig implements WebMvcConfigurer {
 		return new MongoClientURI(databaseConfig.getUri(),
 				MongoClientOptions
 						.builder()
+						.applicationName("producthierarchy-service-webservice")
 						.sslEnabled(azureConn)
 						.maxConnectionIdleTime(maxConnectionIdleTimeInMs));
 	}
@@ -80,17 +80,18 @@ public class ApplicationConfig implements WebMvcConfigurer {
 		return MongoClientOptions
 				.builder()
 				.sslEnabled(azureConn)
+				.applicationName("producthierarchy-service-webservice-test")
 				.maxConnectionIdleTime(maxConnectionIdleTimeInMs)
 				.build();
 	}
 
-	@Bean(name = "templateResolver")
-	public ClassLoaderTemplateResolver getTemplateResolver() {
-		final ClassLoaderTemplateResolver templateResolver = new ClassLoaderTemplateResolver();
-		templateResolver.setSuffix(".html");
-		templateResolver.setTemplateMode("HTML5");
-		return templateResolver;
-	}
+//	@Bean(name = "templateResolver")
+//	public ClassLoaderTemplateResolver getTemplateResolver() {
+//		final ClassLoaderTemplateResolver templateResolver = new ClassLoaderTemplateResolver();
+//		templateResolver.setSuffix(".html");
+//		templateResolver.setTemplateMode("HTML5");
+//		return templateResolver;
+//	}
 
 	@Bean
 	public FilterRegistrationBean filterBean() {
@@ -98,7 +99,6 @@ public class ApplicationConfig implements WebMvcConfigurer {
 		filterRegBean.setFilter(new LoggingFilter());
 		filterRegBean.addUrlPatterns("/api/producthierarchy/v1/*");
 		filterRegBean.setEnabled(Boolean.TRUE);
-		filterRegBean.setName("Requestloggingfilter");
 		return filterRegBean;
 	}
 

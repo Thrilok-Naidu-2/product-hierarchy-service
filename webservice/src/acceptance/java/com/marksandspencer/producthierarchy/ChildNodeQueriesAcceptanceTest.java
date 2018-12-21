@@ -407,7 +407,6 @@ public class ChildNodeQueriesAcceptanceTest {
     }
 
     private void deleteTestFixture() {
-        //  productHierarchyRepository.delete(testNodes);
         productHierarchyRepository.deleteAll(testNodes);
     }
 
