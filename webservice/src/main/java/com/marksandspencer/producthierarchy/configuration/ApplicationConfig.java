@@ -23,7 +23,6 @@ import org.springframework.data.web.config.EnableSpringDataWebSupport;
 import org.springframework.web.method.support.HandlerMethodArgumentResolver;
 import org.springframework.web.servlet.config.annotation.EnableWebMvc;
 import org.springframework.web.servlet.config.annotation.ResourceHandlerRegistry;
-//import org.thymeleaf.templateresolver.ClassLoaderTemplateResolver;
 import org.springframework.context.annotation.Profile;
 import java.util.List;
 
@@ -83,14 +82,6 @@ public class ApplicationConfig implements WebMvcConfigurer {
 				.maxConnectionIdleTime(maxConnectionIdleTimeInMs)
 				.build();
 	}
-
-//	@Bean(name = "templateResolver")
-//	public ClassLoaderTemplateResolver getTemplateResolver() {
-//		final ClassLoaderTemplateResolver templateResolver = new ClassLoaderTemplateResolver();
-//		templateResolver.setSuffix(".html");
-//		templateResolver.setTemplateMode("HTML5");
-//		return templateResolver;
-//	}
 
 	@Bean
 	public FilterRegistrationBean filterBean() {
