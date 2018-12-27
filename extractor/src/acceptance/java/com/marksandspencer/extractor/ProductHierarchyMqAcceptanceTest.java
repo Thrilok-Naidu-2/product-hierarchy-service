@@ -35,10 +35,10 @@ import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Optional;
 import java.util.concurrent.TimeUnit;
 
 import static junit.framework.TestCase.assertNotNull;
-import static junit.framework.TestCase.assertNull;
 import static org.awaitility.Awaitility.await;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
@@ -109,7 +109,7 @@ public class ProductHierarchyMqAcceptanceTest {
 
 	@After
 	public void tearDown() throws Exception {
-		productHierarchyRepository.delete(productHierarchyRepository.findAll());
+		productHierarchyRepository.deleteAll();
 
 	}
 
@@ -154,7 +154,7 @@ public class ProductHierarchyMqAcceptanceTest {
 		Instant startTime = Instant.now();
 		sendAndProcessCompleteMessage(productHierarchyCompleteMessage);
 		Instant endTime = Instant.now();
-		Instant lastUpdated = productHierarchyRepository.findOne("F8-F011088").getLastUpdated();
+		Instant lastUpdated = productHierarchyRepository.findById("F8-F011088").get().getLastUpdated();
 		assertTimeBetween(lastUpdated, startTime, endTime);
 	}
 
@@ -168,7 +168,7 @@ public class ProductHierarchyMqAcceptanceTest {
 		assertProductHierarchyNodeCount(41, 769, 604);
 
 		//check parent for product that will be updated in later test
-		ProductHierarchy productHierarchy = productHierarchyRepository.findOne("F8-F011088");
+		ProductHierarchy productHierarchy = productHierarchyRepository.findById("F8-F011088").get();
 		assertTrue(productHierarchy.getParents().contains(new NodeData("F7-F011103", "07", "Eggs", Arrays.asList(new LanguageDescription("Eggs", "EN")))));
 	}
 
@@ -180,15 +180,15 @@ public class ProductHierarchyMqAcceptanceTest {
 
 		assertProductHierarchyNodeCount(34, 762, 598);
 
-		assertNull(productHierarchyRepository.findOne("F8-F018688"));  // this one was in the upload from the first test file but is now deleted
-		assertNull(productHierarchyRepository.findOne("F8-F018725"));  // this one was in the upload from the first test file but is now deleted
-		assertNull(productHierarchyRepository.findOne("F8-F018900"));  // this one was in the upload from the first test file but is now deleted
-		assertNull(productHierarchyRepository.findOne("F8-F018048"));  // this one was in the upload from the first test file but is now deleted
-		assertNull(productHierarchyRepository.findOne("F8-F013124"));  // this one was in the upload from the first test file but is now deleted
-		assertNull(productHierarchyRepository.findOne("F8-F013147"));  // this one was in the upload from the first test file but is now deleted
-		assertNull(productHierarchyRepository.findOne("F8-F014587"));  // this one was in the upload from the first test file but is now deleted
+		assertEquals(Optional.empty(), productHierarchyRepository.findById("F8-F018688"));  // this one was in the upload from the first test file but is now deleted
+		assertEquals(Optional.empty(), productHierarchyRepository.findById("F8-F018725"));  // this one was in the upload from the first test file but is now deleted
+		assertEquals(Optional.empty(), productHierarchyRepository.findById("F8-F018900"));  // this one was in the upload from the first test file but is now deleted
+		assertEquals(Optional.empty(), productHierarchyRepository.findById("F8-F018048"));  // this one was in the upload from the first test file but is now deleted
+		assertEquals(Optional.empty(), productHierarchyRepository.findById("F8-F013124"));  // this one was in the upload from the first test file but is now deleted
+		assertEquals(Optional.empty(), productHierarchyRepository.findById("F8-F013147"));  // this one was in the upload from the first test file but is now deleted
+		assertEquals(Optional.empty(), productHierarchyRepository.findById("F8-F014587"));  // this one was in the upload from the first test file but is now deleted
 
-		ProductHierarchy updatedProductHierarchy = productHierarchyRepository.findOne("F7-F01520");
+		ProductHierarchy updatedProductHierarchy = productHierarchyRepository.findById("F7-F01520").get();
 		assertTrue(updatedProductHierarchy.isLeafNode()); // since all the level 8 children are deleted level 7 node becomes leaf node
 	}
 
@@ -199,10 +199,10 @@ public class ProductHierarchyMqAcceptanceTest {
 
 		waitForCompletion(5000, 6000);
 
-		ProductHierarchy level7ProductHierarchy = productHierarchyRepository.findOne("F7-F01520");
+		ProductHierarchy level7ProductHierarchy = productHierarchyRepository.findById("F7-F01520").get();
 		assertFalse(level7ProductHierarchy.isLeafNode()); // since a new child node at level 8 is added to this level 7 node, it becomes a non leaf node
 
-		ProductHierarchy level8ProductHierarchy = productHierarchyRepository.findOne("F8-F013124");
+		ProductHierarchy level8ProductHierarchy = productHierarchyRepository.findById("F8-F013124").get();
 		assertTrue(level8ProductHierarchy.isLeafNode()); // this level 8 node is the new leaf node
 	}
 
@@ -213,7 +213,7 @@ public class ProductHierarchyMqAcceptanceTest {
 		waitForCompletion(5000, 6000);
 
 		// check that new parent has been updated
-        ProductHierarchy updatedProductHierarchy = productHierarchyRepository.findOne("F8-F011088");
+        ProductHierarchy updatedProductHierarchy = productHierarchyRepository.findById("F8-F011088").get();
         assertTrue(updatedProductHierarchy.getParents().contains(new NodeData("G7-T35319", "07", "Design Bedsets", Arrays.asList(new LanguageDescription("Design Bedsets", "EN")))));
 
 		assertProductHierarchyNodeCount(1, 27, 13);
@@ -228,15 +228,15 @@ public class ProductHierarchyMqAcceptanceTest {
 		// we asset that this message is not processed by checking that the description is not altered and the three nodes still present.
 		assertProductHierarchyNodeCount(41, 769, 604);
 
-		ProductHierarchy updatedProductHierarchy = productHierarchyRepository.findOne("F8-F018238");
+		ProductHierarchy updatedProductHierarchy = productHierarchyRepository.findById("F8-F018238").get();
 		assertTrue(updatedProductHierarchy.getDescription().equals("Turkey Crowns"));
 		assertTrue(updatedProductHierarchy.getParents().contains(new NodeData("F7-F011110", "07", "Xmas Turkeys", Arrays.asList(new LanguageDescription("Xmas Turkeys", "EN")))));
 
-		ProductHierarchy productHierarchyNode1 = productHierarchyRepository.findOne("F8-F018688");
+		ProductHierarchy productHierarchyNode1 = productHierarchyRepository.findById("F8-F018688").get();
 		assertNotNull(productHierarchyNode1);
-		ProductHierarchy productHierarchyNode2 = productHierarchyRepository.findOne("F8-F018725");
+		ProductHierarchy productHierarchyNode2 = productHierarchyRepository.findById("F8-F018725").get();
 		assertNotNull(productHierarchyNode2);
-		ProductHierarchy productHierarchyNode3 = productHierarchyRepository.findOne("F8-F018900");
+		ProductHierarchy productHierarchyNode3 = productHierarchyRepository.findById("F8-F018900").get();
 		assertNotNull(productHierarchyNode3);
 	}
 
@@ -252,7 +252,7 @@ public class ProductHierarchyMqAcceptanceTest {
 	}
 
 	public void assertHeaderAuditValues(String messageId, String lastUpdatedSource, String sourceTrandactionId) {
-		ProductHierarchy productHierarchy = productHierarchyRepository.findOne("F8-F011088");
+		ProductHierarchy productHierarchy = productHierarchyRepository.findById("F8-F011088").get();
 		assertEquals(productHierarchy.getMessageId(), messageId);
 		assertEquals(productHierarchy.getLastUpdatedSource(), Instant.parse(lastUpdatedSource + "Z"));
 		assertEquals(productHierarchy.getSourceTransactionId(), sourceTrandactionId);
