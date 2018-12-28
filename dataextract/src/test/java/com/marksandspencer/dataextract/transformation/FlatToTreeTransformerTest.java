@@ -6,8 +6,8 @@ import com.marksandspencer.dataextract.domain.NodeWithChildren;
 import com.marksandspencer.dataextract.domain.ProductHierarchyNode;
 import com.marksandspencer.dataextract.testutils.ProductHierarchyFlatNodesFactory;
 import com.marksandspencer.dataextract.testutils.ProductHierarchyTreeNodesFactory;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 import java.util.Collection;
 import java.util.List;
@@ -16,11 +16,11 @@ import java.util.stream.IntStream;
 import static com.marksandspencer.dataextract.testutils.ProductHierarchyFlatNodesFactory.DEFAULT_DEPTH;
 import static java.util.Arrays.asList;
 import static java.util.Collections.emptyList;
+import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.equalTo;
 import static org.hamcrest.Matchers.is;
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertThat;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class FlatToTreeTransformerTest {
 
@@ -64,7 +64,7 @@ public class FlatToTreeTransformerTest {
 
 	private static final String DEFAULT_LANGUAGE = "EN";
 
-	@Before
+	@BeforeEach
 	public void setUp() {
 		transformer = new FlatToTreeTransformer();
 	}

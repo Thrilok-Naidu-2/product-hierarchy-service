@@ -6,13 +6,14 @@ import com.marksandspencer.dataextract.domain.NodeWithChildReferences;
 import com.marksandspencer.dataextract.domain.NodeWithChildren;
 import com.marksandspencer.dataextract.testutils.ProductHierarchyTreeGraphFactory;
 import com.marksandspencer.dataextract.testutils.ProductHierarchyTreeNodesFactory;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import java.util.List;
 
 import static java.util.Arrays.asList;
 import static java.util.Collections.emptyList;
-import static org.junit.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 public class TreeStitcherTest {
 
@@ -70,20 +71,20 @@ public class TreeStitcherTest {
 
 	private TreeStitcher treeStitcher = new TreeStitcher();
 
-	@Test(expected = Exception.class)
+	@Test
 	public void topNodeShouldBeProvided() {
 		NodeWithChildren topNode = null;
 		List<NodeWithChildren> allNodes = emptyList();
 
-		treeStitcher.stitchTree(topNode, allNodes);
+		assertThrows(Exception.class, () -> treeStitcher.stitchTree(topNode, allNodes));
 	}
 
-	@Test(expected = Exception.class)
+	@Test
 	public void nodeListShouldBeProvided() {
 		NodeWithChildren topNode = treeNode_1();
 		List<NodeWithChildren> allNodes = null;
 
-		treeStitcher.stitchTree(topNode, allNodes);
+		assertThrows(Exception.class, () -> treeStitcher.stitchTree(topNode, allNodes));
 	}
 
 	@Test

@@ -15,9 +15,9 @@ import java.util.ArrayList;
 import java.util.List;
 
 import static java.util.Arrays.asList;
+import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.equalTo;
-import static org.junit.Assert.assertThat;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class CharacteristicsExtractAcceptanceTest extends BaseExtractAcceptanceTests {
 
@@ -95,7 +95,7 @@ public class CharacteristicsExtractAcceptanceTest extends BaseExtractAcceptanceT
 
     @Override
     protected void deleteTestEntities() {
-        testEntities.forEach(entity -> nodeCharacteristicsRepository.delete(entity.getId()));
+        testEntities.forEach(entity -> nodeCharacteristicsRepository.deleteById(entity.getId()));
 
     }
 

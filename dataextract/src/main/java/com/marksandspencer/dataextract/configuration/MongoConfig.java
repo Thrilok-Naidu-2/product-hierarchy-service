@@ -4,9 +4,9 @@ package com.marksandspencer.dataextract.configuration;
 import com.mongodb.MongoClient;
 import com.mongodb.MongoClientOptions;
 import com.mongodb.MongoClientURI;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Profile;
 
 @Configuration
@@ -24,6 +24,7 @@ public class MongoConfig {
                 .builder()
                 .sslEnabled(azureConn)
                 .maxConnectionIdleTime(maxConnectionIdleTimeInMs)
+                .applicationName("producthierarchy-service-dataextract")
                 .build();
     }
 
@@ -34,7 +35,8 @@ public class MongoConfig {
                 MongoClientOptions
                         .builder()
                         .sslEnabled(azureConn)
-                        .maxConnectionIdleTime(maxConnectionIdleTimeInMs));
+                        .maxConnectionIdleTime(maxConnectionIdleTimeInMs)
+                        .applicationName("producthierarchy-service-dataextract"));
     }
 
     @Bean
