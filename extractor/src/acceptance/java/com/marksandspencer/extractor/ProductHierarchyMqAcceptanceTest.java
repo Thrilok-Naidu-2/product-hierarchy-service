@@ -16,10 +16,10 @@ import com.marksandspencer.extractor.mq.MqPrimaryListener;
 import com.marksandspencer.extractor.repository.ProductHierarchyRepository;
 import com.marksandspencer.utils.middleware.domain.DeptDescTranslation;
 import com.marksandspencer.utils.middleware.service.DeptDescTranslationService;
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Test;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.EnableAutoConfiguration;
@@ -27,7 +27,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jms.annotation.EnableJms;
 import org.springframework.jms.core.JmsTemplate;
 import org.springframework.test.context.ActiveProfiles;
-import org.springframework.test.context.junit4.SpringRunner;
+import org.springframework.test.context.junit.jupiter.SpringExtension;
 
 import javax.annotation.Resource;
 import javax.inject.Inject;
@@ -38,15 +38,15 @@ import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.TimeUnit;
 
-import static junit.framework.TestCase.assertNotNull;
 import static org.awaitility.Awaitility.await;
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.boot.test.context.SpringBootTest.WebEnvironment.RANDOM_PORT;
 
 
-@RunWith(SpringRunner.class)
+@ExtendWith(SpringExtension.class)
 @SpringBootTest(webEnvironment = RANDOM_PORT,
 		classes = {TestMqConfig.class, ApplicationConfig.class, MqPrimaryListener.class, MqListener.class, ProductHierarchyUpdateHandler.class, ProductHierarchyDeletionHandler.class, MqMessageHandler.class},
 		properties = {"spring.artemis.mode=embedded"})
@@ -100,14 +100,14 @@ public class ProductHierarchyMqAcceptanceTest {
 
 	public static final String HIERARCHY_LEVEL_8 = "08";
 
-	@Before
+	@BeforeEach
 	public void setup() throws InterruptedException {
 		//TODO Introducing to mitigate the MQ Exception which occur randomly . Need to revisit Later
 		Thread.sleep(10000);
 		prepareDeptDescTranslationRepository();
 	}
 
-	@After
+	@AfterEach
 	public void tearDown() throws Exception {
 		productHierarchyRepository.deleteAll();
 
