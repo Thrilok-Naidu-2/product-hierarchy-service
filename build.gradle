@@ -92,7 +92,11 @@ configure(subprojects.findAll {it.name in ["extractor","webservice","dataextract
         compile "org.springframework.boot:spring-boot-starter-web:${springBootVersion}"
         compile "org.springframework.boot:spring-boot-starter-data-mongodb:${springBootVersion}"
 
-        testCompile "junit:junit:4.12"
+        testCompile group: 'org.mockito', name: 'mockito-core', version: '2.22.0'
+        testCompile group: 'org.mockito', name: 'mockito-junit-jupiter', version: '2.22.0'
+        testCompile "org.junit.jupiter:junit-jupiter-engine:5.2.0"
+        testRuntime("org.junit.platform:junit-platform-launcher:1.2.0")
+        testRuntime("org.junit.vintage:junit-vintage-engine:5.2.0")
         testCompile "org.springframework.boot:spring-boot-starter-test:${springBootVersion}"
     }
 
