@@ -11,15 +11,16 @@ import com.marksandspencer.utils.raml.RamlValidator;
 import io.restassured.RestAssured;
 import io.restassured.http.ContentType;
 import org.hamcrest.Matchers;
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Test;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.TestInstance;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.context.embedded.LocalServerPort;
+import org.springframework.boot.web.server.LocalServerPort;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.ActiveProfiles;
-import org.springframework.test.context.junit4.SpringRunner;
+import org.springframework.test.context.junit.jupiter.SpringExtension;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -38,9 +39,10 @@ import static org.junit.Assert.assertTrue;
 import static org.springframework.boot.test.context.SpringBootTest.WebEnvironment.RANDOM_PORT;
 import static org.springframework.http.MediaType.APPLICATION_JSON_VALUE;
 
-@RunWith(SpringRunner.class)
+@ExtendWith(SpringExtension.class)
 @SpringBootTest(webEnvironment = RANDOM_PORT)
 @ActiveProfiles("test")
+@TestInstance(TestInstance.Lifecycle.PER_CLASS)
 public class ParentNodeQueriesAcceptanceTest {
 
     private static final HierarchyLevel[] HIERARCHY_LEVELS = HierarchyLevel.values();
@@ -123,7 +125,7 @@ public class ParentNodeQueriesAcceptanceTest {
 
     private ProductHierarchyNode defaultNode;
 
-    @Before
+    @BeforeEach
     public void setup() {
         assertEquals(NUM_OF_LEVELS, HIERARCHY_LEVELS.length);
 
@@ -133,7 +135,7 @@ public class ParentNodeQueriesAcceptanceTest {
         buildTestFixture();
     }
 
-    @After
+    @AfterEach
     public void tearDown() {
         deleteTestFixture();
     }
@@ -295,9 +297,9 @@ public class ParentNodeQueriesAcceptanceTest {
                 .pathParam(PARAM_NODE_VALUE, nodeValue)
                 .pathParam(PARAM_NODE_LEVEL, nodeLevelCode)
                 .pathParam(PARAM_PARENT_NODE_LEVEL, parentLevelCode)
-        .when()
+                .when()
                 .get(getParentAtLevelPath())
-        .then()
+                .then()
                 .statusCode(404)
                 .body(matchesJsonSchemaInClasspath(ERROR_SCHEMA_JSON));
     }
@@ -452,9 +454,9 @@ public class ParentNodeQueriesAcceptanceTest {
                 .pathParam(PARAM_PARENT_NODE_LEVEL, parentLevelCode)
                 .contentType(ContentType.JSON)
                 .body(buildPostBodyRequestValues(NOT_EXISTING_NODE_VALUE, nodeValue1 , nodeValue2))
-        .when()
+                .when()
                 .post(getParentAtLevelForMultipleChildNodesPath())
-        .then()
+                .then()
                 .statusCode(200)
                 .body(matchesJsonSchemaInClasspath(GET_PARENT_NODE_SCHEMA_FOR_MULTIPLE_CHILD_NODES_JSON))
                 .body(VALUE, hasItems(nodeValue1, nodeValue2))
@@ -487,9 +489,9 @@ public class ParentNodeQueriesAcceptanceTest {
                 .pathParam(PARAM_PARENT_NODE_LEVEL, parentLevelCode)
                 .contentType(ContentType.JSON)
                 .body(buildPostBodyRequestValues(NOT_EXISTING_NODE_VALUE, NOT_EXISTING_NODE_VALUE1))
-        .when()
+                .when()
                 .post(getParentAtLevelForMultipleChildNodesPath())
-        .then()
+                .then()
                 .statusCode(200)
                 .body("$", Matchers.hasSize(0));
 
@@ -501,7 +503,7 @@ public class ParentNodeQueriesAcceptanceTest {
         int defaultIndex = randomIndex(defaultNodes);
         defaultNode = defaultNodes.get(defaultIndex);
 
-        productHierarchyRepository.save(testNodes);
+        productHierarchyRepository.saveAll(testNodes);
     }
 
     private void rebuildTestFixtureForNonBaseLeaf() {
@@ -514,7 +516,7 @@ public class ParentNodeQueriesAcceptanceTest {
         defaultNodes = buildDefaultNodesWithNonBaseLeaf();
         defaultNode = defaultNodes.get(0);
 
-        productHierarchyRepository.save(testNodes);
+        productHierarchyRepository.saveAll(testNodes);
     }
 
     private List<ProductHierarchyNode> buildDefaultNodes() {
@@ -544,7 +546,7 @@ public class ParentNodeQueriesAcceptanceTest {
     }
 
     private void deleteTestFixture() {
-        productHierarchyRepository.delete(testNodes);
+        productHierarchyRepository.deleteAll(testNodes);
     }
 
     private void resetTestFixtureWithoutLevel(int missingLevel) {
@@ -555,7 +557,7 @@ public class ParentNodeQueriesAcceptanceTest {
         defaultNodes = buildDefaultNodes();
         int defaultIndex = randomIndex(defaultNodes);
         defaultNode = defaultNodes.get(defaultIndex);
-        productHierarchyRepository.save(testNodes);
+        productHierarchyRepository.saveAll(testNodes);
     }
 
     private String getParentAtLevelPath() {
