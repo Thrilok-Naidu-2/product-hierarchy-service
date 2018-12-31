@@ -8,14 +8,15 @@ import com.marksandspencer.producthierarchy.repository.ProductHierarchyRepositor
 import com.marksandspencer.producthierarchy.testutils.ProductHierarchyFactory;
 import io.restassured.RestAssured;
 import io.restassured.http.ContentType;
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Test;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.TestInstance;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.context.embedded.LocalServerPort;
+import org.springframework.boot.web.server.LocalServerPort;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.test.context.junit4.SpringRunner;
+import org.springframework.test.context.junit.jupiter.SpringExtension;
 
 import static com.marksandspencer.producthierarchy.testutils.NodeValueFactory.buildPostBodyRequestValues;
 import static io.restassured.RestAssured.basic;
@@ -24,8 +25,10 @@ import static io.restassured.module.jsv.JsonSchemaValidator.matchesJsonSchemaInC
 import static org.hamcrest.Matchers.is;
 import static org.springframework.boot.test.context.SpringBootTest.WebEnvironment.RANDOM_PORT;
 
-@RunWith(SpringRunner.class)
+
+@ExtendWith(SpringExtension.class)
 @SpringBootTest(webEnvironment = RANDOM_PORT)
+@TestInstance(TestInstance.Lifecycle.PER_CLASS)
 public class DownstreamIntegrationTest {
 
 	private static final String PARAM_NODE_LEVEL = "nodeLevel";
@@ -62,14 +65,14 @@ public class DownstreamIntegrationTest {
 
 	private ProductHierarchyNode testNode;
 
-	@Before
+	@BeforeEach
 	public void setup() {
 		final UserConfig.User user = userConfig.getUser();
 		RestAssured.authentication = basic(user.getName(), user.getPassword());
 		buildTestFixture();
 	}
 
-	@After
+	@AfterEach
 	public void tearDown() {
 		deleteTestFixture();
 	}
