@@ -41,3 +41,19 @@ dependencies {
     acceptanceTestCompile "io.rest-assured:rest-assured:3.2.0"
     acceptanceTestCompile "org.awaitility:awaitility:3.1.2"
 }
+
+bootRun {
+// This line loads all command line arguments into gradle
+    systemProperties = System.properties
+}
+bootJar {
+    enabled = false
+}
+test {
+    useJUnitPlatform()
+}
+acceptanceTest {
+    useJUnitPlatform()
+}
+integrationTest {
+    useJUnitPlatform() }
