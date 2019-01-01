@@ -1,19 +1,19 @@
 package com.marksandspencer.dataextract.controller;
 
 import com.marksandspencer.blob.service.BlobManager;
-import com.marksandspencer.dataextract.domain.status.DataExtractStatus;
-import com.marksandspencer.dataextract.domain.status.ExtractStatus;
 import com.marksandspencer.dataextract.domain.response.CompletedResponse;
 import com.marksandspencer.dataextract.domain.response.DataExtractResponse;
 import com.marksandspencer.dataextract.domain.response.ErrorResponse;
 import com.marksandspencer.dataextract.domain.response.OngoingResponse;
+import com.marksandspencer.dataextract.domain.status.DataExtractStatus;
+import com.marksandspencer.dataextract.domain.status.ExtractStatus;
 import com.marksandspencer.dataextract.helper.ExtractTimeUtils;
 import org.apache.commons.lang3.NotImplementedException;
-import org.junit.Test;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
-import org.mockito.runners.MockitoJUnitRunner;
+import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.HttpStatus;
 
 import java.time.Instant;
@@ -23,9 +23,10 @@ import static com.marksandspencer.dataextract.domain.status.ExtractStatus.FAILED
 import static com.marksandspencer.dataextract.domain.status.ExtractStatus.IN_PROGRESS;
 import static com.marksandspencer.dataextract.domain.status.ExtractStatus.STARTED;
 import static org.junit.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.when;
 
-@RunWith(MockitoJUnitRunner.class)
+@ExtendWith(MockitoExtension.class)
 public class ResponseBuilderTest {
 
     private static final String EXTRACT_NAME = "anyExtractName";
@@ -95,11 +96,12 @@ public class ResponseBuilderTest {
         assertEquals(expectedResponse, result);
     }
 
-    @Test(expected = NotImplementedException.class)
+    @Test
     public void createReponseNotImplementedForFailedStatus() {
         DataExtractStatus  dataExtractStatus = new DataExtractStatus(EXTRACT_NAME, CURRENT_TIME, FAILED);
 
-        DataExtractResponse result = responseBuilder.createResponse(dataExtractStatus);
+        assertThrows(NotImplementedException.class,
+                () -> responseBuilder.createResponse(dataExtractStatus));
     }
 
     @Test
@@ -147,11 +149,12 @@ public class ResponseBuilderTest {
         assertEquals(HTTP_CODE_CREATED, statusCode.value());
     }
 
-    @Test(expected = NotImplementedException.class)
+    @Test
     public void selectStatusCodeNotImplementedForFailedStatus() {
         when(dataExtractStatus.getExtractStatus()).thenReturn(FAILED);
 
-        responseBuilder.selectStatusCode(dataExtractStatus);
+        assertThrows(NotImplementedException.class,
+                () -> responseBuilder.selectStatusCode(dataExtractStatus));
     }
 
 }

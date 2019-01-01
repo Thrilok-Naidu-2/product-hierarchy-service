@@ -3,11 +3,11 @@ package com.marksandspencer.dataextract.service;
 import com.marksandspencer.dataextract.domain.status.DataExtractStatus;
 import com.marksandspencer.dataextract.helper.ExtractTimeUtils;
 import com.marksandspencer.dataextract.repository.DataExtractStatusRepository;
-import org.junit.Before;
-import org.junit.Test;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
-import org.mockito.runners.MockitoJUnitRunner;
+import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.time.Instant;
 
@@ -15,16 +15,16 @@ import static com.marksandspencer.dataextract.domain.status.ExtractStatus.COMPLE
 import static com.marksandspencer.dataextract.domain.status.ExtractStatus.FAILED;
 import static com.marksandspencer.dataextract.domain.status.ExtractStatus.IN_PROGRESS;
 import static com.marksandspencer.dataextract.domain.status.ExtractStatus.STARTED;
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertTrue;
-import static org.mockito.Matchers.anyString;
-import static org.mockito.Matchers.eq;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-@RunWith(MockitoJUnitRunner.class)
+@ExtendWith(MockitoExtension.class)
 public class DataExtractStatusHelperTest {
 
     private static final Instant EXTRACT_TIME = Instant.now();
@@ -42,7 +42,7 @@ public class DataExtractStatusHelperTest {
 
     private DataExtractStatusHelper dataExtractStatusHelper;
 
-    @Before
+    @BeforeEach
     public void setup() {
         dataExtractStatusHelper = new DataExtractStatusHelper(dataExtractStatusRepository, extractTimeUtils, EXTRACT_NAME);
     }
@@ -62,7 +62,7 @@ public class DataExtractStatusHelperTest {
     }
 
     @Test
-    public void shouldCreateNewStatusIfDoesNotExistWhenSettingStatus() throws InterruptedException {
+    public void shouldCreateNewStatusIfDoesNotExistWhenSettingStatus() {
         when(dataExtractStatusRepository.findByExtractName(EXTRACT_NAME)).thenReturn(null);
         when(extractTimeUtils.getCurrentTime()).thenReturn(EXTRACT_TIME);
 
@@ -137,7 +137,6 @@ public class DataExtractStatusHelperTest {
 
     @Test
     public void shouldNeedNewExtractWhenLastGeneratedExtractHasExpired() {
-        when(extractTimeUtils.getCurrentTime()).thenReturn(Instant.now());
         final DataExtractStatus dataExtractStatus = new DataExtractStatus(EXTRACT_NAME, EXTRACT_TIME, COMPLETED);
         when(extractTimeUtils.hasExpired(EXTRACT_TIME)).thenReturn(true);
 
@@ -148,7 +147,6 @@ public class DataExtractStatusHelperTest {
 
     @Test
     public void shouldNotNeedNewExtractWhenLastGeneratedExtractHasNotExpired() {
-        when(extractTimeUtils.getCurrentTime()).thenReturn(Instant.now());
         final DataExtractStatus dataExtractStatus = new DataExtractStatus(EXTRACT_NAME, EXTRACT_TIME, COMPLETED);
         when(extractTimeUtils.hasExpired(EXTRACT_TIME)).thenReturn(false);
 

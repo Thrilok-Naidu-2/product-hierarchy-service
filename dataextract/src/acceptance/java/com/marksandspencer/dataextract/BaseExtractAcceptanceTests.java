@@ -8,16 +8,16 @@ import com.marksandspencer.utils.raml.RamlValidator;
 import io.restassured.RestAssured;
 import io.restassured.module.jsv.JsonSchemaValidator;
 import io.restassured.response.ValidatableResponse;
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Test;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.context.embedded.LocalServerPort;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.web.server.LocalServerPort;
+import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.context.ActiveProfiles;
-import org.springframework.test.context.TestPropertySource;
-import org.springframework.test.context.junit4.SpringRunner;
+import org.springframework.test.context.junit.jupiter.SpringExtension;
 
 import java.io.UnsupportedEncodingException;
 import java.net.URI;
@@ -34,15 +34,15 @@ import static io.restassured.RestAssured.when;
 import static java.time.temporal.ChronoUnit.HOURS;
 import static org.hamcrest.CoreMatchers.is;
 import static org.hamcrest.Matchers.startsWith;
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertTrue;
-import static org.junit.Assert.fail;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
 import static org.springframework.boot.test.context.SpringBootTest.WebEnvironment.RANDOM_PORT;
 
-@RunWith(SpringRunner.class)
+@ExtendWith(SpringExtension.class)
 @SpringBootTest(webEnvironment = RANDOM_PORT)
 @ActiveProfiles("test")
-@TestPropertySource(properties = {"security.basic.enabled = false"})
+@DirtiesContext
 public abstract class BaseExtractAcceptanceTests {
 
     protected static final int HTTP_CODE_OK = 200;
@@ -100,13 +100,13 @@ public abstract class BaseExtractAcceptanceTests {
 
     protected abstract void deleteTestEntities();
 
-    @Before
+    @BeforeEach
     public void setup() {
         setAuthentication();
         buildTestFixture();
     }
 
-    @After
+    @AfterEach
     public void teardown() {
         clearUpTestFixure();
     }
@@ -262,7 +262,7 @@ public abstract class BaseExtractAcceptanceTests {
     protected void ensureStatusEmpty() {
         final DataExtractStatus dataExtractStatus  = dataExtractStatusRepository.findByExtractName(getExtractName());
         if (dataExtractStatus != null) {
-            dataExtractStatusRepository.delete(dataExtractStatus.getId());
+            dataExtractStatusRepository.deleteById(dataExtractStatus.getId());
         }
     }
 
