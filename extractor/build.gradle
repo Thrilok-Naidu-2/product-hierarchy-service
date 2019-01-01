@@ -51,3 +51,20 @@ dependencies {
     integrationTestCompile "com.github.tomakehurst:wiremock:2.20.0"
 }
 
+bootRun {
+// This line loads all command line arguments into gradle
+    systemProperties = System.properties
+}
+bootJar {
+    enabled = false
+}
+test {
+    useJUnitPlatform()
+}
+acceptanceTest {
+    useJUnitPlatform()
+}
+integrationTest {
+    useJUnitPlatform() 
+}
+
