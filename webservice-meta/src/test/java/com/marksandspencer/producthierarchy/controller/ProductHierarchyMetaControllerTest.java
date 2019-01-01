@@ -7,8 +7,8 @@ import com.marksandspencer.producthierarchy.factory.ProductHierarchyFactory;
 import com.marksandspencer.producthierarchy.service.ProductHierarchyMetaService;
 import com.marksandspencer.producthierarchy.service.impl.ProductHierarchyMetaServiceImpl;
 import io.restassured.module.mockmvc.RestAssuredMockMvc;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.springframework.data.web.PageableHandlerMethodArgumentResolver;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.test.web.servlet.MockMvcBuilder;
@@ -52,7 +52,7 @@ public class ProductHierarchyMetaControllerTest {
 	private static final String CONTRACT_RAML_RESPONSES_GET_PRODUCT_HIERARCHY_INTEGRITY_DATA_200_SCHEMA_JSON = CONTRACT_RAML_RESPONSES_PATH + "get-producthierarchy-integrity-data-200.schema.json";
 
 
-	@Before
+	@BeforeEach
 	public void setup() {
 		final MockMvcBuilder mocMvcBuilder = MockMvcBuilders.standaloneSetup(new ProductHierarchyMetaController(productHierarchyMetaService)).setCustomArgumentResolvers(new PageableHandlerMethodArgumentResolver()).setControllerAdvice(new RestResponseEntityExceptionHandler());
 		RestAssuredMockMvc.standaloneSetup(mocMvcBuilder);

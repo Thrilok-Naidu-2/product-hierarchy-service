@@ -5,23 +5,26 @@ import com.marksandspencer.producthierarchy.configuration.UserConfig;
 import io.restassured.RestAssured;
 import io.restassured.config.RestAssuredConfig;
 import io.restassured.config.SSLConfig;
-import org.junit.Before;
-import org.junit.Test;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.BeforeEach;
+//import org.junit.runner.RunWith;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.context.embedded.LocalServerPort;
+import org.springframework.boot.web.server.LocalServerPort;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.ActiveProfiles;
-import org.springframework.test.context.junit4.SpringRunner;
+import org.springframework.test.context.junit.jupiter.SpringExtension;
+//import org.springframework.test.context.junit4.SpringRunner;
 
 import static io.restassured.RestAssured.basic;
 import static io.restassured.RestAssured.given;
+import static io.restassured.module.jsv.JsonSchemaValidator.matchesJsonSchema;
 import static io.restassured.module.jsv.JsonSchemaValidator.matchesJsonSchemaInClasspath;
 import static org.springframework.boot.test.context.SpringBootTest.WebEnvironment.RANDOM_PORT;
 
-@RunWith(SpringRunner.class)
+@ExtendWith(SpringExtension.class)
 @SpringBootTest(webEnvironment = RANDOM_PORT)
 @ActiveProfiles("test")
 public class ExceptionControllerTest {
@@ -41,13 +44,16 @@ public class ExceptionControllerTest {
 
     private final RestAssuredConfig relaxedValidationConfig = RestAssured.config().sslConfig(new SSLConfig().relaxedHTTPSValidation());
 
+    private static final String COMMON_ERROR_RESPONSE_SCHEMA_JSON = "contract/raml/common/common-error-response.schema.json";
+
 
     /**
      * Pre-test method to prepare the database for the tests.
      */
-    @Before
+    @BeforeEach
     public void setup() {
         path = productHierarchyConfig.getEndpoint() + ":" + port + "/api/meta/v1";
+        System.out.println("path...." + path);
         final UserConfig.User user = userConfig.getUser();
         RestAssured.authentication = basic(user.getName(), user.getPassword());
     }
@@ -58,7 +64,7 @@ public class ExceptionControllerTest {
         given().config(relaxedValidationConfig).accept(MediaType.APPLICATION_JSON_VALUE).get(path + "/data/integrity")
                 .then()
                 .statusCode(HttpStatus.UNAUTHORIZED.value())
-                .body(matchesJsonSchemaInClasspath("contract/raml/common/common-error-response.schema.json"));
+                .body(matchesJsonSchemaInClasspath(COMMON_ERROR_RESPONSE_SCHEMA_JSON));
     }
 
     @Test()
@@ -75,7 +81,7 @@ public class ExceptionControllerTest {
         given().config(relaxedValidationConfig).accept(MediaType.APPLICATION_JSON_VALUE).get(path + META_SERVICE_PATH)
                 .then()
                 .statusCode(HttpStatus.UNAUTHORIZED.value())
-                .body(matchesJsonSchemaInClasspath("contract/raml/common/common-error-response.schema.json"));
+                .body(matchesJsonSchemaInClasspath(COMMON_ERROR_RESPONSE_SCHEMA_JSON));
     }
 
 

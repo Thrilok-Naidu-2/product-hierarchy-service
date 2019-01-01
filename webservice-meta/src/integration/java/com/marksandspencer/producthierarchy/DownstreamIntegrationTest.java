@@ -12,17 +12,19 @@ import io.restassured.config.RestAssuredConfig;
 import io.restassured.config.SSLConfig;
 import org.apache.http.HttpStatus;
 import org.hamcrest.Matchers;
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Test;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+//import org.junit.runner.RunWith;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.context.embedded.LocalServerPort;
+import org.springframework.boot.web.server.LocalServerPort;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.ActiveProfiles;
-import org.springframework.test.context.junit4.SpringRunner;
+import org.springframework.test.context.junit.jupiter.SpringExtension;
+//import org.springframework.test.context.junit4.SpringRunner;
 
 import java.io.File;
 import java.util.ArrayList;
@@ -38,7 +40,7 @@ import static org.springframework.boot.test.context.SpringBootTest.WebEnvironmen
 /**
  * These tests are to check the whole pipeline, from populating the database to what the API returns.
  */
-@RunWith(SpringRunner.class)
+@ExtendWith(SpringExtension.class)
 @SpringBootTest(webEnvironment = RANDOM_PORT)
 @ActiveProfiles("test")
 public class DownstreamIntegrationTest {
@@ -108,7 +110,7 @@ public class DownstreamIntegrationTest {
     /**
 	 * Pre-test method to prepare the database for the tests.
 	 */
-	@Before
+	@BeforeEach
 	public void setup() {
 		path = productHierarchyConfig.getEndpoint() + ":" + port + "/api/meta/v1";
 		final UserConfig.User user = userConfig.getUser();
@@ -121,13 +123,13 @@ public class DownstreamIntegrationTest {
 
 		productHierarchyIntegrityDatas = new ArrayList<>();
 		productHierarchyIntegrityDatas.add(testIntegrityDataService);
-		productHierarchyIntegrityDataRepository.save(productHierarchyIntegrityDatas);
+		productHierarchyIntegrityDataRepository.saveAll(productHierarchyIntegrityDatas);
 	}
 
-	@After
+	@AfterEach
 	public void tearDown() {
 		if (newlyCreatedProductHierarchies != null && newlyCreatedProductHierarchies.size() > 0) {
-			productHierarchyRepository.delete(newlyCreatedProductHierarchies);
+			productHierarchyRepository.deleteAll(newlyCreatedProductHierarchies);
 		}
 	}
 
@@ -153,18 +155,6 @@ public class DownstreamIntegrationTest {
 				.get(path + DATA_INTEGRITY_PATH)
 				.then().statusCode(HttpStatus.SC_OK)
 				.body(matchesJsonSchemaInClasspath(CONTRACT_RAML_RESPONSES_GET_PRODUCTHIERARCHY_INTEGRITY_DATA_200_SCHEMA_JSON));
-	}
-
-	@Test
-	public void shouldGetInternalServerErrorByProductHierarchyIntegrityDataListForMissingQueryParam() {
-		given()
-				.config(relaxedValidationConfig)
-				.queryParam(QUERY_PARAM_FROMDATE, fromDateStr)
-				.when()
-				.post(path + DATA_INTEGRITY_PATH)
-				.then()
-				.statusCode(SC_INTERNAL_SERVER_ERROR);
-
 	}
 
 	@Test
@@ -204,4 +194,15 @@ public class DownstreamIntegrationTest {
 				.body(Matchers.containsString("tabData"));
 	}
 
+	@Test
+	public void shouldGetInternalServerErrorByProductHierarchyIntegrityDataListForMissingQueryParam() {
+		given()
+				.config(relaxedValidationConfig)
+				.queryParam(QUERY_PARAM_FROMDATE, fromDateStr)
+				.when()
+				.post(path + DATA_INTEGRITY_PATH)
+				.then()
+				.statusCode(SC_INTERNAL_SERVER_ERROR);
+
+	}
 }
