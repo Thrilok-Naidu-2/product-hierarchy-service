@@ -9,9 +9,7 @@ import com.marksandspencer.producthierarchy.repository.ProductHierarchyRepositor
 import com.marksandspencer.producthierarchy.service.impl.ProductHierarchyMetaServiceImpl;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Disabled;
-//import org.junit.Rule;
 import org.junit.jupiter.api.Test;
-//import org.junit.rules.ExpectedException;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.scheduling.annotation.AsyncResult;
 
@@ -28,7 +26,6 @@ import static java.util.concurrent.Executors.newFixedThreadPool;
 import static org.hamcrest.CoreMatchers.is;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
-//import static org.junit.Assert.assertThat;
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
@@ -47,9 +44,6 @@ public class ProductHierarchyMetaServiceTest {
 	public static final String TEXT_PLAIN = "text/plain";
 
 	public static final String STARTED = "Started";
-
-//	@Rule
-//	public ExpectedException thrown = ExpectedException.none();
 
 	private final List<SourceTransactionIds> defaultSourceTransactionIDs = ProductHierarchyFactory.getSourceTransactionIds();
 
