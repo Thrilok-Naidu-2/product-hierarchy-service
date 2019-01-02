@@ -45,7 +45,6 @@ dependencies {
     testCompile "de.flapdoodle.embed:de.flapdoodle.embed.mongo:2.1.1"
     testCompile 'org.awaitility:awaitility:3.1.2'
 
-    acceptanceTestCompile "io.rest-assured:rest-assured:3.2.0"
     acceptanceTestCompile "javax.inject:javax.inject:1"
 
     integrationTestCompile "com.github.tomakehurst:wiremock:2.20.0"
@@ -67,4 +66,3 @@ acceptanceTest {
 integrationTest {
     useJUnitPlatform() 
 }
-

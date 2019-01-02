@@ -40,7 +40,7 @@ public class ApplicationConfig  implements WebMvcConfigurer {
         return MongoClientOptions
                 .builder()
                 .sslEnabled(azureConn)
-                .applicationName("productHierarchy-service-extractor")
+                .applicationName("productHierarchy-service-extractor-test")
                 .maxConnectionIdleTime(maxConnectionIdleTimeInMs)
                 .build();
     }
