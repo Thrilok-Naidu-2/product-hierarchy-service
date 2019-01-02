@@ -14,6 +14,8 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Profile;
+import org.springframework.data.mongodb.config.EnableMongoAuditing;
+import org.springframework.data.mongodb.repository.config.EnableMongoRepositories;
 import org.springframework.web.servlet.config.annotation.CorsRegistry;
 import org.springframework.web.servlet.config.annotation.EnableWebMvc;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
@@ -21,6 +23,8 @@ import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 @EnableWebMvc
 @EnableCaching
 @Configuration
+@EnableMongoAuditing
+@EnableMongoRepositories(basePackages = "com.marksandspencer.extractor.repository")
 @ComponentScan(value = {"com.marksandspencer.utils", "com.marksandspencer.extractor"})
 public class ApplicationConfig implements WebMvcConfigurer {
 
@@ -43,6 +47,7 @@ public class ApplicationConfig implements WebMvcConfigurer {
 			MongoClientOptions
 				.builder()
 				.sslEnabled(azureConn)
+				.applicationName("product-hierarchy-data-integrity-extractor")
 				.maxConnectionIdleTime(maxConnectionIdleTimeInMs));
 	}
 
@@ -59,6 +64,7 @@ public class ApplicationConfig implements WebMvcConfigurer {
 		return MongoClientOptions
 			.builder()
 			.sslEnabled(azureConn)
+			.applicationName("product-hierarchy-data-integrity-extractor")
 			.maxConnectionIdleTime(maxConnectionIdleTimeInMs)
 			.build();
 	}
