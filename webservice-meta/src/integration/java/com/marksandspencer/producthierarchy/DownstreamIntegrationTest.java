@@ -15,16 +15,15 @@ import org.hamcrest.Matchers;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.TestInstance;
 import org.junit.jupiter.api.extension.ExtendWith;
-//import org.junit.runner.RunWith;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.web.server.LocalServerPort;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.web.server.LocalServerPort;
 import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
-//import org.springframework.test.context.junit4.SpringRunner;
 
 import java.io.File;
 import java.util.ArrayList;
@@ -43,166 +42,168 @@ import static org.springframework.boot.test.context.SpringBootTest.WebEnvironmen
 @ExtendWith(SpringExtension.class)
 @SpringBootTest(webEnvironment = RANDOM_PORT)
 @ActiveProfiles("test")
+@TestInstance(TestInstance.Lifecycle.PER_CLASS)
 public class DownstreamIntegrationTest {
 
-	private static final String COUNT_PATH = "/count/";
+    private static final String COUNT_PATH = "/count/";
 
-	private static final String DATA_INTEGRITY_PATH = "/data/integrity/";
+    private static final String DATA_INTEGRITY_PATH = "/data/integrity/";
 
-	private final String fromDateStr = "28-05-2018";
+    private final String fromDateStr = "28-05-2018";
 
-	private final String toDateStr = "29-05-2018";
-
-
-	@Autowired
-	private ProductHierarchyRepository productHierarchyRepository;
-
-	@Autowired
-	private ProductHierarchyIntegrityDataRepository productHierarchyIntegrityDataRepository;
+    private final String toDateStr = "29-05-2018";
 
 
-	@Autowired
-	private ProductHierarchyConfig productHierarchyConfig;
+    @Autowired
+    private ProductHierarchyRepository productHierarchyRepository;
 
-	@Autowired
-	private UserConfig userConfig;
+    @Autowired
+    private ProductHierarchyIntegrityDataRepository productHierarchyIntegrityDataRepository;
 
-	@Autowired
-	private MongoTemplate mongoTemplate;
 
-	@LocalServerPort
-	private int port;
+    @Autowired
+    private ProductHierarchyConfig productHierarchyConfig;
 
-	private String path;
+    @Autowired
+    private UserConfig userConfig;
 
-	private int initialData;
+    @Autowired
+    private MongoTemplate mongoTemplate;
 
-	private List<ProductHierarchy> newlyCreatedProductHierarchies;
+    @LocalServerPort
+    private int port;
 
-	private List<ProductHierarchyIntegrityData> productHierarchyIntegrityDatas;
+    private String path;
 
-	private ProductHierarchyIntegrityData testIntegrityDataService = buildTestIntegrityDataService();
+    private int initialData;
 
-	private ProductHierarchyIntegrityData buildTestIntegrityDataService() {
-		return ProductHierarchyFactory.getProductHierarchyIntegrityData();
-	}
+    private List<ProductHierarchy> newlyCreatedProductHierarchies;
 
-	private ProductHierarchy testProductHierarchies = buildTestProductHierarchies();
+    private List<ProductHierarchyIntegrityData> productHierarchyIntegrityDatas;
 
-	private ProductHierarchy buildTestProductHierarchies() {
-		return ProductHierarchyFactory.getProductHierarchy();
-	}
+    private ProductHierarchyIntegrityData testIntegrityDataService = buildTestIntegrityDataService();
 
-	private final RestAssuredConfig relaxedValidationConfig = RestAssured.config().sslConfig(new SSLConfig().relaxedHTTPSValidation());
+    private ProductHierarchyIntegrityData buildTestIntegrityDataService() {
+        return ProductHierarchyFactory.getProductHierarchyIntegrityData();
+    }
 
-	private static final String CONTRACT_RAML_RESPONSES_PATH = "contract/raml/responses/";
-	
-	private static final String CONTRACT_RAML_RESPONSES_GET_PRODUCTHIERARCHY_INTEGRITY_DATA_200_SCHEMA_JSON = CONTRACT_RAML_RESPONSES_PATH + "get-producthierarchy-integrity-data-200.schema.json";
+    private ProductHierarchy testProductHierarchies = buildTestProductHierarchies();
 
-	public static final String QUERY_PARAM_FROMDATE = "fromDate";
+    private ProductHierarchy buildTestProductHierarchies() {
+        return ProductHierarchyFactory.getProductHierarchy();
+    }
 
-	public static final String QUERY_PARAM_TODATE = "toDate";
+    private final RestAssuredConfig relaxedValidationConfig = RestAssured.config().sslConfig(new SSLConfig().relaxedHTTPSValidation());
+
+    private static final String CONTRACT_RAML_RESPONSES_PATH = "contract/raml/responses/";
+
+    private static final String CONTRACT_RAML_RESPONSES_GET_PRODUCTHIERARCHY_INTEGRITY_DATA_200_SCHEMA_JSON = CONTRACT_RAML_RESPONSES_PATH + "get-producthierarchy-integrity-data-200.schema.json";
+
+    public static final String QUERY_PARAM_FROMDATE = "fromDate";
+
+    public static final String QUERY_PARAM_TODATE = "toDate";
 
     private static final String META_SERVICE_GETTABDATA_PATH = "/api/meta/gettabdata";
 
     private String baseUrl = "http://localhost:";
 
     /**
-	 * Pre-test method to prepare the database for the tests.
-	 */
-	@BeforeEach
-	public void setup() {
-		path = productHierarchyConfig.getEndpoint() + ":" + port + "/api/meta/v1";
-		final UserConfig.User user = userConfig.getUser();
-		RestAssured.authentication = basic(user.getName(), user.getPassword());
-		newlyCreatedProductHierarchies = new ArrayList<>();
+     * Pre-test method to prepare the database for the tests.
+     */
+    @BeforeEach
+    public void setup() {
+        path = productHierarchyConfig.getEndpoint() + ":" + port + "/api/meta/v1";
+        final UserConfig.User user = userConfig.getUser();
+        RestAssured.authentication = basic(user.getName(), user.getPassword());
+        newlyCreatedProductHierarchies = new ArrayList<>();
 
-		initialData = (int) productHierarchyRepository.count();
-		productHierarchyRepository.save(testProductHierarchies);
-		newlyCreatedProductHierarchies.add(testProductHierarchies);
+        initialData = (int) productHierarchyRepository.count();
+        productHierarchyRepository.save(testProductHierarchies);
+        newlyCreatedProductHierarchies.add(testProductHierarchies);
 
-		productHierarchyIntegrityDatas = new ArrayList<>();
-		productHierarchyIntegrityDatas.add(testIntegrityDataService);
-		productHierarchyIntegrityDataRepository.saveAll(productHierarchyIntegrityDatas);
-	}
+        productHierarchyIntegrityDatas = new ArrayList<>();
+        productHierarchyIntegrityDatas.add(testIntegrityDataService);
+        productHierarchyIntegrityDataRepository.saveAll(productHierarchyIntegrityDatas);
+    }
 
-	@AfterEach
-	public void tearDown() {
-		if (newlyCreatedProductHierarchies != null && newlyCreatedProductHierarchies.size() > 0) {
-			productHierarchyRepository.deleteAll(newlyCreatedProductHierarchies);
-		}
-	}
+    @AfterEach
+    public void tearDown() {
+        if (newlyCreatedProductHierarchies != null && newlyCreatedProductHierarchies.size() > 0) {
+            productHierarchyRepository.deleteAll(newlyCreatedProductHierarchies);
+        }
+    }
 
-	@Test
-	public void getProductHierarchiesCount() {
-		given()
-				.config(relaxedValidationConfig)
-				.when()
-				.get(path + COUNT_PATH)
-				.then()
-				.statusCode(200)
-				.body("count", equalTo(initialData + newlyCreatedProductHierarchies.size()));
-	}
+    @Test
+    public void getProductHierarchiesCount() {
+        given()
+                .config(relaxedValidationConfig)
+                .when()
+                .get(path + COUNT_PATH)
+                .then()
+                .statusCode(200)
+                .body("count", equalTo(initialData + newlyCreatedProductHierarchies.size()));
+    }
 
 
-	@Test
-	public void shouldGetProductHierarchyIntegrityDataListForDateRange() {
-		given()
-				.config(relaxedValidationConfig)
-				.queryParam(QUERY_PARAM_FROMDATE, fromDateStr)
-				.queryParam(QUERY_PARAM_TODATE, toDateStr)
-				.when()
-				.get(path + DATA_INTEGRITY_PATH)
-				.then().statusCode(HttpStatus.SC_OK)
-				.body(matchesJsonSchemaInClasspath(CONTRACT_RAML_RESPONSES_GET_PRODUCTHIERARCHY_INTEGRITY_DATA_200_SCHEMA_JSON));
-	}
+    @Test
+    public void shouldGetProductHierarchyIntegrityDataListForDateRange() {
+        given()
+                .config(relaxedValidationConfig)
+                .queryParam(QUERY_PARAM_FROMDATE, fromDateStr)
+                .queryParam(QUERY_PARAM_TODATE, toDateStr)
+                .when()
+                .get(path + DATA_INTEGRITY_PATH)
+                .then().statusCode(HttpStatus.SC_OK)
+                .body(matchesJsonSchemaInClasspath(CONTRACT_RAML_RESPONSES_GET_PRODUCTHIERARCHY_INTEGRITY_DATA_200_SCHEMA_JSON));
+    }
 
-	@Test
-	public void shouldPostProductHierarchyIntegrityDataListForDateRange() {
-		File file = new File(Thread.currentThread().getContextClassLoader().getResource("test-data.csv").getFile());
-		given()
-				.config(relaxedValidationConfig)
-				.multiPart(file)
-				.queryParam(QUERY_PARAM_FROMDATE, fromDateStr)
-				.queryParam(QUERY_PARAM_TODATE, toDateStr)
-				.when()
-				.post(path + DATA_INTEGRITY_PATH)
-				.then().statusCode(HttpStatus.SC_OK)
-				.body("status", equalTo("Completed"));
-	}
+    @Test
+    public void shouldGetInternalServerErrorByProductHierarchyIntegrityDataListForMissingQueryParam() {
+        given()
+                .config(relaxedValidationConfig)
+                .queryParam(QUERY_PARAM_FROMDATE, fromDateStr)
+                .when()
+                .post(path + DATA_INTEGRITY_PATH)
+                .then()
+                .statusCode(SC_INTERNAL_SERVER_ERROR);
 
-	@Test
-	public void shouldThrowErrorIfFileIsMissingPostProductHierarchyIntegrityDataListForDateRange() {
-		given()
-				.config(relaxedValidationConfig)
-				.queryParam(QUERY_PARAM_FROMDATE, fromDateStr)
-				.queryParam(QUERY_PARAM_TODATE, toDateStr)
-				.when()
-				.post(path + DATA_INTEGRITY_PATH)
-				.then().statusCode(HttpStatus.SC_INTERNAL_SERVER_ERROR);
-	}
+    }
 
-	@Test()
-	public void shouldGetTabData() {
-		given()
-				.config(relaxedValidationConfig)
-				.accept(MediaType.APPLICATION_JSON_VALUE)
-				.when()
-				.get(baseUrl + port + META_SERVICE_GETTABDATA_PATH)
-				.then()
-				.statusCode(HttpStatus.SC_OK)
-				.body(Matchers.containsString("tabData"));
-	}
+    @Test
+    public void shouldPostProductHierarchyIntegrityDataListForDateRange() {
+        File file = new File(Thread.currentThread().getContextClassLoader().getResource("test-data.csv").getFile());
+        given()
+                .config(relaxedValidationConfig)
+                .multiPart(file)
+                .queryParam(QUERY_PARAM_FROMDATE, fromDateStr)
+                .queryParam(QUERY_PARAM_TODATE, toDateStr)
+                .when()
+                .post(path + DATA_INTEGRITY_PATH)
+                .then().statusCode(HttpStatus.SC_OK)
+                .body("status", equalTo("Completed"));
+    }
 
-	@Test
-	public void shouldGetInternalServerErrorByProductHierarchyIntegrityDataListForMissingQueryParam() {
-		given()
-				.config(relaxedValidationConfig)
-				.queryParam(QUERY_PARAM_FROMDATE, fromDateStr)
-				.when()
-				.post(path + DATA_INTEGRITY_PATH)
-				.then()
-				.statusCode(SC_INTERNAL_SERVER_ERROR);
+    @Test
+    public void shouldThrowErrorIfFileIsMissingPostProductHierarchyIntegrityDataListForDateRange() {
+        given()
+                .config(relaxedValidationConfig)
+                .queryParam(QUERY_PARAM_FROMDATE, fromDateStr)
+                .queryParam(QUERY_PARAM_TODATE, toDateStr)
+                .when()
+                .post(path + DATA_INTEGRITY_PATH)
+                .then().statusCode(HttpStatus.SC_INTERNAL_SERVER_ERROR);
+    }
 
-	}
+    @Test()
+    public void shouldGetTabData() {
+        given()
+                .config(relaxedValidationConfig)
+                .accept(MediaType.APPLICATION_JSON_VALUE)
+                .when()
+                .get(baseUrl + port + META_SERVICE_GETTABDATA_PATH)
+                .then()
+                .statusCode(HttpStatus.SC_OK)
+                .body(Matchers.containsString("tabData"));
+    }
+
 }
