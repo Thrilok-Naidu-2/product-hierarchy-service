@@ -65,7 +65,7 @@ public class NodeCharacteristicsDeletionHandler extends NodeCharacteristicsHandl
         try {
             tracer.debugStart(traceMessage);
 
-            repository.delete(nodeId);
+            repository.deleteById(nodeId);
 
             tracer.debugEnd(traceMessage);
         } catch (Exception exception) {

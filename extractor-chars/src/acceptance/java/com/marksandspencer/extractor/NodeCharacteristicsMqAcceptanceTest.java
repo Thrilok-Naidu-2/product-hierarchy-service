@@ -14,19 +14,18 @@ import com.marksandspencer.extractor.mq.MqPrimaryListener;
 import com.marksandspencer.extractor.repository.NodeCharacteristicsRepository;
 import com.marksandspencer.utils.middleware.domain.DefaultTaxCode;
 import com.marksandspencer.utils.middleware.service.DefaultTaxCodeService;
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Test;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.EnableAutoConfiguration;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jms.annotation.EnableJms;
 import org.springframework.jms.core.JmsTemplate;
-import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.context.ActiveProfiles;
-import org.springframework.test.context.junit4.SpringRunner;
+import org.springframework.test.context.junit.jupiter.SpringExtension;
 
 import javax.annotation.Resource;
 import javax.inject.Inject;
@@ -38,20 +37,19 @@ import java.util.concurrent.TimeUnit;
 import static com.marksandspencer.extractor.factory.ProductHierarchyFactory.getI0160Message_withTaxCodeNode;
 import static junit.framework.TestCase.assertNotNull;
 import static org.awaitility.Awaitility.await;
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertNull;
-import static org.junit.Assert.assertTrue;
-import static org.junit.Assert.fail;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
 import static org.springframework.boot.test.context.SpringBootTest.WebEnvironment.RANDOM_PORT;
 
 
-@RunWith(SpringRunner.class)
+@ExtendWith(SpringExtension.class)
 @SpringBootTest(webEnvironment = RANDOM_PORT, classes = {TestMqConfig.class, ApplicationConfig.class, MqListener.class, MqPrimaryListener.class, NodeCharacteristicsDeletionHandler.class, NodeCharacteristicsUpdateHandler.class}, properties = {"spring.artemis.mode=embedded"})
 @EnableAutoConfiguration
 @ActiveProfiles("test")
 @EnableJms
-@DirtiesContext
 public class NodeCharacteristicsMqAcceptanceTest {
 
 	@Resource
@@ -59,6 +57,10 @@ public class NodeCharacteristicsMqAcceptanceTest {
 
 	@Autowired
 	private JmsTemplate jmsTemplate;
+
+
+	@Autowired
+	private MqListener listener;
 
 	@Inject
 	private TestMqConfig testConfig;
@@ -124,7 +126,7 @@ public class NodeCharacteristicsMqAcceptanceTest {
 	public static final String NOT_DEFINED_SOURCE_TRANSACTION_ID = "NotDefined";
 
 
-	@Before
+	@BeforeEach
 	public void setup() throws InterruptedException {
 		//TODO Introducing to mitigate the MQ Exception which occur randomly . Need to revisit Later
 		Thread.sleep(10000);
@@ -139,9 +141,9 @@ public class NodeCharacteristicsMqAcceptanceTest {
 		defaultTaxCodeService.save(records);
 	}
 
-	@After
+	@AfterEach
 	public void tearDown() throws Exception {
-		nodeCharacteristicsRepository.delete(nodeCharacteristicsRepository.findAll());
+		nodeCharacteristicsRepository.deleteAll(nodeCharacteristicsRepository.findAll());
 	}
 
 	@Test
@@ -278,7 +280,7 @@ public class NodeCharacteristicsMqAcceptanceTest {
 		Instant startTime = Instant.now();
 		processFile(nodeCharacteristicsCompleteMessage);
 		Instant endTime = Instant.now();
-		Instant lastUpdated = nodeCharacteristicsRepository.findOne(NODE_CHARACTERISTICS_ID).getLastUpdated();
+		Instant lastUpdated = nodeCharacteristicsRepository.findById(NODE_CHARACTERISTICS_ID).orElseGet(null).getLastUpdated();
 		assertTimeBetween(lastUpdated, startTime, endTime);
 	}
 
@@ -306,7 +308,7 @@ public class NodeCharacteristicsMqAcceptanceTest {
 	}
 
 	private void findNodeCharacteristics(final String id) {
-		nodeCharacteristics = nodeCharacteristicsRepository.findOne(id);
+		nodeCharacteristics = nodeCharacteristicsRepository.findById(id).orElse(null);
 	}
 
 	private void assertNodeCharacteristicsDoesNotExist(final String id) {
@@ -347,7 +349,7 @@ public class NodeCharacteristicsMqAcceptanceTest {
 
 
 	public void assertHeaderAuditValues(String messageId, String lastUpdatedSource, String sourceTrandactionId) {
-		NodeCharacteristics nodeCharacteristics = nodeCharacteristicsRepository.findOne(NODE_CHARACTERISTICS_ID);
+		NodeCharacteristics nodeCharacteristics = nodeCharacteristicsRepository.findById(NODE_CHARACTERISTICS_ID).orElse(null);
 
 		assertEquals(nodeCharacteristics.getMessageId(), messageId);
 		assertEquals(nodeCharacteristics.getLastUpdatedSource(), Instant.parse(lastUpdatedSource + "Z"));
