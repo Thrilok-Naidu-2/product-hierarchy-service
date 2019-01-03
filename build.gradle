@@ -33,7 +33,6 @@ subprojects {
     bootJar {
         mainClassName = 'dummy.main.class.name'
     }
-
 }
 
 // These are all java code applications

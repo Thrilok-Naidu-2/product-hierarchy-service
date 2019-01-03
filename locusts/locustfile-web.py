@@ -14,20 +14,6 @@ class Parent(object):
     nodeLevel = ""
     nodeValue = ""
 
-class DexTests(TaskSet):
-
-    @task(1)
-    def product_hierarchy_dataextract(self):
-        lib.get_http_request(self.client, url="/api/producthierarchy/v1/dataextract")
-
-    @task(1)
-    def product_hierarchy_treeview(self):
-        lib.get_http_request(self.client, url="/api/producthierarchy/v1/dataextract/treeview")
-
-    @task(1)
-    def product_hierarchy_chars_dataextract(self):
-        lib.get_http_request(self.client, url="/api/producthierarchy/v1/characteristics/dataextract")
-
 class WebTests(TaskSet):
 
     def on_start(self):
@@ -76,10 +62,4 @@ class WebsiteUser(HttpLocust):
     # simulated user will wait between executing each task (in ms)
     min_wait = 3000
     max_wait = 5000
-
-class DataextractUser(HttpLocust):
-    task_set = DexTests
-    # simulated user will wait between executing each task (in ms)
-    min_wait = 15000
-    max_wait = 29000
 
