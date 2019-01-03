@@ -2,30 +2,31 @@ package com.marksandspencer.producthierarchy;
 
 import com.marksandspencer.producthierarchy.domain.wrappers.request.NodeTaxCode;
 import io.restassured.http.ContentType;
-import org.apache.kafka.clients.producer.KafkaProducer;
-import org.springframework.kafka.support.serializer.JsonSerializer;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.kafka.core.DefaultKafkaProducerFactory;
+import org.springframework.kafka.core.KafkaTemplate;
+import org.springframework.kafka.core.ProducerFactory;
 import com.marksandspencer.producthierarchy.configuration.ProductHierarchyConfig;
 import com.marksandspencer.producthierarchy.configuration.UserConfig;
 import com.marksandspencer.producthierarchy.domain.HospitalityIndicator;
 import com.marksandspencer.producthierarchy.domain.NodeCharacteristics;
 import com.marksandspencer.producthierarchy.repository.ProductHierarchyCharacteristicsRepository;
 import io.restassured.RestAssured;
-import org.apache.kafka.clients.producer.ProducerConfig;
-import org.apache.kafka.common.serialization.StringSerializer;
-import org.junit.After;
-import org.junit.Before;
-import org.junit.BeforeClass;
-import org.junit.ClassRule;
-import org.junit.Test;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.context.embedded.LocalServerPort;
+import org.springframework.boot.web.server.LocalServerPort;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.kafka.test.rule.KafkaEmbedded;
-import org.springframework.test.context.junit4.SpringRunner;
+import org.springframework.kafka.test.EmbeddedKafkaBroker;
+import org.springframework.kafka.test.context.EmbeddedKafka;
+import org.springframework.kafka.test.utils.KafkaTestUtils;
+import org.springframework.test.annotation.DirtiesContext;
+import org.springframework.test.context.TestPropertySource;
+import org.springframework.test.context.junit.jupiter.SpringExtension;
 
 import java.util.Arrays;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -38,8 +39,11 @@ import static java.util.Arrays.asList;
 import static org.hamcrest.Matchers.is;
 import static org.springframework.boot.test.context.SpringBootTest.WebEnvironment.RANDOM_PORT;
 
-@RunWith(SpringRunner.class)
+@ExtendWith(SpringExtension.class)
 @SpringBootTest(webEnvironment = RANDOM_PORT)
+@DirtiesContext
+@EmbeddedKafka(topics = {"sample-topic"})
+@TestPropertySource(properties = {"kafka.bootstrap-server=${spring.embedded.kafka.brokers}"})
 public class DownstreamIntegrationTest {
 
     private static final String PARAM_NODE_ID = "nodeID";
@@ -64,50 +68,46 @@ public class DownstreamIntegrationTest {
     @LocalServerPort
     private int port;
 
-    @ClassRule
-    public static KafkaEmbedded embeddedKafka = new KafkaEmbedded(1, false);
+    @Value("${kafka.topic}")
+    private String topic;
 
-    private static KafkaProducer kafkaProducer;
+    @Autowired
+    private EmbeddedKafkaBroker embeddedKafka;
+
+    private static KafkaTemplate<NodeCharacteristics, String> template;
 
     private NodeCharacteristics testNodeCharacteristics;
 
-    @BeforeClass
-    public static void setUpBeforeClass() throws Exception {
+    @BeforeEach
+    public void setUp() {
+        this.template = buildKafkaTemplate();
+        this.template.setDefaultTopic(topic);
 
-        System.setProperty("kafka.bootstrap-server", embeddedKafka.getBrokersAsString());
-        Map<String, Object> props = new HashMap<>();
-        props.put(ProducerConfig.BOOTSTRAP_SERVERS_CONFIG,
-                embeddedKafka.getBrokersAsString());
-        props.put(ProducerConfig.KEY_SERIALIZER_CLASS_CONFIG,
-                StringSerializer.class);
-        props.put(ProducerConfig.VALUE_SERIALIZER_CLASS_CONFIG,
-                JsonSerializer.class);
-        props.put(ProducerConfig.ACKS_CONFIG, "all");
-
-        kafkaProducer = new KafkaProducer<>(props);
-
-    }
-
-    @Before
-    public void setup() {
         final UserConfig.User user = userConfig.getUser();
         RestAssured.authentication = basic(user.getName(), user.getPassword());
 
         buildTestFixture();
     }
 
-    @After
-    public void tearDown() {
+    @AfterEach
+    public void tearDown() throws Exception{
         deleteTestFixture();
+        Thread.sleep(10000);
+    }
+
+    private KafkaTemplate<NodeCharacteristics, String> buildKafkaTemplate() {
+        Map<String, Object> senderProps = KafkaTestUtils.producerProps(embeddedKafka);
+        ProducerFactory<NodeCharacteristics, String> pf = new DefaultKafkaProducerFactory<>(senderProps);
+        return new KafkaTemplate<>(pf);
     }
 
     @Test
     public void shouldGetCharacteristicsForNode() {
         given()
                 .pathParam(PARAM_NODE_ID, "F2-FD")
-        .when()
+                .when()
                 .get(getNodeCharacteristicsPath())
-        .then()
+                .then()
                 .statusCode(200)
                 .body(matchesJsonSchemaInClasspath(GET_NODE_CHARACTERISTICS_SCHEMA_JSON));
     }
@@ -120,9 +120,9 @@ public class DownstreamIntegrationTest {
         given()
                 .contentType(ContentType.JSON)
                 .body(buildPostBodyRequestValues(nodeTaxCodes))
-        .when()
+                .when()
                 .post(getNodeCharacteristicsTaxCodeUpdatePath())
-        .then()
+                .then()
                 .statusCode(200)
                 .body(matchesJsonSchemaInClasspath(CONTRACT_RAML_RESPONSES_SUCCESS_JSON))
                 .body("message", is("The Node Ids: " +  Arrays.toString(nodeIds.toArray()) + " with Tax codes have been successfully sent for update"));
@@ -135,9 +135,9 @@ public class DownstreamIntegrationTest {
         given()
                 .contentType(ContentType.JSON)
                 .body(buildPostBodyRequestValues(null))
-        .when()
+                .when()
                 .post(getNodeCharacteristicsTaxCodeUpdatePath())
-        .then()
+                .then()
                 .statusCode(400)
                 .body(matchesJsonSchemaInClasspath(CONTRACT_RAML_RESPONSES_ERROR_JSON));
 

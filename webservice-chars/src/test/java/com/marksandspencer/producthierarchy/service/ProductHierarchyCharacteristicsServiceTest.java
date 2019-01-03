@@ -8,27 +8,26 @@ import com.marksandspencer.producthierarchy.factory.NodeCharacteristicsFactory;
 import com.marksandspencer.producthierarchy.handler.NodeTaxCodeUpdateEventHandler;
 import com.marksandspencer.producthierarchy.repository.ProductHierarchyCharacteristicsRepository;
 import com.marksandspencer.producthierarchy.service.impl.ProductHierarchyCharacteristicsServiceImpl;
-import org.junit.Before;
-import org.junit.Test;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
-import org.mockito.runners.MockitoJUnitRunner;
+import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.util.Arrays;
 import java.util.List;
 import java.util.stream.Collectors;
 
 import static java.util.Arrays.asList;
-import static org.hamcrest.CoreMatchers.is;
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertThat;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-@RunWith(MockitoJUnitRunner.class)
+@ExtendWith(MockitoExtension.class)
 public class ProductHierarchyCharacteristicsServiceTest {
     private static final String NODE_ID = "F8-FD";
 
@@ -50,7 +49,7 @@ public class ProductHierarchyCharacteristicsServiceTest {
 
     private final NodeCharacteristics nodeCharacteristics = NodeCharacteristicsFactory.getNodeCharacteristics();
 
-    @Before
+    @BeforeEach
     public void setup() {
         productHierarchyCharacteristicsService = new ProductHierarchyCharacteristicsServiceImpl(productHierarchyCharacteristicsRepository, nodeTaxCodeUpdateEventHandler);
     }
@@ -62,12 +61,12 @@ public class ProductHierarchyCharacteristicsServiceTest {
         final NodeCharacteristics nodeCharacteristics = productHierarchyCharacteristicsService.getNodeCharacteristicsByID(NODE_ID);
 
         assertNotNull(nodeCharacteristics);
-        assertThat(nodeCharacteristics.getNodeID(), is(NODE_ID));
-        assertThat(nodeCharacteristics.getStaffDiscount(), is("Z"));
-        assertThat(nodeCharacteristics.isGiftReceipt(), is(true));
-        assertThat(nodeCharacteristics.getWasteDiscountPerc(), is("75"));
-        assertThat(nodeCharacteristics.getHospitalityInd(), is(HospitalityIndicator.HOSPITALITY));
-        assertThat(nodeCharacteristics.getReportSeqNr(), is(REPORT_SEQUENCE_NUMBER));
+        assertEquals(nodeCharacteristics.getNodeID(), NODE_ID);
+        assertEquals(nodeCharacteristics.getStaffDiscount(), "Z");
+        assertEquals(nodeCharacteristics.isGiftReceipt(), true);
+        assertEquals(nodeCharacteristics.getWasteDiscountPerc(), "75");
+        assertEquals(nodeCharacteristics.getHospitalityInd(), HospitalityIndicator.HOSPITALITY);
+        assertEquals(nodeCharacteristics.getReportSeqNr(), REPORT_SEQUENCE_NUMBER);
     }
 
     @Test
@@ -79,8 +78,7 @@ public class ProductHierarchyCharacteristicsServiceTest {
         MessageResponse messageResponse = productHierarchyCharacteristicsService.updateNodeTaxCodes(nodeTaxCodes);
 
         verify(nodeTaxCodeUpdateEventHandler, times(1)).sendEventMessage(nodeTaxCodes);
-        assertThat(messageResponse.getMessage(), is("The Node Ids: " +  Arrays.toString(nodeIds.toArray()) + " with Tax codes have been successfully sent for update"));
-
+        assertEquals(messageResponse.getMessage(), "The Node Ids: " +  Arrays.toString(nodeIds.toArray()) + " with Tax codes have been successfully sent for update");
     }
 
 }
