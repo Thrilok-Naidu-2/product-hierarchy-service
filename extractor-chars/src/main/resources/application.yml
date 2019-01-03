@@ -50,29 +50,6 @@ kafka:
   acks: all
   handler:
       baseProductUrl: producthierarchy-service-local.dev.platform.mnscorp.net
----
-spring:
-  profiles: test
-  data:
-    mongodb:
-      host: localhost
-      port: 12345
-      database: regDB
-  artemis:
-      mode: embedded
-  mongodb:
-    embedded:
-      features: ONLY_WITH_SSL,sync_delay,no_http_interface_arg
-      version: 3.6.4
-
-mq:
-  host1: localhost
-  port: 1414
-  queue: LQ1
-  queue-manager1: QM1
-  channel: CONNECT.SVRCONN
-  username: admin
-  receive-timeout: 10000
 
 management:
   endpoint:
@@ -96,6 +73,30 @@ management:
 
 security:
   azureConn: false
+
+---
+spring:
+  profiles: test
+  data:
+    mongodb:
+      host: localhost
+      port: 0
+      database: regDB
+  artemis:
+      mode: embedded
+  mongodb:
+    embedded:
+      features: ONLY_WITH_SSL,sync_delay,no_http_interface_arg
+      version: 3.6.4
+
+mq:
+  host1: localhost
+  port: 1414
+  queue: LQ1
+  queue-manager1: QM1
+  channel: CONNECT.SVRCONN
+  username: admin
+  receive-timeout: 10000
 
 ---
 spring:
