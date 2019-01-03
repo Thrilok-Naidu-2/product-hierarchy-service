@@ -12,23 +12,23 @@ import com.marksandspencer.utils.middleware.repository.LookupRepository;
 import com.marksandspencer.utils.middleware.service.DefaultTaxCodeService;
 import org.json.JSONArray;
 import org.json.JSONException;
-import org.junit.After;
-import org.junit.Before;
-import org.junit.BeforeClass;
-import org.junit.ClassRule;
-import org.junit.Test;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.kafka.core.DefaultKafkaProducerFactory;
 import org.springframework.kafka.core.KafkaTemplate;
-import org.springframework.kafka.test.rule.KafkaEmbedded;
+import org.springframework.kafka.core.ProducerFactory;
+import org.springframework.kafka.test.EmbeddedKafkaBroker;
+import org.springframework.kafka.test.context.EmbeddedKafka;
 import org.springframework.kafka.test.utils.KafkaTestUtils;
 import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.context.ActiveProfiles;
-import org.springframework.test.context.junit4.SpringRunner;
-
+import org.springframework.test.context.TestPropertySource;
+import org.springframework.test.context.junit.jupiter.SpringExtension;
 import javax.annotation.Resource;
 import java.io.IOException;
 import java.util.ArrayList;
@@ -38,15 +38,16 @@ import java.util.concurrent.TimeUnit;
 
 import static com.marksandspencer.utils.files.FileUtils.getJsonFromFile;
 import static org.hamcrest.core.Is.is;
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertThat;
-import static org.springframework.boot.test.context.SpringBootTest.WebEnvironment.RANDOM_PORT;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.hamcrest.MatcherAssert.assertThat;
 
 
-@RunWith(SpringRunner.class)
-@SpringBootTest(webEnvironment = RANDOM_PORT)
-@ActiveProfiles("test")
+@ExtendWith(SpringExtension.class)
+@SpringBootTest
 @DirtiesContext
+@EmbeddedKafka(topics = {"sample-topic"})
+@ActiveProfiles("test")
+@TestPropertySource(properties = {"kafka.bootstrap-server=${spring.embedded.kafka.brokers}"})
 public class NodeTaxCodesUpdateAcceptanceTest {
 
     @Autowired
@@ -55,8 +56,8 @@ public class NodeTaxCodesUpdateAcceptanceTest {
     @Autowired
     DefaultTaxCodeService defaultTaxCodeService;
 
-    @ClassRule
-    public static KafkaEmbedded embeddedKafka = new KafkaEmbedded(1, false);
+    @Autowired
+    private EmbeddedKafkaBroker embeddedKafka;
 
     @Resource
     private LookupRepository lookupRepository;
@@ -87,21 +88,22 @@ public class NodeTaxCodesUpdateAcceptanceTest {
 
     private static final String DEFAULT_TAX_CODE_TABLE = "Default_Tax_Code";
 
-    @BeforeClass
-    public static void setUpBeforeClass() throws Exception {
-        System.setProperty("kafka.bootstrap-server", embeddedKafka.getBrokersAsString());
-        final Map<String, Object> senderProps = KafkaTestUtils.senderProps(embeddedKafka.getBrokersAsString());
-        final DefaultKafkaProducerFactory<NodeTaxCodeUpdateEvent, String> pf = new DefaultKafkaProducerFactory<>(senderProps);
-        template = new KafkaTemplate<>(pf);
+    private KafkaTemplate<NodeTaxCodeUpdateEvent, String> buildKafkaTemplate() {
+        Map<String, Object> senderProps = KafkaTestUtils.producerProps(embeddedKafka);
+        ProducerFactory<NodeTaxCodeUpdateEvent, String> pf = new DefaultKafkaProducerFactory<>(senderProps);
+        return new KafkaTemplate<>(pf);
     }
 
-    @Before
+
+    @BeforeEach
     public void setUp() throws Exception {
+        this.template = buildKafkaTemplate();
+        this.template.setDefaultTopic(topic);
         buildDefaultTaxCodeLookupRecords();
     }
 
-    @After
-    public void tearDown() throws Exception {
+    @AfterEach
+    public void tearDown() {
         LookUp lookUp = lookupRepository.findByTableId(DEFAULT_TAX_CODE_TABLE);
         lookupRepository.delete(lookUp);
 

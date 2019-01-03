@@ -3,15 +3,16 @@ package com.marksandspencer.extractor.event;
 import com.marksandspencer.extractor.domain.event.NodeTaxCodeUpdateEvent;
 import com.marksandspencer.extractor.handler.event.EventMessageUtils;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 import util.EventUtils;
 
 import java.io.IOException;
 import java.time.Instant;
 
+import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.core.Is.is;
-import static org.junit.Assert.assertNull;
-import static org.junit.Assert.assertThat;
+import static org.junit.jupiter.api.Assertions.assertNull;
+
 
 public class EventMessageUtilsTest {
 
