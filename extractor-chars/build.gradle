@@ -51,7 +51,7 @@ dependencies {
     testCompile "org.springframework.boot:spring-boot-starter-artemis:2.1.1.RELEASE"
     testCompile "org.apache.activemq:artemis-jms-server:2.6.3"
     testCompile 'org.awaitility:awaitility:3.1.2'
-    testCompile group: 'de.flapdoodle.embed', name: 'de.flapdoodle.embed.mongo', version: '2.2.0'
+    testCompile group: 'de.flapdoodle.embed', name: 'de.flapdoodle.embed.mongo', version: '2.1.1'
 
 
     acceptanceTestCompile "io.rest-assured:rest-assured:3.2.0"

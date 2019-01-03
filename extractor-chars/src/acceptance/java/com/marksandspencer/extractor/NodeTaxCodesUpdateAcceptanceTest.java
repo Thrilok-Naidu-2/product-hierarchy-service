@@ -39,7 +39,7 @@ import java.util.concurrent.TimeUnit;
 import static com.marksandspencer.utils.files.FileUtils.getJsonFromFile;
 import static org.hamcrest.core.Is.is;
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.Assert.assertThat;
+import static org.hamcrest.MatcherAssert.assertThat;
 
 
 @ExtendWith(SpringExtension.class)

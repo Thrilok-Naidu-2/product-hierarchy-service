@@ -15,7 +15,7 @@ import java.time.Instant;
 import java.util.List;
 import java.util.stream.Collectors;
 
-import static org.springframework.util.Assert.notNull;
+import static org.apache.commons.lang.Validate.notNull;
 
 /**
  * If curious about where the mapping constants come from look at the get-node-characteristics.schema.json.
