@@ -103,7 +103,7 @@ public class NodeTaxCodesUpdateAcceptanceTest {
     }
 
     @AfterEach
-    public void tearDown() throws Exception {
+    public void tearDown() {
         LookUp lookUp = lookupRepository.findByTableId(DEFAULT_TAX_CODE_TABLE);
         lookupRepository.delete(lookUp);
 
