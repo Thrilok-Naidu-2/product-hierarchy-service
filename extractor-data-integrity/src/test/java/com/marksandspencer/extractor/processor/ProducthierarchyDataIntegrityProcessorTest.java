@@ -6,11 +6,10 @@ import com.marksandspencer.extractor.domain.persistence.NodeCountByLevelInfo;
 import com.marksandspencer.extractor.repository.ProductHierarchyRepository;
 import com.marksandspencer.extractor.util.I0882MessageCreator;
 import com.marksandspencer.helper.product.DataReconciliationHelper;
-import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 import java.time.Instant;
-
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
@@ -46,8 +45,8 @@ public class ProducthierarchyDataIntegrityProcessorTest {
 
 	private static final String LEVEL_08 = "08";
 
-	@BeforeEach
-	public void setUp() {
+	@BeforeAll
+	public static void setUp() {
 		productHierarchyMessage = I0882MessageCreator.createBareMinimumI0882Message();
 		mdInterface = I0882MessageCreator.getMdInterface(productHierarchyMessage, 0);
 

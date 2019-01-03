@@ -9,7 +9,7 @@ import com.marksandspencer.extractor.processor.ProducthierarchyDataIntegrityProc
 import com.marksandspencer.extractor.util.I0882MessageCreator;
 import com.marksandspencer.utils.xstream.CommonUtils;
 import org.junit.Rule;
-import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.rules.ExpectedException;
 
@@ -49,8 +49,8 @@ public class I0882ParserTest {
 
 	public static I0882Message messageWithDateRangeExceedsMaximum;
 
-	@BeforeEach
-	public void getMessage() {
+	@BeforeAll
+	public static void getMessage() {
 		message = I0882MessageCreator.createBareMinimumI0882Message();
 		locationMessage = I0882MessageCreator.createBareMinimumI0882MessageForI0006();
 		messageWithoutMdInterface = I0882MessageCreator.createI0882MessageWithoutMdInterface();

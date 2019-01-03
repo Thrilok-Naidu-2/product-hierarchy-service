@@ -6,12 +6,11 @@ import com.marksandspencer.extractor.factory.DataIntegrityResultFactory;
 import com.marksandspencer.extractor.parser.I0882Parser;
 import com.marksandspencer.extractor.repository.DataIntegrityRepository;
 import com.marksandspencer.extractor.util.I0882MessageCreator;
-import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
-
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.Mockito.mock;
@@ -36,8 +35,8 @@ public class DataIntegrityHandlerTest {
 
 	public static I0882Message messageWithoutMdHeader;
 
-	@BeforeEach
-	public void getMessage() {
+	@BeforeAll
+	public static void getMessage() {
 		message = I0882MessageCreator.createBareMinimumI0882Message();
 		messageWithoutMdInterface = I0882MessageCreator.createI0882MessageWithoutMdInterface();
 		messageWithoutMdHeader = I0882MessageCreator.createI0882MessageWithoutMdHeader();
