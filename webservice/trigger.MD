@@ -5,5 +5,6 @@
 * trigger for MFS-1418
 * trigger in dev for stackTest
 * trigger for blackbox removal
+* new build for MFS-2483
 
  
