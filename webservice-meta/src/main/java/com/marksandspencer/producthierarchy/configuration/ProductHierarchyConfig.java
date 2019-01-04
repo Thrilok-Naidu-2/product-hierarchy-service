@@ -8,7 +8,7 @@ import javax.validation.constraints.NotNull;
 import java.net.URI;
 
 @Configuration("ProductHierarchyConfig")
-@ConfigurationProperties(prefix = "productHierarchy")
+@ConfigurationProperties(prefix = "producthierarchy")
 public class ProductHierarchyConfig {
     @NotNull
     private String endpoint;
