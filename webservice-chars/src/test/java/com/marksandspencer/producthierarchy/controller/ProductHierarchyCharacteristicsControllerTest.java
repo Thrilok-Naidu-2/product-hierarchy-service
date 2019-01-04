@@ -9,11 +9,13 @@ import com.marksandspencer.producthierarchy.factory.NodeCharacteristicsFactory;
 import com.marksandspencer.producthierarchy.service.ProductHierarchyCharacteristicsService;
 import io.restassured.http.ContentType;
 import io.restassured.module.mockmvc.RestAssuredMockMvc;
-import org.junit.Before;
-import org.junit.Test;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
-import org.mockito.runners.MockitoJUnitRunner;
+import org.mockito.junit.jupiter.MockitoExtension;
+import org.mockito.junit.jupiter.MockitoSettings;
+import org.mockito.quality.Strictness;
 import org.springframework.test.web.servlet.MockMvcBuilder;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
@@ -35,7 +37,8 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.http.MediaType.APPLICATION_JSON_VALUE;
 
-@RunWith(MockitoJUnitRunner.class)
+@ExtendWith(MockitoExtension.class)
+@MockitoSettings(strictness = Strictness.LENIENT)
 public class ProductHierarchyCharacteristicsControllerTest {
     @Mock
     private ProductHierarchyCharacteristicsService productHierarchyCharacteristicsService;
@@ -65,7 +68,7 @@ public class ProductHierarchyCharacteristicsControllerTest {
     private static final String EVENT_UPDATE_ERROR_MESSAGE = "Error occurred while processing the update request for Nodes with TaxCodes";
 
 
-    @Before
+    @BeforeEach
     public void setup() {
         final MockMvcBuilder mockMvcBuilder = MockMvcBuilders.standaloneSetup(new ProductHierarchyCharacteristicsController(productHierarchyCharacteristicsService)).setControllerAdvice(new RestResponseEntityExceptionHandler());
 
@@ -78,9 +81,9 @@ public class ProductHierarchyCharacteristicsControllerTest {
 
         given()
                 .accept(APPLICATION_JSON_VALUE)
-        .when()
+                .when()
                 .get(ENDPOINT)
-        .then()
+                .then()
                 .statusCode(SC_OK)
                 .body(matchesJsonSchemaInClasspath(NODE_CHARACTERISTICS_JSON_SCHEMA));
     }
@@ -91,9 +94,9 @@ public class ProductHierarchyCharacteristicsControllerTest {
 
         given()
                 .accept(APPLICATION_JSON_VALUE)
-        .when()
+                .when()
                 .get(ENDPOINT)
-        .then()
+                .then()
                 .statusCode(SC_NOT_FOUND);
     }
 
@@ -108,9 +111,9 @@ public class ProductHierarchyCharacteristicsControllerTest {
         given()
                 .contentType(ContentType.JSON)
                 .body(buildPostBodyRequestValues(nodeTaxCodes))
-        .when()
+                .when()
                 .post(NODE_TAX_CODES_POST_REQUEST_PATH)
-        .then()
+                .then()
                 .statusCode(200)
                 .body(matchesJsonSchemaInClasspath(CONTRACT_RAML_RESPONSES_SUCCESS_JSON))
                 .body("message", is("The Node Ids: " +  Arrays.toString(nodeIds.toArray()) + " with Tax codes have been successfully sent for update"));
@@ -122,9 +125,9 @@ public class ProductHierarchyCharacteristicsControllerTest {
         given()
                 .contentType(ContentType.JSON)
                 .body(buildPostBodyRequestValues(buildTestChildValues(INVALID_MAX_NODE_VALUE)))
-        .when()
+                .when()
                 .post(NODE_TAX_CODES_POST_REQUEST_PATH)
-        .then()
+                .then()
                 .statusCode(400);
 
         verify(productHierarchyCharacteristicsService, never()).updateNodeTaxCodes(any());
@@ -136,9 +139,9 @@ public class ProductHierarchyCharacteristicsControllerTest {
         given()
                 .contentType(ContentType.JSON)
                 .body("[]")
-        .when()
+                .when()
                 .post(NODE_TAX_CODES_POST_REQUEST_PATH)
-        .then()
+                .then()
                 .statusCode(400);
 
         verify(productHierarchyCharacteristicsService, never()).updateNodeTaxCodes(any());
@@ -165,9 +168,9 @@ public class ProductHierarchyCharacteristicsControllerTest {
         given()
                 .contentType(ContentType.JSON)
                 .body(buildPostBodyRequestValues(nodeTaxCodes))
-        .when()
+                .when()
                 .post(NODE_TAX_CODES_POST_REQUEST_PATH)
-        .then()
+                .then()
                 .statusCode(400)
                 .body("message", is(DUPLICATE_NODE_ID_ERROR_MESSAGE));
 
@@ -183,9 +186,9 @@ public class ProductHierarchyCharacteristicsControllerTest {
 
         given()
                 .accept(APPLICATION_JSON_VALUE)
-        .when()
+                .when()
                 .get(NODE_TAX_CODES_POST_REQUEST_PATH)
-        .then()
+                .then()
                 .statusCode(404)
                 .body(matchesJsonSchemaInClasspath(CONTRACT_RAML_RESPONSES_ERROR_JSON));
 

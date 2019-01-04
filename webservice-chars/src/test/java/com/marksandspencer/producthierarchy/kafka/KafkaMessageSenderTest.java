@@ -4,56 +4,44 @@ import com.marksandspencer.producthierarchy.domain.event.Event;
 import com.marksandspencer.producthierarchy.domain.event.EventType;
 import com.marksandspencer.producthierarchy.domain.event.NodeTaxCodeUpdateEvent;
 import org.apache.kafka.clients.producer.KafkaProducer;
-import org.junit.Test;
-import org.springframework.kafka.support.serializer.JsonSerializer;
-import org.apache.kafka.clients.producer.ProducerConfig;
-import org.apache.kafka.common.serialization.StringSerializer;
-import org.junit.BeforeClass;
-import org.junit.ClassRule;
-import org.springframework.kafka.test.rule.KafkaEmbedded;
+import org.apache.kafka.clients.producer.ProducerRecord;
+import org.apache.kafka.clients.producer.RecordMetadata;
+import org.apache.kafka.common.TopicPartition;
+import org.junit.jupiter.api.Test;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+import org.junit.jupiter.api.extension.ExtendWith;
 
 import java.time.Instant;
-import java.util.HashMap;
-import java.util.Map;
+import java.util.concurrent.Future;
 
 import static java.util.Arrays.asList;
-import static org.junit.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 import static org.springframework.test.util.ReflectionTestUtils.setField;
 
+
+@ExtendWith(MockitoExtension.class)
 public class KafkaMessageSenderTest {
 
-    @ClassRule
-    public static KafkaEmbedded embeddedKafka = new KafkaEmbedded(1, false);
+    @Mock
+    private KafkaProducer kafkaProducer;
+
+    @InjectMocks
+    private KafkaMessageSender kafkaMessageSender;
 
     private static final String EVENT_URL = "/api/producthierarchy/v1/characteristics/nodeTaxCodes";
-
-    private static KafkaProducer kafkaProducer;
-
-
-    @BeforeClass
-    public static void setUpBeforeClass() throws Exception {
-
-        System.setProperty("kafka.bootstrap-server", embeddedKafka.getBrokersAsString());
-        Map<String, Object> props = new HashMap<>();
-        props.put(ProducerConfig.BOOTSTRAP_SERVERS_CONFIG,
-                embeddedKafka.getBrokersAsString());
-        props.put(ProducerConfig.KEY_SERIALIZER_CLASS_CONFIG,
-                StringSerializer.class);
-        props.put(ProducerConfig.VALUE_SERIALIZER_CLASS_CONFIG,
-                JsonSerializer.class);
-        props.put("acks", "all");
-
-        kafkaProducer = new KafkaProducer<>(props);
-
-
-
-    }
 
     @Test
     public void shouldSendMessage() throws Exception {
         final Event event = buildNodeTaxCodeUpdateEvent();
-        KafkaMessageSender kafkaMessageSender = new KafkaMessageSender(kafkaProducer);
+        Future<RecordMetadata> record = mock(Future.class);
+        RecordMetadata metadata = new RecordMetadata(new TopicPartition("test", 0), 1L, 1L, 1L, 1L, 1, 1);
         setField(kafkaMessageSender, "topic", "test");
+        when(kafkaProducer.send(new ProducerRecord("test", event))).thenReturn(record);
+        when(record.get()).thenReturn(metadata);
         Event eventFromKafka = kafkaMessageSender.sendMessage(event);
         assertEquals(event, eventFromKafka);
     }
@@ -67,6 +55,5 @@ public class KafkaMessageSenderTest {
         nodeTaxCodeUpdateEvent.setEventUrl(EVENT_URL);
         return nodeTaxCodeUpdateEvent;
     }
-
 
 }
