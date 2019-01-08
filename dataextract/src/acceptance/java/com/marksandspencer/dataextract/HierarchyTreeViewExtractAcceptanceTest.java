@@ -16,7 +16,7 @@ import java.net.URI;
 import java.util.List;
 
 import static org.hamcrest.Matchers.equalTo;
-import static org.junit.Assert.assertThat;
+import static org.hamcrest.MatcherAssert.assertThat;
 
 public class HierarchyTreeViewExtractAcceptanceTest extends BaseExtractAcceptanceTests {
 
@@ -88,13 +88,13 @@ public class HierarchyTreeViewExtractAcceptanceTest extends BaseExtractAcceptanc
     @Override
     protected void createTestEntities() {
         testEntities = ProductHierarchyFlatNodesFactory.buildFullTreeWithNonBaseLeafNodes(BREADTH_OF_TEST_TREE);
-        productHierarchyRepository.save(testEntities);
+        productHierarchyRepository.saveAll(testEntities);
         assertThat(productHierarchyRepository.count(), equalTo((long) testEntities.size()));
     }
 
     @Override
     protected void deleteTestEntities() {
-        productHierarchyRepository.delete(testEntities);
+        productHierarchyRepository.deleteAll(testEntities);
     }
 
     @Override

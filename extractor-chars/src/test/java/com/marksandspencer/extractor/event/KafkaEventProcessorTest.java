@@ -3,21 +3,23 @@ package com.marksandspencer.extractor.event;
 import com.marksandspencer.extractor.exception.EventMessageHandlerException;
 import com.marksandspencer.extractor.handler.event.KafkaEventProcessor;
 import com.marksandspencer.extractor.handler.event.NodeTaxCodeEventMessageHandler;
-import org.junit.Test;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
-import org.mockito.runners.MockitoJUnitRunner;
+import org.mockito.junit.jupiter.MockitoExtension;
+
 import util.EventUtils;
 
+import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.core.Is.is;
-import static org.junit.Assert.assertThat;
 import static org.junit.Assert.fail;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 
 
-@RunWith(MockitoJUnitRunner.class)
+@ExtendWith(MockitoExtension.class)
 public class KafkaEventProcessorTest {
 
     @Mock

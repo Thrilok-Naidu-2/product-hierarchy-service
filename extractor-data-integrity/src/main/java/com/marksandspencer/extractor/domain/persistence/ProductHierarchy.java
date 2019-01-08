@@ -15,7 +15,7 @@ import org.springframework.data.mongodb.core.mapping.Field;
 import java.time.Instant;
 
 @JsonInclude(value = JsonInclude.Include.NON_EMPTY, content = JsonInclude.Include.NON_EMPTY)
-@Document(collection = "#{applicationConfig.getProductHierarchyCollectionName()}")
+@Document(collection = "#{@applicationConfig.getProductHierarchyCollectionName()}")
 public class ProductHierarchy {
 
 	/**

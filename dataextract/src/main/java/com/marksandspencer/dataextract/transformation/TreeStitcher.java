@@ -14,7 +14,8 @@ import java.util.Map;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
-import static org.springframework.util.Assert.notNull;
+import static org.apache.commons.lang3.Validate.notNull;
+
 
 @Component
 public class TreeStitcher {

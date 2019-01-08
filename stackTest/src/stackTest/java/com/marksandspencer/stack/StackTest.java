@@ -2,6 +2,7 @@ package com.marksandspencer.stack;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.marksandspencer.stack.configuration.ApplicationConfig;
+import com.marksandspencer.stack.configuration.DatabaseConfig;
 import com.marksandspencer.stack.configuration.MongoConfig;
 import com.marksandspencer.stack.configuration.SecurityConfig;
 import com.marksandspencer.stack.domain.Placeholder;
@@ -10,17 +11,17 @@ import com.marksandspencer.stack.repository.ProductHierarchyCharacteristicsRepos
 import com.marksandspencer.stack.repository.ProductHierarchyRepository;
 import org.apache.http.HttpResponse;
 import org.apache.http.auth.AuthenticationException;
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Test;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.data.mongodb.repository.MongoRepository;
 import org.springframework.http.HttpStatus;
 import org.springframework.jms.core.JmsTemplate;
-import org.springframework.test.context.junit4.SpringRunner;
+import org.springframework.test.context.junit.jupiter.SpringExtension;
 import org.w3c.dom.Document;
 import org.xml.sax.SAXException;
 
@@ -35,17 +36,16 @@ import static com.marksandspencer.stack.helper.FileUtils.getJsonFromFile;
 import static com.marksandspencer.stack.helper.FileUtils.serialize;
 import static com.marksandspencer.stack.helper.JsonUtil.getJsonFromHttpResponse;
 import static com.marksandspencer.stack.helper.JsonUtil.getJsonNodeFromObject;
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertNull;
-import static org.junit.Assert.assertTrue;
-import com.marksandspencer.stack.configuration.DatabaseConfig;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 
 /**
  * Tests for the MQ -> Webservice API connection.
  */
-@RunWith(SpringRunner.class)
+@ExtendWith(SpringExtension.class)
 @SpringBootTest(classes = {ApplicationConfig.class, SecurityConfig.class, MongoConfig.class, DatabaseConfig.class})
 public class StackTest {
 
@@ -109,12 +109,12 @@ public class StackTest {
 
 	private HttpResponse response;
 
-	@Before
+	@BeforeEach
 	public void setup() {
 		baseApiPath = applicationConfig.getEndpoint() + PATH_BASE;
 	}
 
-	@After
+	@AfterEach
 	public void tearDown() {
 		repository.delete(TEST_NODE_ID);
 	}
@@ -248,7 +248,7 @@ public class StackTest {
 	}
 
 	private Placeholder requestDatabase() {
-		return (Placeholder) repository.findOne(TEST_NODE_ID);
+		return (Placeholder) repository.findById(TEST_NODE_ID).get();
 	}
 
 	private void requestService(final String path) throws AuthenticationException, IOException {
@@ -256,14 +256,14 @@ public class StackTest {
 	}
 
 	private void assertExpectedNotInDatabase() {
-		Placeholder node = (Placeholder) repository.findOne(TEST_NODE_ID);
+		Placeholder node = (Placeholder) repository.findById(TEST_NODE_ID).get();
 
 		if (node != null) {
 			System.out.println("WARNING:Node '" + node.getValue() + "' left in db, probably from previous failed test. This should not have happened, please investigate the reason... Deleting now ...");
 			repository.delete(TEST_NODE_ID);
 		}
 
-		node = (Placeholder)  repository.findOne(TEST_NODE_ID);
+		node = (Placeholder)  repository.findById(TEST_NODE_ID).get();
 		assertNull(node);
 	}
 

@@ -5,20 +5,18 @@ import com.marksandspencer.producthierarchy.logging.LoggingFilter;
 import com.mongodb.MongoClient;
 import com.mongodb.MongoClientOptions;
 import com.mongodb.MongoClientURI;
+import io.prometheus.client.CollectorRegistry;
 import io.prometheus.client.exporter.MetricsServlet;
 import io.prometheus.client.hotspot.DefaultExports;
-import io.prometheus.client.spring.boot.SpringBootMetricsCollector;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.boot.actuate.endpoint.PublicMetrics;
-import org.springframework.boot.context.embedded.EmbeddedServletContainerFactory;
-import org.springframework.boot.context.embedded.tomcat.TomcatEmbeddedServletContainerFactory;
+import org.springframework.boot.web.embedded.tomcat.TomcatServletWebServerFactory;
+import org.springframework.boot.web.server.WebServerFactory;
 import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.boot.web.servlet.ServletRegistrationBean;
 import org.springframework.cache.annotation.EnableCaching;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Profile;
-import org.springframework.context.annotation.PropertySource;
 import org.springframework.core.annotation.Order;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.web.PageableHandlerMethodArgumentResolver;
@@ -27,18 +25,16 @@ import org.springframework.oxm.jaxb.Jaxb2Marshaller;
 import org.springframework.web.method.support.HandlerMethodArgumentResolver;
 import org.springframework.web.servlet.config.annotation.EnableWebMvc;
 import org.springframework.web.servlet.config.annotation.ResourceHandlerRegistry;
-import org.springframework.web.servlet.config.annotation.WebMvcConfigurerAdapter;
+import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
-import java.util.Collection;
 import java.util.List;
 
 @Configuration
 @EnableWebMvc
 @EnableCaching
 @EnableSpringDataWebSupport
-@PropertySource(value = "classpath:/producthierarchy.properties", ignoreResourceNotFound = true)
 @Order(0)
-public class ApplicationConfig extends WebMvcConfigurerAdapter {
+public class ApplicationConfig implements WebMvcConfigurer {
 
 	@Value("${spring.data.mongodb.maxConnectionIdleTimeInMs}")
 	private int maxConnectionIdleTimeInMs;
@@ -58,7 +54,7 @@ public class ApplicationConfig extends WebMvcConfigurerAdapter {
 	@Override
 	public void addArgumentResolvers(final List<HandlerMethodArgumentResolver> argumentResolvers) {
 		final PageableHandlerMethodArgumentResolver resolver = new PageableHandlerMethodArgumentResolver();
-		resolver.setFallbackPageable(new PageRequest(0, 7));
+		resolver.setFallbackPageable(PageRequest.of(0, 7));
 		argumentResolvers.add(resolver);
 	}
 
@@ -66,10 +62,11 @@ public class ApplicationConfig extends WebMvcConfigurerAdapter {
 	@Profile("!test")
 	public MongoClientURI mongoClientURI(final DatabaseConfig databaseConfig) {
 		return new MongoClientURI(databaseConfig.getUri(),
-			MongoClientOptions
-				.builder()
-				.sslEnabled(azureConn)
-				.maxConnectionIdleTime(maxConnectionIdleTimeInMs));
+				MongoClientOptions
+						.builder()
+						.applicationName("producthierarchy-service-webservice-chars")
+						.sslEnabled(azureConn)
+						.maxConnectionIdleTime(maxConnectionIdleTimeInMs));
 	}
 
 	@Bean
@@ -82,18 +79,19 @@ public class ApplicationConfig extends WebMvcConfigurerAdapter {
 	@Profile("test")
 	public MongoClientOptions mongoClientOptions() {
 		return MongoClientOptions
-			.builder()
-			.sslEnabled(azureConn)
-			.maxConnectionIdleTime(maxConnectionIdleTimeInMs)
-			.build();
+				.builder()
+				.applicationName("producthierarchy-service-webservice-chars-test")
+				.sslEnabled(azureConn)
+				.maxConnectionIdleTime(maxConnectionIdleTimeInMs)
+				.build();
 	}
-		/**
-         * In order to correctly return the XML from requests, the Jaxb2Marshaller needs to read the classes that have XML notation, that are creating objects.
-         *
-         * @return customised Jaxb2Marshaller
-         * @throws Exception
-         * 		if the XML is faulty
-         */
+	/**
+	 * In order to correctly return the XML from requests, the Jaxb2Marshaller needs to read the classes that have XML notation, that are creating objects.
+	 *
+	 * @return customised Jaxb2Marshaller
+	 * @throws Exception
+	 * 		if the XML is faulty
+	 */
 
 	@Bean
 	public static Jaxb2Marshaller jaxb2Marshaller() throws Exception {
@@ -113,22 +111,18 @@ public class ApplicationConfig extends WebMvcConfigurerAdapter {
 	}
 
 	@Bean
-	public EmbeddedServletContainerFactory servletContainer() {
-		final TomcatEmbeddedServletContainerFactory tomcat = new TomcatEmbeddedServletContainerFactory();
+	public WebServerFactory servletContainer() {
+		final TomcatServletWebServerFactory tomcat = new TomcatServletWebServerFactory();
 		final LogbackValve logbackValve = new LogbackValve();
 		logbackValve.setFilename("logback-access.xml");
 		tomcat.addContextValves(logbackValve);
 		return tomcat;
 	}
 
-
 	@Bean
-	SpringBootMetricsCollector springBootMetricsCollector(final Collection<PublicMetrics> publicMetrics) {
-		final SpringBootMetricsCollector springBootMetricsCollector = new SpringBootMetricsCollector(publicMetrics);
-		springBootMetricsCollector.register();
-		return springBootMetricsCollector;
+	public CollectorRegistry collectorRegistry() {
+		return CollectorRegistry.defaultRegistry;
 	}
-
 
 	/**
 	 * Servlet registration bean.

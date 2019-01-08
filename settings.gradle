@@ -1,3 +1,14 @@
+pluginManagement {
+    repositories {
+        maven {
+            credentials {
+                username nexusUsername
+                password nexusPassword
+            }
+            url "${nexusUrl}/repository/gradle-plugins/"
+        }
+    }
+}
 include 'extractor'
 include 'extractor-chars'
 include 'dataextract'
