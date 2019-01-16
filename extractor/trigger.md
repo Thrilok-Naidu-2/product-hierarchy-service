@@ -19,4 +19,8 @@
 * trigger for blackbox removal
 * trigger for MFS-2301
 * trigger for MFS-2383
+triggering
+  new build
+    MFS-2482
+
 
