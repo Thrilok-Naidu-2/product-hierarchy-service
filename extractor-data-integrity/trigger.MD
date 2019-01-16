@@ -12,4 +12,6 @@ g
 e
 r
 triggering new build
+triggering new build after
+deleting the pods
 
