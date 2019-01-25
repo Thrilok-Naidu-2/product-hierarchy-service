@@ -7,11 +7,9 @@ import com.marksandspencer.producthierarchy.factory.ProductHierarchyFactory;
 import com.marksandspencer.producthierarchy.repository.ProductHierarchyIntegrityDataRepository;
 import com.marksandspencer.producthierarchy.repository.ProductHierarchyRepository;
 import com.marksandspencer.producthierarchy.service.impl.ProductHierarchyMetaServiceImpl;
-import org.junit.Before;
-import org.junit.Ignore;
-import org.junit.Rule;
-import org.junit.Test;
-import org.junit.rules.ExpectedException;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Disabled;
+import org.junit.jupiter.api.Test;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.scheduling.annotation.AsyncResult;
 
@@ -26,10 +24,10 @@ import java.util.concurrent.ExecutorService;
 
 import static java.util.concurrent.Executors.newFixedThreadPool;
 import static org.hamcrest.CoreMatchers.is;
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNull;
-import static org.junit.Assert.assertThat;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.hamcrest.MatcherAssert.assertThat;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
@@ -46,9 +44,6 @@ public class ProductHierarchyMetaServiceTest {
 	public static final String TEXT_PLAIN = "text/plain";
 
 	public static final String STARTED = "Started";
-
-	@Rule
-	public ExpectedException thrown = ExpectedException.none();
 
 	private final List<SourceTransactionIds> defaultSourceTransactionIDs = ProductHierarchyFactory.getSourceTransactionIds();
 
@@ -70,7 +65,7 @@ public class ProductHierarchyMetaServiceTest {
 
 	private final ProductHierarchyIntegrityData defaultProductHierarchyIntegrityData = ProductHierarchyFactory.getProductHierarchyIntegrityData();
 
-	@Before
+	@BeforeEach
 	public void setup() {
 		productHierarchyMetaService = new ProductHierarchyMetaServiceImpl(productHierarchyRepository, productHierarchyIntegrityDataRepository);
 	}
@@ -123,7 +118,7 @@ public class ProductHierarchyMetaServiceTest {
 
 
 	@Test
-	@Ignore
+	@Disabled
 	public void shouldReturnAdditionalRecordsDataFromCSV() throws IOException, ParseException, ExecutionException, InterruptedException {
 		when(productHierarchyIntegrityDataRepository.findByFromDateAndToDate(dateFrom, dateTo)).thenReturn(null);
 		when(productHierarchyRepository.findSourceTransactionIdsBetweenDates(dateFrom, dateTo)).thenReturn(defaultSourceTransactionIDs);
@@ -146,7 +141,7 @@ public class ProductHierarchyMetaServiceTest {
 	}
 
 	@Test
-	@Ignore
+	@Disabled
 	public void shouldReturnAdditionalRecordsDataFromDBAndCSV() throws IOException, ParseException, ExecutionException, InterruptedException {
 		when(productHierarchyIntegrityDataRepository.findByFromDateAndToDate(dateFrom, dateTo)).thenReturn(null);
 		when(productHierarchyRepository.findSourceTransactionIdsBetweenDates(dateFrom, dateTo)).thenReturn(defaultSourceTransactionIDs);
@@ -168,7 +163,7 @@ public class ProductHierarchyMetaServiceTest {
 	}
 
 	@Test
-	@Ignore
+	@Disabled
 	public void shouldReturnNoAdditionalRecordsData() throws IOException, ParseException, ExecutionException, InterruptedException {
 		when(productHierarchyIntegrityDataRepository.findByFromDateAndToDate(dateFrom, dateTo)).thenReturn(null);
 		when(productHierarchyRepository.findSourceTransactionIdsBetweenDates(dateFrom, dateTo)).thenReturn(defaultSourceTransactionIDs);

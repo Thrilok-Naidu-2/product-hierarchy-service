@@ -1,8 +1,8 @@
 package com.marksandspencer.producthierarchy.controller;
 
 import io.restassured.module.mockmvc.RestAssuredMockMvc;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.springframework.data.web.PageableHandlerMethodArgumentResolver;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvcBuilder;
@@ -17,7 +17,7 @@ public class ProductHierarchyUIControllerTest {
 
     private static final String META_SERVICE_GETTABDATA_PATH = "/api/meta/gettabdata";
 
-    @Before
+    @BeforeEach
     public void setUp() {
         final MockMvcBuilder mockMvcBuilder = MockMvcBuilders.standaloneSetup(new ProductHierarchyUIController())
                 .setCustomArgumentResolvers(new PageableHandlerMethodArgumentResolver()).setControllerAdvice(new RestResponseEntityExceptionHandler());

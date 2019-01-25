@@ -59,7 +59,7 @@ public class NodeCharacteristicsHandlerTest {
         final List<NodeCharacteristics> nodeCharacteristicsUpdateList = buildNodeCharacteristicsListByIds(new String[]{ID_2});
         handler.processMessages(nodeCharacteristicsUpdateList);
 
-        verify(repository, times(1)).delete(ID_1);
+        verify(repository, times(1)).deleteById(ID_1);
     }
 
     @Test

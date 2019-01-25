@@ -82,7 +82,7 @@ public class ProductHierarchyDeletionHandler {
         try {
             tracer.debugStart(traceMessage);
 
-            repository.delete(nodeId);
+            repository.deleteById(nodeId);
 
             tracer.debugEnd(traceMessage);
         } catch (Exception exception) {
