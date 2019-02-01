@@ -1,5 +1,6 @@
 package com.marksandspencer.dataextract.service;
 
+import com.marksandspencer.blob.exception.ExtractUploadConfirmationException;
 import com.marksandspencer.blob.service.BlobManager;
 import com.marksandspencer.dataextract.exception.NoExtractCreatedException;
 import com.marksandspencer.dataextract.helper.ExtractUtility;
@@ -18,9 +19,11 @@ import java.util.List;
 
 import static com.marksandspencer.dataextract.domain.status.ExtractStatus.COMPLETED;
 import static com.marksandspencer.dataextract.domain.status.ExtractStatus.FAILED;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.fail;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
@@ -95,6 +98,15 @@ public class DataExtractorAsyncTest {
         }
 
         verify(blobManager, never()).uploadFileAndWaitForCompletion(anyString() , anyInt() , anyInt());
+        verify(statusHelper, times(1)).setExtractionStatus(FAILED);
+    }
+
+    @Test
+    public void shouldSetStatusFailedAfterTimeoutWaitingForBlobToBeReady() throws IOException , InterruptedException {
+        doThrow(new ExtractUploadConfirmationException("Timed out waiting for blob to be ready")).when(blobManager).uploadFileAndWaitForCompletion(null , WAITING_TIME_MS , SLEEPING_TIME_MS);
+
+        assertThrows(NoExtractCreatedException.class, () -> asyncExtractor.startFullDataExtractAsync());
+
         verify(statusHelper, times(1)).setExtractionStatus(FAILED);
     }
 
