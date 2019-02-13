@@ -35,7 +35,7 @@ logging:
     producthierarchy-service-extractor-aop: off
 
 mq:
-  host1: dev-eun-mqqm-es-pip-0001.northeurope.cloudapp.azure.com
+  host1: 10.105.116.25
   port: 9414
   queue: MS_AZ.PRODHIER_CDF_I160.ERQ
   queue-manager1: AZMQES01
