@@ -1,14 +1,15 @@
 {
   "credentials" : {
-    "webservice/src/main/resources/application-credentials":"producthierarchy-service-webservice-credentials",
-    "dataextract/src/main/resources/application-credentials":"producthierarchy-service-dataextract-credentials",
-    "extractor/src/main/resources/application-credentials":"producthierarchy-service-extractor-credentials",
-    "stackTest/src/stackTest/resources/application-credentials":"producthierarchy-service-stackTest-credentials",
-    "extractor-chars/src/main/resources/application-credentials":"producthierarchy-service-extractor-chars-credentials",
-    "webservice-chars/src/main/resources/application-credentials":"producthierarchy-service-webservice-chars-credentials",
-	"webservice-meta/src/main/resources/application-credentials":"producthierarchy-service-webservice-meta-credentials"
+    "webservice/src/main/resources/application-credentials.yml":"projects/mainframeservices/producthierarchy-service-webservice-credentials",
+    "dataextract/src/main/resources/application-credentials.yml":"projects/mainframeservices/producthierarchy-service-dataextract-credentials",
+    "extractor/src/main/resources/application-credentials.yml":"projects/mainframeservices/producthierarchy-service-extractor-credentials",
+    "stackTest/src/stackTest/resources/application-credentials.yml":"projects/mainframeservices/producthierarchy-service-stackTest-credentials",
+    "extractor-chars/src/main/resources/application-credentials.yml":"projects/mainframeservices/producthierarchy-service-extractor-chars-credentials",
+    "webservice-chars/src/main/resources/application-credentials.yml":"projects/mainframeservices/producthierarchy-service-webservice-chars-credentials",
+	"webservice-meta/src/main/resources/application-credentials.yml":"projects/mainframeservices/producthierarchy-service-webservice-meta-credentials"
 
   },
   "keys" : {
+	  "stackTest/src/stackTest/resources/keystore.jks":"projects/mainframeservices/keystore"
   }
 }
