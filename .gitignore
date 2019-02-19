@@ -63,3 +63,4 @@ producthierarchy-service.iml
 /webservice/package-lock.json
 /webservice/package.json
 /resources/contract/raml-deref
+/stackTest/src/stackTest/resources/keystore.jks
