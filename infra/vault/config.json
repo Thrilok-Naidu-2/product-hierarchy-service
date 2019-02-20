@@ -3,6 +3,7 @@
     "webservice/src/main/resources/application-credentials.yml":"projects/mainframeservices/producthierarchy-service-webservice-credentials",
     "dataextract/src/main/resources/application-credentials.yml":"projects/mainframeservices/producthierarchy-service-dataextract-credentials",
     "extractor/src/main/resources/application-credentials.yml":"projects/mainframeservices/producthierarchy-service-extractor-credentials",
+	"extractor-data-integrity/src/main/resources/application-credentials.yml":"projects/mainframeservices/producthierarchy-service-extractor-data-integrity-credentials",
     "stackTest/src/stackTest/resources/application-credentials.yml":"projects/mainframeservices/producthierarchy-service-stackTest-credentials",
     "extractor-chars/src/main/resources/application-credentials.yml":"projects/mainframeservices/producthierarchy-service-extractor-chars-credentials",
     "webservice-chars/src/main/resources/application-credentials.yml":"projects/mainframeservices/producthierarchy-service-webservice-chars-credentials",
