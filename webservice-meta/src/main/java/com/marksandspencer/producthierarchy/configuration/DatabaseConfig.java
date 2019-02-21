@@ -1,8 +1,9 @@
 package com.marksandspencer.producthierarchy.configuration;
 
-import org.springframework.context.annotation.Configuration;
-import javax.annotation.PostConstruct;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.annotation.Configuration;
+
+import javax.annotation.PostConstruct;
 
 @Configuration("DatabaseConfig")
 public class DatabaseConfig {
@@ -31,7 +32,7 @@ public class DatabaseConfig {
         if (this.host.contains("localhost")) {
             this.uri = "mongodb://" + getHost();
         } else {
-            this.uri = "mongodb://"
+            this.uri = "mongodb+srv://"
                     + getUsername() + ":"
                     + getPassword() + "@"
                     + getHost() + "/?replicaSet="
