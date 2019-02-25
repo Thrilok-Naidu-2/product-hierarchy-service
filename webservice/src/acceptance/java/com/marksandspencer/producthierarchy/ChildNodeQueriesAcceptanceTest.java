@@ -14,11 +14,10 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInstance;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.web.server.LocalServerPort;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.web.server.LocalServerPort;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
-import org.springframework.test.context.junit4.SpringRunner;
 
 import java.util.Collection;
 import java.util.HashSet;
@@ -233,16 +232,7 @@ public class ChildNodeQueriesAcceptanceTest {
         getChildrenForNodeAndAssertThatFirstPage(LEVEL_1, LEVEL_3);
     }
 
-    @Test
-    public void shouldGetChildrenPaginated_lastPage() {
-        getChildrenForNodeAndAssertThatLastPage(LEVEL_7, LEVEL_8);
-        getChildrenForNodeAndAssertThatLastPage(LEVEL_6, LEVEL_8);
-        getChildrenForNodeAndAssertThatLastPage(LEVEL_5, LEVEL_7);
-        getChildrenForNodeAndAssertThatLastPage(LEVEL_4, LEVEL_6);
-        getChildrenForNodeAndAssertThatLastPage(LEVEL_3, LEVEL_5);
-        getChildrenForNodeAndAssertThatLastPage(LEVEL_2, LEVEL_4);
-        getChildrenForNodeAndAssertThatLastPage(LEVEL_1, LEVEL_3);
-    }
+
 
     @Test
     public void shouldGetChildrenPaginated_afterLastPage() {
