@@ -40,11 +40,16 @@ dependencies {
 }
 
 task stackTest(type: Test) {
-    testClassesDirs = sourceSets.stackTest.output.classesDirs
+    testClassesDirs = sourceSets.stackTest.output
     classpath = sourceSets.stackTest.runtimeClasspath
     mainClassName = "com.marksandspencer.stack.StackTest"
 }
 
 stackTest {
     systemProperties = System.properties
+    useJUnitPlatform()
+}
+
+test {
+    useJUnitPlatform()
 }

@@ -6,7 +6,7 @@ import org.springframework.data.mongodb.core.mapping.Document;
 
 import java.util.List;
 
-@Document(collection = "#{applicationConfig.getCharacteristicsCollectionName()}")
+@Document(collection = "#{@applicationConfig.getCharacteristicsCollectionName()}")
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public class NodeCharacteristicsPlaceholder extends Placeholder {
 

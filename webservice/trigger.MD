@@ -6,5 +6,4 @@
 * trigger in dev for stackTest
 * trigger for blackbox removal
 * new build for MFS-2483
-
- 
+* triggering to run stackTest

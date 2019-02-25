@@ -116,7 +116,7 @@ public class StackTest {
 
 	@AfterEach
 	public void tearDown() {
-		repository.delete(TEST_NODE_ID);
+		repository.deleteById(TEST_NODE_ID);
 	}
 
 	@Test
@@ -256,14 +256,14 @@ public class StackTest {
 	}
 
 	private void assertExpectedNotInDatabase() {
-		Placeholder node = (Placeholder) repository.findById(TEST_NODE_ID).get();
+		Placeholder node = (Placeholder) repository.findById(TEST_NODE_ID).orElse(null);
 
 		if (node != null) {
 			System.out.println("WARNING:Node '" + node.getValue() + "' left in db, probably from previous failed test. This should not have happened, please investigate the reason... Deleting now ...");
-			repository.delete(TEST_NODE_ID);
+			repository.deleteById(TEST_NODE_ID);
 		}
 
-		node = (Placeholder)  repository.findById(TEST_NODE_ID).get();
+		node = (Placeholder)  repository.findById(TEST_NODE_ID).orElse(null);
 		assertNull(node);
 	}
 
