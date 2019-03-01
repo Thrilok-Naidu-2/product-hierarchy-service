@@ -1,7 +1,7 @@
 package com.marksandspencer.producthierarchy.configuration;
 
 import ch.qos.logback.access.tomcat.LogbackValve;
-import com.marksandspencer.producthierarchy.logging.LoggingFilter;
+import com.marksandspencer.utils.logging.LoggingFilter;
 import com.mongodb.MongoClient;
 import com.mongodb.MongoClientOptions;
 import com.mongodb.MongoClientURI;
@@ -41,6 +41,9 @@ public class ApplicationConfig implements WebMvcConfigurer {
 
 	@Value("${security.azureConn:false}")
 	boolean azureConn;
+
+	@Value("${producthierarchy.uuid.key:x-transaction-id}")
+	private String appUuidKey;
 
 	@Override
 	public void addResourceHandlers(final ResourceHandlerRegistry registry) {
@@ -103,7 +106,7 @@ public class ApplicationConfig implements WebMvcConfigurer {
 	@Bean
 	public FilterRegistrationBean filterBean() {
 		final FilterRegistrationBean filterRegBean = new FilterRegistrationBean();
-		filterRegBean.setFilter(new LoggingFilter());
+		filterRegBean.setFilter(new LoggingFilter(appUuidKey));
 		filterRegBean.addUrlPatterns("/api/producthierarchy/v1/*");
 		filterRegBean.setEnabled(Boolean.TRUE);
 		filterRegBean.setName("Requestloggingfilter");
