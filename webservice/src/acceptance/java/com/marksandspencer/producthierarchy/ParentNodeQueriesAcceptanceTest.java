@@ -10,20 +10,26 @@ import com.marksandspencer.producthierarchy.testutils.ProductHierarchyTreeFactor
 import com.marksandspencer.utils.raml.RamlValidator;
 import io.restassured.RestAssured;
 import io.restassured.http.ContentType;
+import io.restassured.response.Response;
+import org.apache.commons.lang3.StringUtils;
 import org.hamcrest.Matchers;
+import org.json.JSONException;
+import org.junit.Assert;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInstance;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.web.server.LocalServerPort;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.web.server.LocalServerPort;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.stream.Collectors;
 
@@ -73,6 +79,10 @@ public class ParentNodeQueriesAcceptanceTest {
 
     private static final String PARAM_PARENT_NODE_LEVEL = "parentLevel";
 
+    private static final String PATH = "/api/producthierarchy/";
+
+    private static final String PRODUCT_HIERARCHY_LISTING_PATH = "v1/listing";
+
     private static final String GET_PARENT_AT_LEVEL_PATH = "/api/producthierarchy/v1/nodes/levels/{" + PARAM_NODE_LEVEL + "}/{" + PARAM_NODE_VALUE + "}/parents/levels/{" + PARAM_PARENT_NODE_LEVEL + "}";
 
     private static final String GET_PARENT_AT_LEVEL_MULTIPLE_CHILD_NODES_PATH = "/api/producthierarchy/v1/nodes/levels/{" + PARAM_NODE_LEVEL + "}/parents/levels/{" + PARAM_PARENT_NODE_LEVEL + "}";
@@ -93,8 +103,6 @@ public class ParentNodeQueriesAcceptanceTest {
 
     private static final String[] SCHEMA_EXTENSIONS = {"schema.json"};
 
-    private List<ProductHierarchyNode> defaultNodes;
-
     private static final String VALUE = "value";
 
     private static final String LEVEL = "level";
@@ -109,6 +117,9 @@ public class ParentNodeQueriesAcceptanceTest {
 
     private static final int NON_BASE_LEAF_NODE_START_INDEX_FOR_TREE_BREADTH_2 = 126;
 
+    @Value("${producthierarchy.uuid.key:x-transaction-id}")
+    private String appUuidKey;
+
     @Autowired
     private ProductHierarchyRepository productHierarchyRepository;
 
@@ -122,6 +133,8 @@ public class ParentNodeQueriesAcceptanceTest {
     private int port;
 
     private List<ProductHierarchyNode> testNodes;
+
+    private List<ProductHierarchyNode> defaultNodes;
 
     private ProductHierarchyNode defaultNode;
 
@@ -676,4 +689,39 @@ public class ParentNodeQueriesAcceptanceTest {
         validationResults.forEach(validationResult -> System.out.println(validationResult));
         assertTrue(validationResults.isEmpty());
     }
+
+    @Test
+    public void shouldReturnTransactionIdAddedToHeaderInResponseHeader() throws JSONException {
+
+        String uuid = getRandomUuid();
+        Response actualListingResponse = given()
+                .header(appUuidKey, uuid)
+                .contentType(ContentType.JSON)
+                .when()
+                .get(getProductHierarchyListingPath())
+                .then().extract().response();
+
+        Assert.assertTrue(StringUtils.equals(actualListingResponse.getHeader(appUuidKey), uuid));
+    }
+
+    @Test
+    public void shouldReturnTransactionIdInResponseHeader() throws JSONException {
+
+        Response listingResponse = given()
+                .contentType(ContentType.JSON)
+                .when()
+                .get(getProductHierarchyListingPath())
+                .then().extract().response();
+
+        Assert.assertTrue(StringUtils.isNotBlank(listingResponse.getHeader(appUuidKey)));
+    }
+
+    private static String getRandomUuid() {
+        return UUID.randomUUID().toString().toUpperCase().replace("-", "");
+    }
+
+    private String getProductHierarchyListingPath() {
+        return productHierarchyConfig.getEndpoint() + ":" + port + PATH + PRODUCT_HIERARCHY_LISTING_PATH;
+    }
+
 }
