@@ -11,12 +11,7 @@ import com.mongodb.MongoClient;
 import com.mongodb.MongoClientOptions;
 import com.mongodb.MongoClientURI;
 import io.prometheus.client.CollectorRegistry;
-
-import io.prometheus.client.exporter.MetricsServlet;
-import io.prometheus.client.hotspot.DefaultExports;
 import org.springframework.beans.factory.annotation.Value;
-
-import org.springframework.boot.web.servlet.ServletRegistrationBean;
 import org.springframework.cache.annotation.EnableCaching;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -25,9 +20,6 @@ import org.springframework.data.mongodb.config.EnableMongoAuditing;
 import org.springframework.web.servlet.config.annotation.CorsRegistry;
 import org.springframework.web.servlet.config.annotation.EnableWebMvc;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
-
-
-
 
 @EnableWebMvc
 @EnableCaching
@@ -93,18 +85,6 @@ public class ApplicationConfig implements WebMvcConfigurer {
 
     public CollectorRegistry collectorRegistry() {
         return CollectorRegistry.defaultRegistry;
-    }
-
-
-    /**
-     * Servlet registration bean.
-     *
-     * @return the servlet registration bean
-     */
-    @Bean
-    ServletRegistrationBean servletRegistrationBean() {
-        DefaultExports.initialize();
-        return new ServletRegistrationBean(new MetricsServlet(), "/metrics");
     }
 
     public void addCorsMappings(CorsRegistry registry) {
