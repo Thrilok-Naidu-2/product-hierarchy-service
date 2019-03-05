@@ -160,9 +160,6 @@ public abstract class BaseExtractAcceptanceTests {
         givenExtractStarted();
 
         sendExtractRequestAndAssertInProgressResponse();
-
-        //Not to effect the subsequent tests
-        waitForCompletion();
     }
 
     protected void sendExtractRequestAndAssertInProgressResponse() {
