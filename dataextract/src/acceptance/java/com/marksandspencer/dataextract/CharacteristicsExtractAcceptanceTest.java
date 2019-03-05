@@ -84,8 +84,6 @@ public class CharacteristicsExtractAcceptanceTest extends BaseExtractAcceptanceT
         return estimatedTimeToCreateInSec;
     }
 
-    private static final String NODE_ID_1 = "testNodeId1";
-    private static final String NODE_ID_2 = "testNodeId2";
     private static final String NODE_ID_3 = "testNodeId3";
     private static final String NODE_ID_4 = "testNodeId4";
     private static final String NODE_ID_5 = "testNodeId5";
@@ -112,8 +110,6 @@ public class CharacteristicsExtractAcceptanceTest extends BaseExtractAcceptanceT
         testEntities.add(NodeCharacteristicsDataFactory.createDefaultTestNode());
         testEntities.add(NodeCharacteristicsDataFactory.createTestNodeWithWasteDiscountPercentageAndHospitalityIndicator());
         testEntities.add(NodeCharacteristicsDataFactory.createTestNodeWithVatTaxCode());
-        testEntities.add(NodeCharacteristicsDataFactory.createDefaultTestNodeWithNodeId(NODE_ID_1));
-        testEntities.add(NodeCharacteristicsDataFactory.createDefaultTestNodeWithNodeId(NODE_ID_2));
         testEntities.add(NodeCharacteristicsDataFactory.createDefaultTestNodeWithNodeId(NODE_ID_3));
         testEntities.add(NodeCharacteristicsDataFactory.createDefaultTestNodeWithNodeId(NODE_ID_4));
         testEntities.add(NodeCharacteristicsDataFactory.createDefaultTestNodeWithNodeId(NODE_ID_5));
