@@ -160,6 +160,9 @@ public abstract class BaseExtractAcceptanceTests {
         givenExtractStarted();
 
         sendExtractRequestAndAssertInProgressResponse();
+
+        //Not to effect the subsequent tests
+        waitForCompletion();
     }
 
     protected void sendExtractRequestAndAssertInProgressResponse() {
@@ -353,6 +356,9 @@ public abstract class BaseExtractAcceptanceTests {
                 .then().extract().response();
 
         Assert.assertTrue(StringUtils.equals(actualListingResponse.getHeader(appUuidKey), uuid));
+
+        //Not to effect the subsequent tests
+        waitForCompletion();
     }
 
     @Test
@@ -365,6 +371,9 @@ public abstract class BaseExtractAcceptanceTests {
                 .then().extract().response();
 
         Assert.assertTrue(StringUtils.isNotBlank(listingResponse.getHeader(appUuidKey)));
+
+        //Not to effect the subsequent tests
+        waitForCompletion();
     }
 
     private static String getRandomUuid() {
