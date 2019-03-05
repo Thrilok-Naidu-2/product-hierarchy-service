@@ -50,15 +50,6 @@ public class NodeCharacteristicsDataFactory {
 
 	}
 
-	public static NodeCharacteristics createDefaultTestNodeWithNodeId(String nodeId) {
-		List<NodeAttribute> attributes = new ArrayList<>(3);
-		addAttribute(attributes, NODE_ATTR_GROUP_1_1, NODE_ATTR_NAME_1_1, NODE_ATTR_VALUE_1_1);
-		addAttribute(attributes, NODE_ATTR_GROUP_1_2, NODE_ATTR_NAME_1_2, null);
-		addAttribute(attributes, NODE_ATTR_GROUP_1_3, null, NODE_ATTR_VALUE_1_3);
-		return new NodeCharacteristics(nodeId, null, NODE_ID_1_GIFT_RECEIPT, null, null, attributes, null, NODE_REPORT_SEQUENCE_NUMBER);
-
-	}
-
 	public static NodeCharacteristics createTestNodeWithWasteDiscountPercentageAndHospitalityIndicator() {
 		List<NodeAttribute> attributes = new ArrayList<>(1);
 		addAttribute(attributes, NODE_ATTR_GROUP_2_1, NODE_ATTR_NAME_2_2, NODE_ATTR_VALUE_2_3);

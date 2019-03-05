@@ -84,52 +84,11 @@ public class CharacteristicsExtractAcceptanceTest extends BaseExtractAcceptanceT
         return estimatedTimeToCreateInSec;
     }
 
-    private static final String NODE_ID_3 = "testNodeId3";
-    private static final String NODE_ID_4 = "testNodeId4";
-    private static final String NODE_ID_5 = "testNodeId5";
-    private static final String NODE_ID_6 = "testNodeId6";
-    private static final String NODE_ID_7 = "testNodeId7";
-    private static final String NODE_ID_8 = "testNodeId8";
-    private static final String NODE_ID_9 = "testNodeId9";
-    private static final String NODE_ID_10 = "testNodeId10";
-    private static final String NODE_ID_11 = "testNodeId11";
-    private static final String NODE_ID_12 = "testNodeId12";
-    private static final String NODE_ID_13 = "testNodeId13";
-    private static final String NODE_ID_14 = "testNodeId14";
-    private static final String NODE_ID_15 = "testNodeId15";
-    private static final String NODE_ID_16 = "testNodeId16";
-    private static final String NODE_ID_17 = "testNodeId17";
-    private static final String NODE_ID_18 = "testNodeId18";
-    private static final String NODE_ID_19 = "testNodeId19";
-    private static final String NODE_ID_20 = "testNodeId20";
-    private static final String NODE_ID_21 = "testNodeId21";
-    private static final String NODE_ID_22 = "testNodeId22";
-
     @Override
     protected void createTestEntities() {
         testEntities.add(NodeCharacteristicsDataFactory.createDefaultTestNode());
         testEntities.add(NodeCharacteristicsDataFactory.createTestNodeWithWasteDiscountPercentageAndHospitalityIndicator());
         testEntities.add(NodeCharacteristicsDataFactory.createTestNodeWithVatTaxCode());
-        testEntities.add(NodeCharacteristicsDataFactory.createDefaultTestNodeWithNodeId(NODE_ID_3));
-        testEntities.add(NodeCharacteristicsDataFactory.createDefaultTestNodeWithNodeId(NODE_ID_4));
-        testEntities.add(NodeCharacteristicsDataFactory.createDefaultTestNodeWithNodeId(NODE_ID_5));
-        testEntities.add(NodeCharacteristicsDataFactory.createDefaultTestNodeWithNodeId(NODE_ID_6));
-        testEntities.add(NodeCharacteristicsDataFactory.createDefaultTestNodeWithNodeId(NODE_ID_7));
-        testEntities.add(NodeCharacteristicsDataFactory.createDefaultTestNodeWithNodeId(NODE_ID_8));
-        testEntities.add(NodeCharacteristicsDataFactory.createDefaultTestNodeWithNodeId(NODE_ID_9));
-        testEntities.add(NodeCharacteristicsDataFactory.createDefaultTestNodeWithNodeId(NODE_ID_10));
-        testEntities.add(NodeCharacteristicsDataFactory.createDefaultTestNodeWithNodeId(NODE_ID_11));
-        testEntities.add(NodeCharacteristicsDataFactory.createDefaultTestNodeWithNodeId(NODE_ID_12));
-        testEntities.add(NodeCharacteristicsDataFactory.createDefaultTestNodeWithNodeId(NODE_ID_13));
-        testEntities.add(NodeCharacteristicsDataFactory.createDefaultTestNodeWithNodeId(NODE_ID_14));
-        testEntities.add(NodeCharacteristicsDataFactory.createDefaultTestNodeWithNodeId(NODE_ID_15));
-        testEntities.add(NodeCharacteristicsDataFactory.createDefaultTestNodeWithNodeId(NODE_ID_16));
-        testEntities.add(NodeCharacteristicsDataFactory.createDefaultTestNodeWithNodeId(NODE_ID_17));
-        testEntities.add(NodeCharacteristicsDataFactory.createDefaultTestNodeWithNodeId(NODE_ID_18));
-        testEntities.add(NodeCharacteristicsDataFactory.createDefaultTestNodeWithNodeId(NODE_ID_19));
-        testEntities.add(NodeCharacteristicsDataFactory.createDefaultTestNodeWithNodeId(NODE_ID_20));
-        testEntities.add(NodeCharacteristicsDataFactory.createDefaultTestNodeWithNodeId(NODE_ID_21));
-        testEntities.add(NodeCharacteristicsDataFactory.createDefaultTestNodeWithNodeId(NODE_ID_22));
         testEntities.forEach(entity -> nodeCharacteristicsRepository.save(entity));
 
     }

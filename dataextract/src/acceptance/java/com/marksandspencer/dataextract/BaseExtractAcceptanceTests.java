@@ -143,7 +143,6 @@ public abstract class BaseExtractAcceptanceTests {
     }
 
     protected void sendExtractRequestAndAssertStartedResponse() {
-        System.out.println("sendExtractRequestAndAssertStartedResponse" + getPath());
         ValidatableResponse body =
                 when()
                         .get(getPath())
