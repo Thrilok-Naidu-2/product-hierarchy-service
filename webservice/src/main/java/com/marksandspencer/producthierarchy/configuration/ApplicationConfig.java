@@ -49,7 +49,7 @@ public class ApplicationConfig implements WebMvcConfigurer {
 	@Override
 	public void addArgumentResolvers(final List<HandlerMethodArgumentResolver> argumentResolvers) {
 		final PageableHandlerMethodArgumentResolver resolver = new PageableHandlerMethodArgumentResolver();
-		resolver.setFallbackPageable(new PageRequest(0, 7));
+		resolver.setFallbackPageable(PageRequest.of(0, 7));
 		argumentResolvers.add(resolver);
 	}
 

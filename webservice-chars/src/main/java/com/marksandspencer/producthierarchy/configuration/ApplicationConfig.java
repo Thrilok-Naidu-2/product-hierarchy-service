@@ -5,7 +5,6 @@ import com.marksandspencer.producthierarchy.logging.LoggingFilter;
 import com.mongodb.MongoClient;
 import com.mongodb.MongoClientOptions;
 import com.mongodb.MongoClientURI;
-import io.prometheus.client.CollectorRegistry;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.web.embedded.tomcat.TomcatServletWebServerFactory;
 import org.springframework.boot.web.server.WebServerFactory;
@@ -114,11 +113,6 @@ public class ApplicationConfig implements WebMvcConfigurer {
 		logbackValve.setFilename("logback-access.xml");
 		tomcat.addContextValves(logbackValve);
 		return tomcat;
-	}
-
-	@Bean
-	public CollectorRegistry collectorRegistry() {
-		return CollectorRegistry.defaultRegistry;
 	}
 
 }

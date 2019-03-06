@@ -10,7 +10,6 @@ import com.marksandspencer.utils.xstream.CommonUtils;
 import com.mongodb.MongoClient;
 import com.mongodb.MongoClientOptions;
 import com.mongodb.MongoClientURI;
-import io.prometheus.client.CollectorRegistry;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.cache.annotation.EnableCaching;
 import org.springframework.context.annotation.Bean;
@@ -81,11 +80,6 @@ public class ApplicationConfig implements WebMvcConfigurer {
 		return new I0160Parser(commonUtils);
 	}
 
-	@Bean
-
-    public CollectorRegistry collectorRegistry() {
-        return CollectorRegistry.defaultRegistry;
-    }
 
     public void addCorsMappings(CorsRegistry registry) {
         registry
