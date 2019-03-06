@@ -1,6 +1,8 @@
 producthierarchy:
   apiKey: DummyKey
   endpoint: http://localhost
+  uuid:
+    key: 'x-transaction-id'
 security:
   azureConn: false
   ignored: /metrics
