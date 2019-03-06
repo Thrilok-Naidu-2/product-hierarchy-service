@@ -6,13 +6,19 @@ import com.marksandspencer.dataextract.domain.status.ExtractStatus;
 import com.marksandspencer.dataextract.repository.DataExtractStatusRepository;
 import com.marksandspencer.utils.raml.RamlValidator;
 import io.restassured.RestAssured;
+import io.restassured.http.ContentType;
 import io.restassured.module.jsv.JsonSchemaValidator;
+import io.restassured.response.Response;
 import io.restassured.response.ValidatableResponse;
+import org.apache.commons.lang3.StringUtils;
+import org.json.JSONException;
+import org.junit.Assert;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.web.server.LocalServerPort;
 import org.springframework.test.annotation.DirtiesContext;
@@ -25,11 +31,13 @@ import java.net.URLDecoder;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
+import java.util.UUID;
 
 import static com.marksandspencer.dataextract.domain.status.ExtractStatus.COMPLETED;
 import static com.marksandspencer.dataextract.domain.status.ExtractStatus.FAILED;
 import static com.marksandspencer.dataextract.domain.status.ExtractStatus.STARTED;
 import static io.restassured.RestAssured.basic;
+import static io.restassured.RestAssured.given;
 import static io.restassured.RestAssured.when;
 import static java.time.temporal.ChronoUnit.HOURS;
 import static org.hamcrest.CoreMatchers.is;
@@ -79,6 +87,9 @@ public abstract class BaseExtractAcceptanceTests {
 
     @Autowired
     private UserConfig userConfig;
+
+    @Value("${producthierarchy.uuid.key:x-transaction-id}")
+    private String appUuidKey;
 
     protected abstract String getExtractName();
 
@@ -328,5 +339,41 @@ public abstract class BaseExtractAcceptanceTests {
     protected void setAuthentication() {
         final UserConfig.User user = userConfig.getUser();
         RestAssured.authentication = basic(user.getName(), user.getPassword());
+    }
+
+    @Test
+    public void shouldReturnTransactionIdAddedToHeaderInResponseHeader() throws JSONException {
+
+        String uuid = getRandomUuid();
+        Response actualListingResponse = given()
+                .header(appUuidKey, uuid)
+                .contentType(ContentType.JSON)
+                .when()
+                .get(getPath())
+                .then().extract().response();
+
+        Assert.assertTrue(StringUtils.equals(actualListingResponse.getHeader(appUuidKey), uuid));
+
+        //Not to effect the subsequent tests
+        waitForCompletion();
+    }
+
+    @Test
+    public void shouldReturnTransactionIdInResponseHeader() throws JSONException {
+
+        Response listingResponse = given()
+                .contentType(ContentType.JSON)
+                .when()
+                .get(getPath())
+                .then().extract().response();
+
+        Assert.assertTrue(StringUtils.isNotBlank(listingResponse.getHeader(appUuidKey)));
+
+        //Not to effect the subsequent tests
+        waitForCompletion();
+    }
+
+    private static String getRandomUuid() {
+        return UUID.randomUUID().toString().toUpperCase().replace("-", "");
     }
 }

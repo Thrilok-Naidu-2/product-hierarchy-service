@@ -9,6 +9,10 @@ import com.marksandspencer.producthierarchy.repository.ProductHierarchyCharacter
 import com.marksandspencer.utils.raml.RamlValidator;
 import io.restassured.RestAssured;
 import io.restassured.http.ContentType;
+import io.restassured.response.Response;
+import org.apache.commons.lang3.StringUtils;
+import org.json.JSONException;
+import org.junit.Assert;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -31,6 +35,7 @@ import org.springframework.test.context.junit.jupiter.SpringExtension;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 import java.util.stream.Collectors;
 
 import static com.marksandspencer.producthierarchy.testutils.NodeValueFactory.buildPostBodyRequestValues;
@@ -55,6 +60,8 @@ public class ProductHierarchyNodeCharacteristicsAcceptanceTest {
 
     private static final String GET_NODE_CHARACTERISTICS_SCHEMA_JSON = "contract/raml/responses/get-node-characteristics.schema.json";
 
+    private static final String LISTING_PATH = "/api/producthierarchy/v1/characteristics/listing";
+
     private static final String NODE_TAX_CODES_POST_REQUEST_PATH = "/api/producthierarchy/v1/characteristics/nodeTaxCodes";
 
     private static final String CONTRACT_RAML_RESPONSES_SUCCESS_JSON = "contract/raml/common/common-success-response.schema.json";
@@ -67,6 +74,8 @@ public class ProductHierarchyNodeCharacteristicsAcceptanceTest {
 
     private static final String[] SCHEMA_EXTENSIONS = {"schema.json"};
 
+    @Value("${producthierarchy.uuid.key:x-transaction-id}")
+    private String appUuidKey;
 
     @Autowired
     private ProductHierarchyCharacteristicsRepository productHierarchyCharacteristicsRepository;
@@ -109,8 +118,7 @@ public class ProductHierarchyNodeCharacteristicsAcceptanceTest {
     }
 
     @AfterEach
-    public void tearDown() throws Exception{
-
+    public void tearDown() throws Exception {
         deleteTestFixture();
         Thread.sleep(10000);
 
@@ -196,5 +204,39 @@ public class ProductHierarchyNodeCharacteristicsAcceptanceTest {
         final List<String> validationResults = RamlValidator.validateRamlForApiConsole(RAML_FOLDER_PATH, "api.raml", SCHEMA_EXTENSIONS);
         validationResults.forEach(validationResult -> System.out.println(validationResult));
         assertTrue(validationResults.isEmpty());
+    }
+
+    @Test
+    public void shouldReturnTransactionIdAddedToHeaderInResponseHeader() throws JSONException {
+
+        String uuid = getRandomUuid();
+        Response actualListingResponse = given()
+                .header(appUuidKey, uuid)
+                .contentType(ContentType.JSON)
+                .when()
+                .get(getProductHierarchyListingPath())
+                .then().extract().response();
+
+        Assert.assertTrue(StringUtils.equals(actualListingResponse.getHeader(appUuidKey), uuid));
+    }
+
+    @Test
+    public void shouldReturnTransactionIdInResponseHeader() throws JSONException {
+
+        Response listingResponse = given()
+                .contentType(ContentType.JSON)
+                .when()
+                .get(getProductHierarchyListingPath())
+                .then().extract().response();
+
+        Assert.assertTrue(StringUtils.isNotBlank(listingResponse.getHeader(appUuidKey)));
+    }
+
+    private static String getRandomUuid() {
+        return UUID.randomUUID().toString().toUpperCase().replace("-", "");
+    }
+
+    private String getProductHierarchyListingPath() {
+        return productHierarchyConfig.getEndpoint() + ":" + port + LISTING_PATH;
     }
 }

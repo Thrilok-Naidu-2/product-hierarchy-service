@@ -90,7 +90,7 @@ public class DownstreamIntegrationTest {
     }
 
     @AfterEach
-    public void tearDown() throws Exception{
+    public void tearDown() throws Exception {
         deleteTestFixture();
         Thread.sleep(10000);
     }
