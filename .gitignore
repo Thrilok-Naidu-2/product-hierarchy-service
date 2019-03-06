@@ -62,5 +62,6 @@ producthierarchy-service.iml
 /webservice/node_modules
 /webservice/package-lock.json
 /webservice/package.json
+/webservice/.gradle
 /resources/contract/raml-deref
 /stackTest/src/stackTest/resources/keystore.jks
