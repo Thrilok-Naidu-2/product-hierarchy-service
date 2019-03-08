@@ -12,6 +12,7 @@ import com.marksandspencer.utils.middleware.repository.LookupRepository;
 import com.marksandspencer.utils.middleware.service.DefaultTaxCodeService;
 import org.json.JSONArray;
 import org.json.JSONException;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -94,6 +95,11 @@ public class NodeTaxCodesUpdateAcceptanceTest {
         return new KafkaTemplate<>(pf);
     }
 
+    @BeforeAll
+    public static void doFirst() {
+        System.setProperty("appender", "logstashConsoleAppender");
+        System.setProperty("elasticSearchUrl", "");
+    }
 
     @BeforeEach
     public void setUp() throws Exception {

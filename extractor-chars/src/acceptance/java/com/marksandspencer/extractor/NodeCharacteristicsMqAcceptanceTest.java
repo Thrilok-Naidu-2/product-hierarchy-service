@@ -15,6 +15,7 @@ import com.marksandspencer.extractor.repository.NodeCharacteristicsRepository;
 import com.marksandspencer.utils.middleware.domain.DefaultTaxCode;
 import com.marksandspencer.utils.middleware.service.DefaultTaxCodeService;
 import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -125,6 +126,11 @@ public class NodeCharacteristicsMqAcceptanceTest {
 
 	public static final String NOT_DEFINED_SOURCE_TRANSACTION_ID = "NotDefined";
 
+	@BeforeAll
+	public static void doFirst() {
+		System.setProperty("appender", "logstashConsoleAppender");
+		System.setProperty("elasticSearchUrl", "");
+	}
 
 	@BeforeEach
 	public void setup() throws InterruptedException {

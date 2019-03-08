@@ -17,6 +17,7 @@ import com.marksandspencer.extractor.repository.ProductHierarchyRepository;
 import com.marksandspencer.utils.middleware.domain.DeptDescTranslation;
 import com.marksandspencer.utils.middleware.service.DeptDescTranslationService;
 import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -99,6 +100,12 @@ public class ProductHierarchyMqAcceptanceTest {
 	public static final String NOT_DEFINED_SOURCE_TRANSACTION_ID = "NotDefined";
 
 	public static final String HIERARCHY_LEVEL_8 = "08";
+
+	@BeforeAll
+	public static void doFirst() {
+		System.setProperty("appender", "logstashConsoleAppender");
+		System.setProperty("elasticSearchUrl", "");
+	}
 
 	@BeforeEach
 	public void setup() throws InterruptedException {
