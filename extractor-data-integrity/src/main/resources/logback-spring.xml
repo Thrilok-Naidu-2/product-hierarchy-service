@@ -19,8 +19,8 @@
         <url>${elasticSearchUrl}/_bulk</url>
         <index>${indexName}-logs-%date{yyyy-MM-dd}</index>
         <type>logger</type>
-        <loggerName>location-service-logger</loggerName> <!-- optional -->
-        <errorLoggerName>location-service-error-logger</errorLoggerName> <!-- optional -->
+        <loggerName>producthierarchy-service-logger</loggerName> <!-- optional -->
+        <errorLoggerName>producthierarchy-service-error-logger</errorLoggerName> <!-- optional -->
         <connectTimeout>30000</connectTimeout> <!-- optional (in ms, default 30000) -->
         <errorsToStderr>${errorsToStderr}</errorsToStderr> <!-- optional (default false) -->
         <includeCallerData>false</includeCallerData> <!-- optional (default false) -->
