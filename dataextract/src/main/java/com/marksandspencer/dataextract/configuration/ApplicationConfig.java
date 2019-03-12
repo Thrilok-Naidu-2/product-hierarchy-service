@@ -1,18 +1,16 @@
 package com.marksandspencer.dataextract.configuration;
 
 import com.marksandspencer.utils.logging.LoggingFilter;
-import io.prometheus.client.CollectorRegistry;
-import io.prometheus.client.exporter.MetricsServlet;
-import io.prometheus.client.hotspot.DefaultExports;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.web.servlet.FilterRegistrationBean;
-import org.springframework.boot.web.servlet.ServletRegistrationBean;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.web.servlet.config.annotation.CorsRegistry;
+import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
 
 @Configuration
-public class ApplicationConfig {
+public class ApplicationConfig implements WebMvcConfigurer {
 
 	@Value("${producthierarchy.uuid.key:x-transaction-id}")
 	private String appUuidKey;
@@ -28,20 +26,12 @@ public class ApplicationConfig {
 		return filterRegBean;
 	}
 
-	@Bean
-	public CollectorRegistry collectorRegistry() {
-		return CollectorRegistry.defaultRegistry;
+	@Override
+	public void addCorsMappings(CorsRegistry registry) {
+		registry
+				.addMapping("/**")
+				.allowedOrigins("*")
+				.allowedMethods("GET", "POST");
 	}
 
-
-	/**
-	 * Servlet registration bean.
-	 *
-	 * @return the servlet registration bean
-	 */
-	@Bean
-	ServletRegistrationBean servletRegistrationBean() {
-		DefaultExports.initialize();
-		return new ServletRegistrationBean(new MetricsServlet(), "/metrics");
-	}
 }

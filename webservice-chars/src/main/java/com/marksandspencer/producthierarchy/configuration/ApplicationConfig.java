@@ -5,14 +5,10 @@ import com.marksandspencer.utils.logging.LoggingFilter;
 import com.mongodb.MongoClient;
 import com.mongodb.MongoClientOptions;
 import com.mongodb.MongoClientURI;
-import io.prometheus.client.CollectorRegistry;
-import io.prometheus.client.exporter.MetricsServlet;
-import io.prometheus.client.hotspot.DefaultExports;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.web.embedded.tomcat.TomcatServletWebServerFactory;
 import org.springframework.boot.web.server.WebServerFactory;
 import org.springframework.boot.web.servlet.FilterRegistrationBean;
-import org.springframework.boot.web.servlet.ServletRegistrationBean;
 import org.springframework.cache.annotation.EnableCaching;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -122,19 +118,4 @@ public class ApplicationConfig implements WebMvcConfigurer {
 		return tomcat;
 	}
 
-	@Bean
-	public CollectorRegistry collectorRegistry() {
-		return CollectorRegistry.defaultRegistry;
-	}
-
-	/**
-	 * Servlet registration bean.
-	 *
-	 * @return the servlet registration bean
-	 */
-	@Bean
-	ServletRegistrationBean servletRegistrationBean() {
-		DefaultExports.initialize();
-		return new ServletRegistrationBean(new MetricsServlet(), "/metrics");
-	}
 }

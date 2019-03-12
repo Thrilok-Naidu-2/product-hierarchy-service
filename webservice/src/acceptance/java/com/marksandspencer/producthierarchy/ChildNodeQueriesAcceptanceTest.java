@@ -385,6 +385,7 @@ public class ChildNodeQueriesAcceptanceTest {
         int defaultIndex;
         do {
             defaultIndex = randomIndex(testNodes);
+            defaultNode = null;
             if (isBaseLevel(Integer.parseInt(testNodes.get(defaultIndex).getLevel()))) {
                 defaultNode = testNodes.get(defaultIndex);
             }
