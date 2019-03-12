@@ -80,7 +80,7 @@ public class ApplicationConfig implements WebMvcConfigurer {
 		return new I0160Parser(commonUtils);
 	}
 
-
+	@Override
     public void addCorsMappings(CorsRegistry registry) {
         registry
                 .addMapping("/**")
