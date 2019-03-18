@@ -18,7 +18,7 @@ public class ExtractTimeUtils {
     }
 
     public Instant getCurrentTime() {
-        return Instant.now();
+        return Instant.now().truncatedTo(ChronoUnit.MILLIS);
     }
 
     public Instant getExpectedTime(Instant startedAt) {
