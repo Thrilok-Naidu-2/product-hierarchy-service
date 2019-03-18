@@ -50,7 +50,7 @@ spring:
       replicaSet: dev-es-azure-eun-0002-shard-0
       port: 27017
 producthierarchy:
-  endpoint: http://producthierarchy-service-stage.dev.platform.mnscorp.net
+  endpoint: https://producthierarchy-service-stage.dev.platform.mnscorp.net
 mq:
   queue:
     nodes: MS_AZ.PRODHIER_CDF_I160.STAGE.ERQ
