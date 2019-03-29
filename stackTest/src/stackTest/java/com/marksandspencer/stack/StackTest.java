@@ -250,7 +250,7 @@ public class StackTest {
 	}
 
 	private Placeholder requestDatabase() {
-		return (Placeholder) repository.findById(TEST_NODE_ID).get();
+		return (Placeholder) repository.findById(TEST_NODE_ID).orElse(null);
 	}
 
 	private void requestService(final String path) throws AuthenticationException, IOException {

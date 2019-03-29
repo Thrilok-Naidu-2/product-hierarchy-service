@@ -17,7 +17,7 @@ apply plugin: "com.github.ManifestClasspath"
 
 apply from: 'gradleHelper/utils.gradle'
 
-sourceCompatibility = 1.8
+sourceCompatibility = JavaVersion.VERSION_11
 
 subprojects {
     repositories {
@@ -106,6 +106,10 @@ configure(subprojects.findAll {it.name in ["extractor","webservice","dataextract
         compile "ch.qos.logback:logback-core:1.1.11"
         compile "ch.qos.logback:logback-access:1.2.3"
         compile "net.logstash.logback:logstash-logback-encoder:4.8"
+        compile "javax.xml.bind:jaxb-api:2.3.0"
+        compile group: 'com.sun.xml.bind', name: 'jaxb-impl', version: '2.2.3-1'
+        compile group: 'com.sun.xml.bind', name: 'jaxb-core', version: '2.3.0.1'
+
 
         compile "org.springframework.boot:spring-boot-starter-data-mongodb:${springBootVersion}"
         testCompile "org.springframework.boot:spring-boot-starter-test:${springBootVersion}"
@@ -136,7 +140,7 @@ configure(subprojects.findAll {it.name in ["extractor","webservice","dataextract
         }
 
         javaApplication {
-            baseImage = "openjdk:8u121-jdk"
+            baseImage = "openjdk:11.0.1-jdk-slim"
             maintainer = "Enterprise Services team 'grp-mainframeservicesteam@mnscorp.onmicrosoft.com'"
             ports = [8080]
             tag = "${registry}/${group}/${rootProject.name}-${name}:${project.version}"

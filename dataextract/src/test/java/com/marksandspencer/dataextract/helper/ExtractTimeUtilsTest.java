@@ -28,7 +28,7 @@ public class ExtractTimeUtilsTest {
 
     @Test
     public void getExpectedTime() {
-        Instant startedAt = Instant.now();
+        Instant startedAt = Instant.now().truncatedTo(ChronoUnit.MILLIS);
         Instant expectedTime = extractTimeUtils.getExpectedTime(startedAt);
 
         assertEquals(TIME_TO_CREATE_SEC, ChronoUnit.SECONDS.between(startedAt, expectedTime));
@@ -36,7 +36,7 @@ public class ExtractTimeUtilsTest {
 
     @Test
     public void getExpiryTime() {
-        Instant createdAt = Instant.now();
+        Instant createdAt = Instant.now().truncatedTo(ChronoUnit.MILLIS);
         Instant expiryTime = extractTimeUtils.getExpiryTime(createdAt);
 
         assertEquals(EXTRACT_INTERVAL, ChronoUnit.HOURS.between(createdAt, expiryTime));
@@ -44,7 +44,7 @@ public class ExtractTimeUtilsTest {
 
     @Test
     public void hasExpiredIfElapsedTimeMoreThenExtractInterval() {
-        Instant currentTime = Instant.now();
+        Instant currentTime = Instant.now().truncatedTo(ChronoUnit.MILLIS);
 
         Instant extractTime = currentTime.minus(EXTRACT_INTERVAL, ChronoUnit.HOURS).minus(1, ChronoUnit.SECONDS);
 
@@ -55,7 +55,7 @@ public class ExtractTimeUtilsTest {
 
     @Test
     public void hasExpiredIfElapsedTimeEqualToExtractInterval() {
-        Instant currentTime = Instant.now();
+        Instant currentTime = Instant.now().truncatedTo(ChronoUnit.MILLIS);
 
         Instant extractTime = currentTime.minus(EXTRACT_INTERVAL, ChronoUnit.HOURS);
 
@@ -66,7 +66,7 @@ public class ExtractTimeUtilsTest {
 
     @Test
     public void hasNotExpiredIfElapsedTimeLessThenExtractInterval() {
-        Instant currentTime = Instant.now();
+        Instant currentTime = Instant.now().truncatedTo(ChronoUnit.MILLIS);
 
         Instant extractTime = currentTime.minus(EXTRACT_INTERVAL, ChronoUnit.HOURS).plus(1, ChronoUnit.SECONDS);
 
