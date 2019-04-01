@@ -1,7 +1,8 @@
 # *** WARNING ***
 # Modifying this file will trigger a redeployment of the app in stage. Proceed with caution.
 #
+# Just updating with same tag to trigger a stage -bluegreen-1
 # Previous tag:
-# 1.0.192
+# 1.0.201
 # Deploy tag:
-1.0.199
+1.0.214

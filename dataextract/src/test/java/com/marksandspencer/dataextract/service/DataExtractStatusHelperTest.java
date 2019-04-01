@@ -10,6 +10,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 
 import static com.marksandspencer.dataextract.domain.status.ExtractStatus.COMPLETED;
 import static com.marksandspencer.dataextract.domain.status.ExtractStatus.FAILED;
@@ -27,7 +28,7 @@ import static org.mockito.Mockito.when;
 @ExtendWith(MockitoExtension.class)
 public class DataExtractStatusHelperTest {
 
-    private static final Instant EXTRACT_TIME = Instant.now();
+    private static final Instant EXTRACT_TIME = Instant.now().truncatedTo(ChronoUnit.MILLIS);
 
     private static final String EXTRACT_NAME = "extractName1";
 

@@ -27,7 +27,7 @@ dependencies {
     compile "org.javers:javers-core:3.1.0"
     compile "com.thoughtworks.xstream:xstream:1.4.9"
     compile "org.apache.tomcat.embed:tomcat-embed-core"
-    compile "com.marksandspencer:blob-framework:0.8"
+    compile "com.marksandspencer:blob-framework:0.9"
     compile "com.marksandspencer:common-utils:1.0.69"
     compile group: 'org.apache.httpcomponents', name: 'httpclient', version: '4.5.6'
     
