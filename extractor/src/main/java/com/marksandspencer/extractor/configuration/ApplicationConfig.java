@@ -7,11 +7,7 @@ import com.marksandspencer.utils.xstream.CommonUtils;
 import com.mongodb.MongoClient;
 import com.mongodb.MongoClientOptions;
 import com.mongodb.MongoClientURI;
-import io.prometheus.client.CollectorRegistry;
-import io.prometheus.client.exporter.MetricsServlet;
-import io.prometheus.client.hotspot.DefaultExports;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.boot.web.servlet.ServletRegistrationBean;
 import org.springframework.cache.annotation.EnableCaching;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.ComponentScan;
@@ -79,10 +75,6 @@ public class ApplicationConfig implements WebMvcConfigurer {
         return new I0160Parser(hierarchyMinLevel, hierarchyMaxLevel, commonUtils, deptDescTranslationService);
     }
 
-    @Bean
-    public CollectorRegistry collectorRegistry() {
-        return CollectorRegistry.defaultRegistry;
-    }
 
     @Override
     public void addCorsMappings(CorsRegistry registry) {
@@ -97,9 +89,4 @@ public class ApplicationConfig implements WebMvcConfigurer {
         return new ValidationJsonUtils("resource:/contract/raml/responses/node-data.schema.json");
     }
 
-    @Bean
-    ServletRegistrationBean servletRegistrationBean() {
-        DefaultExports.initialize();
-        return new ServletRegistrationBean(new MetricsServlet(), "/metrics");
-    }
 }

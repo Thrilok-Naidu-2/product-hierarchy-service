@@ -9,3 +9,5 @@ trigger dev build after soap ui update
 * trigger for MFS-1554
 * trigger for MFS-1789
 trigger dev build after blackbox removal
+triggering new build
+
