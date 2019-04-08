@@ -33,7 +33,7 @@ logging:
 logging.level.com.marksandspencer: INFO
 logging.level.producthierarchy-service-extractor-chars-aop: off
 mq:
-  host1: 10.105.116.25
+  host1: 10.105.61.41
   port: 9414
   queue: MS_AZ.PRODHIER_CHR_CDF_I160.ERQ
   queue-manager1: AZMQES01
@@ -111,8 +111,8 @@ spring:
       port: 27017
 
 mq:
-  host1: 10.105.116.25
-  host2: 10.105.116.26
+  host1: 10.105.61.41
+  host2: 10.105.61.42
   port: 9414
   queue: MS_AZ.PRODHIER_CHR_CDF_I160.ERQ
   queue-manager1: AZMQES01
@@ -143,8 +143,8 @@ spring:
       port: 27017
 
 mq:
-  host1: 10.105.116.25
-  host2: 10.105.116.26
+  host1: 10.105.61.41
+  host2: 10.105.61.42
   port: 9414
   queue: MS_AZ.PRODHIER_CHR_CDF_I160.STAGE.ERQ
   queue-manager1: AZMQES01
