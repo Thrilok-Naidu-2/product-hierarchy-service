@@ -44,8 +44,12 @@ public class NodeCharacteristicsPlaceholder extends Placeholder {
 
     private String reportSeqNr;
 
-    public String getHospitalityInd () { return hospitalityInd; }
+    public String getHospitalityInd() {
+        return hospitalityInd;
+    }
 
-    public String getReportSeqNr () { return reportSeqNr; }
+    public String getReportSeqNr() {
+        return reportSeqNr;
+    }
 
 }
