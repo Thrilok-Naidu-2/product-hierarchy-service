@@ -180,10 +180,12 @@ security:
   azureConn: true
 
 mq:
-  host1: prod-eun-mqqm-es-pip-0001.northeurope.cloudapp.azure.com
+  host1: 10.105.132.25
+  host2: 10.119.225.25
+  queue-manager1: AZMQES01
+  queue-manager2: AZMQES02
   port: 9414
   queue: MS_AZ.PRODHIER_CHR_CDF_I160.ERQ
-  queue-manager1: AZMQES01
 
 kafka:
   bootstrap-server: prod-eun-kafka-cls-pip-0001.northeurope.cloudapp.azure.com:9092,prod-eun-kafka-cls-pip-0002.northeurope.cloudapp.azure.com:9092,prod-eun-kafka-cls-pip-0003.northeurope.cloudapp.azure.com:9092
