@@ -23,7 +23,7 @@ dependencies {
     compile "org.springframework:spring-oxm:4.3.6.RELEASE"
     compile "com.thoughtworks.xstream:xstream:1.4.9"
     compile "org.javers:javers-core:3.1.0"
-    compile "com.marksandspencer:common-utils:1.0.69"
+    compile "com.marksandspencer:common-utils:1.0.72"
     compile "org.springframework.kafka:spring-kafka:2.2.0.RELEASE"
     compile "org.springframework.kafka:spring-kafka-test:2.2.0.RELEASE"
     compile "log4j:log4j:1.2.17"
