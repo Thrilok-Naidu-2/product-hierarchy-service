@@ -10,7 +10,6 @@ import javax.jms.JMSException;
 import javax.jms.TextMessage;
 
 @Component
-@Profile({"dev", "stage"})
 public class MqSecondaryListener {
 
 	@Autowired
