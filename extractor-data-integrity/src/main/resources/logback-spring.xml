@@ -63,9 +63,35 @@
             </header>
         </headers>
     </appender>
+
+    <!-- RollingFileAppender is used in V1 cluster for collecting log files by fluent-bit sidecar -->
+    <appender name="rollingFileJsonAppender" class="ch.qos.logback.core.rolling.RollingFileAppender">
+        <file>${LOG_FILE_LOCATION}/${APP_NAME}-log.log</file>
+        <append>true</append>
+        <encoder class="net.logstash.logback.encoder.LogstashEncoder">
+            <timeZone>UTC</timeZone>
+            <fieldNames>
+                <timestamp>time</timestamp>
+                <message>msg</message>
+                <version>[ignore]</version>
+                <levelValue>[ignore]</levelValue>
+                <thread>[ignore]</thread>
+            </fieldNames>
+            <customFields>{"app": "${APP_NAME}"}</customFields>
+        </encoder>
+        <rollingPolicy class="ch.qos.logback.core.rolling.SizeAndTimeBasedRollingPolicy">
+            <!-- rollover daily and when the file reaches 20 MegaBytes -->
+            <fileNamePattern>${LOG_FILE_LOCATION}/archived/${APP_NAME}-log-%d{yyyy-MM-dd}.%i.log</fileNamePattern>
+            <maxFileSize>1MB</maxFileSize>
+            <!-- keep 1 days' worth of history -->
+            <maxHistory>1</maxHistory>
+            <totalSizeCap>2GB</totalSizeCap>
+        </rollingPolicy>
+    </appender>
+
     <!-- This logger is set as TRACE so that the CustomizableTraceInterceptor is invoked. -->
     <logger name="producthierarchy-service-extractor-dataintegrity-aop" additivity="false" level="trace">
-        <appender-ref ref="${appender}"/>
+        <appender-ref ref="${appender}"/>   <!--  appender: [elasticSearchAppender, logstashConsoleAppender, rollingFileJsonAppender] -->
     </logger>
     <root level="INFO">
         <appender-ref ref="${appender}"/>
