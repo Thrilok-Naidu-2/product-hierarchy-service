@@ -64,7 +64,7 @@
     </appender>
 
     <property name="LOG_FILE_LOCATION" value="./logs" />
-    <property name="APP_NAME" value="producthierarchy-service-extractor-chars" />
+    <property name="APP_NAME" value="producthierarchy-service-extractor-chars-app" />
 
     <!-- RollingFileAppender is used in V1 cluster for collecting log files by fluent-bit sidecar -->
     <appender name="rollingFileJsonAppender" class="ch.qos.logback.core.rolling.RollingFileAppender">
@@ -87,7 +87,7 @@
             <maxFileSize>1MB</maxFileSize>
             <!-- keep 1 days' worth of history -->
             <maxHistory>1</maxHistory>
-            <totalSizeCap>2GB</totalSizeCap>
+            <totalSizeCap>1GB</totalSizeCap>
         </rollingPolicy>
     </appender>
 
