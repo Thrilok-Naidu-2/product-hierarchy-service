@@ -65,3 +65,5 @@ producthierarchy-service.iml
 /webservice/.gradle
 /resources/contract/raml-deref
 /stackTest/src/stackTest/resources/keystore.jks
+/dataextract/.gradle/
+/*/logs/*
