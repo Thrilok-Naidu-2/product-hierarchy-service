@@ -12,12 +12,11 @@
 * triggering new build
 * MFS-2850
 * triggering new build
-
-triggering new build
-triggering new build
-triggering new build
-triggering new build
-triggering new build
-triggering new build
-
+* triggering new build
+* triggering new build
+* triggering new build
+* triggering new build
+* triggering new build
+* triggering new build
+* ESS-1073 Trigger build for logback:1.2.3
 
