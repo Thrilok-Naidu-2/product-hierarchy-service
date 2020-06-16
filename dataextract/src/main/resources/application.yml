@@ -71,16 +71,6 @@ management:
 ---
 spring:
   profiles: test
-  data:
-    mongodb:
-      host: localhost
-      port: 12345
-  artemis:
-      mode: embedded
-  mongodb:
-    embedded:
-      features: ONLY_WITH_SSL,sync_delay,no_http_interface_arg
-      version: 4.0.2
 
 storage:
   blob:

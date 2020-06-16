@@ -7,7 +7,7 @@ mainClassName = "com.marksandspencer.dataextract.Application"
 repositories {
     mavenCentral()
     flatDir {
-        dirs "../gradle/dependencies/dataextract", "../gradle/dependencies"
+        dirs "$rootDir/gradle/dependencies/dataextract", "$rootDir/gradle/dependencies/mq"
     }
 }
 
