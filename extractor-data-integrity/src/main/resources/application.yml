@@ -68,20 +68,6 @@ security:
 
 ---
 spring:
-  profiles: acceptanceTest
-  data:
-    mongodb:
-      host: localhost
-      port: 27077
-  artemis:
-    mode: embedded
-  mongodb:
-    embedded:
-      features: ONLY_WITH_SSL,sync_delay,no_http_interface_arg
-      version: 4.0.2
-
----
-spring:
   profiles: stage
   data:
     mongodb:
