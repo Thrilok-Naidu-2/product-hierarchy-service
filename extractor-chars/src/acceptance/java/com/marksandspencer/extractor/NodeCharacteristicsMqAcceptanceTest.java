@@ -1,8 +1,11 @@
 package com.marksandspencer.extractor;
 
 
+import com.marksandspencer.extensions.MongoContainerExtension;
+import com.marksandspencer.extensions.MqContainerExtension;
 import com.marksandspencer.extractor.config.TestMqConfig;
 import com.marksandspencer.extractor.configuration.ApplicationConfig;
+import com.marksandspencer.extractor.configuration.DatabaseConfig;
 import com.marksandspencer.extractor.domain.persistence.NodeAttribute;
 import com.marksandspencer.extractor.domain.persistence.NodeCharacteristics;
 import com.marksandspencer.extractor.factory.DefaultTaxCodeRecordFactory;
@@ -19,13 +22,13 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.api.extension.RegisterExtension;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.EnableAutoConfiguration;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jms.annotation.EnableJms;
 import org.springframework.jms.core.JmsTemplate;
-import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
 
 import javax.annotation.Resource;
@@ -47,10 +50,10 @@ import static org.springframework.boot.test.context.SpringBootTest.WebEnvironmen
 
 
 @ExtendWith(SpringExtension.class)
-@SpringBootTest(webEnvironment = RANDOM_PORT, classes = {TestMqConfig.class, ApplicationConfig.class, MqListener.class, MqPrimaryListener.class, NodeCharacteristicsDeletionHandler.class, NodeCharacteristicsUpdateHandler.class}, properties = {"spring.artemis.mode=embedded"})
+@SpringBootTest(webEnvironment = RANDOM_PORT, classes = {TestMqConfig.class, ApplicationConfig.class, MqListener.class, MqPrimaryListener.class, NodeCharacteristicsDeletionHandler.class, NodeCharacteristicsUpdateHandler.class, DatabaseConfig.class})
 @EnableAutoConfiguration
-@ActiveProfiles("test")
 @EnableJms
+@TestPropertySource(properties = {"spring.autoconfigure.exclude=org.springframework.boot.autoconfigure.mongo.embedded.EmbeddedMongoAutoConfiguration"})
 public class NodeCharacteristicsMqAcceptanceTest {
 
 	@Resource
@@ -69,8 +72,11 @@ public class NodeCharacteristicsMqAcceptanceTest {
 	@Autowired
 	private DefaultTaxCodeService defaultTaxCodeService;
 
-	@Value("${mq.queue}")
-	private String queue;
+	@RegisterExtension
+	public static final MqContainerExtension MQ_CONTAINER_EXTENSION = new MqContainerExtension();
+
+	@RegisterExtension
+	public static final MongoContainerExtension MONGO_CONTAINER_EXTENSION = new MongoContainerExtension();
 
 	private static final String nodeCharacteristicsCompleteMessage = ProductHierarchyFactory.getI0160Message_CompleteMessage();
 
@@ -127,9 +133,14 @@ public class NodeCharacteristicsMqAcceptanceTest {
 	public static final String NOT_DEFINED_SOURCE_TRANSACTION_ID = "NotDefined";
 
 	@BeforeAll
-	public static void doFirst() {
+	public static void setUpEnvVars() {
 		System.setProperty("appender", "logstashConsoleAppender");
-		System.setProperty("elasticSearchUrl", "");
+		System.setProperty("mq.host1", MQ_CONTAINER_EXTENSION.getHost());
+		System.setProperty("mq.port", String.valueOf(MQ_CONTAINER_EXTENSION.getPort()));
+		System.setProperty("mq.queue", MQ_CONTAINER_EXTENSION.getQueueName());
+		System.setProperty("mq.channel", MQ_CONTAINER_EXTENSION.getQueueChannelName());
+		System.setProperty("mq.queue-manager1", MQ_CONTAINER_EXTENSION.getQueueManagerName());
+		System.setProperty("spring.data.mongodb.uri", MONGO_CONTAINER_EXTENSION.getConnectionUrl());
 	}
 
 	@BeforeEach
@@ -303,7 +314,7 @@ public class NodeCharacteristicsMqAcceptanceTest {
 	}
 
 	private void processFile(final String fileName) throws InterruptedException {
-		jmsTemplate.convertAndSend(queue, fileName);
+		jmsTemplate.convertAndSend(MQ_CONTAINER_EXTENSION.getQueueName(), fileName);
 		waitForCompletion(5000, 5000);
 	}
 

@@ -3,6 +3,8 @@ package com.marksandspencer.extractor;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.marksandspencer.extensions.KafkaContainerExtension;
+import com.marksandspencer.extensions.MongoContainerExtension;
 import com.marksandspencer.extractor.domain.event.NodeTaxCodeUpdateEvent;
 import com.marksandspencer.extractor.kafka.Listener;
 import com.marksandspencer.utils.files.FileUtils;
@@ -17,24 +19,17 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.api.extension.RegisterExtension;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.kafka.core.DefaultKafkaProducerFactory;
-import org.springframework.kafka.core.KafkaTemplate;
-import org.springframework.kafka.core.ProducerFactory;
-import org.springframework.kafka.test.EmbeddedKafkaBroker;
-import org.springframework.kafka.test.context.EmbeddedKafka;
-import org.springframework.kafka.test.utils.KafkaTestUtils;
 import org.springframework.test.annotation.DirtiesContext;
-import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
 import javax.annotation.Resource;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 import java.util.concurrent.TimeUnit;
 
 import static com.marksandspencer.utils.files.FileUtils.getJsonFromFile;
@@ -46,9 +41,7 @@ import static org.hamcrest.MatcherAssert.assertThat;
 @ExtendWith(SpringExtension.class)
 @SpringBootTest
 @DirtiesContext
-@EmbeddedKafka(topics = {"sample-topic"})
-@ActiveProfiles("test")
-@TestPropertySource(properties = {"kafka.bootstrap-server=${spring.embedded.kafka.brokers}"})
+@TestPropertySource(properties = {"spring.autoconfigure.exclude=org.springframework.boot.autoconfigure.mongo.embedded.EmbeddedMongoAutoConfiguration"})
 public class NodeTaxCodesUpdateAcceptanceTest {
 
     @Autowired
@@ -56,9 +49,6 @@ public class NodeTaxCodesUpdateAcceptanceTest {
 
     @Autowired
     DefaultTaxCodeService defaultTaxCodeService;
-
-    @Autowired
-    private EmbeddedKafkaBroker embeddedKafka;
 
     @Resource
     private LookupRepository lookupRepository;
@@ -69,7 +59,11 @@ public class NodeTaxCodesUpdateAcceptanceTest {
     @Value("${kafka.timeout}")
     private int kafkaTimeout;
 
-    private static KafkaTemplate<NodeTaxCodeUpdateEvent, String> template;
+    @RegisterExtension
+    public static final KafkaContainerExtension KAFKA_CONTAINER_EXTENSION = new KafkaContainerExtension();
+
+    @RegisterExtension
+    public static final MongoContainerExtension MONGO_CONTAINER_EXTENSION = new MongoContainerExtension();
 
     private static final String FILENAME_JSON_TAX_CODES = "defaultTaxCodes.json";
 
@@ -89,22 +83,15 @@ public class NodeTaxCodesUpdateAcceptanceTest {
 
     private static final String DEFAULT_TAX_CODE_TABLE = "Default_Tax_Code";
 
-    private KafkaTemplate<NodeTaxCodeUpdateEvent, String> buildKafkaTemplate() {
-        Map<String, Object> senderProps = KafkaTestUtils.producerProps(embeddedKafka);
-        ProducerFactory<NodeTaxCodeUpdateEvent, String> pf = new DefaultKafkaProducerFactory<>(senderProps);
-        return new KafkaTemplate<>(pf);
-    }
-
     @BeforeAll
-    public static void doFirst() {
+    public static void setUpEnvVars() {
         System.setProperty("appender", "logstashConsoleAppender");
-        System.setProperty("elasticSearchUrl", "");
+        System.setProperty("kafka.bootstrap-server", KAFKA_CONTAINER_EXTENSION.getBootstrapServer());
+        System.setProperty("spring.data.mongodb.uri", MONGO_CONTAINER_EXTENSION.getConnectionUrl());
     }
 
     @BeforeEach
     public void setUp() throws Exception {
-        this.template = buildKafkaTemplate();
-        this.template.setDefaultTopic(topic);
         buildDefaultTaxCodeLookupRecords();
     }
 
@@ -202,7 +189,7 @@ public class NodeTaxCodesUpdateAcceptanceTest {
     }
 
     private void putMessageOnKafka(final String message) throws InterruptedException {
-        template.send(topic, message);
+        KAFKA_CONTAINER_EXTENSION.runProducer(topic, message);
         listener.getLatch().await(kafkaTimeout, TimeUnit.MILLISECONDS);
         listener.resetLatch();
     }
