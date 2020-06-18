@@ -12,7 +12,6 @@ import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.cache.annotation.EnableCaching;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.context.annotation.Profile;
 import org.springframework.core.annotation.Order;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.web.PageableHandlerMethodArgumentResolver;
@@ -58,7 +57,6 @@ public class ApplicationConfig implements WebMvcConfigurer {
 	}
 
 	@Bean
-	@Profile("!test")
 	public MongoClientURI mongoClientURI(final DatabaseConfig databaseConfig) {
 		return new MongoClientURI(databaseConfig.getUri(),
 				MongoClientOptions
@@ -69,21 +67,10 @@ public class ApplicationConfig implements WebMvcConfigurer {
 	}
 
 	@Bean
-	@Profile("!test")
 	public MongoClient mongoClient(final DatabaseConfig databaseConfig) {
 		return new MongoClient(mongoClientURI(databaseConfig));
 	}
 
-	@Bean
-	@Profile("test")
-	public MongoClientOptions mongoClientOptions() {
-		return MongoClientOptions
-				.builder()
-				.applicationName("producthierarchy-service-webservice-chars-test")
-				.sslEnabled(azureConn)
-				.maxConnectionIdleTime(maxConnectionIdleTimeInMs)
-				.build();
-	}
 	/**
 	 * In order to correctly return the XML from requests, the Jaxb2Marshaller needs to read the classes that have XML notation, that are creating objects.
 	 *
