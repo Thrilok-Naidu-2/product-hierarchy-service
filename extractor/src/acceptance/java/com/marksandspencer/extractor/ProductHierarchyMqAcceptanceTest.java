@@ -73,12 +73,6 @@ public class ProductHierarchyMqAcceptanceTest {
 	@Inject
 	private TestMqConfig testConfig;
 
-	@RegisterExtension
-	public static final MqContainerExtension MQ_CONTAINER_EXTENSION = new MqContainerExtension();
-
-	@RegisterExtension
-	public static final MongoContainerExtension MONGO_CONTAINER_EXTENSION = new MongoContainerExtension();
-
 	private static final String productHierarchyCompleteMessage = ProductHierarchyFactory.getI0160Message_CompleteMessage();
 
 	private static final String productHierarchyCompleteMessageWithoutAuditFields = ProductHierarchyFactory.getI0160Message_CompleteMessageWithoutAuditParams();
@@ -105,6 +99,11 @@ public class ProductHierarchyMqAcceptanceTest {
 
 	public static final String HIERARCHY_LEVEL_8 = "08";
 
+	@RegisterExtension
+	public static final MqContainerExtension MQ_CONTAINER_EXTENSION = new MqContainerExtension();
+
+	@RegisterExtension
+	public static final MongoContainerExtension MONGO_CONTAINER_EXTENSION = new MongoContainerExtension();
 
 	@BeforeAll
 	public static void setUpEnvVars() {
@@ -125,7 +124,7 @@ public class ProductHierarchyMqAcceptanceTest {
 	}
 
 	@AfterEach
-	public void tearDown() {
+	public void tearDown() throws Exception {
 		productHierarchyRepository.deleteAll();
 
 	}

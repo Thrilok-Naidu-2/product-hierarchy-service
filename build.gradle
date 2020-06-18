@@ -23,7 +23,7 @@ sourceCompatibility = JavaVersion.VERSION_11
 subprojects {
     repositories {
         flatDir {
-            dirs "$rootDir/gradle/dependencies", "$rootDir/gradle/dependencies/mq"
+            dirs "$rootDir/gradle/dependencies/mq"
         }
         maven {
             credentials {
@@ -117,6 +117,7 @@ configure(subprojects.findAll {it.name in ["extractor","webservice","dataextract
         testCompile "org.springframework.boot:spring-boot-starter-test:${springBootVersion}"
         testCompile "io.rest-assured:spring-mock-mvc:${restAssuredVersion}"
         testCompile "io.rest-assured:json-schema-validator:${restAssuredVersion}"
+
 
         testCompile group: 'org.mockito', name: 'mockito-core', version: '2.22.0'
         testCompile group: 'org.mockito', name: 'mockito-junit-jupiter', version: '2.22.0'
