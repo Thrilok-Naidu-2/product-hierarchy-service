@@ -70,20 +70,6 @@ management:
 
 ---
 spring:
-  profiles: test
-
-storage:
-  blob:
-    resourceContext:
-      productHierarchyExtract:
-        estimatedTimeToCreateInSec: 10
-      productHierarchyTreeViewExtract:
-        estimatedTimeToCreateInSec: 10
-      nodeCharacteristicsExtract:
-        estimatedTimeToCreateInSec: 10
-
----
-spring:
   profiles: stage
   data:
     mongodb:
