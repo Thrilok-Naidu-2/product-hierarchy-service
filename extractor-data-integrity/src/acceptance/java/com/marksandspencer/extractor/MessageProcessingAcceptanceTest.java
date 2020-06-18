@@ -19,20 +19,12 @@ import org.junit.jupiter.api.extension.RegisterExtension;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.kafka.core.DefaultKafkaProducerFactory;
-import org.springframework.kafka.core.KafkaTemplate;
-import org.springframework.kafka.core.ProducerFactory;
-import org.springframework.kafka.test.EmbeddedKafkaBroker;
-import org.springframework.kafka.test.context.EmbeddedKafka;
-import org.springframework.kafka.test.utils.KafkaTestUtils;
 import org.springframework.test.annotation.DirtiesContext;
-import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
@@ -70,12 +62,6 @@ public class MessageProcessingAcceptanceTest {
 	@Value("${kafka.timeout}")
 	private int kafkaTimeout;
 
-	@RegisterExtension
-	public static final KafkaContainerExtension KAFKA_CONTAINER_EXTENSION = new KafkaContainerExtension();
-
-	@RegisterExtension
-	public static final MongoContainerExtension MONGO_CONTAINER_EXTENSION = new MongoContainerExtension();
-
 	@Autowired
 	private KafkaMessageParser kafkaMessageParser;
 
@@ -92,8 +78,14 @@ public class MessageProcessingAcceptanceTest {
 
 	private List<DataIntegrityResult> dataIntegrityResults = new ArrayList<>();
 
+	@RegisterExtension
+	public static final KafkaContainerExtension KAFKA_CONTAINER_EXTENSION = new KafkaContainerExtension();
+
+	@RegisterExtension
+	public static final MongoContainerExtension MONGO_CONTAINER_EXTENSION = new MongoContainerExtension();
+
 	@BeforeAll
-	public static void setUpEnvVars() {
+	public static void doFirst() {
 		System.setProperty("appender", "logstashConsoleAppender");
 		System.setProperty("kafka.bootstrap-server", KAFKA_CONTAINER_EXTENSION.getBootstrapServer());
 		System.setProperty("spring.data.mongodb.uri", MONGO_CONTAINER_EXTENSION.getConnectionUrl());

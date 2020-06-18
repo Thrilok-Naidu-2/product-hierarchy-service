@@ -12,7 +12,6 @@ import org.springframework.cache.annotation.EnableCaching;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.context.annotation.Profile;
 import org.springframework.data.mongodb.config.EnableMongoAuditing;
 import org.springframework.data.mongodb.repository.config.EnableMongoRepositories;
 import org.springframework.web.servlet.config.annotation.CorsRegistry;
@@ -40,7 +39,6 @@ public class ApplicationConfig implements WebMvcConfigurer {
 	boolean azureConn;
 
 	@Bean
-	@Profile("!acceptanceTest")
 	public MongoClientURI mongoClientURI(final DatabaseConfig databaseConfig) {
 		return new MongoClientURI(databaseConfig.getUri(),
 			MongoClientOptions
@@ -51,21 +49,8 @@ public class ApplicationConfig implements WebMvcConfigurer {
 	}
 
 	@Bean
-	@Profile("!acceptanceTest")
 	public MongoClient mongoClient(final DatabaseConfig databaseConfig) {
 		return new MongoClient(mongoClientURI(databaseConfig));
-	}
-
-
-	@Bean
-	@Profile("acceptanceTest")
-	public MongoClientOptions mongoClientOptions() {
-		return MongoClientOptions
-			.builder()
-			.sslEnabled(azureConn)
-			.applicationName("product-hierarchy-data-integrity-extractor-test")
-			.maxConnectionIdleTime(maxConnectionIdleTimeInMs)
-			.build();
 	}
 
 	public String getProductHierarchyCollectionName() {
