@@ -72,15 +72,7 @@ public class NodeCharacteristicsMqAcceptanceTest {
 	@Autowired
 	private DefaultTaxCodeService defaultTaxCodeService;
 
-	@RegisterExtension
-	public static final MqContainerExtension MQ_CONTAINER_EXTENSION = new MqContainerExtension();
-
-	@RegisterExtension
-	public static final MongoContainerExtension MONGO_CONTAINER_EXTENSION = new MongoContainerExtension();
-
 	private static final String nodeCharacteristicsCompleteMessage = ProductHierarchyFactory.getI0160Message_CompleteMessage();
-
-	private static final String nodeCharacteristicsCompleteMessageWithTaxCodeNode = ProductHierarchyFactory.getI0160Message_CompleteMessage();
 
 	private static final String nodeCharacteristicsCompleteMessageWithoutAuditFields = ProductHierarchyFactory.getI0160Message_CompleteMessageWithoutAuditParams();
 
@@ -132,8 +124,14 @@ public class NodeCharacteristicsMqAcceptanceTest {
 
 	public static final String NOT_DEFINED_SOURCE_TRANSACTION_ID = "NotDefined";
 
+	@RegisterExtension
+	public static final MqContainerExtension MQ_CONTAINER_EXTENSION = new MqContainerExtension();
+
+	@RegisterExtension
+	public static final MongoContainerExtension MONGO_CONTAINER_EXTENSION = new MongoContainerExtension();
+
 	@BeforeAll
-	public static void setUpEnvVars() {
+	public static void doFirst() {
 		System.setProperty("appender", "logstashConsoleAppender");
 		System.setProperty("mq.host1", MQ_CONTAINER_EXTENSION.getHost());
 		System.setProperty("mq.port", String.valueOf(MQ_CONTAINER_EXTENSION.getPort()));

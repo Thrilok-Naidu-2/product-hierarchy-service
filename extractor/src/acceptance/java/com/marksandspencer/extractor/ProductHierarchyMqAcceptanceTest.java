@@ -106,7 +106,7 @@ public class ProductHierarchyMqAcceptanceTest {
 	public static final MongoContainerExtension MONGO_CONTAINER_EXTENSION = new MongoContainerExtension();
 
 	@BeforeAll
-	public static void setUpEnvVars() {
+	public static void doFirst() {
 		System.setProperty("appender", "logstashConsoleAppender");
 		System.setProperty("mq.host1", MQ_CONTAINER_EXTENSION.getHost());
 		System.setProperty("mq.port", String.valueOf(MQ_CONTAINER_EXTENSION.getPort()));

@@ -34,7 +34,7 @@ logging.level.com.marksandspencer: INFO
 logging.level.producthierarchy-service-extractor-chars-aop: off
 mq:
   host1: 10.105.61.41
-  host2: 10.105.61.41
+  host2: 10.105.61.42
   port: 9414
   queue: MS_AZ.PRODHIER_CHR_CDF_I160.ERQ
   queue-manager1: AZMQES01
@@ -75,30 +75,6 @@ management:
 
 security:
   azureConn: false
-
----
-spring:
-  profiles: test
-  data:
-    mongodb:
-      host: localhost
-      port: 0
-      database: regDB
-  artemis:
-      mode: embedded
-  mongodb:
-    embedded:
-      features: ONLY_WITH_SSL,sync_delay,no_http_interface_arg
-      version: 4.0.2
-
-mq:
-  host1: localhost
-  port: 1414
-  queue: LQ1
-  queue-manager1: QM1
-  channel: CONNECT.SVRCONN
-  username: admin
-  receive-timeout: 10000
 
 ---
 spring:
