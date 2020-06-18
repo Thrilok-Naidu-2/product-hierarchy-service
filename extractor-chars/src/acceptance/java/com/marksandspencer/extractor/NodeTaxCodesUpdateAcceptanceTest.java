@@ -59,12 +59,6 @@ public class NodeTaxCodesUpdateAcceptanceTest {
     @Value("${kafka.timeout}")
     private int kafkaTimeout;
 
-    @RegisterExtension
-    public static final KafkaContainerExtension KAFKA_CONTAINER_EXTENSION = new KafkaContainerExtension();
-
-    @RegisterExtension
-    public static final MongoContainerExtension MONGO_CONTAINER_EXTENSION = new MongoContainerExtension();
-
     private static final String FILENAME_JSON_TAX_CODES = "defaultTaxCodes.json";
 
     private static final String NODE_TAX_CODE_EVENT_MESSAGE_EXIST_IN_DB = "i0160_node_tax_code_event_message_in_db.json";
@@ -83,8 +77,14 @@ public class NodeTaxCodesUpdateAcceptanceTest {
 
     private static final String DEFAULT_TAX_CODE_TABLE = "Default_Tax_Code";
 
+    @RegisterExtension
+    public static final KafkaContainerExtension KAFKA_CONTAINER_EXTENSION = new KafkaContainerExtension();
+
+    @RegisterExtension
+    public static final MongoContainerExtension MONGO_CONTAINER_EXTENSION = new MongoContainerExtension();
+
     @BeforeAll
-    public static void setUpEnvVars() {
+    public static void doFirst() {
         System.setProperty("appender", "logstashConsoleAppender");
         System.setProperty("kafka.bootstrap-server", KAFKA_CONTAINER_EXTENSION.getBootstrapServer());
         System.setProperty("spring.data.mongodb.uri", MONGO_CONTAINER_EXTENSION.getConnectionUrl());
