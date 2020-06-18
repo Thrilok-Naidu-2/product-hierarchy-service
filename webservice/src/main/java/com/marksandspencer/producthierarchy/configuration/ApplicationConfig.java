@@ -12,7 +12,6 @@ import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.cache.annotation.EnableCaching;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.context.annotation.Profile;
 import org.springframework.core.annotation.Order;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.web.PageableHandlerMethodArgumentResolver;
@@ -57,7 +56,6 @@ public class ApplicationConfig implements WebMvcConfigurer {
 	}
 
 	@Bean
-	@Profile("!test")
 	public MongoClientURI mongoClientURI(final DatabaseConfig databaseConfig) {
 		return new MongoClientURI(databaseConfig.getUri(),
 				MongoClientOptions
@@ -68,20 +66,8 @@ public class ApplicationConfig implements WebMvcConfigurer {
 	}
 
 	@Bean
-	@Profile("!test")
 	public MongoClient mongoClient(final DatabaseConfig databaseConfig) {
 		return new MongoClient(mongoClientURI(databaseConfig));
-	}
-
-	@Bean
-	@Profile("test")
-	public MongoClientOptions mongoClientOptions() {
-		return MongoClientOptions
-				.builder()
-				.sslEnabled(azureConn)
-				.applicationName("producthierarchy-service-webservice-test")
-				.maxConnectionIdleTime(maxConnectionIdleTimeInMs)
-				.build();
 	}
 
 	@Bean
