@@ -7,6 +7,7 @@ import com.mongodb.MongoClientURI;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Profile;
 
 @Configuration
 public class MongoConfig {
@@ -17,6 +18,18 @@ public class MongoConfig {
     boolean azureConn;
 
     @Bean
+    @Profile("test")
+    public MongoClientOptions mongoClientOptions() {
+        return MongoClientOptions
+                .builder()
+                .sslEnabled(azureConn)
+                .maxConnectionIdleTime(maxConnectionIdleTimeInMs)
+                .applicationName("producthierarchy-service-dataextract")
+                .build();
+    }
+
+    @Bean
+    @Profile("!test")
     public MongoClientURI mongoClientURI(final DatabaseConfig databaseConfig) {
         return new MongoClientURI(databaseConfig.getUri(),
                 MongoClientOptions
@@ -27,6 +40,7 @@ public class MongoConfig {
     }
 
     @Bean
+    @Profile("!test")
     public MongoClient mongoClient(final DatabaseConfig databaseConfig) {
         return new MongoClient(mongoClientURI(databaseConfig));
     }
