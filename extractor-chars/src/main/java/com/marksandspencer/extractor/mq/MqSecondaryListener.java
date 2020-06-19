@@ -2,9 +2,9 @@ package com.marksandspencer.extractor.mq;
 
 
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.context.annotation.Profile;
 import org.springframework.jms.annotation.JmsListener;
 import org.springframework.stereotype.Component;
+import org.springframework.context.annotation.Profile;
 
 import javax.jms.JMSException;
 import javax.jms.TextMessage;

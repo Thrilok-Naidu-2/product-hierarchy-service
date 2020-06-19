@@ -36,11 +36,11 @@ public class ApplicationConfig implements WebMvcConfigurer {
     @Profile("test")
     public MongoClientOptions mongoClientOptions() {
         return MongoClientOptions
-                .builder()
-                .sslEnabled(azureConn)
-                .applicationName("productHierarchy-service-extractor-chars-test")
-                .maxConnectionIdleTime(maxConnectionIdleTimeInMs)
-                .build();
+                        .builder()
+                        .sslEnabled(azureConn)
+                        .applicationName("productHierarchy-service-extractor-chars-test")
+                        .maxConnectionIdleTime(maxConnectionIdleTimeInMs)
+                        .build();
     }
 
     @Bean

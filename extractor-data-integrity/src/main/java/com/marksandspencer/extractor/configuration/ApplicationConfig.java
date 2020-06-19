@@ -61,11 +61,11 @@ public class ApplicationConfig implements WebMvcConfigurer {
 	@Profile("acceptanceTest")
 	public MongoClientOptions mongoClientOptions() {
 		return MongoClientOptions
-				.builder()
-				.sslEnabled(azureConn)
-				.applicationName("product-hierarchy-data-integrity-extractor-test")
-				.maxConnectionIdleTime(maxConnectionIdleTimeInMs)
-				.build();
+						.builder()
+						.sslEnabled(azureConn)
+						.applicationName("product-hierarchy-data-integrity-extractor-test")
+						.maxConnectionIdleTime(maxConnectionIdleTimeInMs)
+						.build();
 	}
 
 	public String getProductHierarchyCollectionName() {
