@@ -19,3 +19,4 @@
 * Trigger templates_tpl testing
 * added prometheus
 * triggering concourse build
+* Trigger for running AcceptanceTest in TestContainers
