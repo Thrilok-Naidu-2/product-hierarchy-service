@@ -126,7 +126,7 @@ public class ProductHierarchyMqAcceptanceTest {
 	}
 
 	@AfterEach
-	public void tearDown() {
+	public void tearDown() throws Exception {
 		productHierarchyRepository.deleteAll();
 
 	}

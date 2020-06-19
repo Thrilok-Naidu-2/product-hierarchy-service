@@ -46,6 +46,13 @@ management:
         include: prometheus
 ---
 spring:
+  profiles: test
+  data:
+    mongodb:
+      host: localhost
+      port: 27027
+---
+spring:
   profiles: stage
   data:
     mongodb:

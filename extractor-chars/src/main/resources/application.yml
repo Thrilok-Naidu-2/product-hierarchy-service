@@ -78,6 +78,24 @@ security:
 
 ---
 spring:
+  profiles: test
+  data:
+    mongodb:
+      host: localhost
+      port: 0
+      database: regDB
+
+mq:
+  host1: localhost
+  port: 1414
+  queue: LQ1
+  queue-manager1: QM1
+  channel: CONNECT.SVRCONN
+  username: admin
+  receive-timeout: 10000
+
+---
+spring:
   profiles: dev
   data:
     mongodb:

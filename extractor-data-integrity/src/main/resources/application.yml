@@ -68,6 +68,14 @@ security:
 
 ---
 spring:
+  profiles: acceptanceTest
+  data:
+    mongodb:
+      host: localhost
+      port: 27077
+
+---
+spring:
   profiles: stage
   data:
     mongodb:

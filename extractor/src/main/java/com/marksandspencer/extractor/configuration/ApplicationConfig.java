@@ -45,7 +45,8 @@ public class ApplicationConfig implements WebMvcConfigurer {
     }
 
     @Bean
-    @Profile("!test") public MongoClientURI mongoClientURI(final DatabaseConfig databaseConfig) {
+    @Profile("!test")
+    public MongoClientURI mongoClientURI(final DatabaseConfig databaseConfig) {
         return new MongoClientURI(databaseConfig.getUri(),
                         MongoClientOptions
                                 .builder()

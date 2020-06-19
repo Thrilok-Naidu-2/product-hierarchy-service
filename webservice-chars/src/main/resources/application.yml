@@ -59,6 +59,20 @@ kafka:
       baseProductUrl: producthierarchy-service-local.dev.platform.mnscorp.net
 ---
 spring:
+  profiles: test
+  data:
+    mongodb:
+      host: localhost
+      port: 27027
+kafka:
+  handler:
+    baseProductUrl: producthierarchy-service.dev.platform.mnscorp.net
+
+mocked:
+  data: false
+
+---
+spring:
   profiles: stage
   data:
     mongodb:
@@ -95,7 +109,7 @@ spring:
       port: 27017
 
 kafka:
-  bootstrap-server: 10.105.116.56:9092,10.105.116.57:9092,10.105.116.58:9092
+  bootstrap-server: dev-eun-kafka-pip-0001.northeurope.cloudapp.azure.com:9092
   timeout: 10000
   topic: NodetaxCodeUpdate_dev
   handler:
