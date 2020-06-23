@@ -1,5 +1,6 @@
 package com.marksandspencer.producthierarchy;
 
+import com.marksandspencer.extensions.MongoContainerExtension;
 import com.marksandspencer.producthierarchy.configuration.ProductHierarchyConfig;
 import com.marksandspencer.producthierarchy.configuration.UserConfig;
 import com.marksandspencer.producthierarchy.domain.HierarchyLevel;
@@ -9,14 +10,16 @@ import com.marksandspencer.producthierarchy.testutils.ProductHierarchyTreeFactor
 import io.restassured.RestAssured;
 import io.restassured.response.ValidatableResponse;
 import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInstance;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.api.extension.RegisterExtension;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.web.server.LocalServerPort;
-import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
 
 import java.util.Collection;
@@ -37,8 +40,8 @@ import static org.springframework.http.MediaType.APPLICATION_JSON_VALUE;
 
 @ExtendWith(SpringExtension.class)
 @SpringBootTest(webEnvironment = RANDOM_PORT)
-@ActiveProfiles("test")
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
+@TestPropertySource(properties = {"spring.autoconfigure.exclude=org.springframework.boot.autoconfigure.mongo.embedded.EmbeddedMongoAutoConfiguration"})
 public class ChildNodeQueriesAcceptanceTest {
 
     private static final HierarchyLevel[] HIERARCHY_LEVELS = HierarchyLevel.values();
@@ -102,6 +105,14 @@ public class ChildNodeQueriesAcceptanceTest {
     private List<ProductHierarchyNode> testNodes;
 
     private ProductHierarchyNode defaultNode;
+
+    @RegisterExtension
+    public static final MongoContainerExtension MONGO_CONTAINER_RULE = new MongoContainerExtension();
+
+    @BeforeAll
+    public static void setUpEnvVars() throws Exception {
+        System.setProperty("spring.data.mongodb.uri", MONGO_CONTAINER_RULE.getConnectionUrl());
+    }
 
     @BeforeEach
     public void setup() {

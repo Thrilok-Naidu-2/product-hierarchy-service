@@ -1,7 +1,10 @@
 package com.marksandspencer.extractor;
 
 
+import com.marksandspencer.extensions.MongoContainerExtension;
+import com.marksandspencer.extensions.MqContainerExtension;
 import com.marksandspencer.extractor.configuration.ApplicationConfig;
+import com.marksandspencer.extractor.configuration.DatabaseConfig;
 import com.marksandspencer.extractor.configuration.TestMqConfig;
 import com.marksandspencer.extractor.domain.persistence.LanguageDescription;
 import com.marksandspencer.extractor.domain.persistence.NodeData;
@@ -21,13 +24,14 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.api.extension.RegisterExtension;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.EnableAutoConfiguration;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jms.annotation.EnableJms;
 import org.springframework.jms.core.JmsTemplate;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
 
 import javax.annotation.Resource;
@@ -49,11 +53,11 @@ import static org.springframework.boot.test.context.SpringBootTest.WebEnvironmen
 
 @ExtendWith(SpringExtension.class)
 @SpringBootTest(webEnvironment = RANDOM_PORT,
-		classes = {TestMqConfig.class, ApplicationConfig.class, MqPrimaryListener.class, MqListener.class, ProductHierarchyUpdateHandler.class, ProductHierarchyDeletionHandler.class, MqMessageHandler.class},
-		properties = {"spring.artemis.mode=embedded"})
+		classes = {TestMqConfig.class, ApplicationConfig.class, MqPrimaryListener.class, MqListener.class, ProductHierarchyUpdateHandler.class, ProductHierarchyDeletionHandler.class, MqMessageHandler.class, DatabaseConfig.class})
 @EnableAutoConfiguration
 @ActiveProfiles("test")
 @EnableJms
+@TestPropertySource(properties = {"spring.autoconfigure.exclude=org.springframework.boot.autoconfigure.mongo.embedded.EmbeddedMongoAutoConfiguration"})
 public class ProductHierarchyMqAcceptanceTest {
 
 	@Autowired
@@ -70,10 +74,6 @@ public class ProductHierarchyMqAcceptanceTest {
 
 	@Inject
 	private TestMqConfig testConfig;
-
-	@Value("${mq.queue}")
-	private String queue;
-
 
 	private static final String productHierarchyCompleteMessage = ProductHierarchyFactory.getI0160Message_CompleteMessage();
 
@@ -101,10 +101,21 @@ public class ProductHierarchyMqAcceptanceTest {
 
 	public static final String HIERARCHY_LEVEL_8 = "08";
 
+	@RegisterExtension
+	public static final MqContainerExtension MQ_CONTAINER_EXTENSION = new MqContainerExtension();
+
+	@RegisterExtension
+	public static final MongoContainerExtension MONGO_CONTAINER_EXTENSION = new MongoContainerExtension();
+
 	@BeforeAll
 	public static void doFirst() {
 		System.setProperty("appender", "logstashConsoleAppender");
-		System.setProperty("elasticSearchUrl", "");
+		System.setProperty("mq.host1", MQ_CONTAINER_EXTENSION.getHost());
+		System.setProperty("mq.port", String.valueOf(MQ_CONTAINER_EXTENSION.getPort()));
+		System.setProperty("mq.queue", MQ_CONTAINER_EXTENSION.getQueueName());
+		System.setProperty("mq.channel", MQ_CONTAINER_EXTENSION.getQueueChannelName());
+		System.setProperty("mq.queue-manager1", MQ_CONTAINER_EXTENSION.getQueueManagerName());
+		System.setProperty("spring.data.mongodb.uri", MONGO_CONTAINER_EXTENSION.getConnectionUrl());
 	}
 
 	@BeforeEach
@@ -168,7 +179,7 @@ public class ProductHierarchyMqAcceptanceTest {
 	public void insertNewHierarchies() throws Exception {
 		assertEquals(0, productHierarchyRepository.count());
 
-		jmsTemplate.convertAndSend(queue, productHierarchyCompleteMessage);
+		jmsTemplate.convertAndSend(MQ_CONTAINER_EXTENSION.getQueueName(), productHierarchyCompleteMessage);
 
 		waitForCompletion(5000, 6000);
 
@@ -181,7 +192,7 @@ public class ProductHierarchyMqAcceptanceTest {
 
 
 	public void deleteSevenOldHierarchyLevel8Children() throws Exception {
-		jmsTemplate.convertAndSend(queue, productHierarchyDeleteMessage);
+		jmsTemplate.convertAndSend(MQ_CONTAINER_EXTENSION.getQueueName(), productHierarchyDeleteMessage);
 
 		waitForCompletion(5000, 6000);
 
@@ -200,7 +211,7 @@ public class ProductHierarchyMqAcceptanceTest {
 	}
 
 	public void addChildToNonLevel8LeafNode() throws Exception {
-		jmsTemplate.convertAndSend(queue, productHierarchyChildAddedMessage);
+		jmsTemplate.convertAndSend(MQ_CONTAINER_EXTENSION.getQueueName(), productHierarchyChildAddedMessage);
 
 		assertProductHierarchyNodeCount(39, 767, 601);
 
@@ -215,7 +226,7 @@ public class ProductHierarchyMqAcceptanceTest {
 
 	public void updateExistingHierarchyParentChanged() throws Exception {
 
-		jmsTemplate.convertAndSend(queue, productHierarchyUpdateMessage);
+		jmsTemplate.convertAndSend(MQ_CONTAINER_EXTENSION.getQueueName(), productHierarchyUpdateMessage);
 
 		waitForCompletion(5000, 6000);
 
@@ -227,7 +238,7 @@ public class ProductHierarchyMqAcceptanceTest {
 	}
 
 	public void sendOutOfSequenceMessageAndAssertNoUpdate() throws Exception {
-		jmsTemplate.convertAndSend(queue, productHierarchyOutOfSequenceMessage);
+		jmsTemplate.convertAndSend(MQ_CONTAINER_EXTENSION.getQueueName(), productHierarchyOutOfSequenceMessage);
 
 		waitForCompletion(5000, 6000);
 
@@ -254,7 +265,7 @@ public class ProductHierarchyMqAcceptanceTest {
 	}
 
 	public void sendAndProcessCompleteMessage(String productHierarchyMessage) throws Exception {
-		jmsTemplate.convertAndSend(queue, productHierarchyMessage);
+		jmsTemplate.convertAndSend(MQ_CONTAINER_EXTENSION.getQueueName(), productHierarchyMessage);
 		waitForCompletion(8000, 8000);
 	}
 

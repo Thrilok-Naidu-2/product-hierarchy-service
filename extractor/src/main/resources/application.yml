@@ -12,8 +12,6 @@ spring:
       host: localhost:27017
       database: regDB
       maxConnectionIdleTimeInMs: 1740000
-  artemis:
-    mode: embedded
 # Setting our own beans for what Error Controller to use so we don't want the autoconfig to run
   autoconfigure:
     exclude: com.marksandspencer.logging.LoggingAutoConfiguration
@@ -36,9 +34,11 @@ logging:
 
 mq:
   host1: 10.105.61.41
+  host2: 10.105.61.42
   port: 9414
   queue: MS_AZ.PRODHIER_CDF_I160.ERQ
   queue-manager1: AZMQES01
+  queue-manager2: AZMQES02
   channel: CONNECT.SVRCONN
   username: admin
   receive-timeout: 10000
@@ -74,12 +74,6 @@ spring:
       host: localhost
       port: 12345
       database: regDB
-  artemis:
-    mode: embedded
-  mongodb:
-    embedded:
-      features: ONLY_WITH_SSL,sync_delay,no_http_interface_arg
-      version: 4.0.2
 
 mq:
   host1: localhost
