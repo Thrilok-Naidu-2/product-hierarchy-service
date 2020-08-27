@@ -84,7 +84,7 @@ spring:
       port: 27017
 
 kafka:
-  bootstrap-server: dev-eun-kafka-pip-0001.northeurope.cloudapp.azure.com:9092
+  bootstrap-server: 10.105.116.56:9092,10.105.116.57:9092,10.105.116.58:9092
   timeout: 10000
   topic: NodetaxCodeUpdate
   handler:
@@ -109,7 +109,7 @@ spring:
       port: 27017
 
 kafka:
-  bootstrap-server: dev-eun-kafka-pip-0001.northeurope.cloudapp.azure.com:9092
+  bootstrap-server: 10.105.116.56:9092,10.105.116.57:9092,10.105.116.58:9092
   timeout: 10000
   topic: NodetaxCodeUpdate_dev
   handler:
