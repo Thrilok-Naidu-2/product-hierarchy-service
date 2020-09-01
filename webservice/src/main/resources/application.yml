@@ -33,6 +33,9 @@ management:
   endpoint:
     prometheus:
       enabled: true
+    health:
+      show-details: always
+      enabled: true
   endpoints:
     enabled-by-default: false
     jmx:
@@ -43,7 +46,7 @@ management:
       path-mapping:
         prometheus: metrics
       exposure:
-        include: prometheus
+        include: prometheus, health
 ---
 spring:
   profiles: test
