@@ -7,3 +7,4 @@
 - updating jmsbridge again   
 - dev cluster v3
 * trigger new build for blackbox removal
+* ESS-1354 Verifying dev deployment
