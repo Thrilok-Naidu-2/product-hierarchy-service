@@ -23,3 +23,4 @@
 * triggering new build
 * ESS-1073 Trigger build for logback:1.2.3
 * ESS-1354 Verifying dev deployment
+* Trigger for ESS-1676
