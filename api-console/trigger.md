@@ -17,3 +17,4 @@
 * trigger for blackbox removal
 * Triggering API console
 * ESS-1354 Verifying dev deployment
+* v2
