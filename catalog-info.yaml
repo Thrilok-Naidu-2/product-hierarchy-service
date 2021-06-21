@@ -26,7 +26,7 @@ metadata:
     - url: "https://product-hierarchy-service-console.dev.platform.mnscorp.net"
       title: API Console
       icon: web
-    - url: "https://product-hierarchy-service.dev.platform.mnscorp.net/swagger-ui.html"
+    - url: "https://producthierarchy-service.dev.platform.mnscorp.net/swagger-ui.html"
       title: Swagger UI
       icon: web
 spec:
@@ -35,7 +35,7 @@ spec:
   owner: Data-Services
   system: Product
   providesApis:
-    - product-hierarchy-webservice
+    - producthierarchy-webservice
     # - product-hierarchy-dataextract-openapi
     # - product-hierarchy-events-asyncapi
 ---
