@@ -2,9 +2,52 @@ apiVersion: backstage.io/v1alpha1
 kind: Component
 metadata:
   name: producthierarchy-service
+  description: |
+    The Product Service provides real-time APIs, Data Extracts and Events for managing Products, which is the lowest level at which stock is maintained at within the Enterprise.
   annotations:
+    # backstage.io/techdocs-ref: 'url:https://github.com/DigitalInnovation/product-hierarchy-service'
     github.com/project-slug: DigitalInnovation/producthierarchy-service
+    kafka.apache.org/consumer-groups: "esi-non-prod/stage_productextractor_26"
+    # 'backstage.io/kubernetes-id': product-hierarchy-service
+    pagerduty.com/integration-key: e2c669171e414507c0a3eac7b45d83e3
+    sonarqube.org/project-key: "producthierarchy-service:webservice"
+  tags:
+    - product
+  links:
+    - url: "https://github.com/DigitalInnovation/producthierarchy-service"
+      title: GitHub Repo
+      icon: github
+    - url: "https://confluence.marksandspencer.app/display/SER/Product+Hierarchy"
+      title: About Product Hierarchy ES
+      icon: catalog
+    - url: "https://confluence.marksandspencer.app/display/EE/Product+Hierarchy+Consumer"
+      title: Service Consumers
+      icon: group
+    - url: "https://product-hierarchy-service-console.dev.platform.mnscorp.net"
+      title: API Console
+      icon: web
+    - url: "https://product-hierarchy-service.dev.platform.mnscorp.net/swagger-ui.html"
+      title: Swagger UI
+      icon: web
 spec:
-  type: other
-  lifecycle: unknown
+  type: service
+  lifecycle: production
   owner: Data-Services
+  system: Product
+  providesApis:
+    - product-hierarchy-webservice
+    # - product-hierarchy-dataextract-openapi
+    # - product-hierarchy-events-asyncapi
+---
+apiVersion: backstage.io/v1alpha1
+kind: API
+metadata:
+  name: product-hierarchy-webservice
+  description: The Product Hierarchy Webservice API
+spec:
+  type: openapi
+  lifecycle: production
+  owner: Data-Services
+  system: Product
+  definition:
+    $text: https://github.com/DigitalInnovation/producthierarchy-service/blob/openapi-docs/stage/webservice-openapi.json
