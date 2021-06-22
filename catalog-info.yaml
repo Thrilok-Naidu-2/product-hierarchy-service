@@ -5,10 +5,10 @@ metadata:
   description: |
     The Product Service provides real-time APIs, Data Extracts and Events for managing Products, which is the lowest level at which stock is maintained at within the Enterprise.
   annotations:
-    # backstage.io/techdocs-ref: 'url:https://github.com/DigitalInnovation/product-hierarchy-service'
+    # backstage.io/techdocs-ref: 'url:https://github.com/DigitalInnovation/producthierarchy-service'
     github.com/project-slug: DigitalInnovation/producthierarchy-service
     kafka.apache.org/consumer-groups: "esi-non-prod/stage_productextractor_26"
-    # 'backstage.io/kubernetes-id': product-hierarchy-service
+    # 'backstage.io/kubernetes-id': producthierarchy-service
     pagerduty.com/integration-key: e2c669171e414507c0a3eac7b45d83e3
     sonarqube.org/project-key: "producthierarchy-service:webservice"
   tags:
@@ -23,7 +23,7 @@ metadata:
     - url: "https://confluence.marksandspencer.app/display/EE/Product+Hierarchy+Consumer"
       title: Service Consumers
       icon: group
-    - url: "https://product-hierarchy-service-console.dev.platform.mnscorp.net"
+    - url: "https://producthierarchy-service-console.dev.platform.mnscorp.net"
       title: API Console
       icon: web
     - url: "https://producthierarchy-service.dev.platform.mnscorp.net/swagger-ui.html"
@@ -36,13 +36,13 @@ spec:
   system: Product
   providesApis:
     - producthierarchy-webservice
-    # - product-hierarchy-dataextract-openapi
-    # - product-hierarchy-events-asyncapi
+    # - producthierarchy-dataextract-openapi
+    # - producthierarchy-events-asyncapi
 ---
 apiVersion: backstage.io/v1alpha1
 kind: API
 metadata:
-  name: product-hierarchy-webservice
+  name: producthierarchy-webservice
   description: The Product Hierarchy Webservice API
 spec:
   type: openapi
