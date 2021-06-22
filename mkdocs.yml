@@ -1,0 +1,8 @@
+site_name: 'producthierarchy-service'
+site_description: 'Documentation for Product Hierarchy Service'
+plugins:
+- techdocs-core
+
+
+nav:
+- Product Hierarchy Service Overview: 'index.md'
