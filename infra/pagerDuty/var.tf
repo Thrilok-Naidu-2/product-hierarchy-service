@@ -13,3 +13,7 @@ variable "producthierarchy-jms-service" {
 variable "producthierarchy-ext-service" {
   type = string
 }
+
+variable "producthierarchy-ext-chars-service" {
+  type = string
+}

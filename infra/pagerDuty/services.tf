@@ -46,6 +46,20 @@ resource "pagerduty_service" "producthierarchy-ext" {
   }
 }
 
+resource "pagerduty_service" "producthierarchy-ext-chars" {
+  name                    = var.producthierarchy-ext-chars-service
+  description             = "A Spring Boot Kafka consumer to enrich and transform producthierarchy domain data from SAP with MongoAtlas as backend. Deployed in k8s"
+  acknowledgement_timeout = 600
+  escalation_policy       = data.pagerduty_escalation_policy.escalation_policy.id
+  alert_creation          = "create_alerts_and_incidents"
+  alert_grouping          = "time"
+  alert_grouping_timeout  = 10
+  incident_urgency_rule {
+    type    = "constant"
+    urgency = "severity_based"
+  }
+}
+
 resource "pagerduty_service" "producthierarchy-jms" {
   name                    = var.producthierarchy-jms-service
   description             = "A dumb bridge between a MQ queue (refer dependentService) and a kafka topic"
@@ -88,6 +102,20 @@ resource "pagerduty_service_dependency" "serving_producthierarchy_dex" {
     }
     supporting_service {
       id   = pagerduty_service.producthierarchy-ext.id
+      type = "service"
+    }
+  }
+}
+
+// ext -> web
+resource "pagerduty_service_dependency" "serving_producthierarchy_ext-char" {
+  dependency {
+    dependent_service {
+      id   = pagerduty_service.producthierarchy-web.id
+      type = "service"
+    }
+    supporting_service {
+      id   = pagerduty_service.producthierarchy-ext-chars.id
       type = "service"
     }
   }
