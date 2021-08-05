@@ -17,6 +17,20 @@ resource "pagerduty_service" "producthierarchy-web" {
   }
 }
 
+resource "pagerduty_service" "producthierarchy-web-chars" {
+  name                    = var.producthierarchy-web-chars-service
+  description             = "A restful web app written in Spring Boot for exposing producthierarchy domain and deployed in k8s"
+  acknowledgement_timeout = 400
+  escalation_policy       = data.pagerduty_escalation_policy.escalation_policy.id
+  alert_creation          = "create_alerts_and_incidents"
+  alert_grouping          = "time"
+  alert_grouping_timeout  = 10
+  incident_urgency_rule {
+    type    = "constant"
+    urgency = "severity_based"
+  }
+}
+
 resource "pagerduty_service" "producthierarchy-dex" {
   name                    = var.producthierarchy-dex-service
   description             = "A restful web app for producthierarchy domain deployed in k8s to push filtered database dumps to blobstorage"
@@ -158,6 +172,20 @@ resource "pagerduty_service_dependency" "serving_end_consumers_02" {
     }
     supporting_service {
       id   = pagerduty_service.producthierarchy-web.id
+      type = "service"
+    }
+  }
+}
+
+// web-chars -> end-consumers
+resource "pagerduty_service_dependency" "serving_end_consumers_03" {
+  dependency {
+    dependent_service {
+      id   = data.pagerduty_business_service.es-business-service.id
+      type = "business_service"
+    }
+    supporting_service {
+      id   = pagerduty_service.producthierarchy-web-chars.id
       type = "service"
     }
   }

@@ -2,6 +2,10 @@ variable "producthierarchy-web-service" {
   type = string
 }
 
+variable "producthierarchy-web-chars-service" {
+  type = string
+}
+
 variable "producthierarchy-dex-service" {
   type = string
 }

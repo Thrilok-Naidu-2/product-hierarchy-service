@@ -37,7 +37,7 @@ management:
       exposure:
         exclude: '*'
     web:
-      base-path: /
+      base-path: /actuator/producthierarchychars
       path-mapping:
         prometheus: metrics
       exposure:
