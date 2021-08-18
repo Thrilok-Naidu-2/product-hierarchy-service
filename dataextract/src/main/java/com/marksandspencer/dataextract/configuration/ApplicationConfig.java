@@ -15,6 +15,9 @@ public class ApplicationConfig implements WebMvcConfigurer {
 	@Value("${producthierarchy.uuid.key:x-transaction-id}")
 	private String appUuidKey;
 
+	@Value("${spring.data.mongodb.dataExtractStatusCollectionName}")
+	private String dataExtractStatusCollectionName;
+
 
 	@Bean
 	public FilterRegistrationBean filterBean() {
@@ -33,5 +36,10 @@ public class ApplicationConfig implements WebMvcConfigurer {
 				.allowedOrigins("*")
 				.allowedMethods("GET", "POST");
 	}
+
+	public String getDataExtractStatusCollectionName() {
+		return dataExtractStatusCollectionName;
+	}
+
 
 }
