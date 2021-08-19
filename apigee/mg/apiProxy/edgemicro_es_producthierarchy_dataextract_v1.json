@@ -12,7 +12,7 @@
       }
     },
     "host": "producthierarchy-service-dataextract",
-    "basePath": "/api/producthierarchy/v1",
+    "basePath": "/api/producthierarchy/v1/dataextract",
 
     "schemes": [
       "http"

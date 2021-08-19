@@ -12,7 +12,7 @@
       }
     },
     "host": "producthierarchy-service-dataextract",
-    "basePath": "/actuator/producthierarchy/health",
+    "basePath": "/actuator/producthierarchy/dex/health",
 
     "schemes": [
       "http"
