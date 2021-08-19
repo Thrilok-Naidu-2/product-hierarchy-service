@@ -13,7 +13,9 @@ spring:
       host: localhost:27017
       database: regDB
       maxConnectionIdleTimeInMs: 1740000
-# Setting our own beans for what Error Controller to use so we don't want the autoconfig to run
+      dataExtractStatusCollectionName: DataExtractStatus
+
+  # Setting our own beans for what Error Controller to use so we don't want the autoconfig to run
   autoconfigure:
     exclude: com.marksandspencer.logging.LoggingAutoConfiguration
   aop:
@@ -30,7 +32,7 @@ storage:
   blob:
     account:
       defaultEndPointProtocol: https
-      accountName: devdataextractblob
+      accountName: esecpdevdataextractblob
       endPointSuffix: core.windows.net
     resourceContext:
       productHierarchyExtract:
@@ -65,12 +67,20 @@ management:
       exposure:
         exclude: '*'
     web:
-      base-path: /
+      base-path: /actuator/producthierarchy/dex
       path-mapping:
         prometheus: metrics
       exposure:
         include: prometheus, health
 
+springfox:
+  documentation:
+    swaggerUi:
+      enabled: false
+      baseUrl: /api/producthierarchy/dex/v1
+    openApi:
+      v3:
+        path: /api/producthierarchy/dex/v1/api-docs
 ---
 spring:
   profiles: test
