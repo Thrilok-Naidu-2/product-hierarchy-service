@@ -232,7 +232,7 @@ public class ProductHierarchyNodeCharacteristicsAcceptanceTest {
     @Test
     public void shouldGetHealthEndpoint() {
 
-        given().get("http://localhost:"+port+healthAPI)
+        given().get(getProductHierarchyHealthPath(healthAPI))
                 .then()
                 .statusCode(HttpStatus.SC_OK)
                 .body(matchesJsonSchemaInClasspath(CONTRACT_RAML_HEALTH_RESPONSE_JSON));
