@@ -13,6 +13,7 @@ import io.restassured.RestAssured;
 import io.restassured.http.ContentType;
 import io.restassured.response.Response;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.http.HttpStatus;
 import org.json.JSONException;
 import org.junit.Assert;
 import org.junit.jupiter.api.BeforeAll;
@@ -67,6 +68,10 @@ public class ProductHierarchyNodeCharacteristicsAcceptanceTest {
     private static final String RAML_FOLDER_PATH = "contract/raml-deref/";
 
     private static final String[] SCHEMA_EXTENSIONS = {"schema.json"};
+
+    private static final String CONTRACT_RAML_HEALTH_RESPONSE_JSON = "contract/raml/responses/get-health-response.schema.json";
+
+    private String healthAPI = "/actuator/producthierarchychars/health/readiness";
 
     @Value("${producthierarchy.uuid.key:x-transaction-id}")
     private String appUuidKey;
@@ -224,11 +229,26 @@ public class ProductHierarchyNodeCharacteristicsAcceptanceTest {
         Assert.assertTrue(StringUtils.isNotBlank(listingResponse.getHeader(appUuidKey)));
     }
 
+    @Test
+    public void shouldGetHealthEndpoint() {
+
+        given().get(getProductHierarchyHealthPath(healthAPI))
+                .then()
+                .statusCode(HttpStatus.SC_OK)
+                .body(matchesJsonSchemaInClasspath(CONTRACT_RAML_HEALTH_RESPONSE_JSON));
+    }
+
+
     private static String getRandomUuid() {
         return UUID.randomUUID().toString().toUpperCase().replace("-", "");
     }
 
     private String getProductHierarchyListingPath() {
         return productHierarchyConfig.getEndpoint() + ":" + port + LISTING_PATH;
+    }
+
+    private String getProductHierarchyHealthPath(String healthPath)
+    {
+        return productHierarchyConfig.getEndpoint() + ":" + port + healthPath;
     }
 }
