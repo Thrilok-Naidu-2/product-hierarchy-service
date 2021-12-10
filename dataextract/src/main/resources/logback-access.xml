@@ -29,6 +29,8 @@
                  defaults to ch.qos.logback.access.boolex.JaninoEventEvaluator -->
             <evaluator class="ch.qos.logback.access.net.URLEvaluator">
                 <URL>/actuator</URL>
+                <URL>/health</URL>
+                <URL>/metrics</URL>
             </evaluator>
             <onMismatch>NEUTRAL</onMismatch>
             <onMatch>DENY</onMatch>
