@@ -67,7 +67,7 @@ management:
       exposure:
         exclude: '*'
     web:
-      base-path: /actuator/producthierarchy/dex
+      base-path: /
       path-mapping:
         prometheus: metrics
       exposure:
