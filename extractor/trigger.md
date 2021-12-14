@@ -25,3 +25,4 @@
 * ESS-1354 Verifying dev deployment
 * Trigger for ESS-1676
 * * Trigger for new cluster/infra changes
+* Trigger for NR Upgrade
