@@ -30,3 +30,4 @@
 * triggering new build for MFS-2850
 * ESS-1073 Trigger build for logback:1.2.3
 * ESS-1354 Verifying dev deployment
+* NR Upgrade 
