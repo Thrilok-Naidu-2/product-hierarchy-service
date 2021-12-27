@@ -58,7 +58,7 @@ public class ProductHierarchyController {
     }
 
     @RequestMapping(value = "/v1/nodes/levels/{nodeLevel}/parents/levels/{parentNodeLevel}", method = RequestMethod.POST, consumes = {"application/json"}, produces = {"application/json"})
-    public ResponseEntity<List<NodeWithParent>> getParentsAtLevelForNodeIds(@Valid @RequestBody final NodeIds nodeIds, @PathVariable final String nodeLevel, @PathVariable final String parentNodeLevel) {
+    public ResponseEntity<List<NodeWithParent>> getParentsAtLevelForNodeIds(@RequestBody final NodeIds nodeIds, @PathVariable final String nodeLevel, @PathVariable final String parentNodeLevel) {
 
         validateInputJson(nodeIds);
         validateLevel(nodeLevel);

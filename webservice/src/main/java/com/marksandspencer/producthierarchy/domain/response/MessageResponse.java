@@ -3,13 +3,11 @@ package com.marksandspencer.producthierarchy.domain.response;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonRootName;
 
-import javax.xml.bind.annotation.XmlRootElement;
-import javax.xml.bind.annotation.XmlValue;
 
 /**
  * Used to make consistent response for json or xml.
  */
-@XmlRootElement(name = "message")
+
 @JsonRootName(value = "message")
 public class MessageResponse {
 
@@ -35,7 +33,7 @@ public class MessageResponse {
 	//Getters and Setters
 
 	// This annotation ensures that only the string value is returned for the xml mapping rather than tag named message
-	@XmlValue
+
 	public String getMessage() {
 		return message;
 	}
