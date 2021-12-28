@@ -10,10 +10,14 @@ import com.marksandspencer.producthierarchy.repository.ProductHierarchyRepositor
 import com.marksandspencer.producthierarchy.testutils.ProductHierarchyTreeFactory;
 import com.marksandspencer.utils.raml.RamlValidator;
 import io.restassured.RestAssured;
+import io.restassured.config.RestAssuredConfig;
+import io.restassured.config.SSLConfig;
 import io.restassured.http.ContentType;
 import io.restassured.response.Response;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.http.HttpStatus;
 import org.hamcrest.Matchers;
+import org.hamcrest.core.StringContains;
 import org.json.JSONException;
 import org.junit.Assert;
 import org.junit.jupiter.api.AfterEach;
@@ -31,6 +35,7 @@ import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
@@ -119,6 +124,19 @@ public class ParentNodeQueriesAcceptanceTest {
     private static final String PARENT_DESCRIPTION = "parent.description";
 
     private static final int NON_BASE_LEAF_NODE_START_INDEX_FOR_TREE_BREADTH_2 = 126;
+
+    private final String message = "message";
+    private String baseUrl = "http://localhost:";
+    private String producthierarchyUri = "/api/producthierarchy/v1/";
+    private String postPHPath="nodes/levels/08/parents/levels/07";
+    private final String nodeId = "F8-F15414";
+    private final List<String> nodeIds =  Arrays.asList(nodeId);
+
+    private static final String BODY_POST_MALFORMED_NODEID_JSON = "{\"nodeIds\": }\"X\"}";
+
+    private static final String errorMessageForMalformedJson = "JSON parse error: Unexpected character ('}' (code 125))";
+    private final RestAssuredConfig relaxedValidationConfig = RestAssured.config().sslConfig(new SSLConfig().relaxedHTTPSValidation());
+
 
     @Value("${producthierarchy.uuid.key:x-transaction-id}")
     private String appUuidKey;
@@ -733,6 +751,17 @@ public class ParentNodeQueriesAcceptanceTest {
 
     private String getProductHierarchyListingPath() {
         return productHierarchyConfig.getEndpoint() + ":" + port + PATH + PRODUCT_HIERARCHY_LISTING_PATH;
+    }
+
+
+    @Test
+    public void shouldThrowExceptionForMalformedJson() {
+        final String path = baseUrl + port + producthierarchyUri + postPHPath ;
+        given().config(relaxedValidationConfig).contentType(ContentType.JSON)
+                .body(BODY_POST_MALFORMED_NODEID_JSON)
+                .post(path).then().statusCode(HttpStatus.SC_BAD_REQUEST)
+                .body(message, StringContains.containsString(errorMessageForMalformedJson))
+                .and().body(message, StringContains.containsString("Error Reference:"));
     }
 
 }
