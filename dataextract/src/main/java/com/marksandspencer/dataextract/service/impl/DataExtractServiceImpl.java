@@ -29,7 +29,7 @@ public class DataExtractServiceImpl implements DataExtractService {
     public DataExtractStatus extractData() {
 
         DataExtractStatus dataExtractStatus = statusHelper.getDataExtractStatus();
-        logger.debug("Extract status at the current data extract request: " + dataExtractStatus);
+        logger.debug("Extract status at the current data extract request: {}", dataExtractStatus);
 
         if (statusHelper.needNewExtract(dataExtractStatus)) {
             logger.debug("Need new extract");
@@ -38,7 +38,7 @@ public class DataExtractServiceImpl implements DataExtractService {
             if (statusHelper.isDataExtractionRunning(dataExtractStatus)) {
                 //We dont set IN_PROGRESS status in the db but want to indicate it to the client
                 //therefore translating the state in this case
-                logger.debug("Setting extract status to " + IN_PROGRESS);
+                logger.debug("Setting extract status to {}", IN_PROGRESS);
                 dataExtractStatus.setExtractStatus(IN_PROGRESS);
             }
         }
@@ -52,7 +52,7 @@ public class DataExtractServiceImpl implements DataExtractService {
         //to be able to return the right status and timing information in the response.
         //While encapsulating it in the async method would be a primary choice it would not make possible (easily) to
         //return the right status on time dues to the async nature.
-        logger.debug("Setting extract status to " + STARTED);
+        logger.debug("Setting extract status to {}", STARTED);
         final DataExtractStatus dataExtractStatus = statusHelper.setExtractionStatus(STARTED);
 
         asyncExtractor.startFullDataExtractAsync();

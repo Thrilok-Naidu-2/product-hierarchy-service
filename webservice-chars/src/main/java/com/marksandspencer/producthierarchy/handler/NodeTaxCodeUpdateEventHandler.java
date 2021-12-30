@@ -44,7 +44,7 @@ public class NodeTaxCodeUpdateEventHandler {
 
         final Event nodeTaxCodeUpdateEvent = buildNodeTaxCodeUpdateEvent(nodeTaxCodes);
         try {
-            logger.info("Sending NodeTaxUpdate Event to Kafka for Update:" + nodeTaxCodeUpdateEvent.toString());
+            logger.debug("Sending NodeTaxUpdate Event to Kafka for Update:{}", nodeTaxCodeUpdateEvent.toString());
 
             kafkaMessageSender.sendMessage(nodeTaxCodeUpdateEvent);
         } catch (Exception e) {

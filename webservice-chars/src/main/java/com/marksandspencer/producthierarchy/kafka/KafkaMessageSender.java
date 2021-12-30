@@ -30,14 +30,14 @@ public class KafkaMessageSender {
     public Event sendMessage(final Event event) throws Exception {
         try {
 
-            logger.info("Sending Event Message to Kafka: message='{}' to topic='{}'", event, topic);
+            logger.debug("Sending Event Message to Kafka: message='{}' to topic='{}'", event, topic);
             Future<RecordMetadata> record = kafkaProducer.send(new ProducerRecord(topic, event));
             RecordMetadata messageMetaData = record.get();
-            logger.info("Recording partition:" + messageMetaData.partition() + ", offset: " + messageMetaData.offset() + " , topic:" + messageMetaData.topic());
+            logger.info("Recording partition:{}, offset:{}, topic:{}", messageMetaData.partition(), messageMetaData.offset(), messageMetaData.topic());
             kafkaProducer.flush();
             return event;
         } catch (Exception exception) {
-            logger.error("Kafka processing failed: " + exception.getMessage());
+            logger.error("Kafka processing failed: {}", exception.getMessage());
             throw exception;
         }
     }
