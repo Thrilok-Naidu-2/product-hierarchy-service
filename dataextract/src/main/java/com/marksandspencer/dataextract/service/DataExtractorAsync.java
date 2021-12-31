@@ -73,15 +73,15 @@ public class DataExtractorAsync<T, V> {
             logger.debug("Uploading JSON file to blob store");
             blobManager.uploadFileAndWaitForCompletion(jsonExtract , WAITING_TIME_MS , SLEEPING_TIME_MS);
 
-            logger.debug("Setting extract status to " + COMPLETED);
+            logger.debug("Setting extract status to {}", COMPLETED);
             statusHelper.setExtractionStatus(COMPLETED);
 
-            logger.debug("Extract uploaded. Number of documents in the extract : " + entities.size());
+            logger.info("Extract uploaded. Number of documents in the extract : {}", entities.size());
 
         } catch (Throwable throwable) {
             logger.error("Extraction failed for `" + statusHelper.getExtractName() + "`", throwable);
 
-            logger.debug("Setting extract status to " + FAILED);
+            logger.debug("Setting extract status to {}", FAILED);
             setExtractionStatusIgnoreError(FAILED);
 
             throw new NoExtractCreatedException(throwable.getMessage());
@@ -96,10 +96,10 @@ public class DataExtractorAsync<T, V> {
      */
     private void setExtractionStatusIgnoreError(final ExtractStatus status) {
         try {
-            logger.debug("Setting extract status to " + status);
+            logger.debug("Setting extract status to {}", status);
             statusHelper.setExtractionStatus(status);
         } catch (Throwable throwable) {
-            logger.warn("Failed to set extract status to `" + status + "` for extract `" + statusHelper.getExtractName() + "`");
+            logger.warn("Failed to set extract status to `" + status + "` for extract `" + statusHelper.getExtractName() + "`", throwable);
         }
     }
 

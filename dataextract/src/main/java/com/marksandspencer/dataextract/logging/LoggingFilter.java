@@ -26,8 +26,8 @@ public class LoggingFilter implements Filter {
                          final FilterChain filterChain) throws IOException, ServletException {
         final HttpServletRequest httpServletRequest = (HttpServletRequest) servletRequest;
         MDC.put("transactionId", UUID.randomUUID().toString());
-        logger.info("request Uri: " + httpServletRequest.getRequestURI()
-                + (httpServletRequest.getQueryString() != null ? "?" + httpServletRequest.getQueryString() : ""));
+        logger.info("request Uri: {}{}", httpServletRequest.getRequestURI(),
+                 (httpServletRequest.getQueryString() != null ? "?" + httpServletRequest.getQueryString() : ""));
         filterChain.doFilter(servletRequest, servletResponse);
     }
 

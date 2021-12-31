@@ -46,8 +46,8 @@ management:
 mocked:
   data: false
 logging:
-  level: debug
-logging.level.org.springframework: INFO
+  level.root: ERROR
+logging.level.com.marksandspencer: INFO
 logging.level.producthierarchy-service-webservice-chars-aop: off
 # This port needs to be 8080 for the webservice to be exposed in the production clusters.
 server:

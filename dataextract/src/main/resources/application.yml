@@ -26,7 +26,7 @@ spring:
       write-dates-as-timestamps: false
 logging:
   level.root: ERROR
-logging.level.com.marksandspencer: DEBUG
+logging.level.com.marksandspencer: INFO
 logging.level.producthierarchy-service-dataextract-aop: off
 storage:
   blob:

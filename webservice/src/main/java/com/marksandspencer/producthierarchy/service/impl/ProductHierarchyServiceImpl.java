@@ -130,7 +130,7 @@ public class ProductHierarchyServiceImpl implements ProductHierarchyService {
 
         if (uniqueRequestNodeValues.size() != responseNodeValues.size()) {
             uniqueRequestNodeValues.removeAll(responseNodeValues);
-            logger.warn("No level '" + parentNodeLevel + "' parent could be found for the given node values:" + Arrays.toString(uniqueRequestNodeValues.toArray()) + " and node level: '" + nodeLevel + "'");
+            logger.info("No level '{}' parent could be found for the given node values: {} and node level: '{}'", parentNodeLevel, Arrays.toString(uniqueRequestNodeValues.toArray()), nodeLevel);
         }
     }
 

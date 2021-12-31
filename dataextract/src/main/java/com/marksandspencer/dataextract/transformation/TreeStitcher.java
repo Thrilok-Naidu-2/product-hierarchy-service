@@ -40,7 +40,7 @@ public class TreeStitcher {
 				NodeWithChildReferences childNodeReference = stitchIt(childNode, treeNodes);
 				children.add(childNodeReference);
 			} else {
-				logger.error("Could not find node for: " + getNodeKey(child));
+				logger.warn("Could not find node for: {}", getNodeKey(child));
 			}
 		}
 
