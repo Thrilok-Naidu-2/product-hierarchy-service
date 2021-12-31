@@ -99,7 +99,7 @@ public class DataExtractorAsync<T, V> {
             logger.debug("Setting extract status to {}", status);
             statusHelper.setExtractionStatus(status);
         } catch (Throwable throwable) {
-            logger.warn("Failed to set extract status to `{}` for extract `{}'", status, statusHelper.getExtractName());
+            logger.warn("Failed to set extract status to `" + status + "` for extract `" + statusHelper.getExtractName() + "`", throwable);
         }
     }
 
