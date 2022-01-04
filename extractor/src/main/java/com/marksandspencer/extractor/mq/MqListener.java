@@ -65,7 +65,7 @@ public class MqListener {
 				productHierarchyDeletionHandler.processNodes(productHierarchyList);
 				productHierarchyUpdateHandler.processNodes(productHierarchyList);
 			} else {
-				logger.debug("Message not most recent Ignoring");
+				logger.debug("Message is not most recent. Ignoring");
 			}
 
             tracer.end(traceMessage);
