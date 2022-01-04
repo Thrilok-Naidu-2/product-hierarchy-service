@@ -49,10 +49,10 @@ public class I0160Parser {
 		String sourceTransactionId = retrieveSourceTransactionId(i0160Message);
 
 		final List<I0160Message.ArtHierNode> nodeList = i0160Message.getPayload().getArtHierId().getArtHierNode();
-		logger.info("Number of parsed message nodes: " + nodeList.size());
+		logger.debug("Number of parsed message nodes: {}", nodeList.size());
 
 		List<NodeCharacteristics> characteristicsNodes = nodeList.stream().map(x -> buildNodeCharacteristicsFromNode(x, messageId, lastUpdatedSource, sourceTransactionId)).collect(Collectors.toList());
-		logger.info("Number of created model nodes: " + characteristicsNodes.size());
+		logger.debug("Number of created model nodes: {}", characteristicsNodes.size());
 
 		return characteristicsNodes;
 	}
@@ -76,12 +76,12 @@ public class I0160Parser {
 				nodeCharacteristics.setVatTaxCode(getNodeDefaultTaxCode(nodeId));
 			}
 
-			logger.debug("Setting attributes for node: " + nodeId);
+			logger.debug("Setting attributes for node: {}", nodeId);
 			List<NodeAttribute> nodeAttributes = node.getArtHierNodeAttributes().stream().map(this::buildNodeAttributeFromAttributes).collect(Collectors.toList());
 			nodeCharacteristics.setAttributes(nodeAttributes);
 
 		} else {
-			logger.debug("No attribute for node: " + nodeId);
+			logger.debug("No attribute for node: {}", nodeId);
 			nodeCharacteristics.setGiftReceipt(false);
 			nodeCharacteristics.setStaffDiscount(null);
 		}

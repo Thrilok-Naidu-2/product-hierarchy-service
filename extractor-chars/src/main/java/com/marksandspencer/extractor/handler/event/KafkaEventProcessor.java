@@ -36,12 +36,12 @@ public class KafkaEventProcessor {
             String eventName = actualObj.get(EVENT_NAME).textValue();
             MessageHandler messageHandler = selectMessageHandler(eventName);
             if (messageHandler != null) {
-                logger.info("Started: Processing the Event Message");
+                logger.debug("Started: Processing the Event Message");
                 messageHandler.processMessage(eventMessage);
-                logger.info("Finished: Successfully  processed the Event Message.");
+                logger.info("Finished: Successfully  processed the Event Message with the event name {}.", eventName);
             }
         } catch (Exception e) {
-            logger.error("Error Occurred while processing the Kafka Event message", e);
+            logger.warn("Error Occurred while processing the Kafka Event message", e);
             throw e;
 
         }

@@ -38,11 +38,11 @@ public class Listener {
         try {
             MDC.put("transactionId", UUID.randomUUID().toString());
             MDC.put("offset", String.valueOf(record.offset()));
-            logger.info("STARTED: Reading message from Kafka from topic: " + topic);
+            logger.debug("STARTED: Reading message from Kafka from topic: {}", topic);
             String eventMessage = (String) record.value();
             kafkaEventProcessor.processMessage(eventMessage);
         } catch (final Exception e) {
-            logger.error("Kafka Event Message could not be processed: ", e);
+            logger.warn("Kafka Event Message could not be processed: ", e);
         } finally {
             MDC.clear();
             acknowledgment.acknowledge();
