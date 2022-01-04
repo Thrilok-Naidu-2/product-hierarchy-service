@@ -51,7 +51,7 @@ public class ProductHierarchyDeletionHandler {
     private void deleteFromRepositoryWhereIdNotInList(final List<String> nodeIds) {
 
         List<ProductHierarchy> existingNodes = repository.findAll();
-        logger.info("Number of existing nodes: " + existingNodes.size());
+        logger.info("Number of existing nodes: {}", existingNodes.size());
 
         Stream<String> existingNodeIds = existingNodes.stream().map(ProductHierarchy::getValue);
 
@@ -61,7 +61,7 @@ public class ProductHierarchyDeletionHandler {
     }
 
     private void deleteNodesFromRepository(final List<String> nodeIds) {
-        logger.info("Number of nodes to delete: " + nodeIds.size());
+        logger.debug("Number of nodes to delete: {}", nodeIds.size());
         String traceMessage = "Deleting product hierarchy nodes.";
 
         try {

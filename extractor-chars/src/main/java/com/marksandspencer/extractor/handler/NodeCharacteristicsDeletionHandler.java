@@ -44,7 +44,7 @@ public class NodeCharacteristicsDeletionHandler extends NodeCharacteristicsHandl
     }
 
     private void deleteNodesFromRepository(final List<String> nodeIds) {
-        logger.info("Number of nodes to delete: " + nodeIds.size());
+        logger.debug("Number of nodes to delete: {}", nodeIds.size());
         String traceMessage = "Deleting characteristics nodes.";
 
         try {
@@ -76,7 +76,7 @@ public class NodeCharacteristicsDeletionHandler extends NodeCharacteristicsHandl
 
     private List<String> getRepositoryNodeIds() {
         final List<NodeCharacteristics> nodeCharacteristicsList = repository.findAll();
-        logger.info("Number of existing nodes: " + nodeCharacteristicsList.size());
+        logger.info("Number of existing nodes: {}", nodeCharacteristicsList.size());
 
         return getNodeIdsFromCharacteristicsList(nodeCharacteristicsList);
     }

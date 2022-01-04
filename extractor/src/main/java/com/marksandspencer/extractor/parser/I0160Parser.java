@@ -45,7 +45,7 @@ public class I0160Parser {
 	public List<ProductHierarchy> parse(final I0160Message i0160Message) {
 
 		final List<I0160Message.ArtHierNode> completeList = i0160Message.getPayload().getArtHierId().getArtHierNode();
-		logger.info("Number of all parsed nodes: " + completeList.size());
+		logger.debug("Number of all parsed nodes: {}", completeList.size());
 
 		String messageId = retrieveMessageId(i0160Message);
 
@@ -60,10 +60,10 @@ public class I0160Parser {
 			String childNodeLevel = "0" + String.valueOf(nodeLevel);
 
 			final List<I0160Message.ArtHierNode> childNodeList = i0160Message.getPayload().getArtHierId().getArtHierNode().stream().filter(ph -> getRequiredHierLevel(ph).equalsIgnoreCase(childNodeLevel)).collect(Collectors.toList());
-			logger.info("Number of parsed level " + childNodeLevel + " child nodes: " + childNodeList.size());
+			logger.debug("Number of parsed level {} child nodes: {}", childNodeLevel, childNodeList.size());
 
 			final List<ProductHierarchy> productHierarchyList = childNodeList.stream().map(x -> createProductHierarchyForChild(x, completeList, messageId, lastUpdatedSource, sourceTransactionId)).collect(Collectors.toList());
-			logger.info("Number of created model nodes: " + productHierarchyList.size());
+			logger.debug("Number of created model nodes: {}", productHierarchyList.size());
 
 			productHierarchyListComplete.addAll(productHierarchyList);
 		}
@@ -72,7 +72,7 @@ public class I0160Parser {
 	}
 
 	private ProductHierarchy createProductHierarchyForChild(final I0160Message.ArtHierNode node, final List<I0160Message.ArtHierNode> completeList, String messageId, Instant lastUpdatedSource, String sourceTransactionId) {
-		logger.debug("Creating product hierarchy model node for SAP node: " + node.getHierNode());
+		logger.debug("Creating product hierarchy model node for SAP node: {}", node.getHierNode());
 
 		final ArrayList<NodeData> parentNodes = new ArrayList<>();
 		I0160Message.ArtHierNode parentNode = node;
@@ -98,7 +98,7 @@ public class I0160Parser {
 		productHierarchy.setSourceTransactionId(sourceTransactionId);
 		productHierarchy.setParents(parentNodes);
 
-		logger.debug("Created product hierarchy model node: " + productHierarchy.getValue());
+		logger.debug("Created product hierarchy model node: {}", productHierarchy.getValue());
 		return productHierarchy;
 	}
 

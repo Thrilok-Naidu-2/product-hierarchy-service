@@ -46,7 +46,7 @@ public class NodeTaxCodeEventMessageHandler implements MessageHandler {
             throw new EventMessageHandlerException("Node Tax code Update Event Messages are Empty. Unable to process further");
         }
 
-        logger.info("The Event messages to be processed for update: " + eventMessage.toString());
+        logger.info("The Event messages to be processed for update: {}", eventMessage.toString());
 
         final List<DefaultTaxCode.DefaultTaxCodeRecord> defaultTaxCodeRecordsToUpdate = eventMessages.stream().map(this::buildDefaultTaxCodes).collect(Collectors.toList());
         final LookUp lookup = lookupRepository.findByTableId(DEFAULT_TAX_CODE_TABLE);
@@ -57,7 +57,7 @@ public class NodeTaxCodeEventMessageHandler implements MessageHandler {
 
         defaultTaxCodeService.save(filteredDefaultTaxCodeRecordsToUpdate);
 
-        logger.info("Tax Code records are processed and saved successfully");
+        logger.debug("Tax Code records are processed and saved successfully");
     }
 
     private DefaultTaxCode.DefaultTaxCodeRecord buildDefaultTaxCodes(final NodeTaxCodeUpdateEvent.EventMessage eventMessage) {
