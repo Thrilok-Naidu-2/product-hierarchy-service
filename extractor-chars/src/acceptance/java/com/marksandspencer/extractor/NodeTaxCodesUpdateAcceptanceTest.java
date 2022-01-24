@@ -5,8 +5,6 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.marksandspencer.extensions.KafkaContainerExtension;
 import com.marksandspencer.extensions.MongoContainerExtension;
-import com.marksandspencer.extractor.kafka.Listener;
-import com.marksandspencer.utils.files.FileUtils;
 import com.marksandspencer.utils.middleware.domain.DefaultTaxCode;
 import com.marksandspencer.utils.middleware.domain.LookUp;
 import com.marksandspencer.utils.middleware.repository.LookupRepository;
@@ -14,13 +12,12 @@ import com.marksandspencer.utils.middleware.service.DefaultTaxCodeService;
 import org.json.JSONArray;
 import org.json.JSONException;
 import org.junit.jupiter.api.BeforeAll;
-import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.api.extension.RegisterExtension;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Value;
+
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.context.TestPropertySource;
@@ -29,10 +26,8 @@ import javax.annotation.Resource;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.concurrent.TimeUnit;
 
 import static com.marksandspencer.utils.files.FileUtils.getJsonFromFile;
-import static org.junit.jupiter.api.Assertions.assertEquals;
 
 
 @ExtendWith(SpringExtension.class)
@@ -41,8 +36,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 @TestPropertySource(properties = {"spring.autoconfigure.exclude=org.springframework.boot.autoconfigure.mongo.embedded.EmbeddedMongoAutoConfiguration"})
 public class NodeTaxCodesUpdateAcceptanceTest {
 
-    @Autowired
-    private Listener listener;
+
 
     @Autowired
     DefaultTaxCodeService defaultTaxCodeService;
