@@ -18,7 +18,6 @@ public class ProductHierarchyCharacteristicsServiceImpl implements ProductHierar
     private final ProductHierarchyCharacteristicsRepository productHierarchyCharacteristicsRepository;
 
 
-
     @Autowired
     public ProductHierarchyCharacteristicsServiceImpl(final ProductHierarchyCharacteristicsRepository productHierarchyCharacteristicsRepository) {
         this.productHierarchyCharacteristicsRepository = productHierarchyCharacteristicsRepository;
@@ -32,7 +31,6 @@ public class ProductHierarchyCharacteristicsServiceImpl implements ProductHierar
 
     @Override
     public MessageResponse updateNodeTaxCodes(final List<NodeTaxCode> nodeTaxCodes) {
-        //nodeTaxCodeUpdateEventHandler.sendEventMessage(nodeTaxCodes);
         final List<String> nodeIds = nodeTaxCodes.stream().map(nodeTaxCode -> nodeTaxCode.getNodeId()).collect(Collectors.toList());
         return new MessageResponse("The Node Ids: " + Arrays.toString(nodeIds.toArray()) + " with Tax codes have been successfully sent for update");
     }
