@@ -1,6 +1,5 @@
 package com.marksandspencer.producthierarchy.kafka;
 
-import org.apache.kafka.clients.producer.KafkaProducer;
 import org.springframework.kafka.support.serializer.JsonSerializer;
 import org.apache.kafka.clients.producer.ProducerConfig;
 import org.apache.kafka.common.serialization.StringSerializer;
@@ -38,12 +37,6 @@ public class KafkaConfig {
         props.put(ProducerConfig.MAX_REQUEST_SIZE_CONFIG, maxRequestSize);
 
         return props;
-    }
-
-
-    @Bean
-    public KafkaMessageSender kafkaMessageSender() {
-        return new KafkaMessageSender(new KafkaProducer<>(producerConfigs()));
     }
 
 }

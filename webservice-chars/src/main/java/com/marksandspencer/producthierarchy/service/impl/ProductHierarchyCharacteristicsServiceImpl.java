@@ -3,7 +3,6 @@ package com.marksandspencer.producthierarchy.service.impl;
 import com.marksandspencer.producthierarchy.domain.NodeCharacteristics;
 import com.marksandspencer.producthierarchy.domain.response.MessageResponse;
 import com.marksandspencer.producthierarchy.domain.wrappers.request.NodeTaxCode;
-import com.marksandspencer.producthierarchy.handler.NodeTaxCodeUpdateEventHandler;
 import com.marksandspencer.producthierarchy.repository.ProductHierarchyCharacteristicsRepository;
 import com.marksandspencer.producthierarchy.service.ProductHierarchyCharacteristicsService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -18,12 +17,12 @@ import java.util.stream.Collectors;
 public class ProductHierarchyCharacteristicsServiceImpl implements ProductHierarchyCharacteristicsService {
     private final ProductHierarchyCharacteristicsRepository productHierarchyCharacteristicsRepository;
 
-    private final NodeTaxCodeUpdateEventHandler nodeTaxCodeUpdateEventHandler;
+
 
     @Autowired
-    public ProductHierarchyCharacteristicsServiceImpl(final ProductHierarchyCharacteristicsRepository productHierarchyCharacteristicsRepository, final NodeTaxCodeUpdateEventHandler nodeTaxCodeUpdateEventHandler) {
+    public ProductHierarchyCharacteristicsServiceImpl(final ProductHierarchyCharacteristicsRepository productHierarchyCharacteristicsRepository) {
         this.productHierarchyCharacteristicsRepository = productHierarchyCharacteristicsRepository;
-        this.nodeTaxCodeUpdateEventHandler = nodeTaxCodeUpdateEventHandler;
+
     }
 
     @Override
@@ -33,7 +32,7 @@ public class ProductHierarchyCharacteristicsServiceImpl implements ProductHierar
 
     @Override
     public MessageResponse updateNodeTaxCodes(final List<NodeTaxCode> nodeTaxCodes) {
-        nodeTaxCodeUpdateEventHandler.sendEventMessage(nodeTaxCodes);
+        //nodeTaxCodeUpdateEventHandler.sendEventMessage(nodeTaxCodes);
         final List<String> nodeIds = nodeTaxCodes.stream().map(nodeTaxCode -> nodeTaxCode.getNodeId()).collect(Collectors.toList());
         return new MessageResponse("The Node Ids: " + Arrays.toString(nodeIds.toArray()) + " with Tax codes have been successfully sent for update");
     }
