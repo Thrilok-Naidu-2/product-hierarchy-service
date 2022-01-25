@@ -10,6 +10,7 @@ import com.marksandspencer.utils.xstream.CommonUtils;
 import com.mongodb.MongoClient;
 import com.mongodb.MongoClientOptions;
 import com.mongodb.MongoClientURI;
+import nl.altindag.ssl.SSLFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.cache.annotation.EnableCaching;
 import org.springframework.context.annotation.Bean;
@@ -19,6 +20,9 @@ import org.springframework.data.mongodb.config.EnableMongoAuditing;
 import org.springframework.web.servlet.config.annotation.CorsRegistry;
 import org.springframework.web.servlet.config.annotation.EnableWebMvc;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
+
+import javax.net.ssl.SSLContext;
+import java.nio.file.Paths;
 
 @EnableWebMvc
 @EnableCaching
@@ -91,5 +95,18 @@ public class ApplicationConfig implements WebMvcConfigurer {
     @Bean
 	ValidationJsonUtils validationJsonUtils() {
 		return new ValidationJsonUtils("resource:/contract/raml/responses/get-node-characteristics.schema.json");
+	}
+
+    @Bean
+	public SSLContext sslContext() throws Exception {
+		String jksFilePath = System.getenv("JAVAX_NET_SSL_TRUSTSTORE_PATH");
+		char[] password = (System.getenv("JAVAX_NET_SSL_TRUSTSTOREPASSWORD")).toCharArray();
+		SSLFactory sslFactory = SSLFactory.builder()
+				.withIdentityMaterial(Paths.get(jksFilePath), password, "jks")
+				.withDefaultTrustMaterial()
+				.withTrustMaterial(Paths.get(jksFilePath), password, "jks")
+				.withProtocols("TLSv1.2")
+				.build();
+		return sslFactory.getSslContext();
 	}
 }

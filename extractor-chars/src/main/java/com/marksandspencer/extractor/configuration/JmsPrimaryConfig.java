@@ -10,12 +10,16 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Primary;
 import org.springframework.jms.annotation.EnableJms;
 import org.springframework.jms.config.DefaultJmsListenerContainerFactory;
+import org.springframework.jms.connection.CachingConnectionFactory;
+import org.springframework.jms.connection.JmsTransactionManager;
 import org.springframework.jms.core.JmsTemplate;
+import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.annotation.EnableTransactionManagement;
 
 import javax.jms.ConnectionFactory;
 import javax.jms.JMSException;
 import javax.jms.Session;
+import javax.net.ssl.SSLContext;
 import java.util.function.Consumer;
 
 @Configuration
@@ -46,6 +50,9 @@ public class JmsPrimaryConfig {
 	@Value("${mq.receive-timeout}")
 	private long receiveTimeout;
 
+	@Value("${mq.sSLCipherSuite}")
+	private String sSLCipherSuite;
+
 	@Bean
 	public DefaultJmsListenerContainerFactory defaultJmsListenerContainerFactory1(@Qualifier("ConnectionFactory1") ConnectionFactory mqQueueConnectionFactory1) {
 		DefaultJmsListenerContainerFactory factory = new DefaultJmsListenerContainerFactory();
@@ -59,9 +66,9 @@ public class JmsPrimaryConfig {
 
 
 	@Bean("jmsTemplate1")
-	public JmsTemplate jmsTemplate1() throws JMSException {
+	public JmsTemplate jmsTemplate1(SSLContext sslContext) throws JMSException {
 		final JmsTemplate template = new JmsTemplate();
-		template.setConnectionFactory(mqQueueConnectionFactory1());
+		template.setConnectionFactory(mqQueueConnectionFactory1(sslContext));
 		return template;
 	}
 
@@ -69,7 +76,7 @@ public class JmsPrimaryConfig {
 
 	@Bean("ConnectionFactory1")
 	@Primary
-	public MQQueueConnectionFactory mqQueueConnectionFactory1() throws JMSException {
+	public MQQueueConnectionFactory mqQueueConnectionFactory1(SSLContext sslContext) throws JMSException {
 		MQQueueConnectionFactory mqQueueConnectionFactory = new MQQueueConnectionFactory();
 		mqQueueConnectionFactory.setHostName(host1);
 		mqQueueConnectionFactory.setTransportType(WMQConstants.WMQ_CM_CLIENT);
@@ -77,6 +84,10 @@ public class JmsPrimaryConfig {
 		mqQueueConnectionFactory.setChannel(channel);
 		mqQueueConnectionFactory.setPort(port);
 		mqQueueConnectionFactory.setQueueManager(queueManager1);
+		mqQueueConnectionFactory.setTransportType(WMQConstants.WMQ_CM_CLIENT);
+		mqQueueConnectionFactory.setSSLCipherSuite(sSLCipherSuite);
+		mqQueueConnectionFactory.setSSLSocketFactory(sslContext.getSocketFactory());
+
 
 
 		return mqQueueConnectionFactory;
@@ -85,5 +96,22 @@ public class JmsPrimaryConfig {
 	@Bean
 	public Consumer<String> messageConsumer() {
 		return System.out::println;
+	}
+
+	@Bean
+	@Primary
+	public CachingConnectionFactory cachingConnectionFactory(MQQueueConnectionFactory mqQueueConnectionFactory) {
+		CachingConnectionFactory cachingConnectionFactory = new CachingConnectionFactory();
+		cachingConnectionFactory.setTargetConnectionFactory(mqQueueConnectionFactory);
+		cachingConnectionFactory.setSessionCacheSize(500);
+		cachingConnectionFactory.setReconnectOnException(true);
+		return cachingConnectionFactory;
+	}
+
+	@Bean
+	public PlatformTransactionManager transactionManager(CachingConnectionFactory cachingConnectionFactory) {
+		JmsTransactionManager jmsTransactionManager = new JmsTransactionManager();
+		jmsTransactionManager.setConnectionFactory(cachingConnectionFactory);
+		return jmsTransactionManager;
 	}
 }
