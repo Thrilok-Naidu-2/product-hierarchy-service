@@ -10,10 +10,7 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Primary;
 import org.springframework.jms.annotation.EnableJms;
 import org.springframework.jms.config.DefaultJmsListenerContainerFactory;
-import org.springframework.jms.connection.CachingConnectionFactory;
-import org.springframework.jms.connection.JmsTransactionManager;
 import org.springframework.jms.core.JmsTemplate;
-import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.annotation.EnableTransactionManagement;
 
 import javax.jms.ConnectionFactory;
@@ -95,22 +92,5 @@ public class JmsPrimaryConfig {
 	@Bean
 	public Consumer<String> messageConsumer() {
 		return System.out::println;
-	}
-
-	@Bean
-	@Primary
-	public CachingConnectionFactory cachingConnectionFactory(MQQueueConnectionFactory mqQueueConnectionFactory) {
-		CachingConnectionFactory cachingConnectionFactory = new CachingConnectionFactory();
-		cachingConnectionFactory.setTargetConnectionFactory(mqQueueConnectionFactory);
-		cachingConnectionFactory.setSessionCacheSize(500);
-		cachingConnectionFactory.setReconnectOnException(true);
-		return cachingConnectionFactory;
-	}
-
-	@Bean
-	public PlatformTransactionManager transactionManager(CachingConnectionFactory cachingConnectionFactory) {
-		JmsTransactionManager jmsTransactionManager = new JmsTransactionManager();
-		jmsTransactionManager.setConnectionFactory(cachingConnectionFactory);
-		return jmsTransactionManager;
 	}
 }
