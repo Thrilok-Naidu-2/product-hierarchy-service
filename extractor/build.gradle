@@ -35,7 +35,7 @@ dependencies {
     compile "javax.jms:javax.jms-api:2.0.1"
     compile "javax.jms:jms-api:1.1-rev-1"
     implementation "com.ibm.mq:com.ibm.mq.allclient:9.0.4.0"
-    implementation 'io.github.hakky54:sslcontext-kickstart:7.2.0'
+    compile "io.github.hakky54:sslcontext-kickstart:7.2.0"
     compile group: 'com.internetitem', name: 'logback-elasticsearch-appender', version: '1.6'
 
     testCompile 'org.springframework.boot:spring-boot-starter-artemis:2.1.1.RELEASE'
