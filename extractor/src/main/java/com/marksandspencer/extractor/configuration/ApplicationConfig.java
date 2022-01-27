@@ -94,16 +94,19 @@ public class ApplicationConfig implements WebMvcConfigurer {
     }
 
     @Bean
-	public SSLContext sslContext() throws Exception {
-		String jksFilePath = System.getenv("JAVAX_NET_SSL_TRUSTSTORE_PATH");
-		char[] password = (System.getenv("JAVAX_NET_SSL_TRUSTSTOREPASSWORD")).toCharArray();
-		SSLFactory sslFactory = SSLFactory.builder()
-				.withIdentityMaterial(Paths.get(jksFilePath), password, "jks")
-				.withDefaultTrustMaterial()
-				.withTrustMaterial(Paths.get(jksFilePath), password, "jks")
-				.withProtocols("TLSv1.2")
-				.build();
-		return sslFactory.getSslContext();
-	}
+    public SSLContext sslContext() throws Exception {
+        String truststore_path = System.getenv("JAVAX_NET_SSL_TRUSTSTORE_PATH");
+        char[] truststore_password = (System.getenv("JAVAX_NET_SSL_TRUSTSTOREPASSWORD")).toCharArray();
+        String keystore_path = System.getenv("JAVAX_NET_SSL_KEYSTORE_PATH");
+        char[] keystore_password = (System.getenv("JAVAX_NET_SSL_KEYSTOREPASSWORD")).toCharArray();
+
+        SSLFactory sslFactory = SSLFactory.builder()
+                .withIdentityMaterial(Paths.get(keystore_path), keystore_password, "jks")
+                .withDefaultTrustMaterial()
+                .withTrustMaterial(Paths.get(truststore_path), truststore_password, "jks")
+                .withProtocols("TLSv1.2")
+                .build();
+        return sslFactory.getSslContext();
+    }
 
 }

@@ -86,7 +86,6 @@ public class JmsSecondaryConfig {
 		mqQueueConnectionFactory.setChannel(channel);
 		mqQueueConnectionFactory.setPort(port);
 		mqQueueConnectionFactory.setQueueManager(queueManager2);
-		mqQueueConnectionFactory.setTransportType(WMQConstants.WMQ_CM_CLIENT);
 		mqQueueConnectionFactory.setSSLCipherSuite(sSLCipherSuite);
 		mqQueueConnectionFactory.setSSLSocketFactory(sslContext.getSocketFactory());
 

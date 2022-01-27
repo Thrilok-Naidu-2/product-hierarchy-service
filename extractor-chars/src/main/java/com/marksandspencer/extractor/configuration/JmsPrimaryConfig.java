@@ -84,7 +84,6 @@ public class JmsPrimaryConfig {
 		mqQueueConnectionFactory.setChannel(channel);
 		mqQueueConnectionFactory.setPort(port);
 		mqQueueConnectionFactory.setQueueManager(queueManager1);
-		mqQueueConnectionFactory.setTransportType(WMQConstants.WMQ_CM_CLIENT);
 		mqQueueConnectionFactory.setSSLCipherSuite(sSLCipherSuite);
 		mqQueueConnectionFactory.setSSLSocketFactory(sslContext.getSocketFactory());
 
