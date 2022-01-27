@@ -44,7 +44,6 @@ public class NodeTaxCodesUpdateAcceptanceTest {
     @Resource
     private LookupRepository lookupRepository;
 
-
     private static final String FILENAME_JSON_TAX_CODES = "defaultTaxCodes.json";
 
     private static final String DEFAULT_TAX_CODE_TABLE = "Default_Tax_Code";
