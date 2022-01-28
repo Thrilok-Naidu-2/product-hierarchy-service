@@ -38,13 +38,11 @@ dependencies {
 
     compile "javax.jms:javax.jms-api:2.0.1"
     compile "javax.jms:jms-api:1.1-rev-1"
-    compile "com.ibm:com.ibm.mqjms"
-    compile "com.ibm:com.ibm.mq"
-    compile "com.ibm:com.ibm.mq.jmqi"
-    compile "com.ibm:com.ibm.mq.headers"
-    compile "com.ibm:dhbcore"
     compile "org.springframework.kafka:spring-kafka:2.2.0.RELEASE"
     compile "org.springframework.kafka:spring-kafka-test:2.2.0.RELEASE"
+
+    implementation "com.ibm.mq:com.ibm.mq.allclient:9.0.4.0"
+    compile "io.github.hakky54:sslcontext-kickstart:7.2.0"
 
     compile group: 'org.javers', name: 'javers-core', version: '5.0.0-RC1'
     compile group: 'com.internetitem', name: 'logback-elasticsearch-appender', version: '1.6'
