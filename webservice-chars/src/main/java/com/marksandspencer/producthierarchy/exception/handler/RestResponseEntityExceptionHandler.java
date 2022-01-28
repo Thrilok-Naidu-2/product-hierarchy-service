@@ -1,9 +1,7 @@
 package com.marksandspencer.producthierarchy.exception.handler;
 
 import com.marksandspencer.producthierarchy.domain.response.MessageResponse;
-import com.marksandspencer.producthierarchy.exception.EventMessageHandlerException;
 import com.marksandspencer.producthierarchy.exception.NoNodeCharacteristicsFoundException;
-import com.marksandspencer.producthierarchy.exception.ValidationException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpHeaders;
@@ -34,20 +32,6 @@ public class RestResponseEntityExceptionHandler extends ResponseEntityExceptionH
         logError(ex);
 
         return new ResponseEntity<>(new MessageResponse(ex.getMessage()), HttpStatus.NOT_FOUND);
-    }
-
-    @ExceptionHandler(EventMessageHandlerException.class)
-    public ResponseEntity<MessageResponse> eventMessageExceptionHandler(final EventMessageHandlerException ex) {
-        logError(ex);
-
-        return new ResponseEntity<>(new MessageResponse(ex.getMessage()), HttpStatus.BAD_REQUEST);
-    }
-
-    @ExceptionHandler(ValidationException.class)
-    public ResponseEntity<MessageResponse> validationExceptionHandler(final ValidationException ex) {
-        logError(ex);
-
-        return new ResponseEntity<>(new MessageResponse(ex.getMessage()), HttpStatus.BAD_REQUEST);
     }
 
     @ExceptionHandler(Throwable.class)
