@@ -5,12 +5,10 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.marksandspencer.extensions.KafkaContainerExtension;
 import com.marksandspencer.extensions.MongoContainerExtension;
-
 import com.marksandspencer.extractor.configuration.ApplicationConfig;
 import com.marksandspencer.extractor.configuration.DatabaseConfig;
 import com.marksandspencer.extractor.handler.NodeCharacteristicsDeletionHandler;
 import com.marksandspencer.extractor.handler.NodeCharacteristicsUpdateHandler;
-
 import com.marksandspencer.utils.middleware.domain.DefaultTaxCode;
 import com.marksandspencer.utils.middleware.domain.LookUp;
 import com.marksandspencer.utils.middleware.repository.LookupRepository;
@@ -23,12 +21,8 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.api.extension.RegisterExtension;
 import org.springframework.beans.factory.annotation.Autowired;
-
-
-
 import org.springframework.boot.autoconfigure.EnableAutoConfiguration;
 import org.springframework.boot.autoconfigure.mongo.embedded.EmbeddedMongoAutoConfiguration;
-
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.data.mongodb.repository.config.EnableMongoRepositories;
 import org.springframework.test.annotation.DirtiesContext;
@@ -39,8 +33,6 @@ import java.util.ArrayList;
 import java.util.List;
 
 import static com.marksandspencer.utils.files.FileUtils.getJsonFromFile;
-
-
 import static org.springframework.boot.test.context.SpringBootTest.WebEnvironment.RANDOM_PORT;
 
 
@@ -99,17 +91,6 @@ public class NodeTaxCodesUpdateAcceptanceTest {
 
         defaultTaxCodeService.save(taxCodeLoadedList);
     }
-
-
-
-
-
-
-
-
-
-
-
 
 }
 

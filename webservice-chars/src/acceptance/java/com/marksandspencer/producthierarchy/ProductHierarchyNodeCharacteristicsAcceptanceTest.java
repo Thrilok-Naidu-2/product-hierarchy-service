@@ -29,16 +29,12 @@ import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
 
-import java.util.Arrays;
 import java.util.List;
 import java.util.UUID;
-import java.util.stream.Collectors;
 
 import static io.restassured.RestAssured.basic;
 import static io.restassured.RestAssured.given;
 import static io.restassured.module.jsv.JsonSchemaValidator.matchesJsonSchemaInClasspath;
-import static java.util.Arrays.asList;
-import static org.hamcrest.Matchers.is;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.boot.test.context.SpringBootTest.WebEnvironment.RANDOM_PORT;
 
@@ -55,12 +51,6 @@ public class ProductHierarchyNodeCharacteristicsAcceptanceTest {
     private static final String LISTING_PATH = "/api/producthierarchy/v1/characteristics/listing";
 
     private static final String NODE_TAX_CODES_POST_REQUEST_PATH = "/api/producthierarchy/v1/characteristics/nodeTaxCodes";
-
-    private static final String CONTRACT_RAML_RESPONSES_SUCCESS_JSON = "contract/raml/common/common-success-response.schema.json";
-
-    private static final String CONTRACT_RAML_RESPONSES_ERROR_JSON = "contract/raml/common/common-error-response.schema.json";
-
-    private static final int INVALID_MAX_NODE_VALUE = 51;
 
     private static final String RAML_FOLDER_PATH = "contract/raml-deref/";
 
@@ -86,9 +76,6 @@ public class ProductHierarchyNodeCharacteristicsAcceptanceTest {
     private int port;
 
     private NodeCharacteristics testNodeCharacteristics;
-
-    @Value("${kafka.topic}")
-    private String topic;
 
     @RegisterExtension
     public static final KafkaContainerExtension KAFKA_CONTAINER_EXTENSION = new KafkaContainerExtension();
@@ -141,11 +128,7 @@ public class ProductHierarchyNodeCharacteristicsAcceptanceTest {
     private String getNodeCharacteristicsPath() {
         return productHierarchyConfig.getEndpoint() + ":" + port + "/api/producthierarchy/v1/characteristics/{" + PARAM_NODE_ID + "}";
     }
-
-    private String getNodeCharacteristicsTaxCodeUpdatePath() {
-        return productHierarchyConfig.getEndpoint() + ":" + port + NODE_TAX_CODES_POST_REQUEST_PATH;
-    }
-
+    
     @Test
     public void shouldValidateRamlForApiConsole() {
         final List<String> validationResults = RamlValidator.validateRamlForApiConsole(RAML_FOLDER_PATH, "api.raml", SCHEMA_EXTENSIONS);

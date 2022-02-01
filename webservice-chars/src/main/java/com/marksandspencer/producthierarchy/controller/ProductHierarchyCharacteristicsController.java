@@ -21,9 +21,6 @@ import org.springframework.web.bind.annotation.RestController;
 public class ProductHierarchyCharacteristicsController {
     private final ProductHierarchyCharacteristicsService productHierarchyCharacteristicsService;
 
-    private static final String NODE_TAX_CODES_SCHEMA_JSON_PATH = "/contract/raml/requests/request-details-nodeTaxCodes.schema.json";
-
-    private static final String NODES_TAX_CODES_SCHEMA_JSON_URL  = ProductHierarchyCharacteristicsController.class.getResource(NODE_TAX_CODES_SCHEMA_JSON_PATH).toString();
 
     @Autowired
     public ProductHierarchyCharacteristicsController(final ProductHierarchyCharacteristicsService productHierarchyCharacteristicsService) {
