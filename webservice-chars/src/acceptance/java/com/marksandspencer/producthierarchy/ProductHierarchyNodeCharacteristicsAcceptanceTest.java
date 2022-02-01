@@ -50,8 +50,6 @@ public class ProductHierarchyNodeCharacteristicsAcceptanceTest {
 
     private static final String LISTING_PATH = "/api/producthierarchy/v1/characteristics/listing";
 
-    private static final String NODE_TAX_CODES_POST_REQUEST_PATH = "/api/producthierarchy/v1/characteristics/nodeTaxCodes";
-
     private static final String RAML_FOLDER_PATH = "contract/raml-deref/";
 
     private static final String[] SCHEMA_EXTENSIONS = {"schema.json"};
