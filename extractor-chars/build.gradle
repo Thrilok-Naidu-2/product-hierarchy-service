@@ -38,8 +38,7 @@ dependencies {
 
     compile "javax.jms:javax.jms-api:2.0.1"
     compile "javax.jms:jms-api:1.1-rev-1"
-    compile "org.springframework.kafka:spring-kafka:2.2.0.RELEASE"
-    compile "org.springframework.kafka:spring-kafka-test:2.2.0.RELEASE"
+
 
     implementation "com.ibm.mq:com.ibm.mq.allclient:9.0.4.0"
     compile "io.github.hakky54:sslcontext-kickstart:7.2.0"

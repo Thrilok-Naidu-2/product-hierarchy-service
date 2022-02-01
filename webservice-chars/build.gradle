@@ -24,8 +24,6 @@ dependencies {
     compile "com.thoughtworks.xstream:xstream:1.4.9"
     compile "org.javers:javers-core:3.1.0"
     compile "com.marksandspencer:common-utils:1.0.90"
-    compile "org.springframework.kafka:spring-kafka:2.2.0.RELEASE"
-    compile "org.springframework.kafka:spring-kafka-test:2.2.0.RELEASE"
     compile "log4j:log4j:1.2.17"
 
     acceptanceTestCompile "de.flapdoodle.embed:de.flapdoodle.embed.mongo:2.1.1"
