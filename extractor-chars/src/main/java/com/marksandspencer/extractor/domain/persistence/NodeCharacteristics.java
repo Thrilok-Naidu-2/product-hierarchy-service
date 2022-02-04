@@ -36,10 +36,6 @@ public class NodeCharacteristics {
 
 	private String messageId;
 
-	private String iDocNum;
-
-	private String createdtimeStamp;
-
 	private String sourceTransactionId;
 
 	@JsonProperty
@@ -127,22 +123,6 @@ public class NodeCharacteristics {
 		this.messageId = messageId;
 	}
 
-	public String getiDocNum() {
-		return iDocNum;
-	}
-
-	public void setiDocNum(String iDocNum) {
-		this.iDocNum = iDocNum;
-	}
-
-	public String getCreatedtimeStamp() {
-		return createdtimeStamp;
-	}
-
-	public void setCreatedtimeStamp(String createdtimeStamp) {
-		this.createdtimeStamp = createdtimeStamp;
-	}
-
 	public String getSourceTransactionId() {
 		return sourceTransactionId;
 	}
@@ -186,8 +166,6 @@ public class NodeCharacteristics {
 				.append(wasteDiscountPerc, that.wasteDiscountPerc)
 				.append(vatTaxCode, that.vatTaxCode)
 				.append(messageId, that.messageId)
-				.append(iDocNum, that.iDocNum)
-				.append(createdtimeStamp, that.createdtimeStamp)
 				.append(lastUpdatedSource, that.lastUpdatedSource)
 				.append(sourceTransactionId, that.sourceTransactionId)
 				.append(attributes, that.attributes)
@@ -205,8 +183,6 @@ public class NodeCharacteristics {
 				.append(wasteDiscountPerc)
 				.append(vatTaxCode)
 				.append(messageId)
-				.append(iDocNum)
-				.append(createdtimeStamp)
 				.append(lastUpdatedSource)
 				.append(sourceTransactionId)
 				.append(attributes)
@@ -222,8 +198,6 @@ public class NodeCharacteristics {
 				.append("lastUpdated", lastUpdated)
 				.append("lastUpdatedSource", lastUpdatedSource)
 				.append("messageId", messageId)
-				.append("IDocNum", iDocNum)
-				.append("cratedTimeStamp", createdtimeStamp)
 				.append("sourceTransactionId", sourceTransactionId)
 				.append("staffDiscount", staffDiscount)
 				.append("giftReceipt", giftReceipt)

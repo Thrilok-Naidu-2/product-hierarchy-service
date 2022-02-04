@@ -86,6 +86,12 @@ public class I0160Message {
         public void setiDocNum(String iDocNum) {
             this.iDocNum = iDocNum;
         }
+        @XStreamAlias("createtimeStamp")
+        private String createdtimeStamp;
+
+        public String getCreatedtimeStamp() { return createdtimeStamp; }
+
+        public void setCreatedtimeStamp(String createdtimeStamp) { this.createdtimeStamp = createdtimeStamp; }
     }
 
     public static class ArtHierId {
