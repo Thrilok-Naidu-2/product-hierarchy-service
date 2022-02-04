@@ -110,14 +110,14 @@ public class MqListener {
 			messageId = i0160Message.getHeader().getMessageId();
 		}
 		if (i0160Message != null && i0160Message.getHeader() != null) {
-			iDocNum = i0160Message.getHeader().getiDocNum();
+			iDocNum = i0160Message.getHeader().getIntegrationExtension().getiDocNum();
 		}
 		if (i0160Message != null && i0160Message.getHeader() != null) {
-			createdtimeStamp = i0160Message.getHeader().getCreatedtimeStamp();
-		}
+		    createdtimeStamp = i0160Message.getHeader().getCreatedAt();
+	    }
 
 		setMdc("MessageID", messageId);
-		setMdc("IDocNum", idocNum);
+		setMdc("IDocNum", iDocNum);
 		setMdc("CreatedTimestamp", createdtimeStamp);
 
 		if (messageId == null) {
