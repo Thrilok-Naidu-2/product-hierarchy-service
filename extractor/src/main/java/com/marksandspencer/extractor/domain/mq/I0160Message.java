@@ -22,6 +22,9 @@ public class I0160Message {
         @XStreamAlias("MessageId")
         private String messageId;
 
+        @XStreamAlias("CreatedTimeStamp")
+        private String createdtimeStamp;
+
         @XStreamAlias("IntegrationExtension")
         private IntegrationExtension integrationExtension;
 
@@ -39,6 +42,14 @@ public class I0160Message {
 
         public void setMessageId(String messageId) {
             this.messageId = messageId;
+        }
+
+        public String getCreatedtimeStamp() {
+            return createdtimeStamp;
+        }
+
+        public void setCreatedtimeStamp(String createdtimeStamp) {
+            this.createdtimeStamp = createdtimeStamp;
         }
 
         public IntegrationExtension getIntegrationExtension() {
