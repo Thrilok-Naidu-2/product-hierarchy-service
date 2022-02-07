@@ -231,8 +231,8 @@ public class ProductHierarchyMqAcceptanceTest {
 		waitForCompletion(5000, 6000);
 
 		// check that new parent has been updated
-		ProductHierarchy updatedProductHierarchy = productHierarchyRepository.findById("F8-F011088").get();
-		assertTrue(updatedProductHierarchy.getParents().contains(new NodeData("G7-T35319", "07", "Design Bedsets", Arrays.asList(new LanguageDescription("Design Bedsets", "EN")))));
+    ProductHierarchy updatedProductHierarchy = productHierarchyRepository.findById("F8-F011088").get();
+    assertTrue(updatedProductHierarchy.getParents().contains(new NodeData("G7-T35319", "07", "Design Bedsets", Arrays.asList(new LanguageDescription("Design Bedsets", "EN")))));
 
 		assertProductHierarchyNodeCount(1, 27, 13);
 	}
