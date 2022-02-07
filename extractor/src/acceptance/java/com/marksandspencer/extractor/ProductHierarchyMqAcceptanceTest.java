@@ -149,6 +149,7 @@ public class ProductHierarchyMqAcceptanceTest {
 	@Test
 	public void shouldNotProcessMessageThatIsOlderThanTheProductHierarchyRecordInDb() throws Exception {
 		insertNewHierarchies();
+
 		sendOutOfSequenceMessageAndAssertNoUpdate();
 	}
 
@@ -177,9 +178,13 @@ public class ProductHierarchyMqAcceptanceTest {
 
 	public void insertNewHierarchies() throws Exception {
 		assertEquals(0, productHierarchyRepository.count());
+
 		jmsTemplate.convertAndSend(MQ_CONTAINER_EXTENSION.getQueueName(), productHierarchyCompleteMessage);
+
 		waitForCompletion(5000, 6000);
+
 		assertProductHierarchyNodeCount(41, 769, 604);
+
 		//check parent for product that will be updated in later test
 		ProductHierarchy productHierarchy = productHierarchyRepository.findById("F8-F011088").get();
 		assertTrue(productHierarchy.getParents().contains(new NodeData("F7-F011103", "07", "Eggs", Arrays.asList(new LanguageDescription("Eggs", "EN")))));
@@ -226,21 +231,25 @@ public class ProductHierarchyMqAcceptanceTest {
 		waitForCompletion(5000, 6000);
 
 		// check that new parent has been updated
-        ProductHierarchy updatedProductHierarchy = productHierarchyRepository.findById("F8-F011088").get();
-        assertTrue(updatedProductHierarchy.getParents().contains(new NodeData("G7-T35319", "07", "Design Bedsets", Arrays.asList(new LanguageDescription("Design Bedsets", "EN")))));
+		ProductHierarchy updatedProductHierarchy = productHierarchyRepository.findById("F8-F011088").get();
+		assertTrue(updatedProductHierarchy.getParents().contains(new NodeData("G7-T35319", "07", "Design Bedsets", Arrays.asList(new LanguageDescription("Design Bedsets", "EN")))));
 
 		assertProductHierarchyNodeCount(1, 27, 13);
 	}
 
 	public void sendOutOfSequenceMessageAndAssertNoUpdate() throws Exception {
 		jmsTemplate.convertAndSend(MQ_CONTAINER_EXTENSION.getQueueName(), productHierarchyOutOfSequenceMessage);
+
 		waitForCompletion(5000, 6000);
+
 		// In the out of sequence message one node's description altered and three nodes deleted,
 		// we asset that this message is not processed by checking that the description is not altered and the three nodes still present.
 		assertProductHierarchyNodeCount(41, 769, 604);
+
 		ProductHierarchy updatedProductHierarchy = productHierarchyRepository.findById("F8-F018238").get();
 		assertTrue(updatedProductHierarchy.getDescription().equals("Turkey Crowns"));
 		assertTrue(updatedProductHierarchy.getParents().contains(new NodeData("F7-F011110", "07", "Xmas Turkeys", Arrays.asList(new LanguageDescription("Xmas Turkeys", "EN")))));
+
 		ProductHierarchy productHierarchyNode1 = productHierarchyRepository.findById("F8-F018688").get();
 		assertNotNull(productHierarchyNode1);
 		ProductHierarchy productHierarchyNode2 = productHierarchyRepository.findById("F8-F018725").get();
@@ -280,4 +289,3 @@ public class ProductHierarchyMqAcceptanceTest {
 		Thread.sleep(receiveMessageDelay);  //additional wait for messages to be processed and database populated
 	}
 }
-
