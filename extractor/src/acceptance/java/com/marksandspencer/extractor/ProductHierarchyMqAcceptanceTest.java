@@ -289,3 +289,4 @@ public class ProductHierarchyMqAcceptanceTest {
 		Thread.sleep(receiveMessageDelay);  //additional wait for messages to be processed and database populated
 	}
 }
+
