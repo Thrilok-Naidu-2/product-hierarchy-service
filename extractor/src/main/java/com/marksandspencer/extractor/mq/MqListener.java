@@ -111,12 +111,19 @@ public class MqListener {
 
 	private void setSapMessageMdc(I0160Message i0160Message) {
 		String messageId = null;
+		String iDocNum = null;
+		String createdtimeStamp = null;
 		if (i0160Message != null && i0160Message.getHeader() != null) {
 			messageId = i0160Message.getHeader().getMessageId();
+			createdtimeStamp = i0160Message.getHeader().getCreatedAt();
+			if (i0160Message != null && i0160Message.getHeader().getIntegrationExtension() != null) {
+				iDocNum = i0160Message.getHeader().getIntegrationExtension().getiDocNum();
+			}
 		}
 
 		setMdc("MessageID", messageId);
-
+		setMdc("IDocNum", iDocNum);
+		setMdc("CreatedTimestamp", createdtimeStamp);
 		if (messageId == null) {
 			logger.warn("Could not retrieve MessageID from SAP message.");
 		}
