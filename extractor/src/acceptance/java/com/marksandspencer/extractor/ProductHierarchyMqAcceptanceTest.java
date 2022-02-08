@@ -91,9 +91,17 @@ public class ProductHierarchyMqAcceptanceTest {
 
 	public static final String MESSAGE_ID = "66426b1cbca411e68d9600001a66643e01";
 
+	public static final String CREATED_TIME_STAMP = "2016-11-04";
+
+	public static final String IDOC_NUM = "6645232";
+
 	public static final String SOURCE_TRANSACTION_ID = "0000000636165327";
 
 	public static final String NOT_DEFINED_MESSAGE_ID = "NotDefined";
+
+	public static final String NOT_DEFINED_CREATED_TIME_STAMP = "NotDefined";
+
+	public static final String NOT_DEFINED_IDOC_NUM = "NotDefined";
 
 	public static final String NOT_DEFINED_LAST_UPDATED_SOURCE = "1970-01-01T00:00:00";
 
@@ -156,14 +164,14 @@ public class ProductHierarchyMqAcceptanceTest {
 	@Test
 	public void shouldSetHeaderAuditDataFromMessage() throws Exception {
 		sendAndProcessCompleteMessage(productHierarchyCompleteMessage);
-		assertHeaderAuditValues(MESSAGE_ID, LAST_UPDATED_SOURCE, SOURCE_TRANSACTION_ID);
+		assertHeaderAuditValues(MESSAGE_ID, CREATED_TIME_STAMP, IDOC_NUM, LAST_UPDATED_SOURCE, SOURCE_TRANSACTION_ID);
 
 	}
 
 	@Test
 	public void shouldSetHeaderAuditDataNotPresentInMessage() throws Exception {
 		sendAndProcessCompleteMessage(productHierarchyCompleteMessageWithoutAuditFields);
-		assertHeaderAuditValues(NOT_DEFINED_MESSAGE_ID, NOT_DEFINED_LAST_UPDATED_SOURCE, NOT_DEFINED_SOURCE_TRANSACTION_ID);
+		assertHeaderAuditValues(NOT_DEFINED_MESSAGE_ID, NOT_DEFINED_CREATED_TIME_STAMP , NOT_DEFINED_IDOC_NUM, NOT_DEFINED_LAST_UPDATED_SOURCE, NOT_DEFINED_SOURCE_TRANSACTION_ID);
 
 	}
 
@@ -231,8 +239,8 @@ public class ProductHierarchyMqAcceptanceTest {
 		waitForCompletion(5000, 6000);
 
 		// check that new parent has been updated
-        ProductHierarchy updatedProductHierarchy = productHierarchyRepository.findById("F8-F011088").get();
-        assertTrue(updatedProductHierarchy.getParents().contains(new NodeData("G7-T35319", "07", "Design Bedsets", Arrays.asList(new LanguageDescription("Design Bedsets", "EN")))));
+		ProductHierarchy updatedProductHierarchy = productHierarchyRepository.findById("F8-F011088").get();
+		assertTrue(updatedProductHierarchy.getParents().contains(new NodeData("G7-T35319", "07", "Design Bedsets", Arrays.asList(new LanguageDescription("Design Bedsets", "EN")))));
 
 		assertProductHierarchyNodeCount(1, 27, 13);
 	}
@@ -269,9 +277,11 @@ public class ProductHierarchyMqAcceptanceTest {
 		waitForCompletion(8000, 8000);
 	}
 
-	public void assertHeaderAuditValues(String messageId, String lastUpdatedSource, String sourceTrandactionId) {
+	public void assertHeaderAuditValues(String messageId, String createdtimeStamp,String iDocNum, String lastUpdatedSource, String sourceTrandactionId) {
 		ProductHierarchy productHierarchy = productHierarchyRepository.findById("F8-F011088").get();
 		assertEquals(productHierarchy.getMessageId(), messageId);
+		assertEquals(productHierarchy.getCreatedAt(), createdtimeStamp);
+		assertEquals(productHierarchy.getiDocNum(), iDocNum);
 		assertEquals(productHierarchy.getLastUpdatedSource(), Instant.parse(lastUpdatedSource + "Z"));
 		assertEquals(productHierarchy.getSourceTransactionId(), sourceTrandactionId);
 		assertNotNull(productHierarchy.getLastUpdated());
@@ -289,4 +299,3 @@ public class ProductHierarchyMqAcceptanceTest {
 		Thread.sleep(receiveMessageDelay);  //additional wait for messages to be processed and database populated
 	}
 }
-
