@@ -50,10 +50,6 @@ public class ProductHierarchy {
 
 	private String sourceTransactionId;
 
-	private String createtimeStamp;
-
-	private String iDocNum;
-
 	@JsonProperty
 	private List<NodeData> parents;
 
@@ -129,22 +125,6 @@ public class ProductHierarchy {
 		this.sourceTransactionId = sourceTransactionId;
 	}
 
-	public String getCreatedAt() {
-		return createtimeStamp;
-	}
-
-	public void setCreatedAt(String createtimeStamp) {
-		this.createtimeStamp = createtimeStamp;
-	}
-
-	public String getiDocNum() {
-		return iDocNum;
-	}
-
-	public void setiDocNum(String iDocNum) {
-		this.iDocNum = iDocNum;
-	}
-
 	public boolean isLeafNode() {
 		return leafNode;
 	}
@@ -172,8 +152,6 @@ public class ProductHierarchy {
 				.append(descriptions, productHierarchy.descriptions)
 				.append(leafNode, productHierarchy.leafNode)
 				.append(messageId, productHierarchy.messageId)
-				.append(createtimeStamp, productHierarchy.createtimeStamp)
-				.append(iDocNum, productHierarchy.iDocNum)
 				.append(lastUpdatedSource, productHierarchy.lastUpdatedSource)
 				.append(sourceTransactionId, productHierarchy.sourceTransactionId)
 				.append(parents, productHierarchy.parents)
@@ -189,8 +167,6 @@ public class ProductHierarchy {
 				.append(descriptions)
 				.append(leafNode)
 				.append(messageId)
-				.append(createtimeStamp)
-				.append(iDocNum)
 				.append(lastUpdatedSource)
 				.append(sourceTransactionId)
 				.append(parents)
