@@ -55,6 +55,7 @@ public class ProductHierarchyCharacteristicsControllerTest {
                 .then()
                 .statusCode(SC_OK)
                 .body(matchesJsonSchemaInClasspath(NODE_CHARACTERISTICS_JSON_SCHEMA));
+
     }
 
     @Test

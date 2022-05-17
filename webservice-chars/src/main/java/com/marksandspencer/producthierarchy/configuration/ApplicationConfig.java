@@ -1,28 +1,30 @@
 package com.marksandspencer.producthierarchy.configuration;
 
 import ch.qos.logback.access.tomcat.LogbackValve;
+
 import com.marksandspencer.utils.logging.LoggingFilter;
-import com.mongodb.MongoClient;
-import com.mongodb.MongoClientOptions;
-import com.mongodb.MongoClientURI;
+import com.mongodb.ConnectionString;
+import com.mongodb.MongoClientSettings;
+import com.mongodb.client.MongoClient;
+import com.mongodb.client.MongoClients;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.web.embedded.tomcat.TomcatServletWebServerFactory;
 import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.cache.annotation.EnableCaching;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.context.annotation.Profile;
 import org.springframework.core.annotation.Order;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.web.PageableHandlerMethodArgumentResolver;
 import org.springframework.data.web.config.EnableSpringDataWebSupport;
-import org.springframework.oxm.jaxb.Jaxb2Marshaller;
 import org.springframework.web.method.support.HandlerMethodArgumentResolver;
 import org.springframework.web.servlet.config.annotation.EnableWebMvc;
-import org.springframework.web.servlet.config.annotation.ResourceHandlerRegistry;
+import org.springframework.web.servlet.config.annotation.ViewControllerRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
 import java.util.List;
+
+import static java.util.concurrent.TimeUnit.MILLISECONDS;
 
 @Configuration
 @EnableWebMvc
@@ -31,22 +33,15 @@ import java.util.List;
 @Order(0)
 public class ApplicationConfig implements WebMvcConfigurer {
 
-	@Value("${spring.data.mongodb.maxConnectionIdleTimeInMs}")
-	private int maxConnectionIdleTimeInMs;
-
-	@Value("${security.azureConn:false}")
-	boolean azureConn;
-
 	@Value("${producthierarchy.uuid.key:x-transaction-id}")
 	private String appUuidKey;
 
+	private static final String SWAGGER_HOME_PAGE = "/swagger-ui/index.html";
+
 	@Override
-	public void addResourceHandlers(final ResourceHandlerRegistry registry) {
-		registry.addResourceHandler("/static/**").addResourceLocations("/static/").setCachePeriod(3600);
-		registry.addResourceHandler("swagger-ui.html")
-				.addResourceLocations("classpath:/META-INF/resources/");
-		registry.addResourceHandler("/webjars/**")
-				.addResourceLocations("classpath:/META-INF/resources/webjars/");
+	public void addViewControllers(ViewControllerRegistry registry) {
+		registry.addRedirectViewController("/", SWAGGER_HOME_PAGE);
+		registry.addRedirectViewController("/swagger-ui.html", SWAGGER_HOME_PAGE);
 	}
 
 	@Override
@@ -57,50 +52,23 @@ public class ApplicationConfig implements WebMvcConfigurer {
 	}
 
 	@Bean
-	@Profile("!test")
-	public MongoClientURI mongoClientURI(final DatabaseConfig databaseConfig) {
-		return new MongoClientURI(databaseConfig.getUri(),
-				MongoClientOptions
-						.builder()
-						.applicationName("producthierarchy-service-webservice-chars")
-						.sslEnabled(azureConn)
-						.maxConnectionIdleTime(maxConnectionIdleTimeInMs));
-	}
-
-	@Bean
-	@Profile("!test")
-	public MongoClient mongoClient(final DatabaseConfig databaseConfig) {
-		return new MongoClient(mongoClientURI(databaseConfig));
-	}
-
-	@Bean
-	@Profile("test")
-	public MongoClientOptions mongoClientOptions() {
-		return MongoClientOptions
-				.builder()
-				.applicationName("producthierarchy-service-webservice-chars-test")
-				.sslEnabled(azureConn)
-				.maxConnectionIdleTime(maxConnectionIdleTimeInMs)
+	public MongoClientSettings mongoClientSettings(final DatabaseConfig databaseConfig) {
+		return MongoClientSettings
+				.builder().applyConnectionString(new ConnectionString(databaseConfig.getUri()))
+				.applyToSslSettings(builder -> builder.enabled(databaseConfig.isAzureConn()))
+				.applyToConnectionPoolSettings(builder -> builder.maxConnectionIdleTime(
+						databaseConfig.getMaxConnectionIdleTimeInMs(), MILLISECONDS))
 				.build();
 	}
-	/**
-	 * In order to correctly return the XML from requests, the Jaxb2Marshaller needs to read the classes that have XML notation, that are creating objects.
-	 *
-	 * @return customised Jaxb2Marshaller
-	 * @throws Exception
-	 * 		if the XML is faulty
-	 */
 
 	@Bean
-	public static Jaxb2Marshaller jaxb2Marshaller() throws Exception {
-		final Jaxb2Marshaller marshaller = new Jaxb2Marshaller();
-		marshaller.setPackagesToScan("com.marksandspencer.producthierarchy.domain");
-		return marshaller;
+	public MongoClient mongoClient(final DatabaseConfig databaseConfig) {
+		return MongoClients.create(mongoClientSettings(databaseConfig));
 	}
 
 	@Bean
-	public FilterRegistrationBean filterBean() {
-		final FilterRegistrationBean filterRegBean = new FilterRegistrationBean();
+	public FilterRegistrationBean<LoggingFilter> filterBean() {
+		final FilterRegistrationBean<LoggingFilter> filterRegBean = new FilterRegistrationBean<>();
 		filterRegBean.setFilter(new LoggingFilter(appUuidKey));
 		filterRegBean.addUrlPatterns("/api/producthierarchy/v1/*");
 		filterRegBean.setEnabled(Boolean.TRUE);

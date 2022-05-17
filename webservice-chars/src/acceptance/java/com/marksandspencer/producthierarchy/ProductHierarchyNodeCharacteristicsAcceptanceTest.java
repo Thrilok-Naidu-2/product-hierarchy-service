@@ -1,20 +1,19 @@
 package com.marksandspencer.producthierarchy;
 
-import com.marksandspencer.extensions.KafkaContainerExtension;
-import com.marksandspencer.extensions.MongoContainerExtension;
 import com.marksandspencer.producthierarchy.configuration.ProductHierarchyConfig;
 import com.marksandspencer.producthierarchy.configuration.UserConfig;
 import com.marksandspencer.producthierarchy.domain.HospitalityIndicator;
 import com.marksandspencer.producthierarchy.domain.NodeCharacteristics;
 import com.marksandspencer.producthierarchy.repository.ProductHierarchyCharacteristicsRepository;
-import com.marksandspencer.utils.raml.RamlValidator;
+import com.marksandspencer.test.utils.extensions.services.containers.KafkaContainerExtension;
+import com.marksandspencer.test.utils.extensions.services.containers.MongoContainerExtension;
+import com.marksandspencer.test.utils.raml.RamlValidator;
 import io.restassured.RestAssured;
 import io.restassured.http.ContentType;
 import io.restassured.response.Response;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.http.HttpStatus;
 import org.json.JSONException;
-import org.junit.Assert;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.AfterEach;
@@ -41,7 +40,7 @@ import static org.springframework.boot.test.context.SpringBootTest.WebEnvironmen
 @ExtendWith(SpringExtension.class)
 @SpringBootTest(webEnvironment = RANDOM_PORT)
 @DirtiesContext
-@TestPropertySource(properties = {"spring.autoconfigure.exclude=org.springframework.boot.autoconfigure.mongo.embedded.EmbeddedMongoAutoConfiguration"})
+@TestPropertySource(properties = {"spring.autoconfigure.exclude=org.springframework.boot.autoconfigure.mongo.embedded.EmbeddedMongoAutoConfiguration","management.health.probes.enabled=true"})
 public class ProductHierarchyNodeCharacteristicsAcceptanceTest {
 
     private static final String PARAM_NODE_ID = "nodeID";
@@ -145,7 +144,7 @@ public class ProductHierarchyNodeCharacteristicsAcceptanceTest {
                 .get(getProductHierarchyListingPath())
                 .then().extract().response();
 
-        Assert.assertTrue(StringUtils.equals(actualListingResponse.getHeader(appUuidKey), uuid));
+        assertTrue(StringUtils.equals(actualListingResponse.getHeader(appUuidKey), uuid));
     }
 
     @Test
@@ -157,7 +156,7 @@ public class ProductHierarchyNodeCharacteristicsAcceptanceTest {
                 .get(getProductHierarchyListingPath())
                 .then().extract().response();
 
-        Assert.assertTrue(StringUtils.isNotBlank(listingResponse.getHeader(appUuidKey)));
+        assertTrue(StringUtils.isNotBlank(listingResponse.getHeader(appUuidKey)));
     }
 
     @Test

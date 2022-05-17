@@ -5,16 +5,15 @@ producthierarchy:
     key: 'x-transaction-id'
 security:
   azureConn: false
-spring.profiles.include: 'credentials'
 spring:
+  config:
+    import: optional:classpath:application-credentials.yml
   data:
     mongodb:
       host: localhost:27017
       database: regDB
       maxConnectionIdleTimeInMs: 1740000
-  main:
-      allow-bean-definition-overriding: true
-# Setting our own beans for what Error Controller to use so we don't want the autoconfig to run
+  # Setting our own beans for what Error Controller to use so we don't want the autoconfig to run
   autoconfigure:
     exclude: com.marksandspencer.logging.LoggingAutoConfiguration
   aop:
@@ -29,22 +28,25 @@ management:
     prometheus:
       enabled: true
     health:
-      show-details: always
       enabled: true
   endpoints:
     enabled-by-default: false
-    jmx:
-      exposure:
-        exclude: '*'
     web:
-      base-path: /
+      base-path: /actuator/producthierarchychars/
       path-mapping:
         prometheus: metrics
       exposure:
         include: prometheus, health
 
-mocked:
-  data: false
+springfox:
+  documentation:
+    swaggerUi:
+      enabled: false
+      baseUrl: /api/producthierarchy/v1
+    openApi:
+      v3:
+        path: /api/producthierarchy/v1/api-docs
+
 logging:
   level.root: ERROR
 logging.level.com.marksandspencer: INFO
@@ -55,7 +57,9 @@ server:
 
 ---
 spring:
-  profiles: test
+  config:
+    activate:
+      on-profile: test
   data:
     mongodb:
       host: localhost
@@ -69,7 +73,9 @@ mocked:
 
 ---
 spring:
-  profiles: stage
+  config:
+    activate:
+      on-profile: stage
   data:
     mongodb:
       host: dev-es-azure-eun-0002-o2trl.azure.mongodb.net
@@ -87,7 +93,9 @@ mocked:
 
 ---
 spring:
-  profiles: dev
+  config:
+    activate:
+      on-profile: dev
   data:
     mongodb:
       host: dev-es-azure-eun-0001-o2trl.azure.mongodb.net

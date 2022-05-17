@@ -6,7 +6,7 @@ import com.marksandspencer.extractor.handler.NodeCharacteristicsDeletionHandler;
 import com.marksandspencer.extractor.handler.NodeCharacteristicsHandler;
 import com.marksandspencer.extractor.handler.NodeCharacteristicsUpdateHandler;
 import com.marksandspencer.extractor.repository.NodeCharacteristicsRepository;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
 import java.util.Arrays;

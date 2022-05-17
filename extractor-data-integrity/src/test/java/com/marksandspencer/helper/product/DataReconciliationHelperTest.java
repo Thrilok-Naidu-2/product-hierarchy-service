@@ -1,10 +1,13 @@
 package com.marksandspencer.helper.product;
 
-import org.junit.Test;
+
+import org.junit.jupiter.api.Test;
 
 import java.time.format.DateTimeParseException;
 
-import static org.junit.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+
 
 public class DataReconciliationHelperTest {
 
@@ -19,10 +22,11 @@ public class DataReconciliationHelperTest {
 		assertEquals(DataReconciliationHelper.getInstantForDateTime(DATE_TIME_STRING_1, DATETIME_PATTERN).toString(), TIMESTAMP);
 	}
 
-	@Test(expected = DateTimeParseException.class)
+	@Test
 	public void testGetInstantForDateTimeIThrowExceptionForWrongDate() {
-		assertEquals(DataReconciliationHelper.getInstantForDateTime("11.11.2011 11.11:11", DATETIME_PATTERN).toString(), TIMESTAMP);
-	}
+		assertThrows(DateTimeParseException.class, () -> {
+			assertEquals(DataReconciliationHelper.getInstantForDateTime("11.11.2011 11.11:11", DATETIME_PATTERN).toString(), TIMESTAMP);
+		});	}
 
 	@Test
 	public void testGetLongForStringCorrectValue() {

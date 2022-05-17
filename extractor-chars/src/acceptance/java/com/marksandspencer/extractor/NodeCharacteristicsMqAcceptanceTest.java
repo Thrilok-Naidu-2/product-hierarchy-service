@@ -1,8 +1,7 @@
 package com.marksandspencer.extractor;
 
 
-import com.marksandspencer.extensions.MongoContainerExtension;
-import com.marksandspencer.extensions.MqContainerExtension;
+
 import com.marksandspencer.extractor.config.TestMqConfig;
 import com.marksandspencer.extractor.configuration.ApplicationConfig;
 import com.marksandspencer.extractor.configuration.DatabaseConfig;
@@ -15,6 +14,8 @@ import com.marksandspencer.extractor.handler.NodeCharacteristicsUpdateHandler;
 import com.marksandspencer.extractor.mq.MqListener;
 import com.marksandspencer.extractor.mq.MqPrimaryListener;
 import com.marksandspencer.extractor.repository.NodeCharacteristicsRepository;
+import com.marksandspencer.test.utils.extensions.services.containers.MongoContainerExtension;
+import com.marksandspencer.test.utils.extensions.services.containers.MqContainerExtension;
 import com.marksandspencer.utils.middleware.domain.DefaultTaxCode;
 import com.marksandspencer.utils.middleware.service.DefaultTaxCodeService;
 import org.junit.jupiter.api.AfterEach;
@@ -39,12 +40,12 @@ import java.util.List;
 import java.util.concurrent.TimeUnit;
 
 import static com.marksandspencer.extractor.factory.ProductHierarchyFactory.getI0160Message_withTaxCodeNode;
-import static junit.framework.TestCase.assertNotNull;
 import static org.awaitility.Awaitility.await;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.fail;
 import static org.springframework.boot.test.context.SpringBootTest.WebEnvironment.RANDOM_PORT;
 
