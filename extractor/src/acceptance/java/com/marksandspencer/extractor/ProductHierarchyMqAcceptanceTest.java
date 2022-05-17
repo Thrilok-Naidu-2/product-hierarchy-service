@@ -1,8 +1,8 @@
 package com.marksandspencer.extractor;
 
 
-import com.marksandspencer.extensions.MongoContainerExtension;
-import com.marksandspencer.extensions.MqContainerExtension;
+import com.marksandspencer.test.utils.extensions.services.containers.MongoContainerExtension;
+import com.marksandspencer.test.utils.extensions.services.containers.MqContainerExtension;
 import com.marksandspencer.extractor.configuration.ApplicationConfig;
 import com.marksandspencer.extractor.configuration.DatabaseConfig;
 import com.marksandspencer.extractor.configuration.TestMqConfig;
