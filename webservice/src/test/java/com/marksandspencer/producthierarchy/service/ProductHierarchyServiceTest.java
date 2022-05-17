@@ -32,8 +32,8 @@ import static java.util.Collections.emptyList;
 import static java.util.stream.Collectors.toList;
 import static org.hamcrest.Matchers.equalTo;
 import static org.hamcrest.Matchers.hasSize;
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertThat;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.hamcrest.MatcherAssert.assertThat;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.when;
 
@@ -75,11 +75,11 @@ public class ProductHierarchyServiceTest {
 
     private NodeWithChildren firstRecordWithoutChildren;
 
-    private PageRequest defaultPageRequest = new PageRequest(PAGE_NO, PAGE_SIZE);
+    private PageRequest defaultPageRequest =  PageRequest.of(PAGE_NO, PAGE_SIZE);
 
-    private PageRequest outOfRangePageRequest = new PageRequest(2, NUM_OF_CHILDREN);
+    private PageRequest outOfRangePageRequest = PageRequest.of(2, NUM_OF_CHILDREN);
 
-    private PageRequest firstRecordOnlyPageRequest = new PageRequest(0, 1);
+    private PageRequest firstRecordOnlyPageRequest = PageRequest.of(0, 1);
 
     private List<ProductHierarchyNode> testNodes;
 

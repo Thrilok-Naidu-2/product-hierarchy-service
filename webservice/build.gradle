@@ -1,58 +1,49 @@
 //ProductHierarchy-Service-gradle
 plugins {
-    id "org.sonarqube" version "2.6.2"
+    id "org.sonarqube" version "3.0"
 }
 
 mainClassName = "com.marksandspencer.producthierarchy.Application"
 
 jar {
     enabled= true
-    baseName = 'producthierarchy-service-webservice'
-    version = project.hasProperty("projVersion") ? project["projVersion"] : "1.0.0"
+    archiveBaseName = 'producthierarchy-service-webservice'
+    archiveVersion = project.hasProperty("projVersion") ? project["projVersion"] : "1.0.0"
     manifest {
         attributes 'Implementation-Title': 'ProductHierarchy-Service-Webservice',
-                'Implementation-Version': version
+                'Implementation-Version': archiveVersion
     }
 }
 
 dependencies {
-    //compile "org.springframework.boot:spring-boot-starter-thymeleaf"
-    compile "com.github.fge:json-schema-validator:2.2.6"
-    compile "io.springfox:springfox-swagger2:2.5.0"
-    compile "io.springfox:springfox-swagger-ui:2.5.0"
-    compile "org.apache.tomcat.embed:tomcat-embed-core"
-    compile "org.springframework:spring-oxm:4.3.6.RELEASE"
-    compile "com.thoughtworks.xstream:xstream:1.4.9"
-    compile "org.javers:javers-core:3.1.0"
-    compile "com.marksandspencer:common-utils:1.0.90"
-    compile "com.deepoove:swagger-diff:1.2.1"
-    testCompile "io.rest-assured:json-schema-validator:3.0.2"
+    implementation "ch.qos.logback:logback-access"
+    implementation "com.github.java-json-tools:json-schema-validator:2.2.14"
+    implementation "com.marksandspencer:common-utils:1.4.2"
+    implementation "io.springfox:springfox-boot-starter:3.0.0"
 
-    acceptanceTestCompile "de.flapdoodle.embed:de.flapdoodle.embed.mongo:2.1.1"
-    acceptanceTestCompile "io.rest-assured:rest-assured:3.0.2"
-    integrationTestCompile "com.github.tomakehurst:wiremock:2.3.1"
+    runtimeOnly "com.fasterxml.jackson.core:jackson-core"
+    runtimeOnly "org.aspectj:aspectjweaver:1.9.9.1"
+
+    testImplementation "io.rest-assured:json-schema-validator"
+    testImplementation "io.rest-assured:spring-mock-mvc"
+
+    acceptanceTestImplementation "org.json:json:20220320"
+
 }
 
 bootRun {
     // This line loads all command line arguments into gradle
     systemProperties = System.properties
 }
-springBoot {
-    mainClassName = 'com.marksandspencer.producthierarchy.Application'
-}
-bootJar {
-    enabled = false
-}
+
 test {
     useJUnitPlatform()
 }
+
 acceptanceTest {
     useJUnitPlatform()
 }
+
 integrationTest {
     useJUnitPlatform()
 }
-backwardCompatibilityTest {
-    useJUnitPlatform()
-}
-

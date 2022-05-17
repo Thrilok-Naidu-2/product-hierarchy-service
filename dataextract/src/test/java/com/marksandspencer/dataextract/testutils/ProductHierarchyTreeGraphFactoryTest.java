@@ -3,7 +3,7 @@ package com.marksandspencer.dataextract.testutils;
 import com.marksandspencer.dataextract.domain.LanguageDescription;
 import com.marksandspencer.dataextract.domain.NodeData;
 import com.marksandspencer.dataextract.domain.NodeWithChildReferences;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import java.util.Arrays;
 import java.util.List;
@@ -12,7 +12,7 @@ import static com.marksandspencer.dataextract.testutils.ProductHierarchyTreeFact
 import static com.marksandspencer.dataextract.testutils.ProductHierarchyTreeFactoryUtils.NODE_DESC_BASE;
 import static com.marksandspencer.dataextract.testutils.ProductHierarchyTreeFactoryUtils.NODE_ID_BASE;
 import static java.util.Arrays.asList;
-import static org.junit.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 public class ProductHierarchyTreeGraphFactoryTest {
 

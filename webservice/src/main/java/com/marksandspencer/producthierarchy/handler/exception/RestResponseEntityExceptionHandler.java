@@ -9,7 +9,6 @@ import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.HttpMediaTypeNotSupportedException;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.context.request.WebRequest;
@@ -62,12 +61,6 @@ public class RestResponseEntityExceptionHandler extends ResponseEntityExceptionH
 		return new ResponseEntity<Object>(new MessageResponse(status.getReasonPhrase() + "  :  " + errorRef), headers, status);
 	}
 
-	@Override
-	protected ResponseEntity<Object> handleHttpMediaTypeNotSupported(HttpMediaTypeNotSupportedException ex, HttpHeaders headers, HttpStatus status, WebRequest request) {
-		logInfo(ex);
-		return new ResponseEntity<>(new MessageResponse(ex.getMessage()), HttpStatus.BAD_REQUEST);
-	}
-
 	private String logError(Throwable ex) {
 		String errorRef = "Error Reference: " + UUID.randomUUID();
 		logger.error(errorRef, ex);
@@ -85,6 +78,5 @@ public class RestResponseEntityExceptionHandler extends ResponseEntityExceptionH
 		String infoRef = logInfo(ex);
 		return new ResponseEntity<>(new MessageResponse(ex.getMessage() + COLON + infoRef), HttpStatus.BAD_REQUEST);
 	}
-//TODO: Remove handleHttpMediaTypeNotSupported function during Springboot upgrade
 }
 

@@ -6,8 +6,8 @@ producthierarchy:
 security:
   azureConn: false
 spring:
-  profiles:
-    include: credentials
+  config:
+    import: optional:classpath:application-credentials.yml
   data:
     mongodb:
       host: localhost:27017
@@ -28,6 +28,7 @@ logging:
   level.root: ERROR
 logging.level.com.marksandspencer: INFO
 logging.level.producthierarchy-service-dataextract-aop: off
+
 storage:
   blob:
     account:
@@ -59,15 +60,11 @@ management:
     prometheus:
       enabled: true
     health:
-      show-details: always
       enabled: true
-  endpoints:
-    enabled-by-default: false
-    jmx:
-      exposure:
-        exclude: '*'
+    endpoints:
+      enabled-by-default: false
     web:
-      base-path: /
+      base-path: /actuator/producthierarchy/dex
       path-mapping:
         prometheus: metrics
       exposure:
@@ -101,7 +98,9 @@ storage:
 
 ---
 spring:
-  profiles: stage
+  config:
+    activate:
+      on-profile: stage
   data:
     mongodb:
       host: dev-es-azure-eun-0002-o2trl.azure.mongodb.net
@@ -129,7 +128,9 @@ storage:
 
 ---
 spring:
-  profiles: dev
+  config:
+    activate:
+      on-profile: dev
   data:
     mongodb:
       host: dev-es-azure-eun-0001-o2trl.azure.mongodb.net

@@ -101,7 +101,7 @@ public class ProductHierarchyServiceImpl implements ProductHierarchyService {
     private NodeData findParent(String nodeValue, String nodeLevel, String childrenLevel, Page<ProductHierarchyNode> childNodesPage) {
         if (childNodesPage.getContent().isEmpty()) {
             //If there are no records for a page, need to find the parent anyway. Trying to find it on the first page.
-            Pageable firstPage = new PageRequest(0, 1);
+            Pageable firstPage = PageRequest.of(0, 1);
             Page<ProductHierarchyNode> firstPageNodes = findChildNodes(nodeValue, nodeLevel, childrenLevel, firstPage);
             if (firstPageNodes.getContent().size() == 0) {
                 throw noNodeFoundWithChildrenException(nodeValue, nodeLevel, childrenLevel);

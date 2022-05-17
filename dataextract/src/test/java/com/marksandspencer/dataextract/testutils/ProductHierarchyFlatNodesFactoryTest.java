@@ -3,7 +3,7 @@ package com.marksandspencer.dataextract.testutils;
 import com.marksandspencer.dataextract.domain.LanguageDescription;
 import com.marksandspencer.dataextract.domain.NodeData;
 import com.marksandspencer.dataextract.domain.ProductHierarchyNode;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -11,8 +11,8 @@ import java.util.List;
 
 import static com.marksandspencer.dataextract.testutils.ProductHierarchyFlatNodesFactory.NODE_DESC_BASE;
 import static com.marksandspencer.dataextract.testutils.ProductHierarchyFlatNodesFactory.NODE_ID_BASE;
-import static org.junit.Assert.assertArrayEquals;
-import static org.junit.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 //TODO: this is the same test for the same factory class that is used in webservice (as ProductHierarchyTreeFactoryTest). Ideally they should be extracted to a common place and reused. But at least they should be maintained together.
 /**

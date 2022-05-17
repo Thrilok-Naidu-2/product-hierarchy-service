@@ -652,7 +652,7 @@ public class ProductHierarchyControllerTest {
 
         defaultPagenatedNodeWithChildren = ProductHierarchyFactory.createNodeWithChildrenFor(testNode);
 
-        defaultPageRequest = new PageRequest(PAGE_NO, PAGE_SIZE);
+        defaultPageRequest =  PageRequest.of(PAGE_NO, PAGE_SIZE);
         final PageImpl page = new PageImpl(defaultPagenatedNodeWithChildren.getChildren().getContent(), defaultPageRequest, DEFAULT_NUM_OF_CHILDREN);
         defaultPagenatedNodeWithChildren.setChildren(page);
     }

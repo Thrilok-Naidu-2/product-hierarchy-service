@@ -10,7 +10,7 @@ import java.util.Arrays;
 import java.util.List;
 
 import static java.util.stream.Collectors.toList;
-import static org.springframework.util.Assert.isTrue;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 //TODO: this is the same factory class that is used in webservice (as ProductHierarchyTreeFactory). Ideally they should be extracted to a common place and reused. But at least they should be maintained together.
 /**
@@ -47,8 +47,8 @@ public class ProductHierarchyFlatNodesFactory {
     }
 
     public static List<ProductHierarchyNode> buildTree(int topLevel, int depth, int breadth) {
-        isTrue(topLevel >= 1 && topLevel <= LEVELS.length - 1);
-        isTrue((topLevel + depth) <= LEVELS.length);
+        assertTrue(topLevel >= 1 && topLevel <= LEVELS.length - 1);
+        assertTrue((topLevel + depth) <= LEVELS.length);
 
         List<String[]> fullPathIdList = createIds(topLevel, depth, breadth);
 

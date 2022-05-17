@@ -1,6 +1,5 @@
 package com.marksandspencer.producthierarchy;
 
-import com.marksandspencer.extensions.MongoContainerExtension;
 import com.marksandspencer.producthierarchy.configuration.ProductHierarchyConfig;
 import com.marksandspencer.producthierarchy.configuration.UserConfig;
 import com.marksandspencer.producthierarchy.domain.HierarchyLevel;
@@ -8,7 +7,8 @@ import com.marksandspencer.producthierarchy.domain.NodeData;
 import com.marksandspencer.producthierarchy.domain.ProductHierarchyNode;
 import com.marksandspencer.producthierarchy.repository.ProductHierarchyRepository;
 import com.marksandspencer.producthierarchy.testutils.ProductHierarchyTreeFactory;
-import com.marksandspencer.utils.raml.RamlValidator;
+import com.marksandspencer.test.utils.extensions.services.containers.MongoContainerExtension;
+import com.marksandspencer.test.utils.raml.RamlValidator;
 import io.restassured.RestAssured;
 import io.restassured.config.RestAssuredConfig;
 import io.restassured.config.SSLConfig;
@@ -19,18 +19,17 @@ import org.apache.http.HttpStatus;
 import org.hamcrest.Matchers;
 import org.hamcrest.core.StringContains;
 import org.json.JSONException;
-import org.junit.Assert;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.TestInstance;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.api.extension.RegisterExtension;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.web.server.LocalServerPort;
+import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
 
@@ -48,14 +47,14 @@ import static io.restassured.module.jsv.JsonSchemaValidator.matchesJsonSchemaInC
 import static org.hamcrest.CoreMatchers.hasItem;
 import static org.hamcrest.CoreMatchers.hasItems;
 import static org.hamcrest.Matchers.is;
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.boot.test.context.SpringBootTest.WebEnvironment.RANDOM_PORT;
 import static org.springframework.http.MediaType.APPLICATION_JSON_VALUE;
 
 @ExtendWith(SpringExtension.class)
 @SpringBootTest(webEnvironment = RANDOM_PORT)
-@TestInstance(TestInstance.Lifecycle.PER_CLASS)
+@DirtiesContext
 @TestPropertySource(properties = {"spring.autoconfigure.exclude=org.springframework.boot.autoconfigure.mongo.embedded.EmbeddedMongoAutoConfiguration"})
 public class ParentNodeQueriesAcceptanceTest {
 
@@ -730,7 +729,7 @@ public class ParentNodeQueriesAcceptanceTest {
                 .get(getProductHierarchyListingPath())
                 .then().extract().response();
 
-        Assert.assertTrue(StringUtils.equals(actualListingResponse.getHeader(appUuidKey), uuid));
+        assertTrue(StringUtils.equals(actualListingResponse.getHeader(appUuidKey), uuid));
     }
 
     @Test
@@ -742,7 +741,7 @@ public class ParentNodeQueriesAcceptanceTest {
                 .get(getProductHierarchyListingPath())
                 .then().extract().response();
 
-        Assert.assertTrue(StringUtils.isNotBlank(listingResponse.getHeader(appUuidKey)));
+        assertTrue(StringUtils.isNotBlank(listingResponse.getHeader(appUuidKey)));
     }
 
     private static String getRandomUuid() {

@@ -3,7 +3,7 @@ package com.marksandspencer.producthierarchy.testutils;
 import com.marksandspencer.producthierarchy.domain.LanguageDescription;
 import com.marksandspencer.producthierarchy.domain.NodeData;
 import com.marksandspencer.producthierarchy.domain.ProductHierarchyNode;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -11,8 +11,8 @@ import java.util.List;
 
 import static com.marksandspencer.producthierarchy.testutils.ProductHierarchyTreeFactory.NODE_DESC_BASE;
 import static com.marksandspencer.producthierarchy.testutils.ProductHierarchyTreeFactory.NODE_ID_BASE;
-import static org.junit.Assert.assertArrayEquals;
-import static org.junit.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 //TODO: This class is duplicated in dataextract (as ProductHierarchyFlatNodesFactoryTest). Ideally they should be extracted to a common place and reused. But at least they should be maintained together.
 

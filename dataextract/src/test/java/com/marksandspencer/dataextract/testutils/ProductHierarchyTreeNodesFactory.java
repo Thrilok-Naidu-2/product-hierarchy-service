@@ -14,7 +14,7 @@ import static com.marksandspencer.dataextract.testutils.ProductHierarchyTreeFact
 import static com.marksandspencer.dataextract.testutils.ProductHierarchyTreeFactoryUtils.NODE_ID_BASE;
 import static com.marksandspencer.dataextract.testutils.ProductHierarchyTreeFactoryUtils.createNodeData;
 import static com.marksandspencer.dataextract.testutils.ProductHierarchyTreeFactoryUtils.isLeaf;
-import static org.springframework.util.Assert.isTrue;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class ProductHierarchyTreeNodesFactory {
 
@@ -24,8 +24,8 @@ public class ProductHierarchyTreeNodesFactory {
 	}
 
 	public static List<NodeWithChildren> buildTree(int topLevel, int depth, int breadth) {
-		isTrue(topLevel >= 1 && topLevel <= LEVELS.length - 1);
-		isTrue((topLevel + depth) <= LEVELS.length);
+		assertTrue(topLevel >= 1 && topLevel <= LEVELS.length - 1);
+		assertTrue((topLevel + depth) <= LEVELS.length);
 
 		List<NodeWithChildren> nodes = new ArrayList<>();
 

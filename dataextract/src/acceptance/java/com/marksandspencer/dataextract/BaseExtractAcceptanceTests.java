@@ -4,8 +4,8 @@ import com.marksandspencer.dataextract.configuration.UserConfig;
 import com.marksandspencer.dataextract.domain.status.DataExtractStatus;
 import com.marksandspencer.dataextract.domain.status.ExtractStatus;
 import com.marksandspencer.dataextract.repository.DataExtractStatusRepository;
-import com.marksandspencer.extensions.MongoContainerExtension;
-import com.marksandspencer.utils.raml.RamlValidator;
+import com.marksandspencer.test.utils.extensions.services.containers.MongoContainerExtension;
+import com.marksandspencer.test.utils.raml.RamlValidator;
 import io.restassured.RestAssured;
 import io.restassured.http.ContentType;
 import io.restassured.module.jsv.JsonSchemaValidator;
@@ -13,7 +13,7 @@ import io.restassured.response.Response;
 import io.restassured.response.ValidatableResponse;
 import org.apache.commons.lang3.StringUtils;
 import org.json.JSONException;
-import org.junit.Assert;
+import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
@@ -365,7 +365,7 @@ public abstract class BaseExtractAcceptanceTests {
                 .get(getPath())
                 .then().extract().response();
 
-        Assert.assertTrue(StringUtils.equals(actualListingResponse.getHeader(appUuidKey), uuid));
+        Assertions.assertTrue(StringUtils.equals(actualListingResponse.getHeader(appUuidKey), uuid));
 
         //Not to effect the subsequent tests
         waitForCompletion();
@@ -380,7 +380,7 @@ public abstract class BaseExtractAcceptanceTests {
                 .get(getPath())
                 .then().extract().response();
 
-        Assert.assertTrue(StringUtils.isNotBlank(listingResponse.getHeader(appUuidKey)));
+        Assertions.assertTrue(StringUtils.isNotBlank(listingResponse.getHeader(appUuidKey)));
 
         //Not to effect the subsequent tests
         waitForCompletion();

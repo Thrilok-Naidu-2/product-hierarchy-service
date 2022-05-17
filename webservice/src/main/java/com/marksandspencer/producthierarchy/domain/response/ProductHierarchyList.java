@@ -6,7 +6,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 import com.fasterxml.jackson.annotation.JsonRootName;
 import com.marksandspencer.producthierarchy.domain.ProductHierarchyNode;
-import org.apache.commons.lang3.builder.ToStringBuilder;
+import org.apache.commons.lang.builder.ToStringBuilder;
 import org.springframework.data.domain.PageImpl;
 
 @JsonInclude(JsonInclude.Include.NON_NULL)

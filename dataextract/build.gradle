@@ -1,5 +1,5 @@
 plugins {
-    id "org.sonarqube" version "2.6.2"
+    id "org.sonarqube" version "3.0"
 }
 
 mainClassName = "com.marksandspencer.dataextract.Application"
@@ -13,34 +13,20 @@ repositories {
 
 jar {
     enabled = true
-    baseName = 'product-hierarchy-dataextract-service'
-    version = project.hasProperty("projVersion") ? project["projVersion"] : "1.0.0"
+    archiveBaseName = 'product-hierarchy-dataextract-service'
+    archiveVersion = project.hasProperty("projVersion") ? project["projVersion"] : "1.0.0"
     manifest {
         attributes 'Implementation-Title': 'Product-Hierarchy-DataExtract-Service',
-                'Implementation-Version': version
+                'Implementation-Version': archiveVersion
     }
 }
 
 dependencies {
-    compile group: 'com.microsoft.azure', name: 'azure-storage', version: '8.0.0'
-    compile group: 'com.fasterxml.jackson.datatype', name: 'jackson-datatype-jsr310', version: '2.9.7'
-    compile "org.javers:javers-core:3.1.0"
-    compile "com.thoughtworks.xstream:xstream:1.4.9"
-    compile "org.apache.tomcat.embed:tomcat-embed-core"
-    compile "com.marksandspencer:blob-framework:0.9"
-    compile "com.marksandspencer:common-utils:1.0.90"
-    compile group: 'org.apache.httpcomponents', name: 'httpclient', version: '4.5.6'
-    
-    acceptanceTestCompile group: 'de.flapdoodle.embed', name: 'de.flapdoodle.embed.mongo', version: '2.1.1'
-}
+    implementation "com.marksandspencer:common-utils:1.4.2"
+    implementation "com.marksandspencer:blob-framework:1.0.8"
 
-bootRun {
-    // This line loads all command line arguments into gradle
-    systemProperties = System.properties
-}
-
-springBoot {
-    mainClassName = "com.marksandspencer.dataextract.Application"
+    acceptanceTestImplementation "io.rest-assured:rest-assured:3.3.0"
+    acceptanceTestImplementation "io.rest-assured:json-schema-validator:3.3.0"
 }
 
 bootJar {
@@ -48,10 +34,6 @@ bootJar {
 }
 
 test {
-    useJUnitPlatform()
-}
-
-acceptanceTest {
     useJUnitPlatform()
 }
 

@@ -12,7 +12,7 @@ import static com.marksandspencer.dataextract.testutils.ProductHierarchyTreeFact
 import static com.marksandspencer.dataextract.testutils.ProductHierarchyTreeFactoryUtils.NODE_ID_BASE;
 import static com.marksandspencer.dataextract.testutils.ProductHierarchyTreeFactoryUtils.createNodeData;
 import static com.marksandspencer.dataextract.testutils.ProductHierarchyTreeFactoryUtils.isLeaf;
-import static org.springframework.util.Assert.isTrue;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class ProductHierarchyTreeGraphFactory {
 
@@ -21,8 +21,8 @@ public class ProductHierarchyTreeGraphFactory {
 	}
 
 	public static NodeWithChildReferences buildTree(int topLevel, int depth, int breadth) {
-		isTrue(topLevel >= 1 && topLevel <= LEVELS.length - 1);
-		isTrue((topLevel + depth) <= LEVELS.length);
+		assertTrue(topLevel >= 1 && topLevel <= LEVELS.length - 1);
+		assertTrue((topLevel + depth) <= LEVELS.length);
 
 		return buildNodes(1, topLevel, depth, breadth, NODE_ID_BASE, NODE_DESC_BASE);
 	}
