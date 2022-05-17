@@ -31,14 +31,14 @@ dependencies {
     implementation "io.github.hakky54:sslcontext-kickstart:7.2.0"
     implementation "com.ibm.mq:com.ibm.mq.allclient:9.2.5.0"
 
-    testRuntimeOnly "de.flapdoodle.embed:de.flapdoodle.embed.mongo:2.1.1"
-
     testImplementation "org.springframework.kafka:spring-kafka-test"
-    testImplementation "org.springframework.boot:spring-boot-starter-artemis"
-    testImplementation "org.apache.activemq:artemis-jms-server:2.6.3"
-    testImplementation "org.awaitility:awaitility:3.1.2"
 
-    acceptanceTestImplementation "javax.inject:javax.inject:1"
+    testCompile "org.springframework.boot:spring-boot-starter-artemis"
+    testCompile "org.apache.activemq:artemis-jms-server:2.6.3"
+    testCompile "de.flapdoodle.embed:de.flapdoodle.embed.mongo:2.1.1"
+    testCompile "org.awaitility:awaitility:3.1.2"
+
+    acceptanceTestCompile "javax.inject:javax.inject:1"
 
     integrationTestImplementation "com.github.tomakehurst:wiremock:2.27.2"
 

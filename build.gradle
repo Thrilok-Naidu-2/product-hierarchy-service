@@ -123,6 +123,21 @@ configure(subprojects.findAll {it.name in ["extractor","webservice","dataextract
         from {
             image = 'gcr.io/distroless/java-debian10:11'
         }
+        to {
+            image = "${registry}/${group}/${rootProject.name}-${name}"
+            tags = ["${project.version}"]
+            auth {
+                username = lookupDockerRegistryUser()
+                password = lookupDockerRegistryPassword()
+            }
+        }
+        container {
+            user = '5128'
+            workingDirectory = '/home/mns'
+            jvmFlags = [
+                    '-javaagent:/app/libs/newrelic-agent-' + newrelicVersion + '.jar'
+            ]
+        }
     }
 
     // not stack
