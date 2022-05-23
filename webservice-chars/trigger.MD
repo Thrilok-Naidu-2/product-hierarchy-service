@@ -2,3 +2,4 @@
 * ESS-1073 Trigger build for logback:1.2.3
 * ESS-1354 Verifying dev deployment
 * Trigger for NR Upgrade
+* Trigger for SB Upgrade
