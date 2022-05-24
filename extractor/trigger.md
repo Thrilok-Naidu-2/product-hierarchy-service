@@ -26,3 +26,4 @@
 * Trigger for ESS-1676
 * * Trigger for new cluster/infra changes
 * Trigger for NR Upgrade
+*Trigger for SB upgrade
