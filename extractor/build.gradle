@@ -23,26 +23,19 @@ jar {
 }
 
 dependencies {
+    implementation "org.apache.commons:commons-lang3"
     implementation "org.springframework:spring-jms"
-    implementation "com.marksandspencer:common-utils:1.0.42"
-
-    implementation "javax.jms:javax.jms-api:2.0.1"
-    implementation "javax.jms:jms-api:1.1-rev-1"
-    implementation "io.github.hakky54:sslcontext-kickstart:7.2.0"
     implementation "com.ibm.mq:com.ibm.mq.allclient:9.2.5.0"
+    implementation "com.marksandspencer:common-utils:1.4.2"
+    implementation "com.thoughtworks.xstream:xstream:1.4.17"
+    implementation "io.github.hakky54:sslcontext-kickstart:7.2.0"
 
-    testImplementation "org.springframework.kafka:spring-kafka-test"
+    runtimeOnly "org.aspectj:aspectjweaver:1.9.2"
 
-    testCompile "org.springframework.boot:spring-boot-starter-artemis"
-    testCompile "org.apache.activemq:artemis-jms-server:2.6.3"
-    testCompile "de.flapdoodle.embed:de.flapdoodle.embed.mongo:2.1.1"
-    testCompile "org.awaitility:awaitility:3.1.2"
+    testImplementation "com.github.java-json-tools:json-schema-validator:2.2.14"
 
-    acceptanceTestCompile "javax.inject:javax.inject:1"
-
-    integrationTestImplementation "com.github.tomakehurst:wiremock:2.27.2"
-
-    runtimeOnly "org.aspectj:aspectjweaver:1.6.8"
+    acceptanceTestImplementation "javax.inject:javax.inject:1"
+    acceptanceTestImplementation "org.awaitility:awaitility:4.2.0"
 }
 
 bootRun {
