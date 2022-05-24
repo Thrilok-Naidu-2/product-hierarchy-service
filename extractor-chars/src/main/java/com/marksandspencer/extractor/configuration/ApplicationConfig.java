@@ -79,6 +79,7 @@ public class ApplicationConfig implements WebMvcConfigurer {
     ValidationJsonUtils validationJsonUtils() {
         return new ValidationJsonUtils("resource:/contract/raml/responses/get-node-characteristics.schema.json");
     }
+
     @Bean
     public SSLContext sslContext() throws Exception {
         String keystorePath = System.getenv("JAVAX_NET_SSL_KEYSTORE_PATH");
