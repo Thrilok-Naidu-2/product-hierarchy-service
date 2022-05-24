@@ -36,6 +36,8 @@ dependencies {
 
     acceptanceTestImplementation "javax.inject:javax.inject:1"
     acceptanceTestImplementation "org.awaitility:awaitility:4.2.0"
+    
+    acceptanceTestRuntimeOnly "org.springframework.boot:spring-boot-starter-artemis"
 }
 
 bootRun {
