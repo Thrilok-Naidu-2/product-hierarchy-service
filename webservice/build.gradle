@@ -15,19 +15,22 @@ jar {
     }
 }
 
-dependencies {
     dependencies {
+
         implementation "ch.qos.logback:logback-access"
         implementation "com.marksandspencer:common-utils:1.4.2"
         implementation "io.springfox:springfox-boot-starter:3.0.0"
+
         runtimeOnly "org.aspectj:aspectjweaver:1.9.2"
+
         testImplementation "io.rest-assured:json-schema-validator"
         testImplementation "io.rest-assured:spring-mock-mvc"
-        testRuntimeOnly "com.github.java-json-tools:json-schema-validator:2.2.14"
-        acceptanceTestRuntimeOnly "org.json:json:20220320"
-    }
 
-}
+        testRuntimeOnly "com.github.java-json-tools:json-schema-validator:2.2.14"
+
+        acceptanceTestRuntimeOnly "org.json:json:20220320"
+
+    }
 
 bootRun {
     // This line loads all command line arguments into gradle
