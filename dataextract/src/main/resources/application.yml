@@ -63,6 +63,9 @@ management:
       enabled: true
   endpoints:
       enabled-by-default: false
+      jmx:
+        exposure:
+          exclude: '*'
     web:
       base-path: /actuator/producthierarchy/dex
       path-mapping:
