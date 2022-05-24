@@ -170,9 +170,6 @@ public class ParentNodeQueriesAcceptanceTest {
     public void setup() {
         assertEquals(NUM_OF_LEVELS, HIERARCHY_LEVELS.length);
 
-        final UserConfig.User user = userConfig.getUser();
-        RestAssured.authentication = basic(user.getName(), user.getPassword());
-
         buildTestFixture();
     }
 

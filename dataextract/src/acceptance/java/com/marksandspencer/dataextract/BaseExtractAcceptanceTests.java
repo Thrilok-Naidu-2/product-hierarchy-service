@@ -1,12 +1,10 @@
 package com.marksandspencer.dataextract;
 
-import com.marksandspencer.dataextract.configuration.UserConfig;
 import com.marksandspencer.dataextract.domain.status.DataExtractStatus;
 import com.marksandspencer.dataextract.domain.status.ExtractStatus;
 import com.marksandspencer.dataextract.repository.DataExtractStatusRepository;
 import com.marksandspencer.test.utils.extensions.services.containers.MongoContainerExtension;
 import com.marksandspencer.test.utils.raml.RamlValidator;
-import io.restassured.RestAssured;
 import io.restassured.http.ContentType;
 import io.restassured.module.jsv.JsonSchemaValidator;
 import io.restassured.response.Response;
@@ -40,7 +38,6 @@ import java.util.UUID;
 import static com.marksandspencer.dataextract.domain.status.ExtractStatus.COMPLETED;
 import static com.marksandspencer.dataextract.domain.status.ExtractStatus.FAILED;
 import static com.marksandspencer.dataextract.domain.status.ExtractStatus.STARTED;
-import static io.restassured.RestAssured.basic;
 import static io.restassured.RestAssured.given;
 import static io.restassured.RestAssured.when;
 import static java.time.temporal.ChronoUnit.HOURS;
@@ -90,9 +87,6 @@ public abstract class BaseExtractAcceptanceTests {
     @Autowired
     protected DataExtractStatusRepository dataExtractStatusRepository;
 
-    @Autowired
-    private UserConfig userConfig;
-
     @Value("${producthierarchy.uuid.key:x-transaction-id}")
     private String appUuidKey;
 
@@ -126,7 +120,6 @@ public abstract class BaseExtractAcceptanceTests {
 
     @BeforeEach
     public void setup() {
-        setAuthentication();
         buildTestFixture();
     }
 
@@ -347,11 +340,6 @@ public abstract class BaseExtractAcceptanceTests {
         Instant expiresAt = Instant.parse(expires);
 
         assertEquals(getExtractInterval(), ChronoUnit.HOURS.between(createdAt, expiresAt));
-    }
-
-    protected void setAuthentication() {
-        final UserConfig.User user = userConfig.getUser();
-        RestAssured.authentication = basic(user.getName(), user.getPassword());
     }
 
     @Test

@@ -25,8 +25,12 @@ dependencies {
     implementation "com.marksandspencer:common-utils:1.4.2"
     implementation "com.marksandspencer:blob-framework:1.0.8"
 
+    runtimeOnly "org.aspectj:aspectjweaver:1.9.2"
+
     acceptanceTestImplementation "io.rest-assured:rest-assured:3.3.0"
     acceptanceTestImplementation "io.rest-assured:json-schema-validator:3.3.0"
+
+
 }
 
 bootJar {
