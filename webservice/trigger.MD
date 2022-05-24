@@ -22,3 +22,4 @@
 * ESS-1354 Verifying dev deployment
 * triggering new build
 * Triggering build for NR upgrade 
+*Trigger for SB upgrade
