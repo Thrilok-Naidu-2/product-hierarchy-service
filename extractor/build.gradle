@@ -38,6 +38,7 @@ dependencies {
     acceptanceTestImplementation "org.awaitility:awaitility:4.2.0"
     
     acceptanceTestRuntimeOnly "org.springframework.boot:spring-boot-starter-artemis"
+    acceptanceTestRuntimeOnly "org.apache.activemq:artemis-jms-server:2.22.0"
 }
 
 bootRun {
