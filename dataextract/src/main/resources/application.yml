@@ -61,7 +61,7 @@ management:
       enabled: true
     health:
       enabled: true
-    endpoints:
+  endpoints:
       enabled-by-default: false
     web:
       base-path: /actuator/producthierarchy/dex
