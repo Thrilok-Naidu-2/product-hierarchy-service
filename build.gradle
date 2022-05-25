@@ -159,10 +159,6 @@ configure(subprojects.findAll {it.name in ["extractor","webservice","dataextract
 configure(subprojects.findAll {it.name in ["webservice","webservice-chars","webservice-meta","dataextract"]}) {
     apply plugin: "com.github.node-gradle.node"
 
-    dependencies {
-        implementation "org.raml:raml-parser-2:1.0.9"
-    }
-
     npm_install{
         copy {
             from "${project.projectDir}/../api-console/deref.js"
