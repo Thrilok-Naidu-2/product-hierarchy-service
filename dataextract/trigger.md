@@ -32,3 +32,4 @@
 * ESS-1354 Verifying dev deployment
 * NR Upgrade 
 *Trigger for SB upgrade
+*Trgigger for MFS-6442
