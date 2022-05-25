@@ -42,6 +42,7 @@ mq:
   channel: CONNECT.SVRCONN
   username: admin
   receive-timeout: 10000
+  sSLCipherSuite: TLS_RSA_WITH_AES_256_CBC_SHA256
 
 kafka:
   bootstrap-server: localhost:9092
