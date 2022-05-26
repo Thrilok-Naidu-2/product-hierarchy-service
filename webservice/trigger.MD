@@ -23,3 +23,4 @@
 * triggering new build
 * Triggering build for NR upgrade 
 *Trigger for SB upgrade
+* Trigger new relic upgrade  
