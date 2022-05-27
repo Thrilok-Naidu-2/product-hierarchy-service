@@ -3,3 +3,4 @@
 * ESS-1354 Verifying dev deployment
 * Trigger for NR Upgrade
 * Trigger for SB Upgrade
+* Trigger new relic Upgrade
