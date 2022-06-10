@@ -13,6 +13,7 @@ import com.marksandspencer.producthierarchy.service.ProductHierarchyService;
 import com.marksandspencer.utils.json.util.ValidationJsonUtils;
 import io.swagger.annotations.ApiImplicitParam;
 import io.swagger.annotations.ApiImplicitParams;
+import io.swagger.v3.oas.annotations.Operation;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
@@ -43,6 +44,7 @@ public class ProductHierarchyController {
         this.productHierarchyService = productHierarchyService;
     }
 
+    @Operation(description = "This will return the details of hierarchy of products with Node Level,Node Value and Parent Node Level")
     @RequestMapping(value = "/v1/nodes/levels/{nodeLevel}/{nodeValue}/parents/levels/{parentNodeLevel}", method = RequestMethod.GET)
     public ResponseEntity<NodeWithParent> getParentAtLevelForNode(
             @PathVariable final String nodeValue,
@@ -50,13 +52,14 @@ public class ProductHierarchyController {
             @PathVariable final String parentNodeLevel) {
 
         validateLevel(nodeLevel);
-        validateParentLevel(nodeLevel, parentNodeLevel);
+        validateParentLevel(nodeLevel,  parentNodeLevel);
 
         final NodeWithParent nodeWithParent = productHierarchyService.getNodeWithParentAtLevel(nodeValue, nodeLevel, parentNodeLevel);
 
         return new ResponseEntity(nodeWithParent, HttpStatus.OK);
     }
 
+    @Operation(description = "This will return the details of all the hierarchy present with that Node Level and Parent Node Level ")
     @RequestMapping(value = "/v1/nodes/levels/{nodeLevel}/parents/levels/{parentNodeLevel}", method = RequestMethod.POST, consumes = {"application/json"}, produces = {"application/json"})
     public ResponseEntity<List<NodeWithParent>> getParentsAtLevelForNodeIds(@Valid @RequestBody final NodeIds nodeIds, @PathVariable final String nodeLevel, @PathVariable final String parentNodeLevel) {
 
@@ -95,6 +98,7 @@ public class ProductHierarchyController {
      * @return {@link ProductHierarchyNode}
      */
 
+    @Operation(summary = "This will return a list of all the hierarchy with some key attributes and the hypermedia for paging.")
     @RequestMapping(value = "/v1/listing", method = RequestMethod.GET, produces = "application/json")
     @ApiImplicitParams({
             @ApiImplicitParam(name = "page", dataType = "integer", paramType = "query",
