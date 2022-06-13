@@ -34,7 +34,8 @@ public class NodeCharacteristics {
     private Boolean giftReceipt;
 
     @JsonProperty
-    @Schema(description = "Defines if staff waste discount is allowed. True = waste discount is allowed for all products in the hierarchy node. Mapped from I0160 ArtHierNode/ArtHierNodeAttributes/AttGroup = FRD01 and 3rd char of AttValue. If 3rd char = A then set to 50%, if 3rd char = B then set to 75%, ")
+    @Schema(description = "Defines if staff waste discount is allowed. True = waste discount is allowed for all products in the hierarchy node. Mapped from I0160 ArtHierNode/ArtHierNodeAttributes/AttGroup = FRD01 and 3rd char of AttValue."
+            + " If 3rd char = A then set to 50%, if 3rd char = B then set to 75%, ")
     private String wasteDiscountPerc;
 
     @JsonProperty
