@@ -6,6 +6,7 @@ import com.marksandspencer.producthierarchy.exception.NoNodeCharacteristicsFound
 import com.marksandspencer.producthierarchy.service.ProductHierarchyCharacteristicsService;
 import io.swagger.annotations.ApiImplicitParam;
 import io.swagger.annotations.ApiImplicitParams;
+import io.swagger.v3.oas.annotations.Operation;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
@@ -27,6 +28,7 @@ public class ProductHierarchyCharacteristicsController {
         this.productHierarchyCharacteristicsService = productHierarchyCharacteristicsService;
     }
 
+    @Operation(summary = "This will return thr details of the characterisitics hierarchy with Node Id value")
     @RequestMapping(value = "/v1/characteristics/{nodeID}", method = RequestMethod.GET)
     public ResponseEntity<String> getCharacteristicsForNode(@PathVariable final String nodeID) {
         final NodeCharacteristics nodeCharacteristics = productHierarchyCharacteristicsService.getNodeCharacteristicsByID(nodeID);
@@ -43,6 +45,7 @@ public class ProductHierarchyCharacteristicsController {
      * @return {@link NodeCharacteristics}
      */
 
+    @Operation(summary = "This will return a list of all the hierarchy and characteristics with some key attributes and the hypermedia for paging.")
     @RequestMapping(value = "/v1/characteristics/listing", method = RequestMethod.GET, produces = "application/json")
     @ApiImplicitParams({
             @ApiImplicitParam(name = "page", dataType = "integer", paramType = "query",
