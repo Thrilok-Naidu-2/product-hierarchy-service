@@ -78,6 +78,7 @@ public class ProductHierarchyController {
                     value = "Results page you want to retrieve (0..N)"),
             @ApiImplicitParam(name = "size", dataType = "integer", paramType = "query",
                     value = "Number of records per page.")})
+    @Operation(description = "This will return the details of hierarchy of products with Node Level,Node Value and Children Node Level")
     @RequestMapping(value = "/v1/nodes/levels/{nodeLevel}/{nodeValue}/children/levels/{childNodeLevel}", method = RequestMethod.GET)
     public ResponseEntity<NodeWithChildren> getChildrenAtLevelForNode(
             final Pageable pageable,
