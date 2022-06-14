@@ -42,10 +42,10 @@ springfox:
   documentation:
     swaggerUi:
       enabled: false
-      baseUrl: /api/producthierarchychars/v1
+      baseUrl: /api/producthierarchy/v1/characteristics
     openApi:
       v3:
-        path: /api/producthierarchychars/v1/api-docs
+        path: /api/producthierarchy/v1/characteristics/api-docs
 
 logging:
   level.root: ERROR
