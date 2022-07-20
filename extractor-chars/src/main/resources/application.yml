@@ -137,7 +137,7 @@ spring:
   data:
     mongodb:
       host: dev-es-azure-eun-0002-o2trl.azure.mongodb.net
-      username: esuser
+      username: esdevstage
       database: stage-es-0001
       authentication-database: admin
       replicaSet: dev-es-azure-eun-0002-shard-0
