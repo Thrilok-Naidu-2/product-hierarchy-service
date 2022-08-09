@@ -21,3 +21,4 @@ Trigger new build
 * ESS-1354 Verifying dev deployment
 * Trigger for ESS-1676
 *Trigger for SB upgrade
+* Triggering for MFS-6380
