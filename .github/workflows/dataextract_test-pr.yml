@@ -7,7 +7,7 @@ on:
       - '!dataextract/deployed-versions/**'
 
 env:
-  SERVICE_NAME: product-hierarchy
+  SERVICE_NAME: producthierarchy
   APP_NAME: dataextract
   APP_CREDENTIALS: ${{secrets.APPLICATION_CREDENTIALS_DATAEXTRACT}}}
 

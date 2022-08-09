@@ -11,7 +11,7 @@ on:
 
 
 env:
-  SERVICE_NAME: product-hierarchy
+  SERVICE_NAME: producthierarchy
   APP_NAME: extractor-chars
   APP_TYPE: extractor
   TAG_PREFIX: EXTRACTOR-CHARS

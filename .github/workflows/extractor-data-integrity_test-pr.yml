@@ -7,7 +7,7 @@ on:
       - '!extractor-data-integrity/deployed-versions/**'
 
 env:
-  SERVICE_NAME: product-hierarchy
+  SERVICE_NAME: producthierarchy
   APP_NAME: extractor-data-integrity
   APP_CREDENTIALS: ${{secrets.APPLICATION_CREDENTIALS_EXTRACTOR_DATA_INTEGRITY}}
 

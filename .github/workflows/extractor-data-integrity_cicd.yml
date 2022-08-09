@@ -11,7 +11,7 @@ on:
 
 
 env:
-  SERVICE_NAME: product-hierarchy
+  SERVICE_NAME: producthierarchy
   APP_NAME: extractor-data-integrity
   APP_TYPE: extractor-data-integrity
   TAG_PREFIX: EXTRACTOR-DATA-INTEGRITY

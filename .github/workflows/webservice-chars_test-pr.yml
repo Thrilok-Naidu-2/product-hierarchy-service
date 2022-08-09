@@ -7,7 +7,7 @@ on:
       - '!webservice-chars/deployed-versions/**'
 
 env:
-  SERVICE_NAME: product-hierarchy
+  SERVICE_NAME: producthierarchy
   APP_NAME: webservice-chars
   APP_CREDENTIALS: ${{secrets.APPLICATION_CREDENTIALS_WEBSERVICE_CHARS}}
 
