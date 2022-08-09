@@ -27,4 +27,4 @@
 * * Trigger for new cluster/infra changes
 * Trigger for NR Upgrade
 *Trigger for SB upgrade
-* Trigger for MFS-6442
+* Trigger for MFS-6380
