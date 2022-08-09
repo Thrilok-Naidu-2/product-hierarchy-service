@@ -22,4 +22,3 @@ Trigger new build
 * Trigger for ESS-1676
 *Trigger for SB upgrade
 * Triggering for MFS-6380
-* Triggering for MFS-6380
