@@ -6,7 +6,7 @@ kafka:
   kafkaImageTag: "2.12-2.5.0"
 mongo:
   mongoImageName: "container-tests/mongo"
-  mongoImageTag: "4.0"
+  mongoImageTag: "4.2"
 mq:
   ibmMqImageName: "container-tests/ibmcom-mq"
   ibmMqImageTag: "latest"
