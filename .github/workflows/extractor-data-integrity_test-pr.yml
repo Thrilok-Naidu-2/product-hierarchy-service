@@ -1,4 +1,4 @@
-name: product-hierarchy-service-extractor-data-integrity-test-pr
+name: producthierarchy-service-extractor-data-integrity-test-pr
 on:
   pull_request:
     types: [opened, synchronize, reopened]

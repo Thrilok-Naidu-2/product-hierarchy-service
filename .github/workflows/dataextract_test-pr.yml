@@ -1,4 +1,4 @@
-name: product-hierarchy-service-dataextract-test-pr
+name: producthierarchy-service-dataextract-test-pr
 on:
   pull_request:
     types: [opened, synchronize, reopened]
