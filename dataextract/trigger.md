@@ -33,3 +33,5 @@
 * NR Upgrade 
 *Trigger for SB upgrade
 *Trgigger for MFS-6442
+* Triggering build for MFS-6380
+* Triggering build for MFS-6380

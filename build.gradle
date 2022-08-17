@@ -23,10 +23,10 @@ subprojects {
         }
         maven {
             credentials {
-                username nexusUsername
-                password nexusPassword
+                username repoManagerUsername
+                password repoManagerPassword
             }
-            url  "${nexusUrl}/repository/maven-releases/"
+            url  "${repoManagerUrl}/DigitalInnovation/service-whisks/"
         }
     }
 
@@ -124,7 +124,7 @@ configure(subprojects.findAll {it.name in ["extractor","webservice","dataextract
             image = 'gcr.io/distroless/java-debian10:11'
         }
         to {
-            image = "${registry}/${group}/${rootProject.name}-${name}"
+            image = "${registry}/${rootProject.name}-${name}"
             tags = ["${project.version}"]
             auth {
                 username = lookupDockerRegistryUser()

@@ -58,11 +58,18 @@ springfox:
 spring:
   config:
     activate:
-      on-profile: test
+      on-profile: integrationtest
   data:
     mongodb:
-      host: localhost
-      port: 27027
+      host: dev-es-azure-eun-0001-o2trl.azure.mongodb.net
+      username: esdevuser
+      database: dev-es-0001
+      authentication-database: admin
+      replicaSet: dev-es-azure-eun-0001-shard-0
+      port: 27017
+
+security:
+  azureConn: true
 ---
 spring:
   config:
