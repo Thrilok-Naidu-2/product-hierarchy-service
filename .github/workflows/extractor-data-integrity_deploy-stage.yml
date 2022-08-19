@@ -11,7 +11,7 @@ env:
   SERVICE_NAME: producthierarchy
   APP_NAME: extractor-data-integrity
   APP_TYPE: extractor-data-integrity
-  NEWRELIC_APP_NAME: producthierarchy-service-extractor-data-integrity-n-stage
+  NEWRELIC_APP_NAME: prodhier-service-ext-data-integrity-n-stage
   RELEASE_APP_NAME: ext-data-integrity
   APP_CREDENTIALS: ${{secrets.APPLICATION_CREDENTIALS_EXTRACTOR_DATA_INTEGRITY}}
 
@@ -29,7 +29,7 @@ jobs:
         id: get-deploy-version
         run: |
           cat ./${{env.APP_NAME}}/deployed-versions/stage.txt
-          DOCKER_TAG_NAME=$(cat ./${{env.APP_NAME}}/deployed-versions/stage.txt | grep -v \"^$\" | tail -n 1 )
+          DOCKER_TAG_NAME=$(cat ./${{env.APP_NAME}}/deployed-versions/stage.txt | grep -v -e '^[[:space:]]*$' -e '^#' )
           #$(grep -v \"^$\" ./${{env.APP_NAME}}/deployed-versions/stage.txt | tail -n 1 | egrep -o \"[0-9]+.[0-9]+.[0-9]+\")
           echo current stage version to deploy is $DOCKER_TAG_NAME
           echo "::set-output name=current_version::$DOCKER_TAG_NAME"
