@@ -11,7 +11,7 @@ env:
   SERVICE_NAME: producthierarchy
   APP_NAME: extractor
   APP_TYPE: extractor
-  NEWRELIC_APP_NAME: producthierarchy-extractor-n-stage
+  NEWRELIC_APP_NAME: producthierarchy-service-extractor-n-stage
   APP_CREDENTIALS: ${{secrets.APPLICATION_CREDENTIALS_EXTRACTOR}}
 
 

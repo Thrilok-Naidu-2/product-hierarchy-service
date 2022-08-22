@@ -11,7 +11,7 @@ env:
   SERVICE_NAME: producthierarchy
   APP_NAME: extractor-data-integrity
   APP_TYPE: extractor-data-integrity
-  NEWRELIC_APP_NAME: producthierarchy-service-extractor-data-integrity-n-prod
+  NEWRELIC_APP_NAME: prodhier-service-ext-data-integrity-n-prod
   APP_CREDENTIALS: ${{secrets.APPLICATION_CREDENTIALS_EXTRACTOR_DATA_INTEGRITY}}
 
 jobs:
