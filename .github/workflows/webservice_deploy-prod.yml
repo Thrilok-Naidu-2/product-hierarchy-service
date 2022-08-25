@@ -11,7 +11,7 @@ env:
   SERVICE_NAME: producthierarchy
   APP_NAME: webservice
   APP_TYPE: webservice
-  NEWRELIC_APP_NAME: producthierarchy-service-webservice-n-prod
+  NEWRELIC_APP_NAME: producthierarchy-service-webservice-blue-prod
   APP_CREDENTIALS: ${{secrets.APPLICATION_CREDENTIALS_WEBSERVICE}}
 
 jobs:
