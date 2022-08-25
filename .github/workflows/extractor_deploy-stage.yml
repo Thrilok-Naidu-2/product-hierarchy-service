@@ -1,4 +1,4 @@
-name: producthierarchy-extractor-deploy-stage
+name: producthierarchy-service-extractor-deploy-stage
 on:
   push:
     branches:
