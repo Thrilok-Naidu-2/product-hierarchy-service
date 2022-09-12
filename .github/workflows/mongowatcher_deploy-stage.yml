@@ -10,9 +10,9 @@ on:
 env:
   SERVICE_NAME: producthierarchy
   APP_NAME: mongowatcher
-  APP_TYPE: extractor
+  APP_TYPE: mongowatcher
   NEWRELIC_APP_NAME: producthierarchy-service-mongowatcher-n-stage
-  APP_CREDENTIALS: ${{secrets.APPLICATION_CREDENTIALS_EXTRACTOR}}
+  APP_CREDENTIALS: ${{secrets.APPLICATION_CREDENTIALS_MONGOWATCHER}}
 
 
 jobs:
