@@ -6,7 +6,6 @@ on:
     paths:
       - 'mongowatcher/deployed-versions/stage.txt'
 
-
 env:
   SERVICE_NAME: producthierarchy
   APP_NAME: mongowatcher
