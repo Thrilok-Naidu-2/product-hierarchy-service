@@ -1,11 +1,10 @@
-name: producthierarchy-mongowatcher-deploy-dev
+name: producthierarchy-mongowatcher-deploy-stage
 on:
   push:
     branches:
       - master
     paths:
       - 'mongowatcher/deployed-versions/stage.txt'
-
 
 env:
   SERVICE_NAME: producthierarchy
@@ -16,9 +15,9 @@ env:
 
 
 jobs:
-  deploy-to-kube-dev:
+  deploy-to-kube-stage:
     runs-on: ubuntu-latest
-    environment: dev
+    environment: stage
     outputs:
       VERSION_TO_DEPLOY: ${{steps.get-deploy-version.outputs.current_version}}
     steps:
