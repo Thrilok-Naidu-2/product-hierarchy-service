@@ -2,7 +2,6 @@ package com.marksandspencer.extractor.domain.kafka;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
-import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 import com.marksandspencer.extractor.domain.LanguageDescription;
 import com.marksandspencer.extractor.domain.NodeData;
 import org.apache.commons.lang3.builder.EqualsBuilder;
