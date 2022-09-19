@@ -1,0 +1,83 @@
+package com.marksandspencer.extractor.handler;
+
+import com.marksandspencer.extractor.domain.event.ProductHierarchyEvent;
+import com.marksandspencer.extractor.domain.event.ProductHierarchyNode;
+import com.marksandspencer.extractor.domain.kafka.RawProductHierarchyEvent;
+import com.marksandspencer.extractor.kafka.KafkaMessageSender;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Component;
+
+import java.time.Instant;
+
+@Component
+public class EventCreationHandler {
+
+    private final Logger logger = LoggerFactory.getLogger(this.getClass());
+
+    private final KafkaMessageSender kafkaMessageSender;
+
+    private static final String CONTENT_TYPE = "application/json";
+
+    private static final String SOURCE = "/api/producthierarchy/v1";
+
+    private static final String SUBJECT = "/api/producthierarchy/v1/id/";
+
+
+    private static final String SPEC_VERSION = "1.0";
+
+    private static final String TYPE = "enterpriseservices.producthierarchy.all";
+
+    @Autowired
+    public EventCreationHandler(final KafkaMessageSender kafkaMessageSender) {
+        this.kafkaMessageSender = kafkaMessageSender;
+    }
+
+    public void process(final RawProductHierarchyEvent rawProductHierarchyEvent) {
+        final ProductHierarchyEvent productHierarchyEvent = buildEvent(rawProductHierarchyEvent);
+        try {
+            kafkaMessageSender.sendMessage(productHierarchyEvent);
+        } catch (Exception e) {
+            logger.error("Error occurred while sending Product Hierarchy Event", productHierarchyEvent.toString());
+        }
+    }
+
+    public ProductHierarchyEvent buildEvent(RawProductHierarchyEvent rawProductHierarchyEvent) {
+        ProductHierarchyEvent productHierarchyEvent = new ProductHierarchyEvent();
+        RawProductHierarchyEvent.DocumentKey documentKey = rawProductHierarchyEvent.getDocumentKey();
+
+        if (documentKey != null) {
+            String articleId = documentKey.getId();
+            productHierarchyEvent.setSubject(SUBJECT + articleId);
+        }
+        productHierarchyEvent.setDatacontenttype(CONTENT_TYPE);
+        productHierarchyEvent.setSource(SOURCE);
+        productHierarchyEvent.setSpecversion(SPEC_VERSION);
+        RawProductHierarchyEvent.IdData idData = rawProductHierarchyEvent.getId();
+        String id = idData.getData();
+        productHierarchyEvent.setId(id);
+        productHierarchyEvent.setType(TYPE);
+        RawProductHierarchyEvent.ClusterTime clusterTime = rawProductHierarchyEvent.getClusterTime();
+        Instant time = Instant.ofEpochMilli(clusterTime.getClusterTimeStamp().getT() * 1000);
+        productHierarchyEvent.setTime(time);
+        ProductHierarchyNode fullProduct = mapProductHierarchy(rawProductHierarchyEvent, productHierarchyEvent);
+        productHierarchyEvent.setData(fullProduct);
+
+        return productHierarchyEvent;
+    }
+
+    private ProductHierarchyNode mapProductHierarchy(final RawProductHierarchyEvent rawProductHierarchyEvent, final ProductHierarchyEvent productEvent) {
+
+        com.marksandspencer.extractor.domain.event.ProductHierarchyNode productHierarchyNode = new com.marksandspencer.extractor.domain.event.ProductHierarchyNode();
+        productHierarchyNode.setValue(rawProductHierarchyEvent.getFullDocument().getId());
+        productHierarchyNode.setLevel(rawProductHierarchyEvent.getFullDocument().getLevel() == null ? null : rawProductHierarchyEvent.getFullDocument().getLevel());
+        productHierarchyNode.setDescription(rawProductHierarchyEvent.getFullDocument().getDescription() == null ? null : rawProductHierarchyEvent.getFullDocument().getDescription());
+        productHierarchyNode.setDescriptions(rawProductHierarchyEvent.getFullDocument().getDescriptions() == null ? null : rawProductHierarchyEvent.getFullDocument().getDescriptions());
+        productHierarchyNode.setParents(rawProductHierarchyEvent.getFullDocument().getParents() == null ? null : rawProductHierarchyEvent.getFullDocument().getParents());
+		return productHierarchyNode;
+
+    }
+
+
+}
