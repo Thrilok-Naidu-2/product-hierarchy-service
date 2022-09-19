@@ -71,10 +71,10 @@ public class EventCreationHandler {
 
         com.marksandspencer.extractor.domain.event.ProductHierarchyNode productHierarchyNode = new com.marksandspencer.extractor.domain.event.ProductHierarchyNode();
         productHierarchyNode.setValue(rawProductHierarchyEvent.getFullDocument().getId());
-        productHierarchyNode.setLevel(rawProductHierarchyEvent.getFullDocument().getLevel() == null ? null : rawProductHierarchyEvent.getFullDocument().getLevel());
-        productHierarchyNode.setDescription(rawProductHierarchyEvent.getFullDocument().getDescription() == null ? null : rawProductHierarchyEvent.getFullDocument().getDescription());
-        productHierarchyNode.setDescriptions(rawProductHierarchyEvent.getFullDocument().getDescriptions() == null ? null : rawProductHierarchyEvent.getFullDocument().getDescriptions());
-        productHierarchyNode.setParents(rawProductHierarchyEvent.getFullDocument().getParents() == null ? null : rawProductHierarchyEvent.getFullDocument().getParents());
+        productHierarchyNode.setLevel(rawProductHierarchyEvent.getFullDocument().getLevel());
+        productHierarchyNode.setDescription(rawProductHierarchyEvent.getFullDocument().getDescription());
+        productHierarchyNode.setDescriptions(rawProductHierarchyEvent.getFullDocument().getDescriptions());
+        productHierarchyNode.setParents(rawProductHierarchyEvent.getFullDocument().getParents());
 		return productHierarchyNode;
 
     }
