@@ -29,9 +29,28 @@ public class EventCreationHandler {
 
     private static final String TYPE = "enterpriseservices.producthierarchy.all";
 
+    private static final String OP_DEL = "delete";
+
+
     @Autowired
     public EventCreationHandler(final KafkaMessageSender kafkaMessageSender) {
         this.kafkaMessageSender = kafkaMessageSender;
+    }
+
+    private enum EventType {
+        delete("deleted"),
+        replace("replaced"),
+        insert("inserted");
+
+        private final String value;
+
+        private EventType(String value) {
+            this.value = value;
+        }
+
+        public String getEventType() {
+            return value;
+        }
     }
 
     public void process(final RawProductHierarchyEvent rawProductHierarchyEvent) {
@@ -57,12 +76,17 @@ public class EventCreationHandler {
         RawProductHierarchyEvent.IdData idData = rawProductHierarchyEvent.getId();
         String id = idData.getData();
         productHierarchyEvent.setId(id);
-        productHierarchyEvent.setType(TYPE);
+        String rawEventType= rawProductHierarchyEvent.getOperationType();
+        productHierarchyEvent.setType(TYPE + "."+EventType.valueOf(rawEventType).getEventType());
         RawProductHierarchyEvent.ClusterTime clusterTime = rawProductHierarchyEvent.getClusterTime();
         Instant time = Instant.ofEpochMilli(clusterTime.getClusterTimeStamp().getT() * 1000);
         productHierarchyEvent.setTime(time);
-        ProductHierarchyNode fullProduct = mapProductHierarchy(rawProductHierarchyEvent, productHierarchyEvent);
-        productHierarchyEvent.setData(fullProduct);
+        if (rawEventType.equals(OP_DEL)) {
+            productHierarchyEvent.setData(null);
+        } else {
+            ProductHierarchyNode fullProduct = mapProductHierarchy(rawProductHierarchyEvent, productHierarchyEvent);
+            productHierarchyEvent.setData(fullProduct);
+        }
 
         return productHierarchyEvent;
     }

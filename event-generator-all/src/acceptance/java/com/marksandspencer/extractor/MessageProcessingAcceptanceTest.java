@@ -1,5 +1,6 @@
 package com.marksandspencer.extractor;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.marksandspencer.extractor.domain.event.ProductHierarchyEvent;
 import com.marksandspencer.extractor.domain.kafka.RawProductHierarchyEvent;
@@ -39,6 +40,7 @@ import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.not;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.springframework.boot.test.context.SpringBootTest.WebEnvironment.RANDOM_PORT;
 
 
@@ -63,6 +65,12 @@ public class MessageProcessingAcceptanceTest  {
 
 	@RegisterExtension
 	public static final KafkaContainerExtension KAFKA_CONTAINER_EXTENSION = new KafkaContainerExtension();
+
+	private static final String DELETE_INPUT_SAMPLE = "producthierarchy-deleted-raw-event.json";
+
+	private static final String EXPECTED_PRODUCT_HIERARCHY_EVENT_TYPE = "enterpriseservices.producthierarchy.all.deleted";
+
+	private static final String ID_1 = "826329BC90000000012B022C0100296E5A100466396FD89C6A4E46B869C9C39CCB3293463C5F6964003C46332D45583035000004";
 
 	@Value("${kafka.source-event-topic}")
 	private String topic;
@@ -169,5 +177,49 @@ public class MessageProcessingAcceptanceTest  {
 		final JsonNode invalidEventOutputJson = FileUtils.getJsonFromFile(INVALID_OUTPUT_EVENT_SAMPLE);
 		assertThat(invalidEventOutputJson.toString(), not(matchesJsonSchemaInClasspath(OUTPUT_EVENT_SCHEMA)));
 
+	}
+
+	    @Test
+    public void shouldSendDeleteProductHierarchyEvent() throws Exception {
+
+        Consumer<String, String> consumer = KAFKA_CONTAINER_EXTENSION.createConsumer();
+        consumer.subscribe(Collections.singletonList(productHierarchyOutputEventTopic));
+
+        final String supplierDeleteEvent = FileUtils.readFile(DELETE_INPUT_SAMPLE);
+        putMessageOnKafka(topic, supplierDeleteEvent);
+        productHierarchyListener.getLatch().await(kafkaTimeout, TimeUnit.MILLISECONDS);
+        Thread.sleep(1000);
+
+        final int giveUp = 1;
+        int noRecordsCount = 0;
+        while (true) {
+            final ConsumerRecords<String, String> receivedSupplierEvent = consumer.poll(Duration.ofMillis(1000));
+            if (receivedSupplierEvent.count() == 0) {
+                noRecordsCount++;
+                if (noRecordsCount > giveUp) {
+                    break;
+                } else {
+                    continue;
+                }
+            }
+            assertEquals(receivedSupplierEvent.isEmpty() , false);
+            pollKafkaTopicAndAssertEventDataOnDelete(receivedSupplierEvent);
+            consumer.commitAsync();
+        }
+
+        consumer.close();
+    }
+
+	private void pollKafkaTopicAndAssertEventDataOnDelete(ConsumerRecords<String, String> receivedProductHierarchyEvent) throws JsonProcessingException {
+		assertNotNull(receivedProductHierarchyEvent.records(new TopicPartition(productHierarchyOutputEventTopic, 0)).get(0), "Product Hierarchy Event not sent");
+		ProductHierarchyEvent productHierarchyEvent = new ObjectMapper().readValue(receivedProductHierarchyEvent.records(new TopicPartition(productHierarchyOutputEventTopic, 0)).get(0).value(), ProductHierarchyEvent.class);
+		assertDeletedEventData(productHierarchyEvent);
+	}
+
+	private void assertDeletedEventData(ProductHierarchyEvent productHierarchyEvent) {
+		testOutputEventSchema(productHierarchyEvent);
+		assertEquals(ID_1, productHierarchyEvent.getId());
+		assertNull(productHierarchyEvent.getData());
+		assertEquals(EXPECTED_PRODUCT_HIERARCHY_EVENT_TYPE, productHierarchyEvent.getType());
 	}
 }

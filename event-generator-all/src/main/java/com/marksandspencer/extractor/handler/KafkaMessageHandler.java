@@ -20,6 +20,9 @@ public class KafkaMessageHandler {
 
 	private final Logger logger = LoggerFactory.getLogger(this.getClass());
 
+	private static final String OP_DEL = "delete";
+
+
 	@Autowired
 	public KafkaMessageHandler(final KafkaMessageParser kafkaMessageParser, EventCreationHandler eventCreationHandler) {
 		this.kafkaMessageParser = kafkaMessageParser;
@@ -41,7 +44,7 @@ public class KafkaMessageHandler {
 	public void process(final RawProductHierarchyEvent message) {
 		ProductHierarchyNode productHierarchyNode = message.getFullDocument();
 		logWithEventId(message);
-		logWithProducHierarchyId(productHierarchyNode);
+		logWithProducHierarchyId(message);
 		eventCreationHandler.process(message);
 	}
 
@@ -53,8 +56,8 @@ public class KafkaMessageHandler {
 
 	}
 
-	private void logWithProducHierarchyId(final ProductHierarchyNode product) {
-		String productId = product.getId();
-		MDC.put("productHierarchyId", productId);
+	private void logWithProducHierarchyId(final RawProductHierarchyEvent message) {
+		String productHierarchyId = message.getDocumentKey().getId();
+		MDC.put("productHierarchyId", productHierarchyId);
 	}
 }
