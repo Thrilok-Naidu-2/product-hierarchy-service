@@ -76,8 +76,8 @@ public class EventCreationHandler {
         RawProductHierarchyEvent.IdData idData = rawProductHierarchyEvent.getId();
         String id = idData.getData();
         productHierarchyEvent.setId(id);
-        String rawEventType= rawProductHierarchyEvent.getOperationType();
-        productHierarchyEvent.setType(TYPE + "."+EventType.valueOf(rawEventType).getEventType());
+        String rawEventType = rawProductHierarchyEvent.getOperationType();
+        productHierarchyEvent.setType(TYPE + "." + EventType.valueOf(rawEventType).getEventType());
         RawProductHierarchyEvent.ClusterTime clusterTime = rawProductHierarchyEvent.getClusterTime();
         Instant time = Instant.ofEpochMilli(clusterTime.getClusterTimeStamp().getT() * 1000);
         productHierarchyEvent.setTime(time);
