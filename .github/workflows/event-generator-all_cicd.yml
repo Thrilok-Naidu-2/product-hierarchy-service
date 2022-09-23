@@ -12,7 +12,7 @@ on:
 
 env:
   SERVICE_NAME: producthierarchy
-  APP_NAME: event-generator-all
+  APP_NAME: events-generator-all
   APP_TYPE: extractor
   TAG_PREFIX: EVENT-GENERATOR-ALL
   APP_CREDENTIALS: ${{secrets.APPLICATION_CREDENTIALS_EVENT_GENERATOR_ALL}}
