@@ -11,13 +11,13 @@
                 <levelValue>[ignore]</levelValue>
                 <thread>[ignore]</thread>
             </fieldNames>
-            <customFields>{"app": "product-service-event-generator-all"}</customFields>
+            <customFields>{"app": "product-hierarchy-service-event-generator-all"}</customFields>
         </encoder>
     </appender>
 
 
     <!-- This logger is set as TRACE so that the CustomizableTraceInterceptor is invoked. -->
-    <logger name="product-service-event-generator-all-aop" additivity="false" level="trace">
+    <logger name="product-hierarchy-service-event-generator-all-aop" additivity="false" level="trace">
         <appender-ref ref="logstashConsoleAppender"/>
     </logger>
     <root level="INFO">

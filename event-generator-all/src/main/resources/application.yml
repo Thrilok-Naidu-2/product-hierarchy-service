@@ -59,8 +59,6 @@ kafka:
   group: gts-es-ds-product_hierarchy_event_generator-consumer-1
   dest-event-topic: gts-es-ds-a2030-product_hierarchy-full_doc_events
   concurrency: 2
-  handler:
-    baseProductUrl: product-service-local.dev.platform.mnscorp.net
 
 
 server:
@@ -117,7 +115,5 @@ kafka:
   group: gts-es-ds-product_hierarchy_event_generator-consumer-1
   concurrency: 2
   dest-event-topic: gts-es-ds-a2030-product_hierarchy-full_doc_events
-  handler:
-     baseProductUrl: product-service.dev.platform.mnscorp.net
 
 ---
