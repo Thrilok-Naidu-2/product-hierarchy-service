@@ -1,0 +1,33 @@
+{
+  "id": "8263240614000000012B022C0100296E5A100466396FD89C6A4E46B869C9C39CCB3293463C5F6964003C46322D4644000004" ,
+  "datacontenttype": "application/json" ,
+  "source": "/api/producthierarchy/v1" ,
+  "specversion": "1.0" ,
+  "subject": "/api/producthierarchy/v1/id/F2-FD" ,
+  "time": "2022-09-16T05:13:56Z" ,
+  "type": "enterpriseservices.producthierarchy.all" ,
+  "data": {
+    "value": "F2-FD" ,
+    "level": true ,
+    "description": "Food" ,
+    "descriptions": [
+      {
+        "description": "Food" ,
+        "language": "EN"
+      }
+    ] ,
+    "parents": [
+      {
+        "value": "MS" ,
+        "level": "01" ,
+        "description": "Marks and Spencer" ,
+        "descriptions": [
+          {
+            "description": "Marks and Spencer" ,
+            "language": "EN"
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "id": "826329BC90000000012B022C0100296E5A100466396FD89C6A4E46B869C9C39CCB3293463C5F6964003C46332D45583035000004" ,
+  "datacontenttype": "application/json" ,
+  "source": "/api/producthierarchy/v1" ,
+  "specversion": "1.0" ,
+  "subject": "/api/producthierarchy/v1/id/F3-EX05" ,
+  "time": "2022-09-20T13:13:52Z" ,
+  "type": "enterpriseservices.producthierarchy.all.deleted"
+}
