@@ -32,6 +32,10 @@
       "description": "Describes the type of event along with the operation performed" ,
       "type": "string"
     } ,
+    "idoc": {
+      "description": "SAP Idoc number which causes the event.",
+      "type": "string"
+    },
     "data": {
       "type": "object" ,
       "description": "The event payload." ,
