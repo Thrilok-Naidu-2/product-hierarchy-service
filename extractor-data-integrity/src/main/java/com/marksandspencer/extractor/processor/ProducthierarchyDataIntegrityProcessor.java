@@ -4,17 +4,23 @@ import com.marksandspencer.extractor.domain.kafka.I0882Message;
 import com.marksandspencer.extractor.domain.persistence.DataIntegrityResult;
 import com.marksandspencer.extractor.domain.persistence.NodeCountByLevelInfo;
 import com.marksandspencer.extractor.domain.persistence.ProductHierarchy;
+import com.marksandspencer.extractor.kafka.ksql.ProductHierarchyFullDocEventPullQuery;
 import com.marksandspencer.extractor.repository.ProductHierarchyRepository;
 import com.marksandspencer.helper.product.DataReconciliationHelper;
 import com.marksandspencer.helper.product.MdInterfaceItemComparator;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Map;
+import java.util.HashMap;
 
 @Component
 @Qualifier("ProducthierarchyDataIntegrityProcessor")
@@ -22,6 +28,15 @@ public class ProducthierarchyDataIntegrityProcessor implements DataIntegrityProc
 
 	@Autowired
 	ProductHierarchyRepository productHierarchyRepository;
+
+	@Autowired
+	ProductHierarchyFullDocEventPullQuery productHierarchyFullDocEventPullQuery;
+
+    @Value("${product.dataintegrity.shouldEnableEventStreamRecon:false}")
+	private boolean shouldEnableEventStreamRecon;
+
+	private final Logger logger = LoggerFactory.getLogger(this.getClass());
+
 
 	public ProducthierarchyDataIntegrityProcessor(final ProductHierarchyRepository productHierarchyRepository) {
 		this.productHierarchyRepository = productHierarchyRepository;
@@ -42,17 +57,25 @@ public class ProducthierarchyDataIntegrityProcessor implements DataIntegrityProc
 		dataIntegrityResult.setNodeCountByLevelInSap(new ArrayList<>());
 		dataIntegrityResult.setAdditionalNodeCountByLevelInMongo(new ArrayList<>());
 		dataIntegrityResult.setAdditionalNodeCountByLevelInSap(new ArrayList<>());
+		Map<String, List<String>> productHierarchyFullDocEventQueryResult = new HashMap<>();
+		List<String> productHierarchyDeleteEventSent = new ArrayList<>();
 
+		if (shouldEnableEventStreamRecon) {
+			dataIntegrityResult.setMissingProductHierarchyEventsCountByLevel(new ArrayList<>());
+			productHierarchyFullDocEventQueryResult = productHierarchyFullDocEventPullQuery.getProductHierarchyFullDocEvents(startTime.toEpochMilli(), endTime.toEpochMilli());
+			productHierarchyDeleteEventSent = productHierarchyFullDocEventPullQuery.getDelProductHierarchyFullDocEvents(startTime.toEpochMilli(), endTime.toEpochMilli());
+			dataIntegrityResult.setDeletedProductHierarchyEventSent(productHierarchyDeleteEventSent);
+		}
 		final List<I0882Message.MdArthierStats> articlehierStatusList = mdInterface.getMdArthierStatsList();
 
 		for (I0882Message.MdArthierStats mdArthierStats : articlehierStatusList) {
-			reconcileArticleHierarchyByLevel(mdArthierStats, dataIntegrityResult);
+			reconcileArticleHierarchyByLevel(mdArthierStats, dataIntegrityResult, productHierarchyFullDocEventQueryResult);
 		}
 
 		return dataIntegrityResult;
 	}
 
-	private void reconcileArticleHierarchyByLevel(final I0882Message.MdArthierStats mdArthierStats, final DataIntegrityResult dataIntegrityResult) {
+	private void reconcileArticleHierarchyByLevel(final I0882Message.MdArthierStats mdArthierStats, final DataIntegrityResult dataIntegrityResult, Map<String, List<String>> productHierarchyFullDocEventQueryResult) {
 
 		long nodeCountInMongo = productHierarchyRepository.countByLevel(mdArthierStats.getHierarchyLevel());
 		long nodeCountInSap = DataReconciliationHelper.getLongForString(mdArthierStats.getNodeCount());
@@ -60,13 +83,26 @@ public class ProducthierarchyDataIntegrityProcessor implements DataIntegrityProc
 		long additionalNodeCountInMongo = 0L;
 		long additionalNodeCountInSap = 0L;
 
+		String level = mdArthierStats.getHierarchyLevel();
+
 		if (nodeCountInMongo > nodeCountInSap) {
 			additionalNodeCountInMongo = nodeCountInMongo - nodeCountInSap;
+			logger.warn("Additional Node Count of " + additionalNodeCountInMongo + " has been found at level " + level + " in Mongo" );
 		} else {
 			additionalNodeCountInSap = nodeCountInSap - nodeCountInMongo;
+			logger.warn("Additional Node Count of " + additionalNodeCountInSap + " has been found at level " + level + " in Sap");
 		}
 
-		String level = mdArthierStats.getHierarchyLevel();
+
+		if(shouldEnableEventStreamRecon) {
+			long nodeCountInEvent = productHierarchyFullDocEventQueryResult.get(mdArthierStats.getHierarchyLevel()).size();
+			long missingNodeCountInEvent = 0L;
+			if (nodeCountInEvent < nodeCountInSap) {
+				missingNodeCountInEvent = nodeCountInSap - nodeCountInEvent;
+				logger.warn("Missing Node Count of " + missingNodeCountInEvent + " has been found at level " + level + " in public events");
+			}
+			dataIntegrityResult.getMissingProductHierarchyEventsCountByLevel().add(createNodeCountByLevelInfo(level, missingNodeCountInEvent));
+		}
 
 		dataIntegrityResult.getNodeCountByLevelInMongo().add(createNodeCountByLevelInfo(level, nodeCountInMongo));
 		dataIntegrityResult.getNodeCountByLevelInSap().add(createNodeCountByLevelInfo(level, nodeCountInSap));

@@ -1,6 +1,8 @@
 product:
   apiKey: DummyKey
   endpoint: http://localhost
+  dataintegrity:
+    shouldEnableEventStreamRecon: true
 spring:
   main:
     allow-bean-definition-overriding: true
@@ -53,7 +55,13 @@ kafka:
   concurrency: 2
   handler:
     baseProductUrl: producthierarchy-service-local.dev.platform.mnscorp.net
-
+ksqlDB:
+  host: pksqlc-pjrx2.northeurope.azure.confluent.cloud
+  port: 443
+  executeQuery:
+    maxResultRows: 100000
+  eventWindowInHours: 12
+  productHierarchyFullDocumentEventStream: PRODUCTHIERARCHY_FULL_DOC_EVENTS_STREAM
 server:
   port: 8080
 
@@ -116,7 +124,7 @@ security:
 kafka:
   timeout: 10000
   topic: gts-es-ds-i0882-pvt
-  group: gts-es-ds-producthierarchy_ext_data_int_i0882-consumer
+  group: gts-es-ds-producthierarchy_ext_data_int_i0882-consumer_1
   concurrency: 2
   handler:
      baseProductUrl: producthierarchy-service.dev.platform.mnscorp.net
