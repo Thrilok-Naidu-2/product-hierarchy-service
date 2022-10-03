@@ -6,6 +6,7 @@
   "subject": "/api/producthierarchy/v1/id/F2-FD" ,
   "time": "2022-09-16T05:13:56Z" ,
   "type": "enterpriseservices.producthierarchy.all.replaced" ,
+  "idoc": "0000003935588629",
   "data": {
     "value": "F2-FD" ,
     "level": "02" ,

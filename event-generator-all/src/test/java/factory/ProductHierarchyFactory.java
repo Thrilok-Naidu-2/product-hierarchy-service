@@ -41,6 +41,8 @@ public class ProductHierarchyFactory {
 
     private static final String PARENT_LEVEL = "01";
 
+    private static final String IDOC = "0000003935588629";
+
     public static RawProductHierarchyEvent buildRawProductHierarchyEvent() {
 
         RawProductHierarchyEvent rawProductHierarchyEvent = new RawProductHierarchyEvent();
@@ -85,6 +87,7 @@ public class ProductHierarchyFactory {
 		productHierarchyNode.setDescriptions(languageDescriptions);
 		productHierarchyNode.setLevel(LEVEL);
 		productHierarchyNode.setDescription(DESCRIPTION);
+		productHierarchyNode.setSourceTransactionId(IDOC);
 		return productHierarchyNode;
     }
 
@@ -126,6 +129,7 @@ public class ProductHierarchyFactory {
         productHierarchyEvent.setTime(instant);
         productHierarchyEvent.setType(TYPE);
         productHierarchyEvent.setSubject(SUBJECT);
+        productHierarchyEvent.setIdoc(IDOC);
         com.marksandspencer.extractor.domain.event.ProductHierarchyNode productHierarchyNode = buildData();
         productHierarchyEvent.setData(productHierarchyNode);
         return productHierarchyEvent;

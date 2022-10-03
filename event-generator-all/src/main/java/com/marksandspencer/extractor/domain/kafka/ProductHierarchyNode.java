@@ -27,15 +27,19 @@ public class ProductHierarchyNode {
     @JsonProperty
     private List<NodeData> parents;
 
+    @JsonProperty
+    private String sourceTransactionId;
+
     public ProductHierarchyNode() {
     }
 
-    public ProductHierarchyNode(final String value, final String level, final String description, final List<LanguageDescription> descriptions, final List<NodeData> parents, final boolean isLeafNode) {
+    public ProductHierarchyNode(final String value, final String level, final String description, final List<LanguageDescription> descriptions, final List<NodeData> parents, final boolean isLeafNode, final String sourceTransactionId) {
         this.id = value;
         this.level = level;
         this.description = description;
         this.descriptions = descriptions;
         this.parents = parents;
+        this.sourceTransactionId = sourceTransactionId;
     }
 
     public String getId() {
@@ -78,6 +82,13 @@ public class ProductHierarchyNode {
         this.parents = parents;
     }
 
+    public String getSourceTransactionId() {
+        return sourceTransactionId;
+    }
+
+    public void setSourceTransactionId(String sourceTransactionId) {
+        this.sourceTransactionId = sourceTransactionId;
+    }
 
     @Override
     public boolean equals(final Object o) {
@@ -93,6 +104,7 @@ public class ProductHierarchyNode {
                 .append(description, node.description)
                 .append(descriptions, node.descriptions)
                 .append(parents, node.parents)
+                .append(sourceTransactionId, node.sourceTransactionId)
                 .isEquals();
     }
 
@@ -104,6 +116,7 @@ public class ProductHierarchyNode {
                 .append(description)
                 .append(descriptions)
                 .append(parents)
+                .append(sourceTransactionId)
                 .toHashCode();
     }
 
@@ -115,6 +128,7 @@ public class ProductHierarchyNode {
                 + ", description='" + description + '\''
                 + ", descriptions='" + descriptions + '\''
                 + ", parents=" + parents
+                + ", sourceTransactionId=" + sourceTransactionId
                 + '}';
     }
 }
