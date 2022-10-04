@@ -86,6 +86,7 @@ public class EventCreationHandler {
         } else {
             ProductHierarchyNode fullProduct = mapProductHierarchy(rawProductHierarchyEvent, productHierarchyEvent);
             productHierarchyEvent.setData(fullProduct);
+            productHierarchyEvent.setIdoc(rawProductHierarchyEvent.getFullDocument().getSourceTransactionId());
         }
 
         return productHierarchyEvent;

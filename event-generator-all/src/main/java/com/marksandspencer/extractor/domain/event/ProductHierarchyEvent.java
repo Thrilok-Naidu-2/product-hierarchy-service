@@ -24,6 +24,8 @@ public class ProductHierarchyEvent {
 
 	private String subject;
 
+	private String idoc;
+
 	@JsonSerialize(using = CustomInstantIsoSerializer.class)
 	@JsonDeserialize(using = CustomInstantIsoDeserializer.class)
 	private Instant time;
@@ -96,6 +98,13 @@ public class ProductHierarchyEvent {
 		this.type = type;
 	}
 
+	public String getIdoc() {
+		return idoc;
+	}
+
+	public void setIdoc(String idoc) {
+		this.idoc = idoc;
+	}
 
 	@Override
 	public boolean equals(Object o) {
@@ -115,6 +124,7 @@ public class ProductHierarchyEvent {
 				.append(subject, that.subject)
 				.append(time, that.time)
 				.append(type, that.type)
+				.append(idoc, that.idoc)
 				.isEquals();
 	}
 
@@ -129,6 +139,7 @@ public class ProductHierarchyEvent {
 				.append(subject)
 				.append(time)
 				.append(type)
+				.append(idoc)
 				.toHashCode();
 	}
 
@@ -143,6 +154,7 @@ public class ProductHierarchyEvent {
 				.append("subject", subject)
 				.append("time", time)
 				.append("type", type)
+				.append("idoc", idoc)
 				.toString();
 	}
 
