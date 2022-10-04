@@ -8,7 +8,11 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
-import java.util.*;
+import java.util.Map;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Collections;
+import java.util.ArrayList;
 import java.util.concurrent.ExecutionException;
 import java.util.stream.Collectors;
 
@@ -16,6 +20,7 @@ import java.util.stream.Collectors;
 public class ProductHierarchyFullDocEventPullQuery {
 
     private static final String ID = "ID";
+
     private static final String SUBJECT = "SUBJECT";
 
     @Value("${ksqlDB.productHierarchyFullDocumentEventStream}")

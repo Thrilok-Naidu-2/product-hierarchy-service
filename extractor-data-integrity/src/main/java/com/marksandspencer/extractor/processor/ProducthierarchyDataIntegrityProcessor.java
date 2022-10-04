@@ -98,14 +98,14 @@ public class ProducthierarchyDataIntegrityProcessor implements DataIntegrityProc
 		}
 
 
-		if(shouldEnableEventStreamRecon) {
+		if (shouldEnableEventStreamRecon) {
 			long nodeCountInEvent = productHierarchyFullDocEventQueryResult.get(mdArthierStats.getHierarchyLevel()).size();
 			long missingNodeCountInEvent = 0L;
 			if (nodeCountInEvent < nodeCountInSap) {
 				missingNodeCountInEvent = nodeCountInSap - nodeCountInEvent;
 				if (missingNodeCountInEvent > 0) {
 					logger.warn("Missing Node Count of " + missingNodeCountInEvent + " has been found at level " + level + " in public events");
-				} ;
+				}
 			}
 			dataIntegrityResult.getMissingProductHierarchyEventsCountByLevel().add(createNodeCountByLevelInfo(level, missingNodeCountInEvent));
 		}
