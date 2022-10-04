@@ -100,7 +100,7 @@ public class ProducthierarchyDataIntegrityProcessor implements DataIntegrityProc
 
 		if (shouldEnableEventStreamRecon) {
 			if (productHierarchyFullDocEventQueryResult != null) {
-				long nodeCountInEvent = productHierarchyFullDocEventQueryResult.get(mdArthierStats.getHierarchyLevel()).size();
+				long nodeCountInEvent = productHierarchyFullDocEventQueryResult.get(mdArthierStats.getHierarchyLevel()) != null ? productHierarchyFullDocEventQueryResult.get(mdArthierStats.getHierarchyLevel()).size() : 0L;
 				long missingNodeCountInEvent = 0L;
 				if (nodeCountInEvent < nodeCountInSap) {
 					missingNodeCountInEvent = nodeCountInSap - nodeCountInEvent;
