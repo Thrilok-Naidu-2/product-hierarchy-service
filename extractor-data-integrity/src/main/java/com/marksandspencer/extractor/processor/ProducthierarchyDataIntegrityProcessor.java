@@ -87,10 +87,14 @@ public class ProducthierarchyDataIntegrityProcessor implements DataIntegrityProc
 
 		if (nodeCountInMongo > nodeCountInSap) {
 			additionalNodeCountInMongo = nodeCountInMongo - nodeCountInSap;
-			logger.warn("Additional Node Count of " + additionalNodeCountInMongo + " has been found at level " + level + " in Mongo" );
+			if (additionalNodeCountInMongo > 0) {
+				logger.warn("Additional Node Count of " + additionalNodeCountInMongo + " has been found at level " + level + " in Mongo");
+			}
 		} else {
 			additionalNodeCountInSap = nodeCountInSap - nodeCountInMongo;
-			logger.warn("Additional Node Count of " + additionalNodeCountInSap + " has been found at level " + level + " in Sap");
+			if (additionalNodeCountInSap > 0) {
+				logger.warn("Additional Node Count of " + additionalNodeCountInSap + " has been found at level " + level + " in Sap");
+			}
 		}
 
 
@@ -99,7 +103,9 @@ public class ProducthierarchyDataIntegrityProcessor implements DataIntegrityProc
 			long missingNodeCountInEvent = 0L;
 			if (nodeCountInEvent < nodeCountInSap) {
 				missingNodeCountInEvent = nodeCountInSap - nodeCountInEvent;
-				logger.warn("Missing Node Count of " + missingNodeCountInEvent + " has been found at level " + level + " in public events");
+				if (missingNodeCountInEvent > 0) {
+					logger.warn("Missing Node Count of " + missingNodeCountInEvent + " has been found at level " + level + " in public events");
+				} ;
 			}
 			dataIntegrityResult.getMissingProductHierarchyEventsCountByLevel().add(createNodeCountByLevelInfo(level, missingNodeCountInEvent));
 		}

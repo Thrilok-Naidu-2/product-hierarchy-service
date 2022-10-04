@@ -65,7 +65,7 @@ public class ProductHierarchyFullDocEventPullQuery {
         } catch (ExecutionException | InterruptedException e) {
             logger.error("Event recon failed", e);
         }
-        logger.info("streamDataMap size:" + streamDataMap.size());
+        logger.info("streamDataMap size non Deleted Events:" + streamDataMap.size());
         return streamDataMap;
     }
 
@@ -81,7 +81,7 @@ public class ProductHierarchyFullDocEventPullQuery {
         } catch (ExecutionException | InterruptedException e) {
             logger.error("Event recon failed", e);
         }
-        logger.info("streamDataMap size:" + streamDataMap.size());
+        logger.info("streamDataMap size for Delete Event:" + streamDataMap.size());
         return streamDataMap;
     }
 }
