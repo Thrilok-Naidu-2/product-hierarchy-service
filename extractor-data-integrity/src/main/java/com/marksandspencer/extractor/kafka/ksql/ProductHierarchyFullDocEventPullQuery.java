@@ -13,7 +13,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Collections;
 import java.util.ArrayList;
-import java.util.concurrent.ExecutionException;
 import java.util.stream.Collectors;
 
 @Component
@@ -67,7 +66,7 @@ public class ProductHierarchyFullDocEventPullQuery {
                                                     obj1 -> obj1.getString(ID),
                                                     Collectors
                                                             .toList())));
-        } catch (ExecutionException | InterruptedException e) {
+        } catch (Exception e) {
             logger.error("Event recon failed", e);
         }
         logger.info("streamDataMap size non Deleted Events:" + streamDataMap.size());
@@ -77,16 +76,16 @@ public class ProductHierarchyFullDocEventPullQuery {
     public List<String> getDelProductHierarchyFullDocEvents(long startTime, long endTime) {
         String pullQuerySql = new StringBuilder(DEL_EVENT_PULL_QUERY_SQL_1).append(productHierarchyFullDocumentEventStream).append(DEL_EVENT_PULL_QUERY_SQL_2).append(startTime)
                 .append(DEL_EVENT_PULL_QUERY_SQL_3).append(endTime).append(DEL_EVENT_PULL_QUERY_SQL_4).toString();
-        List<String> streamDataMap = new ArrayList<>();
+        List<String> streamDataList = new ArrayList<>();
         Map<String, Object> properties = Collections.singletonMap("auto.offset.reset", "earliest");
         try {
             List<Row> streamData = ksqlDbClient.executeQuery(pullQuerySql, properties).get();
-            streamDataMap = streamData.stream().map(row -> row.asObject()).map(obj1 -> obj1.getString(SUBJECT)
+            streamDataList = streamData.stream().map(row -> row.asObject()).map(obj1 -> obj1.getString(SUBJECT)
                     .substring(obj1.getString(SUBJECT).indexOf(EVENT_SUBJECT) + EVENT_SUBJECT.length())).collect(Collectors.toList());
-        } catch (ExecutionException | InterruptedException e) {
+        } catch (Exception e) {
             logger.error("Event recon failed", e);
         }
-        logger.info("streamDataMap size for Delete Event:" + streamDataMap.size());
-        return streamDataMap;
+        logger.info("streamDataMap size for Delete Event:" + streamDataList.size());
+        return streamDataList;
     }
 }
