@@ -1,0 +1,16 @@
+DDL for streams that were created for Product Hierarchy event recon
+
+CREATE STREAM PRODUCTHIERARCHY_EVENTS (
+        ID STRING,
+        DATA STRUCT<LEVEL STRING>,
+        TYPE STRING,
+        SUBJECT STRING
+        ) WITH (KAFKA_TOPIC='gts-es-ds-a2030-product_hierarchy-full_doc_events', KEY_FORMAT='KAFKA', VALUE_FORMAT='JSON');
+
+
+CREATE STREAM PRODUCTHIERARCHY_FULL_DOC_EVENTS_STREAM
+        AS SELECT  SE.ID ID,
+                   SE.DATA->LEVEL LEVEL,
+                   SE.TYPE TYPE,
+                   SE.SUBJECT SUBJECT
+                   FROM PRODUCTHIERARCHY_EVENTS SE EMIT CHANGES;
