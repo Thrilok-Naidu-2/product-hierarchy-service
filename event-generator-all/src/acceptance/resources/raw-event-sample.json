@@ -1,0 +1,49 @@
+{
+  "operationType": "replace" ,
+  "fullDocument": {
+    "_id": "F2-FD" ,
+    "level": "02" ,
+    "description": "Food" ,
+    "descriptions": [
+      {
+        "description": "Food" ,
+        "language": "EN"
+      }
+    ] ,
+    "leafNode": false ,
+    "lastUpdated": 1662985288610 ,
+    "lastUpdatedSource": 1645023841000 ,
+    "messageId": "ac8772328f3911ecacb400001a7619bb01" ,
+    "sourceTransactionId": "0000003935588629" ,
+    "parents": [
+      {
+        "value": "MS" ,
+        "level": "01" ,
+        "description": "Marks and Spencer" ,
+        "descriptions": [
+          {
+            "description": "Marks and Spencer" ,
+            "language": "EN"
+          }
+        ]
+      }
+    ] ,
+    "_class": "com.marksandspencer.extractor.domain.persistence.ProductHierarchy"
+  } ,
+  "ns": {
+    "db": "dev-es-0001" ,
+    "coll": "ProductHierarchy"
+  } ,
+  "documentKey": {
+    "_id": "F2-FD"
+  } ,
+  "clusterTime": {
+    "$timestamp": {
+      "t": 1663305236 ,
+      "i": 0
+    }
+  } ,
+  "_id": {
+    "_data": "8263240614000000012B022C0100296E5A100466396FD89C6A4E46B869C9C39CCB3293463C5F6964003C46322D4644000004"
+  }
+}

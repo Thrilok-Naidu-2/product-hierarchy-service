@@ -1,0 +1,20 @@
+{
+  "operationType": "delete" ,
+  "fullDocument": null ,
+  "ns": {
+    "db": "dev-es-0001" ,
+    "coll": "ProductHierarchy"
+  } ,
+  "documentKey": {
+    "_id": "F3-EX05"
+  } ,
+  "clusterTime": {
+    "$timestamp": {
+      "t": 1663679632 ,
+      "i": 0
+    }
+  } ,
+  "_id": {
+    "_data": "826329BC90000000012B022C0100296E5A100466396FD89C6A4E46B869C9C39CCB3293463C5F6964003C46332D45583035000004"
+  }
+}

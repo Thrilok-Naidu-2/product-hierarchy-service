@@ -53,6 +53,12 @@ public class DataIntegrityResult {
 	private List<NodeCountByLevelInfo> additionalNodeCountByLevelInMongo;
 
 	@JsonProperty
+	private List<NodeCountByLevelInfo> missingProductHierarchyEventsCountByLevel;
+
+	@JsonProperty
+	private List<String> deletedProductHierarchyEventSent;
+
+	@JsonProperty
 	@LastModifiedDate
 	@Indexed(name = "lastUpdated_1", background = true)
 	@JsonSerialize(using = CustomLocalDateIsoSerializer.class)
@@ -153,6 +159,22 @@ public class DataIntegrityResult {
 		this.iDocInMongo = iDocInMongo;
 	}
 
+	public List<NodeCountByLevelInfo> getMissingProductHierarchyEventsCountByLevel() {
+		return missingProductHierarchyEventsCountByLevel;
+	}
+
+	public void setMissingProductHierarchyEventsCountByLevel(List<NodeCountByLevelInfo> missingProductHierarchyEventsCountByLevel) {
+		this.missingProductHierarchyEventsCountByLevel = missingProductHierarchyEventsCountByLevel;
+	}
+
+	public List<String> getDeletedProductHierarchyEventSent() {
+		return deletedProductHierarchyEventSent;
+	}
+
+	public void setDeletedProductHierarchyEventSent(List<String> deletedProductHierarchyEventSent) {
+		this.deletedProductHierarchyEventSent = deletedProductHierarchyEventSent;
+	}
+
 	@Override
 	public String toString() {
 		return "DataIntegrityResult {"
@@ -165,6 +187,8 @@ public class DataIntegrityResult {
 				+ ", nodeCountByLevelInMongo='" + nodeCountByLevelInMongo + '\''
 				+ ", additionalNodeCountByLevelInSap='" + additionalNodeCountByLevelInSap + '\''
 				+ ", additionalNodeCountByLevelInMongo='" + additionalNodeCountByLevelInMongo + '\''
+				+ ", missingProductHierarchyEventsCountByLevel='" + missingProductHierarchyEventsCountByLevel + '\''
+				+ ", deletedProductHierarchyEventSent='" + deletedProductHierarchyEventSent + '\''
 				+ ", lastUpdated=" + lastUpdated
 				+ ", lastUpdatedSource=" + lastUpdatedSource
 				+ '}';

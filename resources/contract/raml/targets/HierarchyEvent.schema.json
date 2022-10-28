@@ -1,0 +1,170 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#" ,
+  "type": "object" ,
+  "properties": {
+    "id": {
+      "description": "Universally unique id." ,
+      "type": "string"
+    } ,
+    "datacontenttype": {
+      "description": "Content type of the data attribute." ,
+      "type": "string" ,
+      "default": "application/json"
+    } ,
+    "source": {
+      "description": "Source API and its version" ,
+      "type": "string"
+    } ,
+    "specversion": {
+      "description": "The version of the CloudEvents specification which the event uses." ,
+      "type": "string"
+    } ,
+    "subject": {
+      "description": "URI to the original data for which the event is generated." ,
+      "type": "string"
+    } ,
+    "time": {
+      "description": "Timestamp of when the occurrence happened." ,
+      "type": "string" ,
+      "format": "date-time"
+    } ,
+    "type": {
+      "description": "Describes the type of event along with the operation performed" ,
+      "type": "string"
+    } ,
+    "idoc": {
+      "description": "SAP Idoc number which causes the event.",
+      "type": "string"
+    },
+    "data": {
+      "type": "object" ,
+      "description": "The event payload." ,
+      "properties": {
+        "value": {
+          "description": "Unique ID of the node within the hierarchy. Mapped from I0160 ArtHierNode/HierNode" ,
+          "type": "string" ,
+          "maxLength": 18
+        } ,
+        "level": {
+          "description": "Level of the node in the hierarchy. Mapped from I0160 ArtHierNode/HierLevel" ,
+          "type": "string" ,
+          "enum": [
+            "01" ,
+            "02" ,
+            "03" ,
+            "04" ,
+            "05" ,
+            "06" ,
+            "07" ,
+            "08" ,
+            "NotDefined"
+          ]
+        } ,
+        "description": {
+          "description": "Textual definition (Name) of the node. Mapped from I0160 ArtHierNode/ArtHierNodeText/LongText and language key as EN. To be replaced in V2 by the descriptions array" ,
+          "type": "string" ,
+          "maxLength": 60
+        } ,
+        "descriptions": {
+          "type": "array" ,
+          "items": {
+            "type": "object" ,
+            "properties": {
+              "description": {
+                "description": "Textual definition (Name) of the node. Mapped from I0160 ArtHierNode/ArtHierNodeText/LongText, and language key as defined below" ,
+                "type": "string" ,
+                "maxLength": 60
+              } ,
+              "language": {
+                "description": "Language ISO used for Communication or Description. Mapping LangKeyISO" ,
+                "type": "string" ,
+                "minLength": 2 ,
+                "maxLength": 2 ,
+                "default": "EN"
+              }
+            },
+            "required": [
+              "description",
+              "language"
+            ]
+          }
+        } ,
+        "parents": {
+          "type": "array" ,
+          "items": {
+            "type": "object" ,
+            "properties": {
+              "value": {
+                "description": "Unique ID of the node within the hierarchy. Mapped from I0160 ArtHierNode/HierNode" ,
+                "type": "string" ,
+                "maxLength": 18
+              } ,
+              "level": {
+                "description": "Level of the node in the hierarchy. Mapped from I0160 ArtHierNode/HierLevel" ,
+                "type": "string" ,
+                "enum": [
+                  "01" ,
+                  "02" ,
+                  "03" ,
+                  "04" ,
+                  "05" ,
+                  "06" ,
+                  "07" ,
+                  "08" ,
+                  "NotDefined"
+                ]
+              } ,
+              "description": {
+                "description": "Textual definition (Name) of the node. Mapped from I0160 ArtHierNode/ArtHierNodeText/LongText and language key as EN. To be replaced in V2 by the descriptions array" ,
+                "type": "string" ,
+                "maxLength": 60
+              } ,
+              "descriptions": {
+                "type": "array" ,
+                "items": {
+                  "type": "object" ,
+                  "properties": {
+                    "description": {
+                      "description": "Textual definition (Name) of the node. Mapped from I0160 ArtHierNode/ArtHierNodeText/LongText, and language key as defined below" ,
+                      "type": "string" ,
+                      "maxLength": 60
+                    } ,
+                    "language": {
+                      "description": "Language ISO used for Communication or Description. Mapping LangKeyISO" ,
+                      "type": "string" ,
+                      "minLength": 2 ,
+                      "maxLength": 2 ,
+                      "default": "EN"
+                    }
+                  },
+                  "required": [
+                    "description",
+                    "language"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "value" ,
+              "level" ,
+              "description" ,
+              "descriptions"
+            ]
+          }
+        }
+      },
+      "required": [
+        "value" ,
+        "level" ,
+        "description" ,
+        "descriptions"
+      ]
+    }
+  } ,
+  "required": [
+    "id" ,
+    "source" ,
+    "specversion" ,
+    "type"
+  ]
+}

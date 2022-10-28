@@ -1,6 +1,8 @@
 product:
   apiKey: DummyKey
   endpoint: http://localhost
+  dataintegrity:
+    shouldEnableEventStreamRecon: true
 spring:
   main:
     allow-bean-definition-overriding: true
@@ -53,7 +55,13 @@ kafka:
   concurrency: 2
   handler:
     baseProductUrl: producthierarchy-service-local.dev.platform.mnscorp.net
-
+ksqlDB:
+  host: pksqlc-pjrx2.northeurope.azure.confluent.cloud
+  port: 443
+  executeQuery:
+    maxResultRows: 100000
+  eventWindowInHours: 12
+  productHierarchyFullDocumentEventStream: PRODUCTHIERARCHY_FULL_DOC_EVENTS_STREAM
 server:
   port: 8080
 
@@ -96,7 +104,7 @@ spring:
   data:
     mongodb:
       host: dev-es-azure-eun-0001-o2trl.azure.mongodb.net
-      username: esuser
+      username: esdevuser
       database: dev-es-0001
       authentication-database: admin
       productHierarchyCollectionName: ProductHierarchy
@@ -116,8 +124,42 @@ security:
 kafka:
   timeout: 10000
   topic: gts-es-ds-i0882-pvt
-  group: gts-es-ds-producthierarchy_ext_data_int_i0882-consumer
+  group: gts-es-ds-producthierarchy_ext_data_int_i0882-consumer_1
   concurrency: 2
   handler:
      baseProductUrl: producthierarchy-service.dev.platform.mnscorp.net
 
+---
+
+spring:
+  config:
+    activate:
+      on-profile: test
+  data:
+    mongodb:
+      host: dev-es-azure-eun-0001-o2trl.azure.mongodb.net
+      username: esdevuser
+      database: dev-es-0001-test
+      authentication-database: admin
+      replicaSet: dev-es-azure-eun-0001-shard-0
+      port: 27017
+  kafka:
+    bootstrap-servers: localhost:9092
+    consumer:
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      auto-offset-reset: latest
+      enable-auto-commit: false
+    listener:
+      concurrency: 2
+      ack-mode: MANUAL_IMMEDIATE
+      poll-timeout: 300000
+security:
+  azureConn: true
+
+kafka:
+  timeout: 10000
+  group: gts-es-ds-producthierarchy_ext_data_int_i0882-consumer_1
+  topic: gts-es-ds-i0882-pvt
+  concurrency: 2
+---

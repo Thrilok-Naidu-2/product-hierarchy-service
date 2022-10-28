@@ -23,17 +23,17 @@ subprojects {
         }
         maven {
             credentials {
-                username nexusUsername
-                password nexusPassword
+                username repoManagerUsername
+                password repoManagerPassword
             }
-            url  "${nexusUrl}/repository/maven-releases/"
+            url  "${repoManagerUrl}/DigitalInnovation/service-whisks/"
         }
     }
 
 }
 def newrelicVersion = '7.7.0'
 // These are all java code applications
-configure(subprojects.findAll {it.name in ["extractor","webservice","dataextract","extractor-chars", "webservice-chars", "webservice-meta","stackTest", "extractor-data-integrity"]}){
+configure(subprojects.findAll {it.name in ["extractor","webservice","dataextract","extractor-chars", "webservice-chars", "webservice-meta","stackTest", "extractor-data-integrity", "event-generator-all"]}){
     // all java
     apply plugin: "application"
     apply plugin: "java"
@@ -81,7 +81,7 @@ configure(subprojects.findAll {it.name in ["extractor","webservice","dataextract
     }
 }
 // These are all exposed java modules now
-configure(subprojects.findAll {it.name in ["extractor","webservice","dataextract","extractor-chars", "webservice-chars", "webservice-meta", "extractor-data-integrity"]}){
+configure(subprojects.findAll {it.name in ["extractor","webservice","dataextract","extractor-chars", "webservice-chars", "webservice-meta", "extractor-data-integrity", "event-generator-all"]}){
     // not stack
 
     apply plugin: "com.marksandspencer.integration-test"
@@ -110,7 +110,7 @@ configure(subprojects.findAll {it.name in ["extractor","webservice","dataextract
         runtimeOnly "org.springframework.boot:spring-boot-starter-actuator"
         runtimeOnly "io.micrometer:micrometer-registry-prometheus"
 
-        acceptanceTestImplementation "com.marksandspencer:common-test-utils:1.2.1"
+        acceptanceTestImplementation "com.marksandspencer:common-test-utils:2.4.2"
 
     }
 
@@ -124,7 +124,7 @@ configure(subprojects.findAll {it.name in ["extractor","webservice","dataextract
             image = 'gcr.io/distroless/java-debian10:11'
         }
         to {
-            image = "${registry}/${group}/${rootProject.name}-${name}"
+            image = "${registry}/${rootProject.name}-${name}"
             tags = ["${project.version}"]
             auth {
                 username = lookupDockerRegistryUser()
