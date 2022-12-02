@@ -71,17 +71,11 @@
             "type": "string",
             "maxLength": 2
           }
-        },
-        "required": [
-          "id"
-        ]
+        }
+        }
       }
-    }
-  },
-  "required": [
-    "id" ,
-    "source" ,
-    "specversion" ,
-    "type"
-  ]
-}
+    },
+    "required": [
+      "id"
+    ]
+  }
