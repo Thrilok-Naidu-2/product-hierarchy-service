@@ -66,6 +66,34 @@
             "description": "Defines the tax code to be used if the product can not be identified and therefore the sale is seen as a department sale. Mapped from a table maintained in the cloud",
             "type": "string"
           },
+          "attributes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "description": "The event payload.",
+              "properties": {
+                "group": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "value": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "hospitalityInd": {
+            "description": "Defines where a category is used in hosipitality. Mapped from I0160 ArtHierNode/ArtHierNodeAttributes/AttGroup = FRD01 and 8th char of AttValue. H = hospitality, S = hybrid, 'O' = core. If blank drop the attribute - it can assume to be core, as core is the default",
+            "type": "string",
+            "enum": [
+              "hospitality",
+              "core",
+              "hybrid",
+              "NotDefined"
+            ]
+          },
           "reportSeqNr": {
             "description": "Reporting sequence number for legacy reports - TACTICAL as should be mastered in reporting application. Provides a priority for the report. Mapped from I0160 ArtHierNode/ArtHierNodeAttributes/AttGroup = FRD01 and 1st and 2nd char of AttValue. ",
             "type": "string",
