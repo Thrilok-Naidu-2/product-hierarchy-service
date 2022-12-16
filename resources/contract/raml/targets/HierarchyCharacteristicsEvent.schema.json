@@ -42,11 +42,13 @@
       "properties": {
         "id": {
           "description": "Unique ID of the node within the hierarchy. Mapped from I0160 ArtHierNode/HierNode, where Level1=MS (Although only Level1 MS should exist)",
-          "type": "string"
+          "type": "string",
+          "maxLength": 18
         },
         "staffDiscount": {
           "description": "This defines the amount of staff discount, and could be a percentage later. Hence just taking the values as exposed from SAP .Mapped from I0160 ArtHierNode/ArtHierNodeAttributes/AttGroup = GRD01 and first char of AttValue, OR AttGroup = FRD01 and first char of AttValue",
-          "type": "string"
+          "type": "string",
+          "maxLength": 3
         },
         "giftReceipt": {
           "description": "Defines if gift receipt is allowed. True = gift receipt allowed for all products in the hierarchy node. Mapped from I0160 ArtHierNode/ArtHierNodeAttributes/AttGroup = GRD01 or FRD01 and 2nd char of AttValue. If 2nd char = Y then set to true, else to false ",
@@ -57,12 +59,14 @@
           "type": "string",
           "enum": [
             "50",
-            "75"
+            "75",
+            "NotDefined"
           ]
         },
         "vatTaxCode": {
           "description": "Defines the tax code to be used if the product can not be identified and therefore the sale is seen as a department sale. Mapped from a table maintained in the cloud",
-          "type": "string"
+          "type": "string",
+          "maxLength": 1
         },
         "attributes": {
           "type": "array",
@@ -78,7 +82,10 @@
               "value": {
                 "type": "string"
               }
-            }
+            },
+            "required": [
+              "group"
+            ]
           }
         },
         "hospitalityInd": {
