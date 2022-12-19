@@ -59,7 +59,8 @@
           "type": "string",
           "enum": [
             "50",
-            "75"
+            "75",
+            "NotDefined"
           ]
         },
         "vatTaxCode": {
@@ -81,7 +82,10 @@
               "value": {
                 "type": "string"
               }
-            }
+            },
+            "required": [
+              "group"
+            ]
           }
         },
         "hospitalityInd": {
@@ -101,7 +105,7 @@
         }
       },
       "required": [
-        "data"
+        "id"
       ]
     }
   }

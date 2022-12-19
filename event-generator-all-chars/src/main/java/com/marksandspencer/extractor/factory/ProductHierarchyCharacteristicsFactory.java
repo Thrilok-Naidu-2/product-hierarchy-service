@@ -12,7 +12,7 @@ public class ProductHierarchyCharacteristicsFactory {
 
     private static final String STAFF_DISCOUNT = "M";
 
-    private static final String GIFT_RECEIPT = "false";
+    private static final Boolean GIFT_RECEIPT = false;
 
     private static final String WASTE_DISCOUNT_PERCENTAGE = "75";
 

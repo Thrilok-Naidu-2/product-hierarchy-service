@@ -50,7 +50,7 @@ import static org.springframework.boot.test.context.SpringBootTest.WebEnvironmen
 @TestPropertySource(properties = {"spring.autoconfigure.exclude=org.springframework.boot.autoconfigure.mongo.embedded.EmbeddedMongoAutoConfiguration"})
 public class CharacteristicsMessageProcessingAcceptanceTest {
 
-	private static final String SAMPLE_INPUT_EVENT = "raw-event-sample.json";
+	private static final String SAMPLE_INPUT_EVENT = "raw-characteristics-event-sample.json";
 
 	private static final String ID = "8263240614000000012B022C0100296E5A100466396FD89C6A4E46B869C9C39CCB3293463C5F6964003C46322D4644000004";
 
@@ -58,7 +58,7 @@ public class CharacteristicsMessageProcessingAcceptanceTest {
 
 	private static final String SCHEMA_ERROR = "OutputEvent format mismatch";
 
-	private static final String OUTPUT_EVENT_SCHEMA = "producthierarchy-event-schema.json";
+	private static final String OUTPUT_EVENT_SCHEMA = "producthierarchy-chars-event-schema.json";
 
 	private static final String INVALID_OUTPUT_EVENT_SAMPLE = "producthierarchy-event-invalid-sample.json";
 
@@ -106,7 +106,7 @@ public class CharacteristicsMessageProcessingAcceptanceTest {
 	}
 
 	@Test
-	public void shouldSendProductHierarchyEvent() throws Exception {
+	public void shouldSendProductHierarchyCharacteristicsEvent() throws Exception {
 
 		Consumer<String, String> consumer = KAFKA_CONTAINER_EXTENSION.createConsumer();
 		consumer.subscribe(Collections.singletonList(productHierarchyOutputEventTopic));
@@ -119,8 +119,8 @@ public class CharacteristicsMessageProcessingAcceptanceTest {
 		final int giveUp = 1;
 		int noRecordsCount = 0;
 		while (true) {
-			final ConsumerRecords<String, String> receivedProductHierarchyEvent = consumer.poll(Duration.ofMillis(1000));
-			if (receivedProductHierarchyEvent.count() == 0) {
+			final ConsumerRecords<String, String> receivedProductHierarchyCharcteristicsEvent = consumer.poll(Duration.ofMillis(1000));
+			if (receivedProductHierarchyCharcteristicsEvent.count() == 0) {
 				noRecordsCount++;
 				if (noRecordsCount > giveUp) {
 					break;
@@ -128,8 +128,8 @@ public class CharacteristicsMessageProcessingAcceptanceTest {
 					continue;
 					}
 			}
-			assertEquals(receivedProductHierarchyEvent.isEmpty() , false);
-			pollKafkaTopicAndAssertEventData(receivedProductHierarchyEvent);
+			assertEquals(receivedProductHierarchyCharcteristicsEvent.isEmpty() , false);
+			pollKafkaTopicAndAssertEventData(receivedProductHierarchyCharcteristicsEvent);
 
 			consumer.commitAsync();
 
@@ -162,9 +162,9 @@ public class CharacteristicsMessageProcessingAcceptanceTest {
 
 
 
-	private void testOutputEventSchema(ProductHierarchyCharacteristicsEvent productHierarchyEvent) {
+	private void testOutputEventSchema(ProductHierarchyCharacteristicsEvent productHierarchyCharacteristicsEvent) {
 
-		final JsonNode eventOutputJson = getJsonNodeFromObject(productHierarchyEvent);
+		final JsonNode eventOutputJson = getJsonNodeFromObject(productHierarchyCharacteristicsEvent);
 
 		ProductHierarchyCharacteristicsEvent expectedProductHierarchyEventFactory = ProductHierarchyCharacteristicsEventFactory.buildProductCharacteristicsEvent();
 		final JsonNode expectedEventOutputJson = getJsonNodeFromObject(expectedProductHierarchyEventFactory);
@@ -173,14 +173,14 @@ public class CharacteristicsMessageProcessingAcceptanceTest {
 	}
 
 	@Test
-	public void testCompareInvalidOutputEventWithValidSchema() {
+	public void testCompareCharacteristicsInvalidOutputEventWithValidSchema() {
 		final JsonNode invalidEventOutputJson = FileUtils.getJsonFromFile(INVALID_OUTPUT_EVENT_SAMPLE);
 		assertThat(invalidEventOutputJson.toString(), not(matchesJsonSchemaInClasspath(OUTPUT_EVENT_SCHEMA)));
 
 	}
 
 	    @Test
-    public void shouldSendDeleteProductHierarchyEvent() throws Exception {
+    public void shouldSendDeleteProductHierarchyCharacteristicsEvent() throws Exception {
 
         Consumer<String, String> consumer = KAFKA_CONTAINER_EXTENSION.createConsumer();
         consumer.subscribe(Collections.singletonList(productHierarchyOutputEventTopic));

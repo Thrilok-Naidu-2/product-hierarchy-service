@@ -28,7 +28,7 @@ public class ProductHierarchyCharacteristicsNode {
     private String staffDiscount;
 
     @JsonProperty
-    private String giftReceipt;
+    private Boolean giftReceipt;
 
     @JsonProperty
     private String wasteDiscountPerc;
@@ -48,7 +48,7 @@ public class ProductHierarchyCharacteristicsNode {
     public ProductHierarchyCharacteristicsNode() {
     }
 
-    public ProductHierarchyCharacteristicsNode(final String id, final String staffDiscount, final String giftReceipt, final String wasteDiscountPerc, final String vatTaxCode, final List<AttributeValues> attributes, final String hospitalityInd, final String reportSeqNr) {
+    public ProductHierarchyCharacteristicsNode(final String id, final String staffDiscount, final boolean giftReceipt, final String wasteDiscountPerc, final String vatTaxCode, final List<AttributeValues> attributes, final String hospitalityInd, final String reportSeqNr) {
         this.id = id;
         this.staffDiscount = staffDiscount;
         this.giftReceipt = giftReceipt;
@@ -75,11 +75,11 @@ public class ProductHierarchyCharacteristicsNode {
         this.staffDiscount = staffDiscount;
     }
 
-    public String getGiftReceipt() {
+    public Boolean getGiftReceipt() {
         return giftReceipt;
     }
 
-    public void setGiftReceipt(String giftReceipt) {
+    public void setGiftReceipt(Boolean giftReceipt) {
         this.giftReceipt = giftReceipt;
     }
 

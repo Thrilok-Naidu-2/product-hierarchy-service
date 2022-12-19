@@ -56,7 +56,7 @@ logging:
 kafka:
   timeout: 10000
   source-event-topic: gts-es-ds-pvt-a2030-product_hierarchy_characteristics-raw_events
-  group: gts-es-ds-supplier_event-generator-consumer
+  group: gts-es-ds-supplier_event-generator-chars-consumer-1
   concurrency: 2
   dest-event-topic: gts-es-ds-a2030-product_hierarchy_characteristics-full_doc_events
 
@@ -111,7 +111,7 @@ kafka:
   bootstrap-servers: localhost:9092
   timeout: 10000
   source-event-topic: gts-es-ds-pvt-a2030-product_hierarchy_characteristics-raw_events
-  group: gts-es-ds-supplier_event-generator-chars-consumer
+  group: gts-es-ds-supplier_event-generator-chars-consumer-1
   concurrency: 2
   dest-event-topic: gts-es-ds-a2030-product_hierarchy_characteristics-full_doc_events
 
