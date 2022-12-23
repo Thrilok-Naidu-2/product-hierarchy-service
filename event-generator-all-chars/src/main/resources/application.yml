@@ -101,8 +101,6 @@ spring:
         protocol: SASL_SSL
       sasl:
         mechanism: PLAIN
-        jaas:
-          config: org.apache.kafka.common.security.plain.PlainLoginModule required username='VLLMJXP3Q7NIKYMN' password='GGPZ7ZOpqbEYoAdzXwJxSlsZEjZdgq8SFb3HCsHa+hCf5Z3+GiuLWx/38ce/FOe3';
 
 security:
   azureConn: true
