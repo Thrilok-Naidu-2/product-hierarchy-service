@@ -1,0 +1,25 @@
+{
+  "id": "8263240614000000012B022C0100296E5A100466396FD89C6A4E46B869C9C39CCB3293463C5F6964003C46322D4644000004" ,
+  "datacontenttype": "application/json" ,
+  "source": "/api/producthierarchy/v1" ,
+  "specversion": "1.0" ,
+  "subject": "/api/producthierarchy/v1/id/F2-FD" ,
+  "time": "2022-09-16T05:13:56Z" ,
+  "type": "enterpriseservices.producthierarchy.all.replaced" ,
+  "idoc": "0000003935588629",
+  "data": {
+    "_id": "F5-F011",
+    "staffDiscount": "Y",
+    "giftReceipt": true,
+    "vatTaxCode": "1",
+    "attributes": [
+      {
+        "group": "GEN02",
+        "value": "F6-F01C",
+        "name": "X"
+      }
+    ],
+    "hospitalityInd": "hospitality",
+    "reportSeqNr": "YY"
+  }
+}

@@ -33,7 +33,7 @@ subprojects {
 }
 def newrelicVersion = '7.7.0'
 // These are all java code applications
-configure(subprojects.findAll {it.name in ["extractor","webservice","dataextract","extractor-chars", "webservice-chars", "webservice-meta","stackTest", "extractor-data-integrity", "event-generator-all"]}){
+configure(subprojects.findAll {it.name in ["extractor","webservice","dataextract","extractor-chars", "webservice-chars", "webservice-meta","stackTest", "extractor-data-integrity", "event-generator-all", "event-generator-all-chars"]}){
     // all java
     apply plugin: "application"
     apply plugin: "java"
@@ -81,7 +81,7 @@ configure(subprojects.findAll {it.name in ["extractor","webservice","dataextract
     }
 }
 // These are all exposed java modules now
-configure(subprojects.findAll {it.name in ["extractor","webservice","dataextract","extractor-chars", "webservice-chars", "webservice-meta", "extractor-data-integrity", "event-generator-all"]}){
+configure(subprojects.findAll {it.name in ["extractor","webservice","dataextract","extractor-chars", "webservice-chars", "webservice-meta", "extractor-data-integrity", "event-generator-all", "event-generator-all-chars"]}){
     // not stack
 
     apply plugin: "com.marksandspencer.integration-test"

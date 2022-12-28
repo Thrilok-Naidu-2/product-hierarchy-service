@@ -1,0 +1,40 @@
+{
+  "operationType": "replace",
+  "fullDocument": {
+    "_id": "F5-F011",
+    "lastUpdated": 1660215220970,
+    "lastUpdatedSource": 1645023841003,
+    "messageId": "ac8772328f3911ecacb400001a7619bb01",
+    "sourceTransactionId": "0000003935588629",
+    "staffDiscount": "Y",
+    "giftReceipt": true,
+    "wasteDiscountPerc": "NotDefined",
+    "vatTaxCode": "1",
+    "attributes": [
+      {
+        "group": "GEN02",
+        "name": "X",
+        "value": "F6-F01C"
+      }
+    ],
+    "hospitalityInd": "hospitality",
+    "reportSeqNr": "YY",
+    "_class": "com.marksandspencer.extractor.domain.persistence.NodeCharacteristics"
+  },
+  "ns": {
+    "db": "dev-es-0001",
+    "coll": "ProductHierarchyCharacteristics_v1"
+  },
+  "documentKey": {
+    "_id": "F5-F011"
+  },
+  "clusterTime": {
+    "$timestamp": {
+      "t": 1671000449,
+      "i": 0
+    }
+  },
+  "_id": {
+    "_data": "8263240614000000012B022C0100296E5A100466396FD89C6A4E46B869C9C39CCB3293463C5F6964003C46322D4644000004"
+  }
+}
