@@ -1,4 +1,4 @@
-name: producthierarchy-service-event-generator-all-deploy-stage
+name: producthierarchy-service-event-generator-all-chars-deploy-stage
 on:
   push:
     branches:
