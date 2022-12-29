@@ -1,4 +1,4 @@
-name: producthierarchy-mongowatcher-deploy-stage
+name: producthierarchy-mongowatcher-chars-deploy-stage
 on:
   push:
     branches:
