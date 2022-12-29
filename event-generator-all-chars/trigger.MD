@@ -1,4 +1,4 @@
-### File to facilitate manual trigger of extractor deployment
+### File to facilitate manual trigger of event-generator-all-chars deployment
 * triggering new build
 * triggering new build
 * triggering new build
