@@ -1,10 +1,10 @@
 package com.marksandspencer.stack;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import com.ibm.mq.jms.MQQueueConnectionFactory;
 import com.marksandspencer.stack.configuration.ApplicationConfig;
 import com.marksandspencer.stack.configuration.DatabaseConfig;
-import com.marksandspencer.stack.configuration.MongoConfig;
-import com.marksandspencer.stack.configuration.SecurityConfig;
+import com.marksandspencer.stack.configuration.MqPrimaryConfig;
 import com.marksandspencer.stack.domain.Placeholder;
 import com.marksandspencer.stack.helper.HttpUtils;
 import com.marksandspencer.stack.repository.ProductHierarchyCharacteristicsRepository;
@@ -22,6 +22,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.data.mongodb.repository.MongoRepository;
 import org.springframework.http.HttpStatus;
 import org.springframework.jms.core.JmsTemplate;
+import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
 import org.w3c.dom.Document;
 import org.xml.sax.SAXException;
@@ -32,9 +33,7 @@ import java.io.IOException;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 
-import static com.marksandspencer.stack.helper.FileUtils.getDocumentFromFile;
-import static com.marksandspencer.stack.helper.FileUtils.getJsonFromFile;
-import static com.marksandspencer.stack.helper.FileUtils.serialize;
+import static com.marksandspencer.stack.helper.FileUtils.*;
 import static com.marksandspencer.stack.helper.JsonUtil.getJsonFromHttpResponse;
 import static com.marksandspencer.stack.helper.JsonUtil.getJsonNodeFromObject;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -47,8 +46,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * Tests for the MQ -> Webservice API connection.
  */
 @ExtendWith(SpringExtension.class)
-@SpringBootTest(classes = {ApplicationConfig.class, SecurityConfig.class, MongoConfig.class, DatabaseConfig.class})
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
+@DirtiesContext
+@SpringBootTest(classes = {ApplicationConfig.class, DatabaseConfig.class, MqPrimaryConfig.class})
 public class StackTest {
 
 	private static final String EXPECTED_RESULT_JSON_FILENAME = "expected_result.json";
@@ -73,6 +73,9 @@ public class StackTest {
 
 	@Autowired
 	private ApplicationConfig applicationConfig;
+
+	@Autowired
+	private MQQueueConnectionFactory mqQueueConnectionFactory;
 
 	@Autowired
 	private ProductHierarchyCharacteristicsRepository productHierarchyCharacteristicsRepository;

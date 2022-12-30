@@ -2,6 +2,7 @@ package com.marksandspencer.stack.configuration;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Configuration;
+
 import javax.annotation.PostConstruct;
 
 @Configuration("DatabaseConfig")
@@ -24,6 +25,12 @@ public class DatabaseConfig {
 
     @Value("${spring.data.mongodb.authentication-database")
     private String authentication;
+
+    @Value("${spring.data.mongodb.maxConnectionIdleTimeInMs}")
+    private long maxConnectionIdleTimeInMs;
+
+    @Value("${security.azureConn:false}")
+    private boolean azureConn;
 
     public String getUri() {
         return uri;
@@ -94,5 +101,13 @@ public class DatabaseConfig {
 
     public void setAuthentication(final String authentication) {
         this.authentication = authentication;
+    }
+
+    public long getMaxConnectionIdleTimeInMs() {
+        return maxConnectionIdleTimeInMs;
+    }
+
+    public boolean isAzureConn() {
+        return azureConn;
     }
 }

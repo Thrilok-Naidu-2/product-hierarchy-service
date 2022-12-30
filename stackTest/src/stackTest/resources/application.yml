@@ -7,17 +7,20 @@ spring:
       collectionName:
         nodes: ProductHierarchy
         characteristics: ProductHierarchyCharacteristics
+      maxConnectionIdleTimeInMs: 60000
 producthierarchy:
   apiKey: DummyKey
 mq:
-  broker1: 10.105.116.25
-  broker2: 10.105.116.26
-  queueManager1: AZMQES01
-  queueManager2: AZMQES02
-  channel: CONNECT.SVRCONN
+  host: a2esa101-dev.ets.apps.mnscorpdev.net
+  queue-manager: A2ESA101
+  channel: ETS.APP.SVRCONN
+  receive-timeout: 10000
+  port: 9414
+  username: admin
   queue:
     nodes: MS_AZ.PRODHIER_CDF_I160.ERQ
     characteristics: MS_AZ.PRODHIER_CHR_CDF_I160.ERQ
+  sSLCipherSuite: TLS_RSA_WITH_AES_256_CBC_SHA256
 wait:
   time: 600
 ---
@@ -26,18 +29,21 @@ spring:
   data:
     mongodb:
       host: dev-es-azure-eun-0001-o2trl.azure.mongodb.net
-      username: esuser
+      username: esdevuser
       database: dev-es-0001
       authentication-database: admin
       replicaSet: dev-es-azure-eun-0001-shard-0
       port: 27017
 producthierarchy:
-  endpoint: https://producthierarchy-service.dev.platform.mnscorp.net
+  endpoint: https://producthierarchy-service-eun.ies.apps.mnscorpdev.net
 mq:
   queue:
     nodes: MS_AZ.PRODHIER_CDF_I160.ERQ
     characteristics: MS_AZ.PRODHIER_CHR_CDF_I160.ERQ
   port: 9414
+  sSLCipherSuite: TLS_RSA_WITH_AES_256_CBC_SHA256
+  security:
+    azureConn: true
 ---
 spring:
   profiles: stage
@@ -50,7 +56,7 @@ spring:
       replicaSet: dev-es-azure-eun-0002-shard-0
       port: 27017
 producthierarchy:
-  endpoint: https://producthierarchy-service-stage.dev.platform.mnscorp.net
+  endpoint: https://producthierarchy-service-stage-eun.ies.apps.mnscorpdev.net/
 mq:
   queue:
     nodes: MS_AZ.PRODHIER_CDF_I160.STAGE.ERQ

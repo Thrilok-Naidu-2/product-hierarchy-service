@@ -1,170 +1,127 @@
 package com.marksandspencer.stack.configuration;
 
-import com.ibm.mq.jms.MQConnectionFactory;
-import com.ibm.msg.client.wmq.WMQConstants;
 import com.marksandspencer.stack.helper.HttpUtils;
-import org.apache.http.conn.ssl.NoopHostnameVerifier;
-import org.apache.http.conn.ssl.SSLConnectionSocketFactory;
-import org.apache.http.conn.ssl.TrustSelfSignedStrategy;
-import org.apache.http.ssl.SSLContexts;
+import com.mongodb.ConnectionString;
+import com.mongodb.MongoClientSettings;
+import com.mongodb.client.MongoClient;
+import com.mongodb.client.MongoClients;
+import nl.altindag.ssl.SSLFactory;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.EnableAutoConfiguration;
-import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
+import org.springframework.cache.annotation.EnableCaching;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.context.annotation.Primary;
-import org.springframework.jms.core.JmsTemplate;
+import org.springframework.data.mongodb.config.EnableMongoAuditing;
+import org.springframework.data.mongodb.repository.config.EnableMongoRepositories;
+import org.springframework.web.servlet.config.annotation.EnableWebMvc;
 
-import javax.jms.ConnectionFactory;
-import javax.jms.JMSException;
 import javax.net.ssl.SSLContext;
-import javax.validation.constraints.NotBlank;
-import javax.validation.constraints.NotNull;
-import java.io.File;
-import java.io.FileInputStream;
-import java.io.InputStream;
 import java.net.URI;
-import java.net.URL;
-import java.security.KeyStore;
+import java.nio.file.Paths;
+
+import static java.util.concurrent.TimeUnit.MILLISECONDS;
+
 
 @Configuration
 @EnableConfigurationProperties
-@EnableAutoConfiguration()
-@ConfigurationProperties(prefix = "producthierarchy")
+@EnableAutoConfiguration
+@EnableMongoRepositories(basePackages = "com.marksandspencer.stack.repository")
+@EnableWebMvc
+@EnableCaching
+@EnableMongoAuditing
 public class ApplicationConfig {
 
-	private static final String FILENAME_KEYSTORE = "keystore.jks";
 
-	@Value("${keystore.password}")
-	private String keystorePasswd;
+    @Value("${spring.data.mongodb.collectionName.nodes}")
+    private String nodeCollectionName;
 
-	@Value("${spring.data.mongodb.collectionName.nodes}")
-	private String nodeCollectionName;
+    @Value("${spring.data.mongodb.collectionName.characteristics}")
+    private String characteristicsCollectionName;
 
-	@Value("${spring.data.mongodb.collectionName.characteristics}")
-	private String characteristicsCollectionName;
+    @Value("${mq.receive-timeout}")
+    private long receiveTimeout;
 
-	@Value("${mq.broker1}")
-	private String defaultBrokerUrl1;
+    @Value("${producthierarchy.endpoint}")
+    private String endpoint;
 
-	@Value("${mq.broker2}")
-	private String defaultBrokerUrl2;
+    @Value("${producthierarchy.x-api-key}")
+    private String apiKey;
 
-	@Value("${mq.queueManager1}")
-	private String mqQueueManager1;
+    @Value("${producthierarchy.ssl.keystorePassword}")
+    private String keystorePassword;
 
-	@Value("${mq.queueManager2}")
-	private String mqQueueManager2;
+    @Value("${producthierarchy.ssl.truststorePassword}")
+    private String truststorePassword;
 
-	@Value("${mq.channel}")
-	private String mqChannel;
+    public void setEndpoint(final String endpoint) {
+        this.endpoint = endpoint;
+    }
 
-	@Value("${mq.port}")
-	private int mqPort;
+    public URI getEndpoint() {
+        return URI.create(endpoint);
+    }
 
-	@NotNull
-	private String endpoint;
+    public void setApiKey(final String key) {
+        this.apiKey = key;
+    }
 
-	@NotBlank
-	private String apiKey;
+    public String getApiKey() {
+        return apiKey;
+    }
 
-	public void setEndpoint(final String endpoint) {
-		this.endpoint = endpoint;
-	}
+    public String getNodeCollectionName() {
+        return nodeCollectionName;
+    }
 
-	public URI getEndpoint() {
-		return URI.create(endpoint);
-	}
+    public void setNodeCollectionName(final String nodeCollectionName) {
+        this.nodeCollectionName = nodeCollectionName;
+    }
 
-	public void setApiKey(final String key) {
-		this.apiKey = key;
-	}
+    public String getCharacteristicsCollectionName() {
+        return characteristicsCollectionName;
+    }
 
-	public String getApiKey() {
-		return apiKey;
-	}
-
-	public String getNodeCollectionName() {
-		return nodeCollectionName;
-	}
-
-	public void setNodeCollectionName(final String nodeCollectionName) {
-		this.nodeCollectionName = nodeCollectionName;
-	}
-
-	public String getCharacteristicsCollectionName() {
-		return characteristicsCollectionName;
-	}
-
-	public void setCharacteristicsCollectionName(final String characteristicsCollectionName) {
-		this.characteristicsCollectionName = characteristicsCollectionName;
-	}
+    public void setCharacteristicsCollectionName(final String characteristicsCollectionName) {
+        this.characteristicsCollectionName = characteristicsCollectionName;
+    }
 
 
-	@Bean("ConnectionFactory1")
-	@Primary
-	public ConnectionFactory connectionFactory1() throws JMSException {
-		final MQConnectionFactory connectionFactory = new MQConnectionFactory();
-		connectionFactory.setTransportType(WMQConstants.WMQ_CM_CLIENT);
-		connectionFactory.setHostName(defaultBrokerUrl1);
-		connectionFactory.setPort(mqPort);
-		connectionFactory.setChannel(mqChannel);
-		connectionFactory.setQueueManager(mqQueueManager1);
-		return connectionFactory;
-	}
+    @Bean
+    public HttpUtils httpUtils() {
+        return new HttpUtils();
+    }
 
-	@Bean("ConnectionFactory2")
-	public ConnectionFactory connectionFactory2() throws JMSException {
-		final MQConnectionFactory connectionFactory = new MQConnectionFactory();
-		connectionFactory.setTransportType(WMQConstants.WMQ_CM_CLIENT);
-		connectionFactory.setHostName(defaultBrokerUrl2);
-		connectionFactory.setPort(mqPort);
-		connectionFactory.setChannel(mqChannel);
-		connectionFactory.setQueueManager(mqQueueManager2);
-		return connectionFactory;
-	}
+    @Bean
+    public SSLContext sslContext() throws Exception {
+        String keystorePath = System.getenv("JAVAX_NET_SSL_KEYSTORE_PATH");
+        String truststorePath = System.getenv("JAVAX_NET_SSL_TRUSTSTORE_PATH");
+        var sslFactorBuilder = SSLFactory.builder();
+        if (StringUtils.isNotBlank(keystorePath) && StringUtils.isNotBlank(keystorePassword)) {
+            sslFactorBuilder.withIdentityMaterial(Paths.get(keystorePath), keystorePassword.toCharArray(), "jks");
+        }
+        sslFactorBuilder.withDefaultTrustMaterial();
+        if (StringUtils.isNotBlank(truststorePath) && StringUtils.isNotBlank(truststorePassword)) {
+            sslFactorBuilder.withTrustMaterial(Paths.get(truststorePath), truststorePassword.toCharArray(), "jks");
+        }
+        sslFactorBuilder.withProtocols("TLSv1.2");
+        return sslFactorBuilder.build().getSslContext();
+    }
 
-	@Bean("jmsTemplate1")
-	public JmsTemplate jmsTemplate1() throws JMSException {
-		final JmsTemplate template = new JmsTemplate();
-		template.setConnectionFactory(connectionFactory1());
-		return template;
-	}
+    @Bean
+    public MongoClientSettings mongoClientSettings(final DatabaseConfig databaseConfig) {
+        return MongoClientSettings
+                .builder().applyConnectionString(new ConnectionString(databaseConfig.getUri()))
+                .applyToSslSettings(builder -> builder.enabled(databaseConfig.isAzureConn()))
+                .applyToConnectionPoolSettings(builder -> builder.maxConnectionIdleTime(
+                        databaseConfig.getMaxConnectionIdleTimeInMs(), MILLISECONDS))
+                .build();
+    }
 
-	@Bean("jmsTemplate2")
-	public JmsTemplate jmsTemplate2() throws JMSException {
-		final JmsTemplate template = new JmsTemplate();
-		template.setConnectionFactory(connectionFactory2());
-		return template;
-	}
+    @Bean
+    public MongoClient mongoClient(final DatabaseConfig databaseConfig) {
+        return MongoClients.create(mongoClientSettings(databaseConfig));
+    }
 
-	@Bean
-	public HttpUtils httpUtils() {
-		return new HttpUtils();
-	}
-
-	@Bean
-	public SSLConnectionSocketFactory sslConnectionSocketFactory() {
-		SSLConnectionSocketFactory sslsf = null;
-		try {
-			final KeyStore keyStore = KeyStore.getInstance(KeyStore.getDefaultType());
-			final URL keyStoreUrl = ApplicationConfig.class.getClassLoader().getResource(FILENAME_KEYSTORE);
-			final InputStream keyStoreInput = new FileInputStream(new File(keyStoreUrl.getFile()));
-			keyStore.load(keyStoreInput, keystorePasswd.toCharArray());
-			// Trust own CA and all self-signed certs
-			final SSLContext sslcontext = SSLContexts.custom()
-					.loadTrustMaterial(keyStore,
-							new TrustSelfSignedStrategy())
-					.build();
-			sslsf = new SSLConnectionSocketFactory(
-					sslcontext,
-					null,
-					null,
-					new NoopHostnameVerifier());
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
-		return sslsf;
-	}
 }
