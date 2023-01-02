@@ -65,14 +65,6 @@ public class MqPrimaryConfig {
         return template;
     }
 
-    @Bean("jmsTemplateChar")
-    public JmsTemplate jmsTemplate2(SSLContext sslContext) throws JMSException {
-        final JmsTemplate template = new JmsTemplate();
-        template.setConnectionFactory(mqQueueConnectionFactory1(sslContext));
-        template.setDefaultDestinationName(queueCharacteristics);
-        return template;
-    }
-
 
     @Bean("ConnectionFactory")
     @Primary
