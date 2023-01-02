@@ -33,7 +33,9 @@ import java.io.IOException;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 
-import static com.marksandspencer.stack.helper.FileUtils.*;
+import static com.marksandspencer.stack.helper.FileUtils.getDocumentFromFile;
+import static com.marksandspencer.stack.helper.FileUtils.getJsonFromFile;
+import static com.marksandspencer.stack.helper.FileUtils.serialize;
 import static com.marksandspencer.stack.helper.JsonUtil.getJsonFromHttpResponse;
 import static com.marksandspencer.stack.helper.JsonUtil.getJsonNodeFromObject;
 import static org.junit.jupiter.api.Assertions.assertEquals;
