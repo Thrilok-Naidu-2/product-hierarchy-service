@@ -35,7 +35,7 @@ dependencies {
     stackTestImplementation "org.junit.platform:junit-platform-launcher:1.2.0"
     stackTestImplementation "org.junit.vintage:junit-vintage-engine:5.2.0"
     stackTestImplementation "org.springframework.boot:spring-boot-starter-test:${springBootVersion}"
-    stackTestImplementation "org.springframework.boot:spring-boot-starter-data-mongodb"
+    stackTestImplementation "org.springframework.boot:spring-boot-starter-data-mongodb:${springBootVersion}"
 
     stackTestImplementation "com.ibm.mq:com.ibm.mq.allclient:9.2.5.0"
     stackTestImplementation "io.github.hakky54:sslcontext-kickstart:7.2.0"
