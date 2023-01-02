@@ -23,9 +23,6 @@ public class HttpUtils {
     @Autowired
     private ApplicationConfig applicationConfig;
 
-    @Autowired
-    private SSLConnectionSocketFactory sslSocketFactory;
-
     public HttpUtils() {}
 
     public HttpResponse sendRequest(final String url) throws AuthenticationException, IOException {
