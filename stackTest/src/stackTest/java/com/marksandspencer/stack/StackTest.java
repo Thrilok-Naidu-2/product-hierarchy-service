@@ -247,7 +247,7 @@ public class StackTest {
 			databaseObject = requestDatabase();
 			Thread.sleep(POLLING_INTERVAL_MS);
 		}
-		System.out.println("Awake");
+		System.out.println("Awake" + databaseObject.toString());
 	}
 
 	private Instant getCurrentTime() {
@@ -258,7 +258,8 @@ public class StackTest {
 		return (Placeholder) repository.findById(TEST_NODE_ID).orElse(null);
 	}
 
-	private void requestService(final String path) throws AuthenticationException, IOException {
+	private void requestService(final String path) throws AuthenticationException, IOException, InterruptedException {
+		Thread.sleep(60000);
 		response = httpUtils.sendRequest(baseApiPath + path);
 	}
 
