@@ -71,7 +71,7 @@ public class StackTest {
 
 	private static final String TEST_NODE_ID = "TEST_NODE_ID";
 
-	private static final int POLLING_INTERVAL_MS = 5000;
+	private static final int POLLING_INTERVAL_MS = 10000;
 
 	@Autowired
 	private ApplicationConfig applicationConfig;
