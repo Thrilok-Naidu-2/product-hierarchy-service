@@ -24,6 +24,8 @@ mq:
   sSLCipherSuite: TLS_RSA_WITH_AES_256_CBC_SHA256
 wait:
   time: 600
+security:
+  azureConn: true
 ---
 spring:
   profiles: dev
@@ -43,8 +45,8 @@ mq:
     characteristics: MS_AZ.PRODHIER_CHR_CDF_I160.ERQ
   port: 9414
   sSLCipherSuite: TLS_RSA_WITH_AES_256_CBC_SHA256
-  security:
-    azureConn: true
+security:
+  azureConn: true
 ---
 spring:
   profiles: stage
