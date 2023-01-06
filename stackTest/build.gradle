@@ -31,7 +31,7 @@ dependencies {
     stackTestImplementation "org.springframework:spring-jms"
     stackTestImplementation "javax.jms:jms-api:1.1-rev-1"
     stackTestImplementation "org.apache.commons:commons-lang3"
-    stackTestImplementation "org.junit.jupiter:junit-jupiter-engine:5.6.2"
+    stackTestImplementation "org.junit.jupiter:junit-jupiter-engine"
     stackTestImplementation "org.junit.platform:junit-platform-launcher:1.2.0"
     stackTestImplementation "org.junit.vintage:junit-vintage-engine:5.2.0"
     stackTestImplementation "org.springframework.boot:spring-boot-starter-test"
@@ -42,7 +42,6 @@ dependencies {
     stackTestImplementation "com.marksandspencer:common-utils:1.3.2"
     stackTestImplementation "io.rest-assured:json-schema-validator"
 
-    stackTestImplementation "org.springframework:spring-webmvc"
 }
 
 task stackTest(type: Test) {

@@ -10,6 +10,7 @@ import com.marksandspencer.stack.helper.HttpUtils;
 import com.marksandspencer.stack.repository.ProductHierarchyCharacteristicsRepository;
 import com.marksandspencer.stack.repository.ProductHierarchyRepository;
 import org.apache.http.HttpResponse;
+import org.apache.http.HttpStatus;
 import org.apache.http.auth.AuthenticationException;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -20,7 +21,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.data.mongodb.repository.MongoRepository;
-import org.springframework.http.HttpStatus;
 import org.springframework.jms.core.JmsTemplate;
 import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
@@ -299,7 +299,7 @@ public class StackTest {
 	}
 
 	private boolean isResponseStatusSuccess() {
-		return response.getStatusLine().getStatusCode() == HttpStatus.OK.value();
+		return response.getStatusLine().getStatusCode() == HttpStatus.SC_OK;
 	}
 
 }

@@ -28,8 +28,6 @@ import static java.util.concurrent.TimeUnit.MILLISECONDS;
 @EnableConfigurationProperties
 @EnableAutoConfiguration
 @EnableMongoRepositories(basePackages = "com.marksandspencer.stack.repository")
-@EnableWebMvc
-@EnableCaching
 @EnableMongoAuditing
 public class ApplicationConfig {
 
