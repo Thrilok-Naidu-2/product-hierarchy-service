@@ -1,0 +1,112 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "properties": {
+    "id": {
+      "description": "Universally unique id.",
+      "type": "string"
+    },
+    "datacontenttype": {
+      "description": "Content type of the data attribute.",
+      "type": "string",
+      "default": "application/json"
+    },
+    "source": {
+      "description": "Source API and its version",
+      "type": "string"
+    },
+    "specversion": {
+      "description": "The version of the CloudEvents specification which the event uses.",
+      "type": "string"
+    },
+    "subject": {
+      "description": "URI to the original data for which the event is generated.",
+      "type": "string"
+    },
+    "time": {
+      "description": "Timestamp of when the occurrence happened.",
+      "type": "string",
+      "format": "date-time"
+    },
+    "type": {
+      "description": "Describes the type of event along with the operation performed",
+      "type": "string"
+    },
+    "idoc": {
+      "description": "SAP Idoc number which causes the event.",
+      "type": "string"
+    },
+    "data": {
+      "type": "object",
+      "description": "The event payload.",
+      "properties": {
+        "id": {
+          "description": "Unique ID of the node within the hierarchy. Mapped from I0160 ArtHierNode/HierNode, where Level1=MS (Although only Level1 MS should exist)",
+          "type": "string",
+          "maxLength": 18
+        },
+        "staffDiscount": {
+          "description": "This defines the amount of staff discount, and could be a percentage later. Hence just taking the values as exposed from SAP .Mapped from I0160 ArtHierNode/ArtHierNodeAttributes/AttGroup = GRD01 and first char of AttValue, OR AttGroup = FRD01 and first char of AttValue",
+          "type": "string",
+          "maxLength": 3
+        },
+        "giftReceipt": {
+          "description": "Defines if gift receipt is allowed. True = gift receipt allowed for all products in the hierarchy node. Mapped from I0160 ArtHierNode/ArtHierNodeAttributes/AttGroup = GRD01 or FRD01 and 2nd char of AttValue. If 2nd char = Y then set to true, else to false ",
+          "type": "boolean"
+        },
+        "wasteDiscountPerc": {
+          "description": "Defines if staff waste discount is allowed. True = waste discount is allowed for all products in the hierarchy node. Mapped from I0160 ArtHierNode/ArtHierNodeAttributes/AttGroup = FRD01 and 3rd char of AttValue. If 3rd char = A then set to 50%, if 3rd char = B then set to 75%, ",
+          "type": "string",
+          "enum": [
+            "50",
+            "75",
+            "NotDefined"
+          ]
+        },
+        "vatTaxCode": {
+          "description": "Defines the tax code to be used if the product can not be identified and therefore the sale is seen as a department sale. Mapped from a table maintained in the cloud",
+          "type": "string",
+          "maxLength": 1
+        },
+        "attributes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "group": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "value": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "group"
+            ]
+          }
+        },
+        "hospitalityInd": {
+          "description": "Defines where a category is used in hosipitality. Mapped from I0160 ArtHierNode/ArtHierNodeAttributes/AttGroup = FRD01 and 8th char of AttValue. H = hospitality, S = hybrid, 'O' = core. If blank drop the attribute - it can assume to be core, as core is the default",
+          "type": "string",
+          "enum": [
+            "hospitality",
+            "core",
+            "hybrid",
+            "NotDefined"
+          ]
+        },
+        "reportSeqNr": {
+          "description": "Reporting sequence number for legacy reports - TACTICAL as should be mastered in reporting application. Provides a priority for the report. Mapped from I0160 ArtHierNode/ArtHierNodeAttributes/AttGroup = FRD01 and 1st and 2nd char of AttValue. ",
+          "type": "string",
+          "maxLength": 2
+        }
+      },
+      "required": [
+        "data"
+      ]
+    }
+  }
+}
