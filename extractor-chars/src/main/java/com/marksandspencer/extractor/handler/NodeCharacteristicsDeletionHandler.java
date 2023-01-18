@@ -1,11 +1,13 @@
 package com.marksandspencer.extractor.handler;
 
 import com.marksandspencer.extractor.domain.persistence.NodeCharacteristics;
+import com.marksandspencer.extractor.domain.persistence.delete.HierCharsDelete;
 import com.marksandspencer.extractor.logging.Tracer;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
+import java.time.Instant;
 import java.util.List;
 
 import static java.util.stream.Collectors.toList;
@@ -17,14 +19,18 @@ public class NodeCharacteristicsDeletionHandler extends NodeCharacteristicsHandl
 
     private final Tracer tracer = new Tracer(logger);
 
+
+
     public void processMessages(final List<NodeCharacteristics> nodeCharacteristicsList) {
         String traceMessage = "Finding and deleting obsolete nodes.";
-
+        String sourceTransactionId = nodeCharacteristicsList.get(0).getSourceTransactionId();
+        Instant lastUpdated = nodeCharacteristicsList.get(0).getLastUpdated();
+        Instant lastUpdatedSource = nodeCharacteristicsList.get(0).getLastUpdatedSource();
         try {
             tracer.start(traceMessage);
 
             final List<String> nodeIds = getNodeIdsFromCharacteristicsList(nodeCharacteristicsList);
-            deleteFromRepositoryWhereIdNotInList(nodeIds);
+            deleteFromRepositoryWhereIdNotInList(nodeIds, sourceTransactionId, lastUpdated, lastUpdatedSource);
 
             tracer.end(traceMessage);
         } catch (Exception exception) {
@@ -33,8 +39,16 @@ public class NodeCharacteristicsDeletionHandler extends NodeCharacteristicsHandl
         }
     }
 
-    private void deleteFromRepositoryWhereIdNotInList(final List<String> nodeIds) {
+    private void deleteFromRepositoryWhereIdNotInList(final List<String> nodeIds, String sourceTransactionId, Instant lastUpdated, Instant lastUpdatedSource) {
+
         final List<String> deletionNodeIds = getRepositoryNodeIdsNotInList(nodeIds);
+        logger.info("DeletionNodeIds: {}", deletionNodeIds.size());
+        HierCharsDelete deleteInfo = new HierCharsDelete();
+        deleteInfo.setNodeID(deletionNodeIds);
+        deleteInfo.setSourceTransactionId(sourceTransactionId);
+        deleteInfo.setLastUpdated(lastUpdated);
+        deleteInfo.setLastUpdatedSource(lastUpdatedSource);
+        nodeCharacteristicsDeleteRepository.save(deleteInfo);
         deleteNodesFromRepository(deletionNodeIds);
     }
 
@@ -44,7 +58,7 @@ public class NodeCharacteristicsDeletionHandler extends NodeCharacteristicsHandl
     }
 
     private void deleteNodesFromRepository(final List<String> nodeIds) {
-        logger.debug("Number of nodes to delete: {}", nodeIds.size());
+        logger.info("Number of nodes to delete: {}", nodeIds.size());
         String traceMessage = "Deleting characteristics nodes.";
 
         try {
