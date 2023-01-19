@@ -8,7 +8,7 @@ on:
 
 env:
   SERVICE_NAME: producthierarchy
-  APP_NAME: mongowatcher
+  APP_NAME: mongowatcher-chars
   APP_TYPE: mongowatcher
   NEWRELIC_APP_NAME: producthierarchy-service-mongowatcher-chars-n-prod
   APP_CREDENTIALS: ${{secrets.APPLICATION_CREDENTIALS_MONGOWATCHER_CHARS}}
