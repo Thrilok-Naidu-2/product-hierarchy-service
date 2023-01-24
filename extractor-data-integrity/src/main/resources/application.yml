@@ -62,6 +62,7 @@ ksqlDB:
     maxResultRows: 100000
   eventWindowInHours: 12
   productHierarchyFullDocumentEventStream: PRODUCTHIERARCHY_FULL_DOC_EVENTS_STREAM
+  productHierarchyCharsFullDocumentEventStream: PRODUCTHIERARCHY_CHAR_FULL_DOC_EVENTS_STREAM
 server:
   port: 8080
 

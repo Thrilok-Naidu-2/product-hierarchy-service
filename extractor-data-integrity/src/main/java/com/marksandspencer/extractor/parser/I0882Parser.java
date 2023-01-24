@@ -94,11 +94,16 @@ public class I0882Parser {
 				dataIntegrityResult.setSourceTransactionId(sourceTransactionId);
 				dataIntegrityResult.setStartTime(startTime);
 				dataIntegrityResult.setEndTime(endTime);
+				dataIntegrityResult.setOffset(MDC.get("offset"));
 				dataIntegrityResult.setLastUpdatedSource(getLastUpdatedSource(message));
 				logger.info("DataIntegrityResult Created");
+				if (!CollectionUtils.isEmpty(dataIntegrityResult.getMissingProductHierarchyCharsEventsByHierNode())) {
+					logger.warn("Missing IDocs : {}", dataIntegrityResult.getSourceTransactionId());
+				}
+			} else {
+				//do not save if interfacetype is not I0160
+				logger.warn("Ignoring message as interface type is not valid for producthierarchy {} ", mdInterface.getInterfaceName());
 			}
-			//do not save if interfacetype is not I0160
-			logger.warn("Ignoring message as interface type is not valid for producthierarchy {} ", mdInterface.getInterfaceName());
 		} catch (Exception e) {
 			logger.error("Exception occured while processing Idoc " + sourceTransactionId + e);
 			throw e;

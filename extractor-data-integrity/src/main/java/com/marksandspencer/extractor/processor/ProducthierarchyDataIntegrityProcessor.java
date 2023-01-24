@@ -1,10 +1,15 @@
 package com.marksandspencer.extractor.processor;
 
 import com.marksandspencer.extractor.domain.kafka.I0882Message;
+import com.marksandspencer.extractor.domain.persistence.ProductHierarchyChars;
+import com.marksandspencer.extractor.domain.persistence.ProductHierDelete;
 import com.marksandspencer.extractor.domain.persistence.DataIntegrityResult;
-import com.marksandspencer.extractor.domain.persistence.NodeCountByLevelInfo;
 import com.marksandspencer.extractor.domain.persistence.ProductHierarchy;
+import com.marksandspencer.extractor.domain.persistence.NodeCountByLevelInfo;
+import com.marksandspencer.extractor.kafka.ksql.ProductHierarchyCharsFullDocKsqlRepo;
 import com.marksandspencer.extractor.kafka.ksql.ProductHierarchyFullDocEventPullQuery;
+import com.marksandspencer.extractor.repository.ProductHierarchyCharsDeleteRepository;
+import com.marksandspencer.extractor.repository.ProductHierarchyCharsRepository;
 import com.marksandspencer.extractor.repository.ProductHierarchyRepository;
 import com.marksandspencer.helper.product.DataReconciliationHelper;
 import com.marksandspencer.helper.product.MdInterfaceItemComparator;
@@ -21,6 +26,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.HashMap;
+import java.util.stream.Collectors;
 
 @Component
 @Qualifier("ProducthierarchyDataIntegrityProcessor")
@@ -30,7 +36,16 @@ public class ProducthierarchyDataIntegrityProcessor implements DataIntegrityProc
 	ProductHierarchyRepository productHierarchyRepository;
 
 	@Autowired
+	ProductHierarchyCharsRepository productHierarchyCharsRepository;
+
+	@Autowired
 	ProductHierarchyFullDocEventPullQuery productHierarchyFullDocEventPullQuery;
+
+	@Autowired
+	ProductHierarchyCharsFullDocKsqlRepo productHierarchyCharsFullDocKsqlRepo;
+
+	@Autowired
+	ProductHierarchyCharsDeleteRepository productHierarchyCharsDeleteRepository;
 
     @Value("${product.dataintegrity.shouldEnableEventStreamRecon:false}")
 	private boolean shouldEnableEventStreamRecon;
@@ -59,13 +74,44 @@ public class ProducthierarchyDataIntegrityProcessor implements DataIntegrityProc
 		dataIntegrityResult.setAdditionalNodeCountByLevelInSap(new ArrayList<>());
 		Map<String, List<String>> productHierarchyFullDocEventQueryResult = new HashMap<>();
 		List<String> productHierarchyDeleteEventSent = new ArrayList<>();
+		List<String> productHierarchyCharsFullDocEventQueryResult = new ArrayList<>();
+		List<String> productHierarchyCharsFullDocDeleteEventQueryResult = new ArrayList<>();
 
 		if (shouldEnableEventStreamRecon) {
 			dataIntegrityResult.setMissingProductHierarchyEventsCountByLevel(new ArrayList<>());
 			productHierarchyFullDocEventQueryResult = productHierarchyFullDocEventPullQuery.getProductHierarchyFullDocEvents(startTime.toEpochMilli(), endTime.toEpochMilli());
 			productHierarchyDeleteEventSent = productHierarchyFullDocEventPullQuery.getDelProductHierarchyFullDocEvents(startTime.toEpochMilli(), endTime.toEpochMilli());
 			dataIntegrityResult.setDeletedProductHierarchyEventSent(productHierarchyDeleteEventSent);
+
+
+			dataIntegrityResult.setMissingProductHierarchyCharsEventsByHierNode(new ArrayList<>());
+			dataIntegrityResult.setMissingProductHierarchyCharsDeleteEventsByHierNode(new ArrayList<>());
+			productHierarchyCharsFullDocEventQueryResult = productHierarchyCharsFullDocKsqlRepo.getProductHierarchyCharsFullDocEvents(startTime.toEpochMilli(), endTime.toEpochMilli());
+			logger.info("IdsFromStreams : " + productHierarchyCharsFullDocEventQueryResult);
+			List<ProductHierarchyChars> hierNodeListFromMongo = productHierarchyCharsRepository.findNodeIdByLastUpdatedBetween(startTime, endTime);
+			List<String> hierNodeIdListFromMongo = hierNodeListFromMongo.stream().map(x -> x.getNodeId()).distinct().collect(Collectors.toList());
+			logger.info("hierNodeListFromMongo : " + hierNodeIdListFromMongo);
+			List<String> missingProductHierarchyCharsEvents = new ArrayList<>();
+			hierNodeIdListFromMongo.removeAll(productHierarchyCharsFullDocEventQueryResult);
+			missingProductHierarchyCharsEvents = hierNodeIdListFromMongo;
+			logger.info("Missing Chars Event Ids : " + missingProductHierarchyCharsEvents);
+			dataIntegrityResult.setMissingProductHierarchyCharsEventsByHierNode(missingProductHierarchyCharsEvents);
+
+			productHierarchyCharsFullDocDeleteEventQueryResult = productHierarchyCharsFullDocKsqlRepo.getDelProductHierarchyCharsFullDocEvents(startTime.toEpochMilli(), endTime.toEpochMilli());
+			logger.info("DeleteIdsFromStreams : " + productHierarchyCharsFullDocDeleteEventQueryResult);
+			List<ProductHierDelete> hierNodeDeleteListFromMongo = productHierarchyCharsDeleteRepository.findNodeIdByLastUpdatedBetween(startTime, endTime);
+			List<String> nodeIdsFromMongo = hierNodeDeleteListFromMongo.stream().flatMap(item -> item.getNodeID().stream()).collect(Collectors.toList());
+			logger.info("DeleteFromMongoNodeIds : " + nodeIdsFromMongo);
+			List<String> missingProductHierarchyCharsDelEvents = new ArrayList<>();
+			nodeIdsFromMongo.removeAll(productHierarchyCharsFullDocDeleteEventQueryResult);
+			missingProductHierarchyCharsDelEvents = nodeIdsFromMongo;
+			logger.info("Missing DeleteChars Event Ids : " + missingProductHierarchyCharsDelEvents);
+			dataIntegrityResult.setMissingProductHierarchyCharsDeleteEventsByHierNode(missingProductHierarchyCharsDelEvents);
+
 		}
+
+
+
 		final List<I0882Message.MdArthierStats> articlehierStatusList = mdInterface.getMdArthierStatsList();
 
 		for (I0882Message.MdArthierStats mdArthierStats : articlehierStatusList) {
@@ -138,4 +184,6 @@ public class ProducthierarchyDataIntegrityProcessor implements DataIntegrityProc
 		Collections.sort(mdInterface.getMdInterfaceItems(), new MdInterfaceItemComparator());
 		return mdInterface.getMdInterfaceItems().get(mdInterface.getMdInterfaceItems().size() - 1).getiDocNum();
 	}
+
+
 }

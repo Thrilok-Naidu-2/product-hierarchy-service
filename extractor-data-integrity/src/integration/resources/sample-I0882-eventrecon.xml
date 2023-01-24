@@ -42,8 +42,8 @@
                 </EDI_DC40>
                 <Z1MD_HEADER_FP SEGMENT="1">
                     <FP_SITE_CAT>ES</FP_SITE_CAT>
-                    <STATIM>12.07.2022 00:00:14</STATIM>
-                    <ENDTIM>12.07.2022 14:00:13</ENDTIM>
+                    <STATIM>24.01.2023 07:10:00</STATIM>
+                    <ENDTIM>24.01.2023 07:15:00</ENDTIM>
                     <Z1MD_INTERFACE SEGMENT="1">
                         <INTERFACE>I0160</INTERFACE>
                         <MESTYP>ZMD_WMATGRP01</MESTYP>
