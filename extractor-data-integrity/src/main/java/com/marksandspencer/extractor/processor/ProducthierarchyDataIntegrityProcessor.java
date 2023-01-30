@@ -107,7 +107,7 @@ public class ProducthierarchyDataIntegrityProcessor implements DataIntegrityProc
 			missingProductHierarchyCharsDelEvents = nodeIdsFromMongo;
 			logger.info("Missing DeleteChars Event Ids : " + missingProductHierarchyCharsDelEvents);
 			dataIntegrityResult.setMissingProductHierarchyCharsDeleteEventsByHierNode(missingProductHierarchyCharsDelEvents);
-
+			productHierarchyCharsDeleteRepository.deleteAll();
 		}
 
 

@@ -98,7 +98,7 @@ public class I0882Parser {
 				dataIntegrityResult.setLastUpdatedSource(getLastUpdatedSource(message));
 				logger.info("DataIntegrityResult Created");
 				if (!CollectionUtils.isEmpty(dataIntegrityResult.getMissingProductHierarchyCharsEventsByHierNode())) {
-					logger.warn("Missing IDocs : {}", dataIntegrityResult.getSourceTransactionId());
+					logger.warn("Missing Events : {}", dataIntegrityResult.getSourceTransactionId());
 				}
 			} else {
 				//do not save if interfacetype is not I0160
@@ -112,6 +112,7 @@ public class I0882Parser {
 			MDC.remove(LOGGING_FIELD_END_TIME);
 			MDC.remove(INTERFACE_TYPE);
 		}
+
 		return dataIntegrityResult;
 	}
 
