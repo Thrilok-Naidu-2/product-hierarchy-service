@@ -43,6 +43,13 @@ public class NodeCharacteristicsDeletionHandler extends NodeCharacteristicsHandl
 
         final List<String> deletionNodeIds = getRepositoryNodeIdsNotInList(nodeIds);
         logger.info("DeletionNodeIds: {}", deletionNodeIds.size());
+        /**
+         * In order to consider delete event recon
+         * here we have created a delete collection to save the deleted nodeIds of HierarchyChars.
+         * In this method NodeIds are been deleted from the repo
+         * Before deleting we are saving it.After the Event Reconcilation newly added Collection(containing deleted nodeIds) will gets deleted.
+         * L50 -L56
+         */
         HierCharsDelete deleteInfo = new HierCharsDelete();
         deleteInfo.setNodeID(deletionNodeIds);
         deleteInfo.setSourceTransactionId(sourceTransactionId);
@@ -58,7 +65,7 @@ public class NodeCharacteristicsDeletionHandler extends NodeCharacteristicsHandl
     }
 
     private void deleteNodesFromRepository(final List<String> nodeIds) {
-        logger.info("Number of nodes to delete: {}", nodeIds.size());
+        logger.debug("Number of nodes to delete: {}", nodeIds.size());
         String traceMessage = "Deleting characteristics nodes.";
 
         try {

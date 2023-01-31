@@ -83,14 +83,16 @@ public class ProducthierarchyDataIntegrityProcessor implements DataIntegrityProc
 			productHierarchyDeleteEventSent = productHierarchyFullDocEventPullQuery.getDelProductHierarchyFullDocEvents(startTime.toEpochMilli(), endTime.toEpochMilli());
 			dataIntegrityResult.setDeletedProductHierarchyEventSent(productHierarchyDeleteEventSent);
 
-
+			/**
+			 *ProductHierarchy Chars event recon
+			 */
 			dataIntegrityResult.setMissingProductHierarchyCharsEventsByHierNode(new ArrayList<>());
 			dataIntegrityResult.setMissingProductHierarchyCharsDeleteEventsByHierNode(new ArrayList<>());
 			productHierarchyCharsFullDocEventQueryResult = productHierarchyCharsFullDocKsqlRepo.getProductHierarchyCharsFullDocEvents(startTime.toEpochMilli(), endTime.toEpochMilli());
-			logger.info("IdsFromStreams : " + productHierarchyCharsFullDocEventQueryResult);
+			logger.debug("IdsFromStreams : " + productHierarchyCharsFullDocEventQueryResult);
 			List<ProductHierarchyChars> hierNodeListFromMongo = productHierarchyCharsRepository.findNodeIdByLastUpdatedBetween(startTime, endTime);
 			List<String> hierNodeIdListFromMongo = hierNodeListFromMongo.stream().map(x -> x.getNodeId()).distinct().collect(Collectors.toList());
-			logger.info("hierNodeListFromMongo : " + hierNodeIdListFromMongo);
+			logger.debug("hierNodeListFromMongo : " + hierNodeIdListFromMongo);
 			List<String> missingProductHierarchyCharsEvents = new ArrayList<>();
 			hierNodeIdListFromMongo.removeAll(productHierarchyCharsFullDocEventQueryResult);
 			missingProductHierarchyCharsEvents = hierNodeIdListFromMongo;
@@ -98,15 +100,18 @@ public class ProducthierarchyDataIntegrityProcessor implements DataIntegrityProc
 			dataIntegrityResult.setMissingProductHierarchyCharsEventsByHierNode(missingProductHierarchyCharsEvents);
 
 			productHierarchyCharsFullDocDeleteEventQueryResult = productHierarchyCharsFullDocKsqlRepo.getDelProductHierarchyCharsFullDocEvents(startTime.toEpochMilli(), endTime.toEpochMilli());
-			logger.info("DeleteIdsFromStreams : " + productHierarchyCharsFullDocDeleteEventQueryResult);
+			logger.debug("DeleteIdsFromStreams : " + productHierarchyCharsFullDocDeleteEventQueryResult);
 			List<ProductHierDelete> hierNodeDeleteListFromMongo = productHierarchyCharsDeleteRepository.findNodeIdByLastUpdatedBetween(startTime, endTime);
 			List<String> nodeIdsFromMongo = hierNodeDeleteListFromMongo.stream().flatMap(item -> item.getNodeID().stream()).collect(Collectors.toList());
-			logger.info("DeleteFromMongoNodeIds : " + nodeIdsFromMongo);
+			logger.debug("DeleteFromMongoNodeIds : " + nodeIdsFromMongo);
 			List<String> missingProductHierarchyCharsDelEvents = new ArrayList<>();
 			nodeIdsFromMongo.removeAll(productHierarchyCharsFullDocDeleteEventQueryResult);
 			missingProductHierarchyCharsDelEvents = nodeIdsFromMongo;
-			logger.info("Missing DeleteChars Event Ids : " + missingProductHierarchyCharsDelEvents);
+			logger.debug("Missing DeleteChars Event Ids : " + missingProductHierarchyCharsDelEvents);
 			dataIntegrityResult.setMissingProductHierarchyCharsDeleteEventsByHierNode(missingProductHierarchyCharsDelEvents);
+			/**
+			 * Bulk Delete of deletednodeIds's  from collection
+			 */
 			productHierarchyCharsDeleteRepository.deleteAll();
 		}
 
