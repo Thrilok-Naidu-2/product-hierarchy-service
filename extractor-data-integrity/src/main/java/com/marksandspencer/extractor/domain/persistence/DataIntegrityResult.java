@@ -41,6 +41,17 @@ public class DataIntegrityResult {
 	private String iDocInMongo;
 
 	@JsonProperty
+	private String offset;
+
+	public String getOffset() {
+		return offset;
+	}
+
+	public void setOffset(String offset) {
+		this.offset = offset;
+	}
+
+	@JsonProperty
 	private List<NodeCountByLevelInfo> nodeCountByLevelInSap;
 
 	@JsonProperty
@@ -57,6 +68,12 @@ public class DataIntegrityResult {
 
 	@JsonProperty
 	private List<String> deletedProductHierarchyEventSent;
+
+	@JsonProperty
+	private List<String> missingProductHierarchyCharsEventsByHierNode;
+
+	@JsonProperty
+	private List<String> missingProductHierarchyCharsDeleteEventsByHierNode;
 
 	@JsonProperty
 	@LastModifiedDate
@@ -175,6 +192,22 @@ public class DataIntegrityResult {
 		this.deletedProductHierarchyEventSent = deletedProductHierarchyEventSent;
 	}
 
+	public List<String> getMissingProductHierarchyCharsEventsByHierNode() {
+		return missingProductHierarchyCharsEventsByHierNode;
+	}
+
+	public void setMissingProductHierarchyCharsEventsByHierNode(List<String> missingProductHierarchyCharsEventsByHierNode) {
+		this.missingProductHierarchyCharsEventsByHierNode = missingProductHierarchyCharsEventsByHierNode;
+	}
+
+	public List<String> getMissingProductHierarchyCharsDeleteEventsByHierNode() {
+		return missingProductHierarchyCharsDeleteEventsByHierNode;
+	}
+
+	public void setMissingProductHierarchyCharsDeleteEventsByHierNode(List<String> missingProductHierarchyCharsDeleteEventsByHierNode) {
+		this.missingProductHierarchyCharsDeleteEventsByHierNode = missingProductHierarchyCharsDeleteEventsByHierNode;
+	}
+
 	@Override
 	public String toString() {
 		return "DataIntegrityResult {"
@@ -189,6 +222,8 @@ public class DataIntegrityResult {
 				+ ", additionalNodeCountByLevelInMongo='" + additionalNodeCountByLevelInMongo + '\''
 				+ ", missingProductHierarchyEventsCountByLevel='" + missingProductHierarchyEventsCountByLevel + '\''
 				+ ", deletedProductHierarchyEventSent='" + deletedProductHierarchyEventSent + '\''
+				+ ", missingProductHierarchyCharsEventsByHierNode=" + missingProductHierarchyCharsEventsByHierNode + '\''
+				+ ", missingProductHierarchyCharsDeleteEventsByHierNode=" + missingProductHierarchyCharsDeleteEventsByHierNode + '\''
 				+ ", lastUpdated=" + lastUpdated
 				+ ", lastUpdatedSource=" + lastUpdatedSource
 				+ '}';

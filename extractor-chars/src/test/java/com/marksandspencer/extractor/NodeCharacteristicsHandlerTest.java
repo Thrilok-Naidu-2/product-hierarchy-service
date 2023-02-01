@@ -5,6 +5,7 @@ import com.marksandspencer.extractor.factory.NodeCharacteristicsFactory;
 import com.marksandspencer.extractor.handler.NodeCharacteristicsDeletionHandler;
 import com.marksandspencer.extractor.handler.NodeCharacteristicsHandler;
 import com.marksandspencer.extractor.handler.NodeCharacteristicsUpdateHandler;
+import com.marksandspencer.extractor.repository.NodeCharacteristicsDeleteRepository;
 import com.marksandspencer.extractor.repository.NodeCharacteristicsRepository;
 import org.junit.jupiter.api.Test;
 
@@ -21,6 +22,8 @@ import static org.mockito.Mockito.when;
 
 public class NodeCharacteristicsHandlerTest {
     private NodeCharacteristicsRepository repository = mock(NodeCharacteristicsRepository.class);
+
+    private NodeCharacteristicsDeleteRepository nodeCharacteristicsDeleteRepository = mock(NodeCharacteristicsDeleteRepository.class);
 
     private static final String ID_1 = "ID_1";
 
@@ -58,7 +61,6 @@ public class NodeCharacteristicsHandlerTest {
 
         final List<NodeCharacteristics> nodeCharacteristicsUpdateList = buildNodeCharacteristicsListByIds(new String[]{ID_2});
         handler.processMessages(nodeCharacteristicsUpdateList);
-
         verify(repository, times(1)).deleteById(ID_1);
     }
 
@@ -81,6 +83,7 @@ public class NodeCharacteristicsHandlerTest {
 
     private void setHandlerRepository(final NodeCharacteristicsHandler handler) {
         handler.setRepository(repository);
+        handler.setNodeCharacteristicsDeleteRepository(nodeCharacteristicsDeleteRepository);
     }
 
 }
