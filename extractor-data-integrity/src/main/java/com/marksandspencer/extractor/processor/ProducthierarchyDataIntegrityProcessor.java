@@ -96,7 +96,7 @@ public class ProducthierarchyDataIntegrityProcessor implements DataIntegrityProc
 			List<String> missingProductHierarchyCharsEvents = new ArrayList<>();
 			hierNodeIdListFromMongo.removeAll(productHierarchyCharsFullDocEventQueryResult);
 			missingProductHierarchyCharsEvents = hierNodeIdListFromMongo;
-			logger.info("Missing Chars Event Ids : " + missingProductHierarchyCharsEvents);
+			logger.debug("Missing Chars Event Ids : " + missingProductHierarchyCharsEvents);
 			dataIntegrityResult.setMissingProductHierarchyCharsEventsByHierNode(missingProductHierarchyCharsEvents);
 
 			productHierarchyCharsFullDocDeleteEventQueryResult = productHierarchyCharsFullDocKsqlRepo.getDelProductHierarchyCharsFullDocEvents(startTime.toEpochMilli(), endTime.toEpochMilli());
