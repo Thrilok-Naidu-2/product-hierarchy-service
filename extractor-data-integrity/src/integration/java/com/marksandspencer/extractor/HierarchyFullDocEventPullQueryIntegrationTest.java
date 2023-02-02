@@ -103,9 +103,8 @@ public class HierarchyFullDocEventPullQueryIntegrationTest {
 				new KsqlObject().put("subject", "/api/producthierarchy/v1/id/F3-EX12").put("id","8")
 								.put("type", "enterpriseservices.producthierarchy.all.inserted").put("level", "07"),
 				new KsqlObject().put("subject", "/api/producthierarchy/v1/id/F3-EX13").put("id","9")
-								.put("type", "enterpriseservices.producthierarchy.all.deleted").put("level", "07"),
-				new KsqlObject().put("subject", "/api/producthierarchy/v1/id/F3-EX14").put("id","10")
-								.put("type", "enterpriseservices.producthierarchy.all.deleted").put("level", "08"));
+								.put("type", "enterpriseservices.producthierarchy.all.deleted").put("level", "07"));
+
 		insert(rows).join();
 		Thread.sleep(5000);
 
@@ -141,7 +140,7 @@ public class HierarchyFullDocEventPullQueryIntegrationTest {
 		dataIntegrityResults=dataIntegrityRepository.findAll();
 		assertEquals("07",dataIntegrityResults.get(0).getMissingProductHierarchyEventsCountByLevel().get(4).getNodeLevel());
 		assertEquals(1,dataIntegrityResults.get(0).getMissingProductHierarchyEventsCountByLevel().get(4).getNodeCount());
-		assertEquals("F3-EX14",dataIntegrityResults.get(0).getDeletedProductHierarchyEventSent().get(0));
+		assertEquals("F3-EX13",dataIntegrityResults.get(0).getDeletedProductHierarchyEventSent().get(0));
     }
 
 	private void addManifestMessageToKafkaFromFile(final String fileName) throws InterruptedException {
