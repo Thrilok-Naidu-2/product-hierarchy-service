@@ -22,8 +22,7 @@ public class EventCreationHandler {
 
     private static final String SOURCE = "/api/producthierarchy/v1";
 
-    private static final String SUBJECT = "/api/producthierarchy/v1/id/";
-
+    private static final String SUBJECT = "/characteristics/";
 
     private static final String SPEC_VERSION = "1.0";
 
