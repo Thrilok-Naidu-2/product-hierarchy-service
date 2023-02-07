@@ -10,7 +10,7 @@ public class ProductHierarchyCharacteristicsEventFactory {
 
 	private static final String SOURCE_PATH = "/api/producthierarchy/v1";
 
-	private static final String GET_PRODUCT_PATH = "/api/producthierarchy/v1/id/";
+	private static final String GET_PRODUCT_PATH = "/api/producthierarchy/v1/characteristics/";
 
 	private static final String CONTENT_TYPE = "application/json";
 
@@ -49,7 +49,7 @@ public class ProductHierarchyCharacteristicsEventFactory {
 		productCharacteristicsEvent.setSubject(GET_PRODUCT_PATH + productHierarchy.getId());
 		final Instant instant = Instant.parse("2021-01-08T19:32:41Z");
 		productCharacteristicsEvent.setTime(instant);
-		productCharacteristicsEvent.setType("enterpriseservices.producthierarchy.all");
+		productCharacteristicsEvent.setType("enterpriseservices.producthierarchychars.all");
 		return productCharacteristicsEvent;
 	}
 }

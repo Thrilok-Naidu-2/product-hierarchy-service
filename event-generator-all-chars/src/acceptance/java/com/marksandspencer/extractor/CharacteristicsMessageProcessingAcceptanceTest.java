@@ -68,7 +68,7 @@ public class CharacteristicsMessageProcessingAcceptanceTest {
 
 	private static final String DELETE_INPUT_SAMPLE = "producthierarchy-deleted-raw-event.json";
 
-	private static final String EXPECTED_PRODUCT_HIERARCHY_EVENT_TYPE = "enterpriseservices.producthierarchy.all.deleted";
+	private static final String EXPECTED_PRODUCT_HIERARCHY_EVENT_TYPE = "enterpriseservices.producthierarchychars.all.deleted";
 
 	private static final String ID_1 = "826329BC90000000012B022C0100296E5A100466396FD89C6A4E46B869C9C39CCB3293463C5F6964003C46332D45583035000004";
 

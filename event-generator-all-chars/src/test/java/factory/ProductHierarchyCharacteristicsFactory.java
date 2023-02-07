@@ -19,11 +19,11 @@ public class ProductHierarchyCharacteristicsFactory {
 
     private static final String SPEC_VERSION = "1.0";
 
-    private static final String TYPE = "enterpriseservices.product.all";
+    private static final String TYPE = "enterpriseservices.producthierarchychars.all";
 
  	private static final String SOURCE = "/api/producthierarchy/v1";
 
-	private static final String SUBJECT = "/api/producthierarchy/v1/id/";
+	private static final String SUBJECT = "/api/producthierarchy/v1/characteristics/";
 
 	private static final String CONTENT_TYPE = "application/json";
 

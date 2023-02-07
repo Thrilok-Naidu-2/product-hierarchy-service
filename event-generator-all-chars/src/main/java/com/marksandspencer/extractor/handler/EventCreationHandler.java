@@ -22,11 +22,11 @@ public class EventCreationHandler {
 
     private static final String SOURCE = "/api/producthierarchy/v1";
 
-    private static final String SUBJECT = "/characteristics/";
+    private static final String SUBJECT = "/api/producthierarchy/v1/characteristics/";
 
     private static final String SPEC_VERSION = "1.0";
 
-    private static final String TYPE = "enterpriseservices.producthierarchy.all";
+    private static final String TYPE = "enterpriseservices.producthierarchychars.all";
 
     private static final String OP_DEL = "delete";
 
