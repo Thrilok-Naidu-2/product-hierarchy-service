@@ -44,7 +44,7 @@ public class ProductHierarchyController {
         this.productHierarchyService = productHierarchyService;
     }
 
-    @Operation(description = "This will return the details of hierarchy of products with Node Level,Node Value and Parent Node Level")
+    @Operation(summary = "This will return the details of hierarchy of products with Node Level,Node Value and Parent Node Level")
     @RequestMapping(value = "/v1/nodes/levels/{nodeLevel}/{nodeValue}/parents/levels/{parentNodeLevel}", method = RequestMethod.GET)
     public ResponseEntity<NodeWithParent> getParentAtLevelForNode(
             @PathVariable final String nodeValue,
@@ -59,7 +59,7 @@ public class ProductHierarchyController {
         return new ResponseEntity(nodeWithParent, HttpStatus.OK);
     }
 
-    @Operation(description = "This will return the details of all the hierarchy present with that Node Level and Parent Node Level ")
+    @Operation(summary = "This will return the details of all the hierarchy present with that Node Level and Parent Node Level ")
     @RequestMapping(value = "/v1/nodes/levels/{nodeLevel}/parents/levels/{parentNodeLevel}", method = RequestMethod.POST, consumes = {"application/json"}, produces = {"application/json"})
     public ResponseEntity<List<NodeWithParent>> getParentsAtLevelForNodeIds(@Valid @RequestBody final NodeIds nodeIds, @PathVariable final String nodeLevel, @PathVariable final String parentNodeLevel) {
 
@@ -78,7 +78,7 @@ public class ProductHierarchyController {
                     value = "Results page you want to retrieve (0..N)"),
             @ApiImplicitParam(name = "size", dataType = "integer", paramType = "query",
                     value = "Number of records per page.")})
-    @Operation(description = "This will return the details of hierarchy of products with Node Level,Node Value and Children Node Level")
+    @Operation(summary = "This will return the details of hierarchy of products with Node Level,Node Value and Children Node Level")
     @RequestMapping(value = "/v1/nodes/levels/{nodeLevel}/{nodeValue}/children/levels/{childNodeLevel}", method = RequestMethod.GET)
     public ResponseEntity<NodeWithChildren> getChildrenAtLevelForNode(
             final Pageable pageable,
