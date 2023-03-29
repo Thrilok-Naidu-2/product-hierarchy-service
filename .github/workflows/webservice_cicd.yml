@@ -18,6 +18,7 @@ env:
   APP_TYPE: webservice
   TAG_PREFIX: WEBSERVICE
   APP_CREDENTIALS: ${{secrets.APPLICATION_CREDENTIALS_WEBSERVICE}}
+  SSL_KEYSTORE: ${{secrets.STACKTEST_KEYSTORE}}
 
 jobs:
   initialize:
