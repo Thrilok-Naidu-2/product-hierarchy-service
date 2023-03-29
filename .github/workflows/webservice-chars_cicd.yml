@@ -2,14 +2,14 @@ name: producthierarchy-service-webservice-chars-cicd
 on:
   push:
     branches:
-      - MFS-7691-1
-#    paths:
-#      - 'webservice-chars/**'
-#      - '!webservice-chars/deployed-versions/**'
-#      - '!webservice-chars/src/acceptance/**'
-#      - '!webservice-chars/src/backwardCompatibilityTest/**'
-#      - '!webservice-chars/src/integration/**'
-#      - '!webservice-chars/src/test/**'
+      - master
+    paths:
+      - 'webservice-chars/**'
+      - '!webservice-chars/deployed-versions/**'
+      - '!webservice-chars/src/acceptance/**'
+      - '!webservice-chars/src/backwardCompatibilityTest/**'
+      - '!webservice-chars/src/integration/**'
+      - '!webservice-chars/src/test/**'
 
 
 env:
