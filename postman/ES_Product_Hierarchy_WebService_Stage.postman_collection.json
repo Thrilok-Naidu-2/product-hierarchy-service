@@ -1,0 +1,199 @@
+{
+	"info": {
+		"_postman_id": "fbdddb05-2ec1-4b90-9295-235bf7647776",
+		"name": "ES_Product_Hierarchy_WebService_Stage",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "GET_getProductHierarchyListing",
+			"request": {
+				"auth": {
+					"type": "noauth"
+				},
+				"method": "GET",
+				"header": [
+					{
+						"key": "x-api-key",
+						"value": "*******************************************",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "https://producthierarchy-service-stage-eun.ies.apps.mnscorpdev.net/api/producthierarchy/v1/listing",
+					"protocol": "https",
+					"host": [
+						"producthierarchy-service-stage-eun",
+						"ies",
+						"apps",
+						"mnscorpdev",
+						"net"
+					],
+					"path": [
+						"api",
+						"producthierarchy",
+						"v1",
+						"listing"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "GET_getParentAtLevelForNode",
+			"request": {
+				"auth": {
+					"type": "noauth"
+				},
+				"method": "GET",
+				"header": [
+					{
+						"key": "x-api-key",
+						"value": "*******************************************",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "https://producthierarchy-service-stage-eun.ies.apps.mnscorpdev.net/api/producthierarchy/v1/nodes/levels/04/F4-MM12/parents/levels/03?nodeValue=F4-MM12&nodeLevel=04&parentNodeLevel=03",
+					"protocol": "https",
+					"host": [
+						"producthierarchy-service-stage-eun",
+						"ies",
+						"apps",
+						"mnscorpdev",
+						"net"
+					],
+					"path": [
+						"api",
+						"producthierarchy",
+						"v1",
+						"nodes",
+						"levels",
+						"04",
+						"F4-MM12",
+						"parents",
+						"levels",
+						"03"
+					],
+					"query": [
+						{
+							"key": "nodeValue",
+							"value": "F4-MM12"
+						},
+						{
+							"key": "nodeLevel",
+							"value": "04"
+						},
+						{
+							"key": "parentNodeLevel",
+							"value": "03"
+						}
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "GET_getChildrenAtLevelForNode",
+			"request": {
+				"auth": {
+					"type": "noauth"
+				},
+				"method": "GET",
+				"header": [
+					{
+						"key": "x-api-key",
+						"value": "*******************************************",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "https://producthierarchy-service-stage-eun.ies.apps.mnscorpdev.net/api/producthierarchy/v1/nodes/levels/04/F4-MM12/children/levels/05?nodeValue=F4-MM23&nodeLevel=04&childNodeLevel=05",
+					"protocol": "https",
+					"host": [
+						"producthierarchy-service-stage-eun",
+						"ies",
+						"apps",
+						"mnscorpdev",
+						"net"
+					],
+					"path": [
+						"api",
+						"producthierarchy",
+						"v1",
+						"nodes",
+						"levels",
+						"04",
+						"F4-MM12",
+						"children",
+						"levels",
+						"05"
+					],
+					"query": [
+						{
+							"key": "nodeValue",
+							"value": "F4-MM23"
+						},
+						{
+							"key": "nodeLevel",
+							"value": "04"
+						},
+						{
+							"key": "childNodeLevel",
+							"value": "05"
+						}
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "POST_getParentsAtLevelForNodeIds",
+			"request": {
+				"auth": {
+					"type": "noauth"
+				},
+				"method": "POST",
+				"header": [
+					{
+						"key": "x-api-key",
+						"value": "*******************************************",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n    \"nodeLevel\" : \"04\",\r\n    \"parentNodeLevel\" : \"03\",\r\n    \"nodeIds\" : [\"F4-MM23\", \"F4-MM30\"]\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "https://producthierarchy-service-stage-eun.ies.apps.mnscorpdev.net/api/producthierarchy/v1/nodes/levels/04/parents/levels/03",
+					"protocol": "https",
+					"host": [
+						"producthierarchy-service-stage-eun",
+						"ies",
+						"apps",
+						"mnscorpdev",
+						"net"
+					],
+					"path": [
+						"api",
+						"producthierarchy",
+						"v1",
+						"nodes",
+						"levels",
+						"04",
+						"parents",
+						"levels",
+						"03"
+					]
+				}
+			},
+			"response": []
+		}
+	]
+}
