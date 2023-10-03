@@ -38,6 +38,7 @@ spec:
   providesApis:
     - producthierarchy-webservice
     - producthierarchy-webservice-chars
+    - producthierarchy-events
     # - producthierarchy-dataextract-openapi
     # - producthierarchy-events-asyncapi
 ---
@@ -70,3 +71,18 @@ spec:
   system: Product
   definition:
     $text: https://github.com/DigitalInnovation/producthierarchy-service/blob/openapi-docs/stage/webservice-chars-openapi.json
+---
+apiVersion: backstage.io/v1alpha1
+kind: API
+metadata:
+  name: producthierarchy-events
+  description: Definitions, schema and onboarding for Product Hierarchy change events.
+  tags:
+    - producthierarchy-events-schema
+spec:
+  type: asyncapi
+  lifecycle: production
+  owner: Data-Services
+  system: Product
+  definition:
+    $text: https://github.com/DigitalInnovation/producthierarchy-service/blob/openapi-docs/stage/product-hierarchy-event-schema.json
