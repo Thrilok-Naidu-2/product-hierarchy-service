@@ -1,14 +1,14 @@
 package com.marksandspencer.helper;
 
-import com.marksandspencer.helper.date.LocalDateConverter;
-import com.marksandspencer.helper.date.LocalDateTimeConverter;
 import com.thoughtworks.xstream.XStream;
+import com.thoughtworks.xstream.converters.time.LocalDateConverter;
+import com.thoughtworks.xstream.converters.time.LocalDateTimeConverter;
 import com.thoughtworks.xstream.io.xml.StaxDriver;
 
-import java.io.BufferedReader;
 import java.io.File;
-import java.io.FileNotFoundException;
+import java.io.BufferedReader;
 import java.io.FileReader;
+import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.net.URL;
 
@@ -39,8 +39,9 @@ public class FileUtils {
 
     public static Object convertXmlStringToObject(final String xml, final Class className, final boolean isClassAliasNeeded , final String classAliasName) {
         final XStream xStream = new XStream(new StaxDriver());
-        xStream.processAnnotations(className);
+        xStream.allowTypes(new Class[]{className});
         xStream.ignoreUnknownElements();
+        xStream.processAnnotations(className);
         if (isClassAliasNeeded) {
             xStream.alias(classAliasName, className);
         }

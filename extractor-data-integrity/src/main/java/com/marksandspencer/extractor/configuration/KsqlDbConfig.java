@@ -1,8 +1,7 @@
 package com.marksandspencer.extractor.configuration;
 
-import io.confluent.ksql.api.client.Client;
 import io.confluent.ksql.api.client.ClientOptions;
-import org.springframework.beans.factory.annotation.Autowired;
+import io.confluent.ksql.api.client.Client;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -24,9 +23,6 @@ public class KsqlDbConfig {
 
     @Value("${ksqlDB.secret}")
     public String ksqlDbSecret;
-
-    @Autowired
-    Client client;
 
     @Bean
     public Client ksqlDbClient() {

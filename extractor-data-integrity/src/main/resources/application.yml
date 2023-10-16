@@ -1,25 +1,16 @@
 product:
-  apiKey: DummyKey
-  endpoint: http://localhost
   dataintegrity:
     shouldEnableEventStreamRecon: true
 spring:
   main:
     allow-bean-definition-overriding: true
-  security:
-    user:
-      name: mfs
-      roles: USER
   config:
     import: optional:classpath:application-credentials.yml
   data:
     mongodb:
-      host: localhost:27017
-      database: regDB
       productHierarchyCollectionName: ProductHierarchy
       maxConnectionIdleTimeInMs: 1740000
   kafka:
-    bootstrap-servers: localhost:9092
     consumer:
       key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
       value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
@@ -45,11 +36,11 @@ spring:
 logging:
   level:
     root: ERROR
-    com.marksandspencer: info
-    producthierarchy-service-extractor-dataintegrity-aop: off
+    com.marksandspencer: INFO
+    producthierarchy-service-extractor-dataintegrity-aop: OFF
 
 kafka:
-  timeout: 10000
+  timeout: 60000
   topic: gts-es-ds-i0882-pvt
   group: gts-es-ds-producthierarchy_ext_data_int_i0882-consumer
   concurrency: 2
@@ -83,34 +74,15 @@ management:
       #prometheus exposure need to be set explicitly as its not exposed over the web by default even though the endpoint is enabled. Ref link above for more more info.
       exposure:
         include: prometheus, health
-
-security:
-  azureConn: false
-
 ---
-spring:
-  config:
-    activate:
-      on-profile: acceptanceTest
-  data:
-    mongodb:
-      host: localhost
-      port: 27077
 
----
 spring:
   config:
     activate:
       on-profile: dev
   data:
     mongodb:
-      host: dev-es-azure-eun-0001-o2trl.azure.mongodb.net
-      username: esdevuser
-      database: dev-es-0001
-      authentication-database: admin
       productHierarchyCollectionName: ProductHierarchy
-      replicaSet: dev-es-azure-eun-0001-shard-0
-      port: 27017
   kafka:
     bootstrap-servers: pkc-lz6r3.northeurope.azure.confluent.cloud:9092
     properties:
@@ -119,14 +91,9 @@ spring:
       sasl:
         mechanism: PLAIN
 
-security:
-  azureConn: true
-
 kafka:
-  timeout: 10000
   topic: gts-es-ds-i0882-pvt
   group: gts-es-ds-producthierarchy_ext_data_int_i0882-consumer_1
-  concurrency: 2
   handler:
      baseProductUrl: producthierarchy-service.dev.platform.mnscorp.net
 
@@ -138,29 +105,10 @@ spring:
       on-profile: test
   data:
     mongodb:
-      host: dev-es-azure-eun-0001-o2trl.azure.mongodb.net
-      username: esdevuser
       database: dev-es-0001-test
-      authentication-database: admin
-      replicaSet: dev-es-azure-eun-0001-shard-0
-      port: 27017
-  kafka:
-    bootstrap-servers: localhost:9092
-    consumer:
-      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
-      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
-      auto-offset-reset: latest
-      enable-auto-commit: false
     listener:
-      concurrency: 2
-      ack-mode: MANUAL_IMMEDIATE
       poll-timeout: 300000
-security:
-  azureConn: true
 
 kafka:
-  timeout: 10000
   group: gts-es-ds-producthierarchy_ext_data_int_i0882-consumer_1
   topic: gts-es-ds-i0882-pvt
-  concurrency: 2
----

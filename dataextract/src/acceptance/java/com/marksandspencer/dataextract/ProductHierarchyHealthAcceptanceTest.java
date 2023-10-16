@@ -8,7 +8,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.api.extension.RegisterExtension;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.web.server.LocalServerPort;
+import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
@@ -20,7 +20,7 @@ import static org.springframework.boot.test.context.SpringBootTest.WebEnvironmen
 @ExtendWith(SpringExtension.class)
 @SpringBootTest(webEnvironment = RANDOM_PORT)
 @DirtiesContext
-@TestPropertySource(properties = {"spring.autoconfigure.exclude=org.springframework.boot.autoconfigure.mongo.embedded.EmbeddedMongoAutoConfiguration"})
+@TestPropertySource(properties = {"spring.autoconfigure.exclude=org.springframework.boot.autoconfigure.mongo.embedded.EmbeddedMongoAutoConfiguration", "management.health.probes.enabled=true"})
 public class ProductHierarchyHealthAcceptanceTest {
 
     @LocalServerPort
@@ -34,6 +34,8 @@ public class ProductHierarchyHealthAcceptanceTest {
     private String healthReadinessAPI = "/actuator/producthierarchy/dex/health/readiness";
 
     private static final String CONTRACT_RAML_HEALTH_RESPONSE_JSON = "contract/raml/responses/get-health-response.schema.json";
+
+    private final String baseUrl = "http://localhost:";
 
     @BeforeAll
     public static void setUpEnvVars() {
@@ -60,7 +62,6 @@ public class ProductHierarchyHealthAcceptanceTest {
     }
 
     private String getPath(String path) {
-        return "http://localhost:" + port + path;
+        return baseUrl + port + path;
     }
-
 }

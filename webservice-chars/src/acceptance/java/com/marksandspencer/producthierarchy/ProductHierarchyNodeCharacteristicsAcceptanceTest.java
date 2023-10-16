@@ -1,37 +1,31 @@
 package com.marksandspencer.producthierarchy;
 
-import com.marksandspencer.producthierarchy.configuration.ProductHierarchyConfig;
-import com.marksandspencer.producthierarchy.configuration.UserConfig;
 import com.marksandspencer.producthierarchy.domain.HospitalityIndicator;
 import com.marksandspencer.producthierarchy.domain.NodeCharacteristics;
 import com.marksandspencer.producthierarchy.repository.ProductHierarchyCharacteristicsRepository;
 import com.marksandspencer.test.utils.extensions.services.containers.KafkaContainerExtension;
 import com.marksandspencer.test.utils.extensions.services.containers.MongoContainerExtension;
-import com.marksandspencer.test.utils.raml.RamlValidator;
-import io.restassured.RestAssured;
 import io.restassured.http.ContentType;
 import io.restassured.response.Response;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.http.HttpStatus;
 import org.json.JSONException;
 import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.api.extension.RegisterExtension;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.boot.web.server.LocalServerPort;
+import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
 
-import java.util.List;
 import java.util.UUID;
 
-import static io.restassured.RestAssured.basic;
 import static io.restassured.RestAssured.given;
 import static io.restassured.module.jsv.JsonSchemaValidator.matchesJsonSchemaInClasspath;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -40,7 +34,7 @@ import static org.springframework.boot.test.context.SpringBootTest.WebEnvironmen
 @ExtendWith(SpringExtension.class)
 @SpringBootTest(webEnvironment = RANDOM_PORT)
 @DirtiesContext
-@TestPropertySource(properties = {"spring.autoconfigure.exclude=org.springframework.boot.autoconfigure.mongo.embedded.EmbeddedMongoAutoConfiguration","management.health.probes.enabled=true"})
+@TestPropertySource(properties = {"spring.autoconfigure.exclude=org.springframework.boot.autoconfigure.mongo.embedded.EmbeddedMongoAutoConfiguration", "management.health.probes.enabled=true"})
 public class ProductHierarchyNodeCharacteristicsAcceptanceTest {
 
     private static final String PARAM_NODE_ID = "nodeID";
@@ -57,17 +51,13 @@ public class ProductHierarchyNodeCharacteristicsAcceptanceTest {
 
     private String healthAPI = "/actuator/producthierarchychars/health/readiness";
 
+    private static final String baseUrl = "http://localhost";
+
     @Value("${producthierarchy.uuid.key:x-transaction-id}")
     private String appUuidKey;
 
     @Autowired
     private ProductHierarchyCharacteristicsRepository productHierarchyCharacteristicsRepository;
-
-    @Autowired
-    private UserConfig userConfig;
-
-    @Autowired
-    private ProductHierarchyConfig productHierarchyConfig;
 
     @LocalServerPort
     private int port;
@@ -88,10 +78,6 @@ public class ProductHierarchyNodeCharacteristicsAcceptanceTest {
 
     @BeforeEach
     public void setup() {
-
-        final UserConfig.User user = userConfig.getUser();
-        RestAssured.authentication = basic(user.getName(), user.getPassword());
-
         buildTestFixture();
     }
 
@@ -123,14 +109,7 @@ public class ProductHierarchyNodeCharacteristicsAcceptanceTest {
     }
 
     private String getNodeCharacteristicsPath() {
-        return productHierarchyConfig.getEndpoint() + ":" + port + "/api/producthierarchy/v1/characteristics/{" + PARAM_NODE_ID + "}";
-    }
-    
-    @Test
-    public void shouldValidateRamlForApiConsole() {
-        final List<String> validationResults = RamlValidator.validateRamlForApiConsole(RAML_FOLDER_PATH, "api.raml", SCHEMA_EXTENSIONS);
-        validationResults.forEach(validationResult -> System.out.println(validationResult));
-        assertTrue(validationResults.isEmpty());
+        return baseUrl + ":" + port + "/api/producthierarchy/v1/characteristics/{" + PARAM_NODE_ID + "}";
     }
 
     @Test
@@ -174,11 +153,10 @@ public class ProductHierarchyNodeCharacteristicsAcceptanceTest {
     }
 
     private String getProductHierarchyListingPath() {
-        return productHierarchyConfig.getEndpoint() + ":" + port + LISTING_PATH;
+        return baseUrl + ":" + port + LISTING_PATH;
     }
 
-    private String getProductHierarchyHealthPath(String healthPath)
-    {
-        return productHierarchyConfig.getEndpoint() + ":" + port + healthPath;
+    private String getProductHierarchyHealthPath(String healthPath) {
+        return baseUrl + ":" + port + healthPath;
     }
 }

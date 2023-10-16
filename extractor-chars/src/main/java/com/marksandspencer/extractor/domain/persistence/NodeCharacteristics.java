@@ -3,6 +3,10 @@ package com.marksandspencer.extractor.domain.persistence;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
+import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
+import com.fasterxml.jackson.databind.annotation.JsonSerialize;
+import com.marksandspencer.utils.json.serializer.CustomInstantIsoDeserializer;
+import com.marksandspencer.utils.json.serializer.CustomInstantIsoSerializer;
 import org.apache.commons.lang3.builder.EqualsBuilder;
 import org.apache.commons.lang3.builder.HashCodeBuilder;
 import org.apache.commons.lang3.builder.ToStringBuilder;
@@ -32,6 +36,9 @@ public class NodeCharacteristics {
 	@LastModifiedDate
 	private Instant lastUpdated;
 
+	@JsonProperty
+	@JsonSerialize(using = CustomInstantIsoSerializer.class)
+	@JsonDeserialize(using = CustomInstantIsoDeserializer.class)
 	private Instant lastUpdatedSource;
 
 	private String messageId;

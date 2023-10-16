@@ -1,13 +1,10 @@
 package com.marksandspencer.producthierarchy;
 
-import com.marksandspencer.producthierarchy.configuration.ProductHierarchyConfig;
-import com.marksandspencer.producthierarchy.configuration.UserConfig;
 import com.marksandspencer.producthierarchy.domain.HierarchyLevel;
 import com.marksandspencer.producthierarchy.domain.ProductHierarchyNode;
 import com.marksandspencer.producthierarchy.repository.ProductHierarchyRepository;
 import com.marksandspencer.producthierarchy.testutils.ProductHierarchyTreeFactory;
 import com.marksandspencer.test.utils.extensions.services.containers.MongoContainerExtension;
-import io.restassured.RestAssured;
 import io.restassured.response.ValidatableResponse;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
@@ -17,7 +14,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.api.extension.RegisterExtension;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.web.server.LocalServerPort;
+import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
@@ -28,7 +25,8 @@ import java.util.List;
 import java.util.Set;
 import java.util.concurrent.ThreadLocalRandom;
 
-import static io.restassured.RestAssured.*;
+import static io.restassured.RestAssured.given;
+import static io.restassured.RestAssured.withArgs;
 import static io.restassured.module.jsv.JsonSchemaValidator.matchesJsonSchemaInClasspath;
 import static org.hamcrest.Matchers.is;
 import static org.hamcrest.Matchers.startsWith;
@@ -88,14 +86,11 @@ public class ChildNodeQueriesAcceptanceTest {
 
     private static final String NON_BASE_LEAF_NODE = "ID_1_2_2_2_2_2_2";
 
+    private static final String baseUrl = "http://localhost";
+
+
     @Autowired
     private ProductHierarchyRepository productHierarchyRepository;
-
-    @Autowired
-    private ProductHierarchyConfig productHierarchyConfig;
-
-    @Autowired
-    private UserConfig userConfig;
 
     @LocalServerPort
     private int port;
@@ -453,7 +448,7 @@ public class ChildNodeQueriesAcceptanceTest {
     }
 
     private String getChildrenAtLevelPath() {
-        return productHierarchyConfig.getEndpoint() + ":" + port + GET_CHILDREN_AT_LEVEL_PATH;
+        return baseUrl + ":" + port + GET_CHILDREN_AT_LEVEL_PATH;
     }
 
     private int roundUp(final int num, final int divisor) {

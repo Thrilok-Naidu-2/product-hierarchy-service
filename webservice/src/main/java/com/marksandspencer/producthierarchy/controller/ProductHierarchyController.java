@@ -11,26 +11,30 @@ import com.marksandspencer.producthierarchy.domain.wrappers.request.NodeIds;
 import com.marksandspencer.producthierarchy.exception.ValidationException;
 import com.marksandspencer.producthierarchy.service.ProductHierarchyService;
 import com.marksandspencer.utils.json.util.ValidationJsonUtils;
-import io.swagger.annotations.ApiImplicitParam;
-import io.swagger.annotations.ApiImplicitParams;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.Parameters;
+import io.swagger.v3.oas.annotations.media.Schema;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMethod;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestBody;
 
 import javax.validation.Valid;
 import java.io.IOException;
 import java.util.List;
 
+import static io.swagger.v3.oas.annotations.enums.ParameterIn.QUERY;
+
 @RestController
-@RequestMapping(value = "/api/producthierarchy", produces = {"application/json"})
+@RequestMapping(value = "/api/producthierarchy", produces = MediaType.APPLICATION_JSON_VALUE)
 public class ProductHierarchyController {
 
     private final ProductHierarchyService productHierarchyService;
@@ -73,11 +77,13 @@ public class ProductHierarchyController {
         return new ResponseEntity<>(nodesWithParents, HttpStatus.OK);
     }
 
-    @ApiImplicitParams({
-            @ApiImplicitParam(name = "page", dataType = "integer", paramType = "query",
-                    value = "Results page you want to retrieve (0..N)"),
-            @ApiImplicitParam(name = "size", dataType = "integer", paramType = "query",
-                    value = "Number of records per page.")})
+    @Parameters({
+            @Parameter(name = "page", schema = @Schema(implementation = Integer.class), in = QUERY,
+                    description = "Results page you want to retrieve (0..N)"),
+            @Parameter(name = "size", schema = @Schema(implementation = Integer.class), in = QUERY,
+                    description = "Number of records per page."),
+            })
+
     @Operation(summary = "This will return the details of hierarchy of products with Node Level,Node Value and Children Node Level")
     @RequestMapping(value = "/v1/nodes/levels/{nodeLevel}/{nodeValue}/children/levels/{childNodeLevel}", method = RequestMethod.GET)
     public ResponseEntity<NodeWithChildren> getChildrenAtLevelForNode(
@@ -100,18 +106,18 @@ public class ProductHierarchyController {
      */
 
     @Operation(summary = "This will return a list of all the hierarchy with some key attributes and the hypermedia for paging.")
-    @RequestMapping(value = "/v1/listing", method = RequestMethod.GET, produces = "application/json")
-    @ApiImplicitParams({
-            @ApiImplicitParam(name = "page", dataType = "integer", paramType = "query",
-                    value = "Results page you want to retrieve (0..N)"),
-            @ApiImplicitParam(name = "size", dataType = "integer", paramType = "query",
-                    value = "Number of records per page."),
-            @ApiImplicitParam(name = "sort", allowMultiple = true, dataType = "string", paramType = "query",
-                    value = "Sorting criteria in the format: property(,asc|desc). "
+    @RequestMapping(value = "/v1/listing", method = RequestMethod.GET)
+    @Parameters( {
+            @Parameter(name = "page", schema = @Schema(implementation = Integer.class), in = QUERY,
+                    description  = "Results page you want to retrieve (0..N)"),
+            @Parameter(name = "size", schema = @Schema(implementation = Integer.class), in = QUERY,
+                    description  = "Number of records per page."),
+            @Parameter(name = "sort", schema = @Schema(implementation = String.class), in = QUERY,
+                    description  = "Sorting criteria in the format: property(,asc|desc). "
                             + "Default sort order is ascending. "
                             + "Multiple sort criteria are supported.")})
     public ResponseEntity<ProductHierarchyList> getProductHierarchyListing(final Pageable pageable) {
-        return new ResponseEntity(new ProductHierarchyList((PageImpl<ProductHierarchyNode>) productHierarchyService.getProductHierarchyListing(pageable)), HttpStatus.OK);
+        return new ResponseEntity<>(new ProductHierarchyList((PageImpl<ProductHierarchyNode>) productHierarchyService.getProductHierarchyListing(pageable)), HttpStatus.OK);
     }
 
     private void validateLevel(final String level) {

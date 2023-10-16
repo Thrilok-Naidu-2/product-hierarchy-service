@@ -4,7 +4,6 @@ package com.marksandspencer.extractor;
 
 import com.marksandspencer.extractor.config.TestMqConfig;
 import com.marksandspencer.extractor.configuration.ApplicationConfig;
-import com.marksandspencer.extractor.configuration.DatabaseConfig;
 import com.marksandspencer.extractor.domain.persistence.NodeAttribute;
 import com.marksandspencer.extractor.domain.persistence.NodeCharacteristics;
 import com.marksandspencer.extractor.factory.DefaultTaxCodeRecordFactory;
@@ -51,7 +50,7 @@ import static org.springframework.boot.test.context.SpringBootTest.WebEnvironmen
 
 
 @ExtendWith(SpringExtension.class)
-@SpringBootTest(webEnvironment = RANDOM_PORT, classes = {TestMqConfig.class, ApplicationConfig.class, MqListener.class, MqPrimaryListener.class, NodeCharacteristicsDeletionHandler.class, NodeCharacteristicsUpdateHandler.class, DatabaseConfig.class})
+@SpringBootTest(webEnvironment = RANDOM_PORT, classes = {TestMqConfig.class, ApplicationConfig.class, MqListener.class, MqPrimaryListener.class, NodeCharacteristicsDeletionHandler.class, NodeCharacteristicsUpdateHandler.class})
 @EnableAutoConfiguration
 @EnableJms
 @TestPropertySource(properties = {"spring.autoconfigure.exclude=org.springframework.boot.autoconfigure.mongo.embedded.EmbeddedMongoAutoConfiguration"})

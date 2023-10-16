@@ -1,7 +1,6 @@
 package com.marksandspencer.dataextract;
 
 import com.marksandspencer.dataextract.configuration.HierarchyTreeViewExtractConfig;
-import com.marksandspencer.dataextract.configuration.ProductHierarchyConfig;
 import com.marksandspencer.dataextract.domain.NodeWithChildReferences;
 import com.marksandspencer.dataextract.domain.ProductHierarchyNode;
 import com.marksandspencer.dataextract.repository.ProductHierarchyRepository;
@@ -15,8 +14,8 @@ import org.springframework.beans.factory.annotation.Value;
 import java.net.URI;
 import java.util.List;
 
-import static org.hamcrest.Matchers.equalTo;
 import static org.hamcrest.MatcherAssert.assertThat;
+import static org.hamcrest.Matchers.equalTo;
 
 public class HierarchyTreeViewExtractAcceptanceTest extends BaseExtractAcceptanceTests {
 
@@ -30,8 +29,7 @@ public class HierarchyTreeViewExtractAcceptanceTest extends BaseExtractAcceptanc
 
     private static final int BREADTH_OF_TEST_TREE = 3;
 
-    @Autowired
-    private ProductHierarchyConfig productHierarchyConfig;
+    private final String baseUrl = "http://localhost:";
 
     @Autowired
     private ProductHierarchyRepository productHierarchyRepository;
@@ -62,7 +60,7 @@ public class HierarchyTreeViewExtractAcceptanceTest extends BaseExtractAcceptanc
 
     @Override
     protected URI getBaseUrl() {
-        return productHierarchyConfig.getEndpoint();
+        return URI.create(baseUrl);
     }
 
     @Override

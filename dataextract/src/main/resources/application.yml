@@ -1,33 +1,28 @@
 producthierarchy:
-  apiKey: DummyKey
-  endpoint: http://localhost
-  uuid:
-    key: 'x-transaction-id'
-security:
-  azureConn: false
+  dataExtractStatusCheckInterval: 180
+  numberOfThreads: 100
 spring:
+  main:
+    allow-bean-definition-overriding: true
   config:
     import: optional:classpath:application-credentials.yml
   data:
     mongodb:
       host: localhost:27017
-      database: regDB
       maxConnectionIdleTimeInMs: 1740000
       dataExtractStatusCollectionName: DataExtractStatus
-
-  # Setting our own beans for what Error Controller to use so we don't want the autoconfig to run
   autoconfigure:
     exclude: com.marksandspencer.logging.LoggingAutoConfiguration
   aop:
-    # We want output names of classes rather than the name of the proxy class
     proxy-target-class: true
   jackson:
     serialization:
       write-dates-as-timestamps: false
 logging:
-  level.root: ERROR
-logging.level.com.marksandspencer: INFO
-logging.level.producthierarchy-service-dataextract-aop: off
+  level:
+    root: ERROR
+    com.marksandspencer: INFO
+    producthierarchy-service-dataextract-aop: OFF
 
 storage:
   blob:
@@ -38,21 +33,21 @@ storage:
     resourceContext:
       productHierarchyExtract:
         storageAccessPolicyName: productHierarchyExtractSasPolicy
-        containerName:  producthierarchyextracts
+        containerName: producthierarchyextracts
         blobName: productHierarchy.json
-        extractInterval:  16
+        extractInterval: 16
         estimatedTimeToCreateInSec: 20
       productHierarchyTreeViewExtract:
         storageAccessPolicyName: productHierarchyTreeViewExtractSasPolicy
-        containerName:  producthierarchyextracts
+        containerName: producthierarchyextracts
         blobName: productHierarchyTreeView.json
-        extractInterval:  16
+        extractInterval: 16
         estimatedTimeToCreateInSec: 20
       nodeCharacteristicsExtract:
         storageAccessPolicyName: nodeCharacteristicsExtractSasPolicy
-        containerName:  producthierarchyextracts
+        containerName: producthierarchyextracts
         blobName: nodeCharacteristics.json
-        extractInterval:  16
+        extractInterval: 16
         estimatedTimeToCreateInSec: 20
 
 management:
@@ -77,14 +72,6 @@ management:
       exposure:
         include: prometheus, health
 
-springfox:
-  documentation:
-    swaggerUi:
-      enabled: false
-      baseUrl: /api/producthierarchy/dex/v1
-    openApi:
-      v3:
-        path: /api/producthierarchy/dex/v1/api-docs
 ---
 spring:
   profiles: test
@@ -97,40 +84,29 @@ storage:
   blob:
     resourceContext:
       productHierarchyExtract:
-        estimatedTimeToCreateInSec: 10
+        estimatedTimeToCreateInSec: 50
       productHierarchyTreeViewExtract:
-        estimatedTimeToCreateInSec: 10
+        estimatedTimeToCreateInSec: 50
       nodeCharacteristicsExtract:
-        estimatedTimeToCreateInSec: 10
+        estimatedTimeToCreateInSec: 50
 
 ---
 spring:
   config:
     activate:
       on-profile: stage
-  data:
-    mongodb:
-      host: dev-es-azure-eun-0002-o2trl.azure.mongodb.net
-      username: esdevstage
-      database: stage-es-0001
-      authentication-database: admin
-      replicaSet: dev-es-azure-eun-0002-shard-0
-      port: 27017
-
-security:
-  azureConn: true
 
 storage:
   blob:
     resourceContext:
       productHierarchyExtract:
-        containerName:  stage-producthierarchyextracts
+        containerName: stage-producthierarchyextracts
         estimatedTimeToCreateInSec: 20
       productHierarchyTreeViewExtract:
-        containerName:  stage-producthierarchyextracts
+        containerName: stage-producthierarchyextracts
         estimatedTimeToCreateInSec: 20
       nodeCharacteristicsExtract:
-        containerName:  stage-producthierarchyextracts
+        containerName: stage-producthierarchyextracts
         estimatedTimeToCreateInSec: 20
 
 ---
@@ -138,56 +114,18 @@ spring:
   config:
     activate:
       on-profile: dev
-  data:
-    mongodb:
-      host: dev-es-azure-eun-0001-o2trl.azure.mongodb.net
-      username: esdevuser
-      database: dev-es-0001
-      authentication-database: admin
-      replicaSet: dev-es-azure-eun-0001-shard-0
-      port: 27017
-
-security:
-  azureConn: true
 
 storage:
   blob:
     resourceContext:
       productHierarchyExtract:
-        containerName:  dev-producthierarchyextracts
+        containerName: dev-producthierarchyextracts
         estimatedTimeToCreateInSec: 20
       productHierarchyTreeViewExtract:
-        containerName:  dev-producthierarchyextracts
+        containerName: dev-producthierarchyextracts
         estimatedTimeToCreateInSec: 20
       nodeCharacteristicsExtract:
-        containerName:  dev-producthierarchyextracts
+        containerName: dev-producthierarchyextracts
         estimatedTimeToCreateInSec: 20
 
----
-spring:
-  profiles: prod
-  data:
-    mongodb:
-      host: prod-es-azure-eun-0001-ycaky.azure.mongodb.net
-      username: botman
-      database: prod-es-0001
-      authentication-database: admin
-      replicaSet: prod-es-azure-eun-0001-shard-0
-      port: 27017
-
-security:
-  azureConn: true
-
-storage:
-  blob:
-    resourceContext:
-      productHierarchyExtract:
-        containerName:  prod-producthierarchyextracts
-        estimatedTimeToCreateInSec: 30
-      productHierarchyTreeViewExtract:
-        containerName:  prod-producthierarchyextracts
-        estimatedTimeToCreateInSec: 15
-      nodeCharacteristicsExtract:
-        containerName:  prod-producthierarchyextracts
-        estimatedTimeToCreateInSec: 15
 ---

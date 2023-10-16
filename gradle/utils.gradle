@@ -6,7 +6,6 @@ ext {
     lookupDockerRegistryUser = this.&lookupDockerRegistryUser
     lookupDockerRegistryPassword = this.&lookupDockerRegistryPassword
     lookupSslKeysDirectory = this.&lookupSslKeysDirectory
-    getApplicationCredentials = this.&getApplicationCredentials
 }
 
 def lookupDockerHost() {
@@ -45,7 +44,7 @@ def lookupSslKeysDirectory() {
     return tempDir
 }
 
-String lookupEnvVar(String envVarKey) {
+private String lookupEnvVar(String envVarKey) {
     def envVar = System.getenv(envVarKey)
     if (!envVar) {
         throw new RuntimeException("$envVarKey env var was not set.")

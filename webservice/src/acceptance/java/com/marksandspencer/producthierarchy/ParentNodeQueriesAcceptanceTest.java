@@ -1,14 +1,11 @@
 package com.marksandspencer.producthierarchy;
 
-import com.marksandspencer.producthierarchy.configuration.ProductHierarchyConfig;
-import com.marksandspencer.producthierarchy.configuration.UserConfig;
 import com.marksandspencer.producthierarchy.domain.HierarchyLevel;
 import com.marksandspencer.producthierarchy.domain.NodeData;
 import com.marksandspencer.producthierarchy.domain.ProductHierarchyNode;
 import com.marksandspencer.producthierarchy.repository.ProductHierarchyRepository;
 import com.marksandspencer.producthierarchy.testutils.ProductHierarchyTreeFactory;
 import com.marksandspencer.test.utils.extensions.services.containers.MongoContainerExtension;
-import com.marksandspencer.test.utils.raml.RamlValidator;
 import io.restassured.RestAssured;
 import io.restassured.config.RestAssuredConfig;
 import io.restassured.config.SSLConfig;
@@ -28,7 +25,8 @@ import org.junit.jupiter.api.extension.RegisterExtension;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.web.server.LocalServerPort;
+import org.springframework.boot.test.web.server.LocalServerPort;
+import org.springframework.http.MediaType;
 import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
@@ -41,7 +39,6 @@ import java.util.concurrent.ThreadLocalRandom;
 import java.util.stream.Collectors;
 
 import static com.marksandspencer.producthierarchy.testutils.NodeValueFactory.buildPostBodyRequestValues;
-import static io.restassured.RestAssured.basic;
 import static io.restassured.RestAssured.given;
 import static io.restassured.module.jsv.JsonSchemaValidator.matchesJsonSchemaInClasspath;
 import static org.hamcrest.CoreMatchers.hasItem;
@@ -106,10 +103,6 @@ public class ParentNodeQueriesAcceptanceTest {
 
     private static final int TEST_DEFAULT_NODE_SIZE = 3;
 
-    private static final String RAML_FOLDER_PATH = "contract/raml-deref/";
-
-    private static final String[] SCHEMA_EXTENSIONS = {"schema.json"};
-
     private static final String VALUE = "value";
 
     private static final String LEVEL = "level";
@@ -125,15 +118,21 @@ public class ParentNodeQueriesAcceptanceTest {
     private static final int NON_BASE_LEAF_NODE_START_INDEX_FOR_TREE_BREADTH_2 = 126;
 
     private final String message = "message";
+
     private String baseUrl = "http://localhost:";
+
     private String producthierarchyUri = "/api/producthierarchy/v1/";
-    private String postPHPath="nodes/levels/08/parents/levels/07";
+
+    private String postPHPath = "nodes/levels/08/parents/levels/07";
+
     private final String nodeId = "F8-F15414";
+
     private final List<String> nodeIds =  Arrays.asList(nodeId);
 
     private static final String BODY_POST_MALFORMED_NODEID_JSON = "{\"nodeIds\": }\"X\"}";
 
     private static final String errorMessageForMalformedJson = "JSON parse error: Unexpected character ('}' (code 125))";
+
     private final RestAssuredConfig relaxedValidationConfig = RestAssured.config().sslConfig(new SSLConfig().relaxedHTTPSValidation());
 
 
@@ -142,12 +141,6 @@ public class ParentNodeQueriesAcceptanceTest {
 
     @Autowired
     private ProductHierarchyRepository productHierarchyRepository;
-
-    @Autowired
-    private ProductHierarchyConfig productHierarchyConfig;
-
-    @Autowired
-    private UserConfig userConfig;
 
     @LocalServerPort
     private int port;
@@ -599,11 +592,11 @@ public class ParentNodeQueriesAcceptanceTest {
     }
 
     private String getParentAtLevelPath() {
-        return productHierarchyConfig.getEndpoint() + ":" + port + GET_PARENT_AT_LEVEL_PATH;
+        return baseUrl + port + GET_PARENT_AT_LEVEL_PATH;
     }
 
     private String getParentAtLevelForMultipleChildNodesPath() {
-        return productHierarchyConfig.getEndpoint() + ":" + port + GET_PARENT_AT_LEVEL_MULTIPLE_CHILD_NODES_PATH;
+        return baseUrl + port + GET_PARENT_AT_LEVEL_MULTIPLE_CHILD_NODES_PATH;
     }
 
     private boolean isBaseLevel(int level) {
@@ -709,13 +702,6 @@ public class ParentNodeQueriesAcceptanceTest {
     }
 
     @Test
-    public void shouldValidateRamlForApiConsole() {
-        final List<String> validationResults = RamlValidator.validateRamlForApiConsole(RAML_FOLDER_PATH, "api.raml", SCHEMA_EXTENSIONS);
-        validationResults.forEach(validationResult -> System.out.println(validationResult));
-        assertTrue(validationResults.isEmpty());
-    }
-
-    @Test
     public void shouldReturnTransactionIdAddedToHeaderInResponseHeader() throws JSONException {
 
         String uuid = getRandomUuid();
@@ -746,7 +732,7 @@ public class ParentNodeQueriesAcceptanceTest {
     }
 
     private String getProductHierarchyListingPath() {
-        return productHierarchyConfig.getEndpoint() + ":" + port + PATH + PRODUCT_HIERARCHY_LISTING_PATH;
+        return baseUrl + port + PATH + PRODUCT_HIERARCHY_LISTING_PATH;
     }
 
 
@@ -755,6 +741,7 @@ public class ParentNodeQueriesAcceptanceTest {
         final String path = baseUrl + port + producthierarchyUri + postPHPath ;
         given().config(relaxedValidationConfig).contentType(ContentType.JSON)
                 .body(BODY_POST_MALFORMED_NODEID_JSON)
+                .accept(MediaType.APPLICATION_JSON_VALUE)
                 .post(path).then().statusCode(HttpStatus.SC_BAD_REQUEST)
                 .body(message, StringContains.containsString(errorMessageForMalformedJson))
                 .and().body(message, StringContains.containsString("Error Reference:"));

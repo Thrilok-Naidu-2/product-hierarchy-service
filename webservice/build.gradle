@@ -1,35 +1,40 @@
 //ProductHierarchy-Service-gradle
 plugins {
-    id "org.sonarqube" version "3.0"
+    id "com.marksandspencer.acceptance-test"
+    id "com.marksandspencer.integration-test"
 }
 
-mainClassName = "com.marksandspencer.producthierarchy.Application"
+application {
+    mainClass = "com.marksandspencer.producthierarchy.Application"
+}
 
 jar {
     enabled= true
-    archiveBaseName = 'producthierarchy-service-webservice'
+    archiveBaseName = "producthierarchy-service-webservice"
     archiveVersion = project.hasProperty("projVersion") ? project["projVersion"] : "1.0.0"
     manifest {
-        attributes 'Implementation-Title': 'ProductHierarchy-Service-Webservice',
-                'Implementation-Version': archiveVersion
+        attributes "Implementation-Title': 'ProductHierarchy-Service-Webservice",
+                "Implementation-Version": archiveVersion
     }
 }
 
     dependencies {
 
         implementation "ch.qos.logback:logback-access"
-        implementation "com.marksandspencer:common-utils:1.4.2"
-        implementation "io.springfox:springfox-boot-starter:3.0.0"
         implementation "org.apache.commons:commons-lang3"
+        implementation "org.springframework.boot:spring-boot-starter-data-mongodb"
+        implementation "org.springframework.boot:spring-boot-starter-web"
         implementation "com.github.java-json-tools:json-schema-validator:2.2.14"
-
-        runtimeOnly "org.aspectj:aspectjweaver:1.9.2"
+        implementation "com.marksandspencer:common-utils:2.7.16"
+        implementation 'org.springdoc:springdoc-openapi-webmvc-core:1.7.0'
+        implementation "javax.xml.bind:jaxb-api:2.3.1"
+        implementation "org.springdoc:springdoc-openapi-webmvc-core:1.7.0"
 
         testImplementation "io.rest-assured:json-schema-validator"
+        testImplementation "io.rest-assured:rest-assured"
         testImplementation "io.rest-assured:spring-mock-mvc"
 
-        acceptanceTestRuntimeOnly "org.json:json:20220320"
-
+        acceptanceTestImplementation "com.marksandspencer:common-test-utils:2.7.16"
     }
 
 bootRun {
@@ -37,14 +42,18 @@ bootRun {
     systemProperties = System.properties
 }
 
-test {
-    useJUnitPlatform()
-}
-
 acceptanceTest {
+    systemProperties = System.properties
     useJUnitPlatform()
+    checkstyleAcceptanceTest.enabled = true
+    check.dependsOn checkstyleMain, checkstyleTest, checkstyleAcceptanceTest
+    acceptanceTest.dependsOn checkstyleMain, checkstyleTest, checkstyleAcceptanceTest
 }
 
 integrationTest {
+    systemProperties = System.properties
     useJUnitPlatform()
+    checkstyleIntegrationTest.enabled = true
+    check.dependsOn checkstyleMain, checkstyleTest, checkstyleIntegrationTest
+    integrationTest.dependsOn checkstyleMain, checkstyleTest, checkstyleIntegrationTest
 }

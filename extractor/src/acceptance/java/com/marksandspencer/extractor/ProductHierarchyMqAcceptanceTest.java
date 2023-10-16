@@ -4,7 +4,6 @@ package com.marksandspencer.extractor;
 import com.marksandspencer.test.utils.extensions.services.containers.MongoContainerExtension;
 import com.marksandspencer.test.utils.extensions.services.containers.MqContainerExtension;
 import com.marksandspencer.extractor.configuration.ApplicationConfig;
-import com.marksandspencer.extractor.configuration.DatabaseConfig;
 import com.marksandspencer.extractor.configuration.TestMqConfig;
 import com.marksandspencer.extractor.domain.persistence.LanguageDescription;
 import com.marksandspencer.extractor.domain.persistence.NodeData;
@@ -53,7 +52,7 @@ import static org.springframework.boot.test.context.SpringBootTest.WebEnvironmen
 
 @ExtendWith(SpringExtension.class)
 @SpringBootTest(webEnvironment = RANDOM_PORT,
-		classes = {TestMqConfig.class, ApplicationConfig.class, MqPrimaryListener.class, MqListener.class, ProductHierarchyUpdateHandler.class, ProductHierarchyDeletionHandler.class, MqMessageHandler.class, DatabaseConfig.class})
+		classes = {TestMqConfig.class, ApplicationConfig.class, MqPrimaryListener.class, MqListener.class, ProductHierarchyUpdateHandler.class, ProductHierarchyDeletionHandler.class, MqMessageHandler.class})
 @EnableAutoConfiguration
 @ActiveProfiles("test")
 @EnableJms

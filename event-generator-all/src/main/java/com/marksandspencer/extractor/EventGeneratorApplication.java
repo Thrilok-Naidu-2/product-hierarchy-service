@@ -8,9 +8,9 @@ import org.springframework.boot.context.properties.EnableConfigurationProperties
 @SpringBootApplication
 @EnableConfigurationProperties
 @EnableAutoConfiguration
-public class ExtractorApplication {
+public class EventGeneratorApplication {
 
 	public static void main(final String[] args) {
-		SpringApplication.run(ExtractorApplication.class, args);
+		SpringApplication.run(EventGeneratorApplication.class, args);
 	}
 }

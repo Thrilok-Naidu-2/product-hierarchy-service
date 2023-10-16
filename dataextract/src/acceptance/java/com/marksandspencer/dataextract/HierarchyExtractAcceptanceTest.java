@@ -1,7 +1,6 @@
 package com.marksandspencer.dataextract;
 
 import com.marksandspencer.dataextract.configuration.HierarchyExtractConfig;
-import com.marksandspencer.dataextract.configuration.ProductHierarchyConfig;
 import com.marksandspencer.dataextract.domain.ProductHierarchyNode;
 import com.marksandspencer.dataextract.repository.ProductHierarchyRepository;
 import com.marksandspencer.dataextract.testutils.ProductHierarchyFlatNodesFactory;
@@ -30,8 +29,7 @@ public class HierarchyExtractAcceptanceTest extends BaseExtractAcceptanceTests {
 
     private static final int BREADTH_OF_TEST_TREE = 3;
 
-    @Autowired
-    private ProductHierarchyConfig productHierarchyConfig;
+    private final String baseUrl = "http://localhost:";
 
     @Autowired
     private ProductHierarchyRepository productHierarchyRepository;
@@ -64,7 +62,7 @@ public class HierarchyExtractAcceptanceTest extends BaseExtractAcceptanceTests {
 
     @Override
     protected URI getBaseUrl() {
-        return productHierarchyConfig.getEndpoint();
+        return URI.create(baseUrl);
     }
 
     @Override

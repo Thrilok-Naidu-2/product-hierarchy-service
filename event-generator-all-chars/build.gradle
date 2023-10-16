@@ -1,14 +1,9 @@
 plugins {
-    id "org.sonarqube" version "3.0"
+    id "com.marksandspencer.acceptance-test"
 }
 
-mainClassName = "com.marksandspencer.extractor.ExtractorApplication"
-
-repositories {
-
-    flatDir {
-        dirs "$rootDir/gradle/dependencies/mq"
-    }
+application {
+    mainClassName = "com.marksandspencer.extractor.EventGeneratorCharsApplication"
 }
 
 jar {
@@ -23,13 +18,21 @@ jar {
 }
 
 dependencies {
-    implementation "com.marksandspencer:common-utils:1.4.2"
+    implementation "com.marksandspencer:common-utils:2.7.16"
     implementation "org.springframework.kafka:spring-kafka"
     implementation "org.apache.commons:commons-lang3"
+    implementation "com.fasterxml.jackson.core:jackson-databind"
+    implementation "com.fasterxml.jackson.core:jackson-annotations"
+    implementation "org.springframework.boot:spring-boot-starter-data-mongodb"
 
     acceptanceTestImplementation "io.rest-assured:json-schema-validator:3.3.0"
     acceptanceTestImplementation "io.rest-assured:rest-assured:3.3.0"
+
+    testImplementation "com.marksandspencer:common-test-utils:2.7.16"
+
     runtimeOnly "org.aspectj:aspectjweaver:1.9.2"
+    runtimeOnly "org.springframework.boot:spring-boot-starter-jersey"
+
 }
 
 bootRun {
@@ -41,10 +44,10 @@ bootJar {
     enabled = false
 }
 
-test {
-    useJUnitPlatform()
-}
-
 acceptanceTest {
+    systemProperties = System.properties
     useJUnitPlatform()
+    checkstyleAcceptanceTest.enabled = true
+    check.dependsOn checkstyleMain, checkstyleTest, checkstyleAcceptanceTest
+    acceptanceTest.dependsOn checkstyleMain, checkstyleTest, checkstyleAcceptanceTest
 }

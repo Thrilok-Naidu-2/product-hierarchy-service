@@ -1,7 +1,3 @@
-product:
-  apiKey: DummyKey
-  endpoint: http://localhost
-
 spring:
   kafka:
     bootstrap-servers: localhost:9092
@@ -9,9 +5,9 @@ spring:
       key-serializer: org.apache.kafka.common.serialization.StringSerializer
       value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
       acks: all
-      max-request-size: 25000000
       properties:
         spring.json.add.type.headers: false
+        max-request-size: 25000000
     consumer:
       key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
       value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
@@ -29,10 +25,6 @@ spring:
       poll-timeout: 10000
   main:
     allow-bean-definition-overriding: true
-  security:
-    user:
-      name: mfs
-      roles: USER
   config:
     import: optional:classpath:application-credentials.yml
   # Setting our own beans for what Error Controller to use so we don't want the autoconfig to run
@@ -49,20 +41,14 @@ spring:
 logging:
   level:
     root: ERROR
-    com.marksandspencer: info
-    product-hierarchy-service-event-generator-all-aop: off
+    com.marksandspencer: INFO
+    product-hierarchy-service-event-generator-all-aop: OFF
 
 
 kafka:
-  timeout: 10000
   source-event-topic: gts-es-ds-pvt-a2030-product_hierarchy-raw_events
   group: gts-es-ds-product_hierarchy_event_generator-consumer-1
   dest-event-topic: gts-es-ds-a2030-product_hierarchy-full_doc_events
-  concurrency: 2
-
-
-server:
-  port: 8080
 
 management:
   endpoint:
@@ -85,9 +71,6 @@ management:
       exposure:
         include: prometheus, health
 
-security:
-  azureConn: false
-
 ---
 
 spring:
@@ -105,15 +88,8 @@ spring:
         protocol: SASL_SSL
       sasl:
         mechanism: PLAIN
-
-security:
-  azureConn: true
-
-kafka:
-  timeout: 10000
-  source-event-topic: gts-es-ds-pvt-a2030-product_hierarchy-raw_events
-  group: gts-es-ds-product_hierarchy_event_generator-consumer-1
-  concurrency: 2
-  dest-event-topic: gts-es-ds-a2030-product_hierarchy-full_doc_events
+    source-event-topic: gts-es-ds-pvt-a2030-product_hierarchy-raw_events
+    group: gts-es-ds-product_hierarchy_event_generator-consumer-1
+    dest-event-topic: gts-es-ds-a2030-product_hierarchy-full_doc_events
 
 ---

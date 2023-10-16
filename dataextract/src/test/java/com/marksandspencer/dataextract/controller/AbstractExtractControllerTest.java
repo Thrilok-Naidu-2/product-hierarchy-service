@@ -14,6 +14,7 @@ import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
@@ -30,6 +31,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @ExtendWith(MockitoExtension.class)
+
 public abstract class AbstractExtractControllerTest {
 
     protected static final Instant CURRENT_TIME = Instant.parse("2017-06-19T10:20:30.456Z");
@@ -75,7 +77,7 @@ public abstract class AbstractExtractControllerTest {
         when(responseBuilder.selectStatusCode(dataExtractStatus)).thenReturn(ANY_STATUS_CODE);
 
         mockMvc
-                .perform(get(getPath()))
+                .perform(get(getPath()).accept(MediaType.APPLICATION_JSON))
                 .andExpect(status().is(ANY_STATUS_CODE.value()))
                 .andExpect(content().json(asJson(DUMMY_RESPONSE)));
     }
@@ -87,7 +89,7 @@ public abstract class AbstractExtractControllerTest {
         when(responseBuilder.createErrorReponse(anyString())).thenReturn(ERROR_RESPONSE);
 
         mockMvc
-                .perform(get(getPath()))
+                .perform(get(getPath()).accept(MediaType.APPLICATION_JSON))
                 .andExpect(status().is(HTTP_CODE_INTERNAL_SERVER_ERROR))
                 .andExpect(content().json(asJson(ERROR_RESPONSE)));
 

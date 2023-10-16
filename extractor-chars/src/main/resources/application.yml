@@ -10,7 +10,6 @@ spring:
   data:
     mongodb:
       host: localhost:27017
-      database: regDB
       maxConnectionIdleTimeInMs: 1740000
   artemis:
     mode: embedded
@@ -29,12 +28,13 @@ producthierarchy:
   hierarchyMinLevel: 1
   hierarchyMaxLevel: 8
 logging:
-  level.root: ERROR
-logging.level.com.marksandspencer: INFO
-logging.level.producthierarchy-service-extractor-chars-aop: off
+  level:
+    root: ERROR
+    com.marksandspencer: INFO
+    producthierarchy-service-extractor-chars-aop: OFF
 mq:
-  host1: 10.105.61.41
-  host2: 10.105.61.42
+  host1: a2esa101-dev.ets.apps.mnscorpdev.net
+  host2: a2esa102-dev.ets.apps.mnscorpdev.net
   port: 9414
   queue: MS_AZ.PRODHIER_CHR_CDF_I160.ERQ
   queue-manager1: AZMQES01
@@ -43,16 +43,6 @@ mq:
   username: admin
   receive-timeout: 10000
   sSLCipherSuite: TLS_RSA_WITH_AES_256_CBC_SHA256
-
-kafka:
-  bootstrap-server: localhost:9092
-  timeout: 10000
-  topic: NodetaxCodeUpdate
-  group: TaxCode_local
-  concurrency: 2
-  acks: all
-  handler:
-      baseProductUrl: producthierarchy-service-local.dev.platform.mnscorp.net
 
 management:
   endpoint:
@@ -71,9 +61,6 @@ management:
       #prometheus exposure need to be set explicitly as its not exposed over the web by default even though the endpoint is enabled. Ref link above for more more info.
       exposure:
         include: prometheus, health
-
-security:
-  azureConn: false
 
 ---
 spring:
@@ -100,14 +87,6 @@ spring:
   config:
     activate:
       on-profile: dev
-  data:
-    mongodb:
-      host: dev-es-azure-eun-0001-o2trl.azure.mongodb.net
-      username: esdevuser
-      database: dev-es-0001
-      authentication-database: admin
-      replicaSet: dev-es-azure-eun-0001-shard-0
-      port: 27017
 
 mq:
   host1: a2esa101-dev.ets.apps.mnscorpdev.net
@@ -118,84 +97,18 @@ mq:
   queue-manager1: A2ESA101
   queue-manager2: A2ESA102
 
-kafka:
-  bootstrap-server: dev-eun-kafka-pip-0001.northeurope.cloudapp.azure.com:9092
-  timeout: 10000
-  topic: NodetaxCodeUpdate_dev
-  group: TaxCode_v2
-  concurrency: 2
-  handler:
-      baseProductUrl: producthierarchy-service.dev.platform.mnscorp.net
-
-security:
-  azureConn: true
-
 ---
 spring:
   config:
     activate:
       on-profile: stage
-  data:
-    mongodb:
-      host: dev-es-azure-eun-0002-o2trl.azure.mongodb.net
-      username: esdevstage
-      database: stage-es-0001
-      authentication-database: admin
-      replicaSet: dev-es-azure-eun-0002-shard-0
-      port: 27017
 
 mq:
-  host1: 10.105.61.41
-  host2: 10.105.61.42
+  host1: a2esa101-cate.ets.apps.mnscorpcate.net
+  host2: a2esa102-cate.ets.apps.mnscorpcate.net
   port: 9414
   queue: MS_AZ.PRODHIER_CHR_CDF_I160.STAGE.ERQ
   queue-manager1: AZMQES01
   queue-manager2: AZMQES02
-
-kafka:
-  bootstrap-server: dev-eun-kafka-pip-0001.northeurope.cloudapp.azure.com:9092
-  timeout: 10000
-  topic: NodetaxCodeUpdate
-  group: TaxCode_v2
-  concurrency: 2
-  handler:
-        baseProductUrl: producthierarchy-service-stage.dev.platform.mnscorp.net
-
-security:
-  azureConn: true
-
----
-spring:
-  profiles: prod
-  data:
-    mongodb:
-      host: prod-es-azure-eun-0001-ycaky.azure.mongodb.net
-      username: botman
-      database: prod-es-0001
-      authentication-database: admin
-      replicaSet: prod-es-azure-eun-0001-shard-0
-      port: 27017
-
-security:
-  user:
-    name: prod
-  azureConn: true
-
-mq:
-  host1: 10.105.132.25
-  host2: 10.119.225.25
-  queue-manager1: AZMQES01
-  queue-manager2: AZMQES02
-  port: 9414
-  queue: MS_AZ.PRODHIER_CHR_CDF_I160.ERQ
-
-kafka:
-  bootstrap-server: prod-eun-kafka-cls-pip-0001.northeurope.cloudapp.azure.com:9092,prod-eun-kafka-cls-pip-0002.northeurope.cloudapp.azure.com:9092,prod-eun-kafka-cls-pip-0003.northeurope.cloudapp.azure.com:9092
-  timeout: 10000
-  topic: NodetaxCodeUpdate
-  group: TaxCode_v2
-  concurrency: 2
-  handler:
-      baseProductUrl: producthierarchy-service.prod.services.mnscorp.net
 
 ---

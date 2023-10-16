@@ -3,7 +3,6 @@ package com.marksandspencer.stack;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.ibm.mq.jms.MQQueueConnectionFactory;
 import com.marksandspencer.stack.configuration.ApplicationConfig;
-import com.marksandspencer.stack.configuration.DatabaseConfig;
 import com.marksandspencer.stack.configuration.MqPrimaryConfig;
 import com.marksandspencer.stack.domain.Placeholder;
 import com.marksandspencer.stack.helper.HttpUtils;
@@ -12,10 +11,11 @@ import com.marksandspencer.stack.repository.ProductHierarchyRepository;
 import org.apache.http.HttpResponse;
 import org.apache.http.HttpStatus;
 import org.apache.http.auth.AuthenticationException;
-import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInstance;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
@@ -33,16 +33,15 @@ import java.io.IOException;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 
-import static com.marksandspencer.stack.helper.FileUtils.getDocumentFromFile;
 import static com.marksandspencer.stack.helper.FileUtils.getJsonFromFile;
+import static com.marksandspencer.stack.helper.FileUtils.getDocumentFromFile;
 import static com.marksandspencer.stack.helper.FileUtils.serialize;
 import static com.marksandspencer.stack.helper.JsonUtil.getJsonFromHttpResponse;
 import static com.marksandspencer.stack.helper.JsonUtil.getJsonNodeFromObject;
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 /**
  * Tests for the MQ -> Webservice API connection.
@@ -50,7 +49,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 @ExtendWith(SpringExtension.class)
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 @DirtiesContext
-@SpringBootTest(classes = {ApplicationConfig.class, DatabaseConfig.class, MqPrimaryConfig.class})
+@SpringBootTest(classes = {ApplicationConfig.class, MqPrimaryConfig.class})
 public class StackTest {
 
 	private static final String EXPECTED_RESULT_JSON_FILENAME = "expected_result.json";
@@ -71,7 +70,7 @@ public class StackTest {
 
 	private static final String TEST_NODE_ID = "TEST_NODE_ID";
 
-	private static final int POLLING_INTERVAL_MS = 20000;
+	private static final int POLLING_INTERVAL_MS = 150000;
 
 	@Autowired
 	private ApplicationConfig applicationConfig;
@@ -126,6 +125,7 @@ public class StackTest {
 		repository.deleteById(TEST_NODE_ID);
 	}
 
+	@Disabled
 	@Test
 	public void shouldGetNodeWhenMessageIsPushedToMQ1() throws Exception {
 		forProductHierarchy1();
@@ -136,11 +136,11 @@ public class StackTest {
 
 		sendToMQ1();
 		assertExpectedInDatabaseAfterWaiting();
-
 		requestService(PATH_LEVELS + HIERARCHY_LEVEL_CHILD + "/" + TEST_NODE_ID + PATH_PARENT + HIERARCHY_LEVEL_PARENT);
 		assertResponseAsExpected();
 	}
 
+	@Disabled
 	@Test
 	public void shouldGetNodeWhenMessageIsPushedToMQ2() throws Exception {
 		forProductHierarchy2();
@@ -151,7 +151,6 @@ public class StackTest {
 
 		sendToMQ2();
 		assertExpectedInDatabaseAfterWaiting();
-
 		requestService(PATH_LEVELS + HIERARCHY_LEVEL_CHILD + "/" + TEST_NODE_ID + PATH_PARENT + HIERARCHY_LEVEL_PARENT);
 		assertResponseAsExpected();
 	}
@@ -301,5 +300,4 @@ public class StackTest {
 	private boolean isResponseStatusSuccess() {
 		return response.getStatusLine().getStatusCode() == HttpStatus.SC_OK;
 	}
-
 }

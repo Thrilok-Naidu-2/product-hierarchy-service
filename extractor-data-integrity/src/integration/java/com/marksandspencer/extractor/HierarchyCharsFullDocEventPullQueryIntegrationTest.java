@@ -11,7 +11,11 @@ import com.marksandspencer.extractor.repository.ProductHierarchyCharsRepository;
 import com.marksandspencer.utils.files.FileUtils;
 import io.confluent.ksql.api.client.Client;
 import io.confluent.ksql.api.client.KsqlObject;
-import org.junit.jupiter.api.*;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.TestInstance;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
@@ -46,14 +50,14 @@ import static org.springframework.boot.test.context.SpringBootTest.WebEnvironmen
 @SpringBootTest(webEnvironment = RANDOM_PORT)
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 @ActiveProfiles("test")
-@EmbeddedKafka(topics = {"${kafka.topic}"}, partitions = 1, brokerProperties = { "listeners=PLAINTEXT://localhost:9092", "port=9092" })
+@EmbeddedKafka(topics = {"${kafka.topic}"}, partitions = 1, brokerProperties = {"listeners=PLAINTEXT://localhost:9092", "port=9092"})
 @TestPropertySource(properties = {"kafka.bootstrap-server=${spring.embedded.kafka.brokers}"})
 public class HierarchyCharsFullDocEventPullQueryIntegrationTest {
 
     @Value("${kafka.topic}")
     private String topic;
 
-    @Value("${kafka.timeout}")
+    @Value("${kafka.timeout:60000}")
     private int kafkaTimeout;
 
     @Autowired
@@ -93,17 +97,17 @@ public class HierarchyCharsFullDocEventPullQueryIntegrationTest {
     public void setUpData() throws ExecutionException, InterruptedException {
 
         List<KsqlObject> rows = Arrays.asList(
-                new KsqlObject().put("hiernode", "F3-EX05").put("id","1").put("type", "enterpriseservices.producthierarchy.all.replaced"),
-                new KsqlObject().put("hiernode", "F3-EX06").put("id","2").put("type", "enterpriseservices.producthierarchy.all.replaced"),
-                new KsqlObject().put("subject", "/api/producthierarchy/v1/id/F5-F03").put("id","3")
+                new KsqlObject().put("hiernode", "F3-EX05").put("id", "1").put("type", "enterpriseservices.producthierarchy.all.replaced"),
+                new KsqlObject().put("hiernode", "F3-EX06").put("id", "2").put("type", "enterpriseservices.producthierarchy.all.replaced"),
+                new KsqlObject().put("subject", "/api/producthierarchy/v1/id/F5-F03").put("id", "3")
                         .put("type", "enterpriseservices.producthierarchy.all.deleted"));
 
-        insert(rows,productHierarchyCharsFullDocumentEventStream).join();
+        insert(rows, productHierarchyCharsFullDocumentEventStream).join();
         Thread.sleep(5000);
     }
 
     @BeforeEach
-    public void setUp(){
+    public void setUp() {
         template = buildKafkaTemplate();
         template.setDefaultTopic(topic);
         List<ProductHierarchyChars> hierChars = ProductHierCharsFactory.buildHierChars();
@@ -117,9 +121,10 @@ public class HierarchyCharsFullDocEventPullQueryIntegrationTest {
 
         Thread.sleep(5000);
         addManifestMessageToKafkaFromFile(FILE_NAME_PRODUCTHIER);
-        dataIntegrityResults=dataIntegrityRepository.findAll();
-        assertEquals("F3-EX07",dataIntegrityResults.get(0).getMissingProductHierarchyCharsEventsByHierNode().get(0));
-        assertEquals(1 ,dataIntegrityResults.get(0).getMissingProductHierarchyCharsDeleteEventsByHierNode().size());
+        Thread.sleep(20000);
+        dataIntegrityResults = dataIntegrityRepository.findAll();
+        assertEquals("F3-EX07", dataIntegrityResults.get(0).getMissingProductHierarchyCharsEventsByHierNode().get(0));
+        assertEquals(1, dataIntegrityResults.get(0).getMissingProductHierarchyCharsDeleteEventsByHierNode().size());
     }
 
     private void addManifestMessageToKafkaFromFile(final String fileName) throws InterruptedException {
@@ -146,7 +151,7 @@ public class HierarchyCharsFullDocEventPullQueryIntegrationTest {
     }
 
     @AfterEach
-    public void cleanUp(){
+    public void cleanUp() {
         dataIntegrityRepository.deleteAll();
         productHierarchyCharsRepository.deleteAll();
         productHierarchyCharsDeleteRepository.deleteAll();

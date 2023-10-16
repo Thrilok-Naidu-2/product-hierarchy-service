@@ -1,12 +1,9 @@
 package com.marksandspencer.producthierarchy;
 
-import com.marksandspencer.producthierarchy.configuration.ProductHierarchyConfig;
-import com.marksandspencer.producthierarchy.configuration.UserConfig;
 import com.marksandspencer.producthierarchy.domain.LanguageDescription;
 import com.marksandspencer.producthierarchy.domain.ProductHierarchyNode;
 import com.marksandspencer.producthierarchy.repository.ProductHierarchyRepository;
 import com.marksandspencer.producthierarchy.testutils.ProductHierarchyFactory;
-import io.restassured.RestAssured;
 import io.restassured.http.ContentType;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -14,13 +11,13 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInstance;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.web.server.LocalServerPort;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
 
 import static com.marksandspencer.producthierarchy.testutils.NodeValueFactory.buildPostBodyRequestValues;
-import static io.restassured.RestAssured.basic;
 import static io.restassured.RestAssured.given;
 import static io.restassured.module.jsv.JsonSchemaValidator.matchesJsonSchemaInClasspath;
 import static org.hamcrest.Matchers.is;
@@ -30,6 +27,7 @@ import static org.springframework.boot.test.context.SpringBootTest.WebEnvironmen
 @ExtendWith(SpringExtension.class)
 @SpringBootTest(webEnvironment = RANDOM_PORT)
 @ActiveProfiles("integrationtest")
+@TestPropertySource(properties = {"security.basic.enabled = false"})
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 public class DownstreamIntegrationTest {
 
@@ -53,14 +51,10 @@ public class DownstreamIntegrationTest {
 
 	private static final String GET_CHILD_NODES_SCHEMA_JSON = "contract/raml/responses/get-child-nodes.schema.json";
 
+	private static final String baseUrl = "http://localhost";
+
 	@Autowired
 	private ProductHierarchyRepository productHierarchyRepository;
-
-	@Autowired
-	private ProductHierarchyConfig productHierarchyConfig;
-
-	@Autowired
-	private UserConfig userConfig;
 
 	@LocalServerPort
 	private int port;
@@ -69,14 +63,14 @@ public class DownstreamIntegrationTest {
 
 	@BeforeEach
 	public void setup() {
-		final UserConfig.User user = userConfig.getUser();
-		RestAssured.authentication = basic(user.getName(), user.getPassword());
 		buildTestFixture();
 	}
 
 	@AfterEach
-	public void tearDown() {
+	public void tearDown() throws Exception {
 		deleteTestFixture();
+		Thread.sleep(10000);
+
 	}
 
 	@Test
@@ -189,16 +183,16 @@ public class DownstreamIntegrationTest {
 	}
 
 	private String getParentAtLevelPath() {
-		String s = productHierarchyConfig.getEndpoint() + ":" + port + GET_PARENT_AT_LEVEL_PATH;
-		return productHierarchyConfig.getEndpoint() + ":" + port + GET_PARENT_AT_LEVEL_PATH;
+		String s = baseUrl + ":" + port + GET_PARENT_AT_LEVEL_PATH;
+		return baseUrl + ":" + port + GET_PARENT_AT_LEVEL_PATH;
 	}
 
 	private String getParentAtLevelPathForPostRequest() {
-		return productHierarchyConfig.getEndpoint() + ":" + port + GET_PARENT_AT_LEVEL_FOR_CHILD_NODES_POST_REQUEST_PATH;
+		return baseUrl + ":" + port + GET_PARENT_AT_LEVEL_FOR_CHILD_NODES_POST_REQUEST_PATH;
 	}
 
 	private String getChildrenAtLevelPath() {
-		return productHierarchyConfig.getEndpoint() + ":" + port + GET_CHILDREN_AT_LEVEL_PATH;
+		return baseUrl + ":" + port + GET_CHILDREN_AT_LEVEL_PATH;
 	}
 
 }

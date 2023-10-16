@@ -6,11 +6,15 @@ import com.marksandspencer.dataextract.service.DataExtractStatusHelper;
 import com.marksandspencer.dataextract.service.DataExtractorAsync;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
 
 import static com.marksandspencer.dataextract.domain.status.ExtractStatus.IN_PROGRESS;
 import static com.marksandspencer.dataextract.domain.status.ExtractStatus.STARTED;
 
 public class DataExtractServiceImpl implements DataExtractService {
+
+    @Value("${producthierarchy.uuid.key:x-transaction-id}")
+    private String appUuidKey;
 
     private final Logger logger = LoggerFactory.getLogger(this.getClass());
 

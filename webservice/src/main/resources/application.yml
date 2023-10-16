@@ -1,17 +1,8 @@
-producthierarchy:
-  apiKey: DummyKey
-  endpoint: http://localhost
-  uuid:
-    key: 'x-transaction-id'
-security:
-  azureConn: false
 spring:
   config:
     import: optional:classpath:application-credentials.yml
   data:
     mongodb:
-      host: localhost:27017
-      database: regDB
       maxConnectionIdleTimeInMs: 1740000
   # Setting our own beans for what Error Controller to use so we don't want the autoconfig to run
   autoconfigure:
@@ -22,10 +13,14 @@ spring:
   jackson:
     serialization:
       write-dates-as-timestamps: false
+  mvc:
+    throw-exception-if-no-handler-found: true
 logging:
-  level.root: ERROR
-logging.level.com.marksandspencer: INFO
-logging.level.producthierarchy-service-webservice-aop: off
+  level:
+    root: ERROR
+    com.marksandspencer: INFO
+    producthierarchy-service-webservice-chars-aop: OFF
+
 # This port needs to be 8080 for the webservice to be exposed in the production clusters.
 server:
   port: 8080
@@ -45,93 +40,21 @@ management:
       exposure:
         include: prometheus, health
 
-springfox:
-  documentation:
-    swaggerUi:
-      enabled: false
-      baseUrl: /api/producthierarchy/v1
-    openApi:
-      v3:
-        path: /api/producthierarchy/v1/api-docs
+springdoc:
+  api-docs:
+    path: /api/products/v1/api-docs
 
 ---
 spring:
   config:
     activate:
       on-profile: integrationtest
-  data:
-    mongodb:
-      host: dev-es-azure-eun-0001-o2trl.azure.mongodb.net
-      username: esdevuser
-      database: dev-es-0001
-      authentication-database: admin
-      replicaSet: dev-es-azure-eun-0001-shard-0
-      port: 27017
 
-security:
-  azureConn: true
----
-spring:
-  config:
-    activate:
-      on-profile: stage
-  data:
-    mongodb:
-      host: dev-es-azure-eun-0002-o2trl.azure.mongodb.net
-      username: esdevstage
-      database: prod-es-0001
-      authentication-database: admin
-      replicaSet: dev-es-azure-eun-0002-shard-0
-      port: 27017
+kafka:
+  handler:
+    baseProductUrl: producthierarchy-service.dev.platform.mnscorp.net
 
-security:
-  azureConn: true
+mocked:
+  data: false
 
----
-spring:
-  config:
-    activate:
-      on-profile: dev
-  data:
-    mongodb:
-      host: dev-es-azure-eun-0001-o2trl.azure.mongodb.net
-      username: esdevuser
-      database: dev-es-0001
-      authentication-database: admin
-      replicaSet: dev-es-azure-eun-0001-shard-0
-      port: 27017
-
-security:
-  azureConn: true
-
----
-spring:
-  profiles: prod
-  data:
-    mongodb:
-      host: prod-es-azure-eun-0001-ycaky.azure.mongodb.net
-      username: botman
-      database: prod-es-0001
-      authentication-database: admin
-      replicaSet: prod-es-azure-eun-0001-shard-0
-      port: 27017
-
-security:
-  azureConn: true
-
----
-spring:
-  config:
-    activate:
-      on-profile: backwardcompatibility
-  data:
-    mongodb:
-      host: dev-es-azure-eun-0001-o2trl.azure.mongodb.net
-      port: 27017
-      replicaSet: dev-es-azure-eun-0001-shard-0
-      username: esuser
-      database: dev-es-0001
-      authentication-database: admin
-primary:
-  endpoint: https://producthierarchy-service.dev.platform.mnscorp.net
 ---

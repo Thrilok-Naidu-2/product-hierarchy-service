@@ -2,20 +2,20 @@
   "value": "TEST_NODE_ID",
   "level": "08",
   "description": "Organic British",
-  "descriptions" : [
+  "descriptions": [
     {
-      "description" : "Organic British",
-      "language" : "EN"
+      "description": "Organic British",
+      "language": "EN"
     }
   ],
   "parent": {
     "value": "TEST_F3-EX01",
     "level": "03",
     "description": "Meat Fish and Deli",
-    "descriptions" : [
+    "descriptions": [
       {
-        "description" : "Meat Fish and Deli",
-        "language" : "EN"
+        "description": "Meat Fish and Deli",
+        "language": "EN"
       }
     ]
   }

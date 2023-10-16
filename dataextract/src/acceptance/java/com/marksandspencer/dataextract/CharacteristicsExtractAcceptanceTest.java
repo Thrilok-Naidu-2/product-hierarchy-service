@@ -1,7 +1,6 @@
 package com.marksandspencer.dataextract;
 
 import com.marksandspencer.dataextract.configuration.CharacteristicsExtractConfig;
-import com.marksandspencer.dataextract.configuration.ProductHierarchyConfig;
 import com.marksandspencer.dataextract.domain.characteristics.NodeCharacteristics;
 import com.marksandspencer.dataextract.repository.NodeCharacteristicsRepository;
 import com.marksandspencer.dataextract.testdata.NodeCharacteristicsDataFactory;
@@ -29,8 +28,7 @@ public class CharacteristicsExtractAcceptanceTest extends BaseExtractAcceptanceT
 
     private static final String EXTRACT_CONTENT_SCHEMA_JSON = "contract/raml/responses/dataextract-node-characteristics.schema.json";
 
-    @Autowired
-    private ProductHierarchyConfig productHierarchyConfig;
+    private static final String baseUrl = "http://localhost:";
 
     @Autowired
     private NodeCharacteristicsRepository nodeCharacteristicsRepository;
@@ -61,7 +59,7 @@ public class CharacteristicsExtractAcceptanceTest extends BaseExtractAcceptanceT
 
     @Override
     protected URI getBaseUrl() {
-        return productHierarchyConfig.getEndpoint();
+        return URI.create(baseUrl);
     }
 
     @Override

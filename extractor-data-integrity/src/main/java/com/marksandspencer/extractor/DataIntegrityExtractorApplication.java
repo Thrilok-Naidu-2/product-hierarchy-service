@@ -18,3 +18,4 @@ public class DataIntegrityExtractorApplication {
 		SpringApplication.run(DataIntegrityExtractorApplication.class, args);
 	}
 }
+
