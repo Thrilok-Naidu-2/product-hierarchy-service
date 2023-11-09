@@ -85,4 +85,4 @@ spec:
   owner: Data-Services
   system: Product
   definition:
-    $text: https://github.com/DigitalInnovation/producthierarchy-service/blob/openapi-docs/stage/product-hierarchy-event-schema.json
+    $text: https://github.com/DigitalInnovation/producthierarchy-service/blob/openapi-docs/stage/events-async.yaml
