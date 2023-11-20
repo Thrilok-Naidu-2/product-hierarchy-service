@@ -42,7 +42,7 @@ management:
 
 springdoc:
   api-docs:
-    path: /api/products/v1/api-docs
+    path: /api/producthierarchy/v1/api-docs
 
 ---
 spring:
@@ -58,3 +58,4 @@ mocked:
   data: false
 
 ---
+
