@@ -5,7 +5,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jms.annotation.JmsListener;
 import org.springframework.stereotype.Component;
 
-import javax.jms.JMSException;
 import javax.jms.TextMessage;
 
 @Component
@@ -15,7 +14,7 @@ public class MqSecondaryListener {
 	private MqListener mqListener;
 
 	@JmsListener(destination = "${mq.queue}", containerFactory = "defaultJmsListenerContainerFactory2")
-    public void receiveMessage(TextMessage message) throws JMSException {
+	public void receiveMessage(TextMessage message) throws Exception {
 		mqListener.messageProcessing(message, "Processing Secondary MQ message");
 	}
 

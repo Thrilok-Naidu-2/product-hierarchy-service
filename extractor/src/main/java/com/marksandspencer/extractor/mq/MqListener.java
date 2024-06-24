@@ -7,6 +7,7 @@ import com.marksandspencer.extractor.handler.ProductHierarchyDeletionHandler;
 import com.marksandspencer.extractor.handler.ProductHierarchyUpdateHandler;
 import com.marksandspencer.extractor.logging.Tracer;
 import com.marksandspencer.extractor.parser.I0160Parser;
+import com.marksandspencer.extractor.repository.StandAloneDataExtractStatusRepository;
 import com.marksandspencer.helper.FileUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -23,9 +24,10 @@ import java.util.function.Consumer;
 @Component
 public class MqListener {
 
-	private final Logger logger = LoggerFactory.getLogger(this.getClass());
+	@Autowired
+	private Logger logger = LoggerFactory.getLogger(this.getClass());
 
-	private final Tracer tracer = new Tracer(logger);
+	private Tracer tracer = new Tracer(logger);
 
 	private final Consumer<String> messageConsumer;
 
@@ -37,29 +39,35 @@ public class MqListener {
 
 	private final MqMessageHandler mqMessageHandler;
 
+	private final StandAloneDataExtractStatusRepository standAloneDexHandler;
+
 	@Autowired
-	public MqListener(
-			Consumer<String> messageConsumer,
-			ProductHierarchyDeletionHandler productHierarchyDeletionHandler,
-			ProductHierarchyUpdateHandler productHierarchyUpdateHandler,
-			I0160Parser i0160Parser,
-			MqMessageHandler mqMessageHandler) {
+	public MqListener(Consumer<String> messageConsumer,
+					  ProductHierarchyDeletionHandler productHierarchyDeletionHandler,
+					  ProductHierarchyUpdateHandler productHierarchyUpdateHandler,
+					  I0160Parser i0160Parser,
+					  MqMessageHandler mqMessageHandler,
+					  StandAloneDataExtractStatusRepository standAloneDexHandler,
+					  Logger logger) {
 		this.messageConsumer = messageConsumer;
 		this.productHierarchyDeletionHandler = productHierarchyDeletionHandler;
 		this.productHierarchyUpdateHandler = productHierarchyUpdateHandler;
 		this.i0160Parser = i0160Parser;
 		this.mqMessageHandler = mqMessageHandler;
+        this.standAloneDexHandler = standAloneDexHandler;
+        this.logger = logger;
 	}
 
-	public void messageProcessing(TextMessage message, String traceMessage)  throws JMSException {
-        try {
-            initMdc(message);
-            tracer.start(traceMessage);
 
-			messageConsumer.accept(message.getText()); //TODO: this is really used only for tests. Would be good to refactor not mixing with production code (if possible)
-            I0160Message i0160Message = unmarshall(message);
+	public void messageProcessing(TextMessage message, String traceMessage) throws Exception {
+		try {
+			initMdc(message);
+			tracer.start(traceMessage);
 
-            if (mqMessageHandler.shouldProcessMessage(i0160Message)) {
+			messageConsumer.accept(message.getText());
+			I0160Message i0160Message = unmarshall(message);
+
+			if (mqMessageHandler.shouldProcessMessage(i0160Message)) {
 				List<ProductHierarchy> productHierarchyList = parse(i0160Message);
 
 				productHierarchyDeletionHandler.processNodes(productHierarchyList);
@@ -67,15 +75,27 @@ public class MqListener {
 			} else {
 				logger.debug("Message is not most recent. Ignoring");
 			}
+			tracer.end(traceMessage);
+			clearDataExtractStatus();
+		} catch (Exception exception) {
+			tracer.failed(traceMessage, exception);
+		} finally {
+			clearMdc();
+		}
+	}
 
-            tracer.end(traceMessage);
-        } catch (Exception exception) {
-            tracer.failed(traceMessage, exception);
-            throw exception;
-        } finally {
-            clearMdc();
-        }
-    }
+	private void clearDataExtractStatus() {
+		try {
+			long deletedCount = standAloneDexHandler.deleteByExtractName("producthierarchy");
+			if (deletedCount > 0) {
+				logger.info("Record with extractName 'producthierarchy' has been deleted from the collection.");
+			} else {
+				logger.info("No record with extractName 'producthierarchy' found in the collection.");
+			}
+		} catch (Exception e) {
+			logger.error("Failed to delete record with extractName 'producthierarchy' from MongoDB.", e);
+		}
+	}
 
 	private void initMdc(TextMessage message) throws JMSException {
 		setTransactionMdc();
@@ -145,10 +165,6 @@ public class MqListener {
 		}
 	}
 
-	/**
-	 * When null value is put in MDC it does not appear in the log by default.
-	 * This method ensures that it appears with empty value to express the intent that we wanted to add the value but could not retrieve it.
-	 */
 	private void setMdc(String key, String value) {
 		MDC.put(key, value != null ? value : "");
 	}
@@ -156,5 +172,4 @@ public class MqListener {
 	private void clearMdc() {
 		MDC.clear();
 	}
-
 }
