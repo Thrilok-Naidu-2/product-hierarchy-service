@@ -21,7 +21,7 @@ public class NodeValueFactory {
     public static String[] buildTestChildValues(int noOfValues) {
         String[] nodeValues = new String[noOfValues];
 
-        for (int i = 0 ; i < noOfValues; i++) {
+        for (int i = 0; i < noOfValues; i++) {
             nodeValues[i] = "node" + i;
         }
 

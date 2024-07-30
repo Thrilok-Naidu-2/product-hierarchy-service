@@ -15,19 +15,19 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.Parameters;
 import io.swagger.v3.oas.annotations.media.Schema;
+import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.RestController;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestMethod;
+import org.springframework.web.bind.annotation.RestController;
 
-import javax.validation.Valid;
 import java.io.IOException;
 import java.util.List;
 
@@ -51,13 +51,12 @@ public class ProductHierarchyController {
     @Operation(summary = "This will return the details of hierarchy of products with Node Level,Node Value and Parent Node Level")
     @RequestMapping(value = "/v1/nodes/levels/{nodeLevel}/{nodeValue}/parents/levels/{parentNodeLevel}", method = RequestMethod.GET)
     public ResponseEntity<NodeWithParent> getParentAtLevelForNode(
-            @PathVariable final String nodeValue,
+            @PathVariable(required = false) final String nodeValue,
             @PathVariable final String nodeLevel,
             @PathVariable final String parentNodeLevel) {
 
         validateLevel(nodeLevel);
         validateParentLevel(nodeLevel,  parentNodeLevel);
-
         final NodeWithParent nodeWithParent = productHierarchyService.getNodeWithParentAtLevel(nodeValue, nodeLevel, parentNodeLevel);
 
         return new ResponseEntity(nodeWithParent, HttpStatus.OK);
@@ -102,12 +101,13 @@ public class ProductHierarchyController {
 
     /**
      * Get Product Hierarchy Listing.
-     * @return {@link ProductHierarchyNode}
+     *
+     *  @return {@link ProductHierarchyNode}
      */
 
     @Operation(summary = "This will return a list of all the hierarchy with some key attributes and the hypermedia for paging.")
     @RequestMapping(value = "/v1/listing", method = RequestMethod.GET)
-    @Parameters( {
+    @Parameters({
             @Parameter(name = "page", schema = @Schema(implementation = Integer.class), in = QUERY,
                     description  = "Results page you want to retrieve (0..N)"),
             @Parameter(name = "size", schema = @Schema(implementation = Integer.class), in = QUERY,

@@ -16,7 +16,7 @@ import java.util.List;
         "value",
         "level",
         "description",
-		"descriptions",
+        "descriptions",
         "parents"})
 @Document(collection = "ProductHierarchy")
 public class ProductHierarchyNode implements NodeInfo {
@@ -34,9 +34,9 @@ public class ProductHierarchyNode implements NodeInfo {
     @Schema(description = "Textual definition (Name) of the node. Mapped from I0160 ArtHierNode/ArtHierNodeText/LongText and language key as EN. To be replaced in V2 by the descriptions array")
     private String description;
 
-	@JsonProperty
+    @JsonProperty
     @Schema(description = "only available in v2")
-	private List<LanguageDescription> descriptions;
+    private List<LanguageDescription> descriptions;
 
     @JsonProperty
     @Schema(description = "in v2 this will be parent as only a single object can exist")
@@ -49,7 +49,7 @@ public class ProductHierarchyNode implements NodeInfo {
         this.value = value;
         this.level = level;
         this.description = description;
-		this.descriptions = descriptions;
+        this.descriptions = descriptions;
         this.parents = parents;
     }
 
@@ -80,16 +80,16 @@ public class ProductHierarchyNode implements NodeInfo {
         this.description = description;
     }
 
-	@Override
-	public List<LanguageDescription> getDescriptions() {
-		return descriptions;
-	}
+    @Override
+    public List<LanguageDescription> getDescriptions() {
+        return descriptions;
+    }
 
-	public void setDescriptions(final List<LanguageDescription> descriptions) {
-		this.descriptions = descriptions;
-	}
+    public void setDescriptions(final List<LanguageDescription> descriptions) {
+        this.descriptions = descriptions;
+    }
 
-	public List<NodeData> getParents() {
+    public List<NodeData> getParents() {
         return parents;
     }
 
@@ -99,9 +99,13 @@ public class ProductHierarchyNode implements NodeInfo {
 
     @Override
     public boolean equals(final Object o) {
-        if (this == o) return true;
+        if (this == o) {
+            return true;
+        }
 
-        if (o == null || getClass() != o.getClass()) return false;
+        if (o == null || getClass() != o.getClass()) {
+            return false;
+        }
 
         final ProductHierarchyNode node = (ProductHierarchyNode) o;
 
@@ -109,7 +113,7 @@ public class ProductHierarchyNode implements NodeInfo {
                 .append(value, node.value)
                 .append(level, node.level)
                 .append(description, node.description)
-				.append(descriptions, node.descriptions)
+                .append(descriptions, node.descriptions)
                 .append(parents, node.parents)
                 .isEquals();
     }
@@ -120,7 +124,7 @@ public class ProductHierarchyNode implements NodeInfo {
                 .append(value)
                 .append(level)
                 .append(description)
-				.append(descriptions)
+                .append(descriptions)
                 .append(parents)
                 .toHashCode();
     }
@@ -131,7 +135,7 @@ public class ProductHierarchyNode implements NodeInfo {
                 + "value='" + value + '\''
                 + ", level='" + level + '\''
                 + ", description='" + description + '\''
-				+ ", descriptions='" + descriptions + '\''
+                + ", descriptions='" + descriptions + '\''
                 + ", parents=" + parents
                 + '}';
     }

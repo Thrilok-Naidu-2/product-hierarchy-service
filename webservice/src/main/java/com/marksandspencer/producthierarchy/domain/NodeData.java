@@ -14,7 +14,7 @@ import java.util.List;
         "value",
         "level",
         "description",
-		"descriptions"})
+        "descriptions"})
 public class NodeData implements NodeInfo {
 
     @JsonProperty
@@ -29,7 +29,7 @@ public class NodeData implements NodeInfo {
     @Schema(description = "Textual definition (Name) of the node. Mapped from I0160 ArtHierNode/ArtHierNodeText/LongText and language key as EN. To be replaced in V2 by the descriptions array")
     private String description;
 
-	@JsonProperty
+    @JsonProperty
     @Schema(description = "only available in v2")
     private List<LanguageDescription> descriptions;
 
@@ -40,14 +40,14 @@ public class NodeData implements NodeInfo {
         this.value = value;
         this.level = level;
         this.description = description;
-		this.descriptions = descriptions;
+        this.descriptions = descriptions;
     }
 
     public NodeData(final NodeInfo nodeInfo) {
         this.value = nodeInfo.getValue();
         this.level = nodeInfo.getLevel();
         this.description = nodeInfo.getDescription();
-		this.descriptions = nodeInfo.getDescriptions();
+        this.descriptions = nodeInfo.getDescriptions();
     }
 
     @Override
@@ -77,20 +77,24 @@ public class NodeData implements NodeInfo {
         this.description = description;
     }
 
-	@Override
-	public List<LanguageDescription> getDescriptions() {
-		return descriptions;
-	}
+    @Override
+    public List<LanguageDescription> getDescriptions() {
+        return descriptions;
+    }
 
-	public void setDescriptions(final List<LanguageDescription> descriptions) {
-		this.descriptions = descriptions;
-	}
+    public void setDescriptions(final List<LanguageDescription> descriptions) {
+        this.descriptions = descriptions;
+    }
 
-	@Override
+    @Override
     public boolean equals(final Object o) {
-        if (this == o) return true;
+        if (this == o) {
+            return true;
+        }
 
-        if (o == null || getClass() != o.getClass()) return false;
+        if (o == null || getClass() != o.getClass()) {
+            return false;
+        }
 
         final NodeData nodeData = (NodeData) o;
 
@@ -98,7 +102,7 @@ public class NodeData implements NodeInfo {
                 .append(value, nodeData.value)
                 .append(level, nodeData.level)
                 .append(description, nodeData.description)
-				.append(descriptions, nodeData.descriptions)
+                .append(descriptions, nodeData.descriptions)
                 .isEquals();
     }
 
@@ -108,7 +112,7 @@ public class NodeData implements NodeInfo {
                 .append(value)
                 .append(level)
                 .append(description)
-				.append(descriptions)
+                .append(descriptions)
                 .toHashCode();
     }
 
@@ -118,7 +122,7 @@ public class NodeData implements NodeInfo {
                 + "value='" + value + '\''
                 + ", level='" + level + '\''
                 + ", description='" + description + '\''
-				+ ", descriptions='" + descriptions + '\''
+                + ", descriptions='" + descriptions + '\''
                 + '}';
     }
 }

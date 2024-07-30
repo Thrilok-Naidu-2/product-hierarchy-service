@@ -26,33 +26,33 @@ import java.util.List;
 
 public class ApplicationConfig implements WebMvcConfigurer {
 
-	@Value("${producthierarchy.uuid.key:x-transaction-id}")
-	private String appUuidKey;
+    @Value("${producthierarchy.uuid.key:x-transaction-id}")
+    private String appUuidKey;
 
-	@Override
-	public void addArgumentResolvers(final List<HandlerMethodArgumentResolver> argumentResolvers) {
-		final PageableHandlerMethodArgumentResolver resolver = new PageableHandlerMethodArgumentResolver();
-		resolver.setFallbackPageable(PageRequest.of(0, 7));
-		argumentResolvers.add(resolver);
-	}
+    @Override
+    public void addArgumentResolvers(final List<HandlerMethodArgumentResolver> argumentResolvers) {
+        final PageableHandlerMethodArgumentResolver resolver = new PageableHandlerMethodArgumentResolver();
+        resolver.setFallbackPageable(PageRequest.of(0, 7));
+        argumentResolvers.add(resolver);
+    }
 
-	@Bean
-	public FilterRegistrationBean<LoggingFilter> filterBean() {
-		final FilterRegistrationBean<LoggingFilter> filterRegBean = new FilterRegistrationBean<>();
-		filterRegBean.setFilter(new LoggingFilter(appUuidKey, false));
-		filterRegBean.addUrlPatterns("/api/producthierarchy/v1/*");
-		filterRegBean.setEnabled(Boolean.TRUE);
-		return filterRegBean;
-	}
+    @Bean
+    public FilterRegistrationBean<LoggingFilter> filterBean() {
+        final FilterRegistrationBean<LoggingFilter> filterRegBean = new FilterRegistrationBean<>();
+        filterRegBean.setFilter(new LoggingFilter(appUuidKey, false));
+        filterRegBean.addUrlPatterns("/api/producthierarchy/v1/*");
+        filterRegBean.setEnabled(Boolean.TRUE);
+        return filterRegBean;
+    }
 
-	@Bean
-	public TomcatServletWebServerFactory servletContainer() {
-		final TomcatServletWebServerFactory  tomcat = new TomcatServletWebServerFactory();
-		final LogbackValve logbackValve = new LogbackValve();
-		logbackValve.setFilename("logback-access.xml");
-		tomcat.addContextValves(logbackValve);
-		return tomcat;
-	}
+    @Bean
+    public TomcatServletWebServerFactory servletContainer() {
+        final TomcatServletWebServerFactory  tomcat = new TomcatServletWebServerFactory();
+        final LogbackValve logbackValve = new LogbackValve();
+        logbackValve.setFilename("logback-access.xml");
+        tomcat.addContextValves(logbackValve);
+        return tomcat;
+    }
 
 
 }

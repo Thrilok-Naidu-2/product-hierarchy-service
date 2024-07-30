@@ -14,8 +14,8 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInstance;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.junit.jupiter.MockitoExtension;
 import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -35,13 +35,13 @@ import static java.util.Arrays.asList;
 import static org.hamcrest.CoreMatchers.containsString;
 import static org.hamcrest.CoreMatchers.not;
 import static org.hamcrest.Matchers.is;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.http.MediaType.APPLICATION_JSON_VALUE;
-import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.ArgumentMatchers.any;
 
 
 @ExtendWith(MockitoExtension.class)
@@ -190,6 +190,7 @@ public class ProductHierarchyControllerTest {
                 .get(GET_PARENT_AT_LEVEL_PATH, childLevel(), childValue, parentLevel())
                 .then()
                 .statusCode(405);
+
 
         verify(productHierarchyService, never()).getNodeWithParentAtLevel(any(), any(), any());
     }
@@ -610,7 +611,7 @@ public class ProductHierarchyControllerTest {
                 .get(GET_CHILDREN_AT_LEVEL_PATH, parentLevel(), parentValue(), childLevel())
                 .then()
                 .statusCode(500)
-                .body( not(containsString("my mongo ex"))).body( containsString(org.springframework.http.HttpStatus.INTERNAL_SERVER_ERROR.getReasonPhrase()));
+                .body(not(containsString("my mongo ex"))).body(containsString(org.springframework.http.HttpStatus.INTERNAL_SERVER_ERROR.getReasonPhrase()));
 
         verify(productHierarchyService, times(1)).getNodeWithChildrenAtLevel(any(), any(), any(), any());
     }
