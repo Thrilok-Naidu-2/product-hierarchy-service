@@ -114,10 +114,8 @@ public class RestResponseEntityExceptionHandler extends ResponseEntityExceptionH
     @Override
     protected ResponseEntity<Object> handleNoHandlerFoundException(NoHandlerFoundException ex, HttpHeaders headers, HttpStatusCode statusCode, WebRequest request) {
         HashMap<String, String> response = new HashMap<>();
-        response.put("timestamp", String.valueOf(Instant.now().toEpochMilli()));
         response.put("status", "404");
         response.put("message", "no match found");
-        response.put("path", ex.getRequestURL());
         HttpHeaders customHeader = new HttpHeaders();
         customHeader.setContentType(MediaType.APPLICATION_JSON);
         return new ResponseEntity<>(response, customHeader, HttpStatus.NOT_FOUND);
