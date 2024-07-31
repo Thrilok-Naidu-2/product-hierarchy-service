@@ -34,7 +34,6 @@ public class RestResponseEntityExceptionHandler extends ResponseEntityExceptionH
 
     private final Logger logger = LoggerFactory.getLogger(this.getClass());
 
-
     @ExceptionHandler(Exception.class)
     public ResponseEntity<MessageResponse> handleException(final Exception ex) {
         String errorRef = logError(ex);
@@ -42,7 +41,6 @@ public class RestResponseEntityExceptionHandler extends ResponseEntityExceptionH
         headers.setContentType(MediaType.APPLICATION_JSON);
         return new ResponseEntity<>(new MessageResponse(HttpStatus.INTERNAL_SERVER_ERROR.getReasonPhrase() + COLON + errorRef), headers, HttpStatus.INTERNAL_SERVER_ERROR);
     }
-
 
     @ExceptionHandler(NoNodeFoundException.class)
     public ResponseEntity<MessageResponse> noProductFoundExceptionHandler(final NoNodeFoundException ex) {
@@ -69,15 +67,16 @@ public class RestResponseEntityExceptionHandler extends ResponseEntityExceptionH
         return new ResponseEntity<>(new MessageResponse(throwable.getMessage()), headers, HttpStatus.INTERNAL_SERVER_ERROR);
     }
 
-
     @Override
     protected ResponseEntity<Object> handleHttpRequestMethodNotSupported(HttpRequestMethodNotSupportedException ex, HttpHeaders headers, HttpStatusCode statusCode, WebRequest request) {
+        HashMap<String, String> response = new HashMap<>();
+        response.put("status", "405");
+        response.put("message", "Method not allowed");
         String infoRef = logInfo(ex);
         HttpHeaders customHeader = new HttpHeaders();
         customHeader.setContentType(MediaType.APPLICATION_JSON);
-        return new ResponseEntity<>(new MessageResponse(ex.getMessage() + COLON + infoRef), customHeader, HttpStatus.BAD_REQUEST);
+        return new ResponseEntity<>(response, customHeader, HttpStatus.METHOD_NOT_ALLOWED);
     }
-
 
     @Override
     protected ResponseEntity<Object> handleExceptionInternal(Exception ex, Object body,
