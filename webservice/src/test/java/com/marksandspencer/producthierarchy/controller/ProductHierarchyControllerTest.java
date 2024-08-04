@@ -1,5 +1,6 @@
 package com.marksandspencer.producthierarchy.controller;
 
+import com.marksandspencer.producthierarchy.configuration.WebConfig;
 import com.marksandspencer.producthierarchy.domain.ProductHierarchyNode;
 import com.marksandspencer.producthierarchy.domain.response.NodeWithChildren;
 import com.marksandspencer.producthierarchy.domain.response.NodeWithParent;
@@ -105,7 +106,12 @@ public class ProductHierarchyControllerTest {
 
     @BeforeEach
     public void setup() {
-        final MockMvcBuilder mocMvcBuilder = MockMvcBuilders.standaloneSetup(new ProductHierarchyController(productHierarchyService)).setCustomArgumentResolvers(new PageableHandlerMethodArgumentResolver()).setControllerAdvice(new RestResponseEntityExceptionHandler());
+        WebConfig webConfig = new WebConfig();
+        final MockMvcBuilder mocMvcBuilder = MockMvcBuilders
+                .standaloneSetup(new ProductHierarchyController(productHierarchyService))
+                .setCustomArgumentResolvers(new PageableHandlerMethodArgumentResolver())
+                .setControllerAdvice(new RestResponseEntityExceptionHandler())
+                .addFilters(webConfig.slashFilter().getFilter());
         RestAssuredMockMvc.standaloneSetup(mocMvcBuilder);
 
         initTestData();

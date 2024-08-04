@@ -6,7 +6,9 @@ import jakarta.servlet.ServletException;
 import jakarta.servlet.ServletRequest;
 import jakarta.servlet.ServletResponse;
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletRequestWrapper;
 import jakarta.servlet.http.HttpServletResponse;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -45,26 +47,20 @@ public class WebConfig implements WebMvcConfigurer {
             @Override
             public void doFilter(ServletRequest request, ServletResponse response, FilterChain chain)
                     throws IOException, ServletException {
-                HttpServletRequest httpRequest = (HttpServletRequest) request;
-                String requestUri = httpRequest.getRequestURI();
-
-                // Handle double slashes
-                if (requestUri.contains("//")) {
-                    String normalizedUri = requestUri.replaceAll("//+", "/");
-                    HttpServletResponse httpResponse = (HttpServletResponse) response;
-                    httpResponse.sendRedirect(normalizedUri);
-                    return;
-                }
-
-                // Handle trailing slash
-                if (requestUri.endsWith("/") && requestUri.length() > 1) {
-                    String normalizedUri = requestUri.substring(0, requestUri.length() - 1);
-                    HttpServletResponse httpResponse = (HttpServletResponse) response;
-                    httpResponse.sendRedirect(normalizedUri);
-                    return;
-                }
-
-                chain.doFilter(request, response);
+                HttpServletRequestWrapper requestWrapper = new HttpServletRequestWrapper((HttpServletRequest) request) {
+                    @Override
+                    public String getRequestURI() {
+                        String requestUri = super.getRequestURI();
+                        if (StringUtils.endsWith(requestUri, "/")) {
+                            return StringUtils.removeEnd(requestUri, "/");
+                        }
+                        if (StringUtils.contains(requestUri, "//")) {
+                            return requestUri.replaceAll("//+", "/");
+                        }
+                        return requestUri;
+                    }
+                };
+                chain.doFilter(requestWrapper, response);
             }
         });
 
