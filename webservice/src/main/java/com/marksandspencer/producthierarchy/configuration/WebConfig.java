@@ -51,7 +51,7 @@ public class WebConfig implements WebMvcConfigurer {
                     @Override
                     public String getRequestURI() {
                         String requestUri = super.getRequestURI();
-                        if (StringUtils.endsWith(requestUri, "/")) {
+                        if (StringUtils.endsWith(requestUri, "/") && requestUri.length() > 1) {
                             return StringUtils.removeEnd(requestUri, "/");
                         }
                         if (StringUtils.contains(requestUri, "//")) {
