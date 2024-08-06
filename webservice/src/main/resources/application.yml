@@ -42,7 +42,7 @@ management:
 
 springdoc:
   api-docs:
-    path: /api/producthierarchy/v3/api-docs
+    path: /api/producthierarchy/v1/api-docs
 
 ---
 spring:

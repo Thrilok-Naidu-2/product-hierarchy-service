@@ -44,7 +44,7 @@ server:
 
 springdoc:
   api-docs:
-    path: /api/producthierarchy/v3/characteristics/api-docs
+    path: /api/producthierarchy/v1/characteristics/api-docs
 
 ---
 spring:
