@@ -11,135 +11,135 @@ import org.springframework.data.annotation.Id;
 import java.util.List;
 
 @JsonInclude(JsonInclude.Include.NON_NULL)
-@JsonPropertyOrder( {
-		"nodeId",
-		"level",
-		"description",
-		"descriptions",
-		"children"})
+@JsonPropertyOrder({
+        "nodeId",
+        "level",
+        "description",
+        "descriptions",
+        "children"})
 public class NodeWithChildReferences implements NodeInfo {
 
-	@Id
-	@JsonProperty("nodeId")
-	private String value;
+    @Id
+    @JsonProperty("nodeId")
+    private String value;
 
-	@JsonProperty
-	private String level;
+    @JsonProperty
+    private String level;
 
-	@JsonProperty
-	private String description;
+    @JsonProperty
+    private String description;
 
-	@JsonProperty
-	private List<LanguageDescription> descriptions;
+    @JsonProperty
+    private List<LanguageDescription> descriptions;
 
-	@JsonProperty
-	private List<NodeWithChildReferences> children;
+    @JsonProperty
+    private List<NodeWithChildReferences> children;
 
-	public NodeWithChildReferences() {
-	}
+    public NodeWithChildReferences() {
+    }
 
-	public NodeWithChildReferences(final String value, final String level, final String description, final List<LanguageDescription> descriptions, final List<NodeWithChildReferences> children) {
-		this.value = value;
-		this.level = level;
-		this.description = description;
-		this.descriptions = descriptions;
-		this.children = children;
-	}
+    public NodeWithChildReferences(final String value, final String level, final String description, final List<LanguageDescription> descriptions, final List<NodeWithChildReferences> children) {
+        this.value = value;
+        this.level = level;
+        this.description = description;
+        this.descriptions = descriptions;
+        this.children = children;
+    }
 
-	public NodeWithChildReferences(final NodeInfo parentNodeData, final List<NodeWithChildReferences> children) {
-		this(
-				parentNodeData.getValue(),
-				parentNodeData.getLevel(),
-				parentNodeData.getDescription(),
-				parentNodeData.getDescriptions(),
-				children
-		);
-	}
+    public NodeWithChildReferences(final NodeInfo parentNodeData, final List<NodeWithChildReferences> children) {
+        this(
+                parentNodeData.getValue(),
+                parentNodeData.getLevel(),
+                parentNodeData.getDescription(),
+                parentNodeData.getDescriptions(),
+                children
+        );
+    }
 
-	@Override
-	public String getValue() {
-		return value;
-	}
+    @Override
+    public String getValue() {
+        return value;
+    }
 
-	public void setValue(final String value) {
-		this.value = value;
-	}
+    public void setValue(final String value) {
+        this.value = value;
+    }
 
-	@Override
-	public String getLevel() {
-		return level;
-	}
+    @Override
+    public String getLevel() {
+        return level;
+    }
 
-	public void setLevel(final String level) {
-		this.level = level;
-	}
+    public void setLevel(final String level) {
+        this.level = level;
+    }
 
-	@Override
-	public String getDescription() {
-		return description;
-	}
+    @Override
+    public String getDescription() {
+        return description;
+    }
 
-	public void setDescription(final String description) {
-		this.description = description;
-	}
+    public void setDescription(final String description) {
+        this.description = description;
+    }
 
-	@Override
-	public List<LanguageDescription> getDescriptions() {
-		return descriptions;
-	}
+    @Override
+    public List<LanguageDescription> getDescriptions() {
+        return descriptions;
+    }
 
-	public void setDescriptions(final List<LanguageDescription> descriptions) {
-		this.descriptions = descriptions;
-	}
+    public void setDescriptions(final List<LanguageDescription> descriptions) {
+        this.descriptions = descriptions;
+    }
 
-	public List<NodeWithChildReferences> getChildren() {
-		return children;
-	}
+    public List<NodeWithChildReferences> getChildren() {
+        return children;
+    }
 
-	public void setChildren(final List<NodeWithChildReferences> children) {
-		this.children = children;
-	}
+    public void setChildren(final List<NodeWithChildReferences> children) {
+        this.children = children;
+    }
 
-	@Override
-	public boolean equals(final Object o) {
-		if (this == o) {
-			return true;
-		}
+    @Override
+    public boolean equals(final Object o) {
+        if (this == o) {
+            return true;
+        }
 
-		if (o == null || getClass() != o.getClass()) {
-			return false;
-		}
+        if (o == null || getClass() != o.getClass()) {
+            return false;
+        }
 
-		final NodeWithChildReferences that = (NodeWithChildReferences) o;
+        final NodeWithChildReferences that = (NodeWithChildReferences) o;
 
-		return new EqualsBuilder()
-				.append(value, that.value)
-				.append(level, that.level)
-				.append(description, that.description)
-				.append(descriptions, that.descriptions)
-				.append(children, that.children)
-				.isEquals();
-	}
+        return new EqualsBuilder()
+                .append(value, that.value)
+                .append(level, that.level)
+                .append(description, that.description)
+                .append(descriptions, that.descriptions)
+                .append(children, that.children)
+                .isEquals();
+    }
 
-	@Override
-	public int hashCode() {
-		return new HashCodeBuilder(17, 37)
-				.append(value)
-				.append(level)
-				.append(description)
-				.append(descriptions)
-				.append(children)
-				.toHashCode();
-	}
+    @Override
+    public int hashCode() {
+        return new HashCodeBuilder(17, 37)
+                .append(value)
+                .append(level)
+                .append(description)
+                .append(descriptions)
+                .append(children)
+                .toHashCode();
+    }
 
-	@Override
-	public String toString() {
-		return new ToStringBuilder(this)
-				.append("value", value)
-				.append("level", level)
-				.append("description", description)
-				.append("descriptions", descriptions)
-				.append("children", children)
-				.toString();
-	}
+    @Override
+    public String toString() {
+        return new ToStringBuilder(this)
+                .append("value", value)
+                .append("level", level)
+                .append("description", description)
+                .append("descriptions", descriptions)
+                .append("children", children)
+                .toString();
+    }
 }

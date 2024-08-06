@@ -4,19 +4,19 @@ import org.mockito.InjectMocks;
 
 public class HierarchyTreeViewExtractControllerTest extends AbstractExtractControllerTest {
 
-	private static final String PRODUCT_HIERARCHY_TREEVIEW_DATAEXTRACT_PATH = "/api/producthierarchy/v1/dataextract/treeview";
+    private static final String PRODUCT_HIERARCHY_TREEVIEW_DATAEXTRACT_PATH = "/api/producthierarchy/v1/dataextract/treeview";
 
-	@InjectMocks
-	private HierarchyTreeViewExtractController hierarchyTreeViewExtractController;
+    @InjectMocks
+    private HierarchyTreeViewExtractController hierarchyTreeViewExtractController;
 
-	@Override
-	protected AbstractExtractController getController() {
-		return hierarchyTreeViewExtractController;
-	}
+    @Override
+    protected AbstractExtractController getController() {
+        return hierarchyTreeViewExtractController;
+    }
 
-	@Override
-	protected String getPath() {
-		return PRODUCT_HIERARCHY_TREEVIEW_DATAEXTRACT_PATH;
-	}
+    @Override
+    protected String getPath() {
+        return PRODUCT_HIERARCHY_TREEVIEW_DATAEXTRACT_PATH;
+    }
 
 }

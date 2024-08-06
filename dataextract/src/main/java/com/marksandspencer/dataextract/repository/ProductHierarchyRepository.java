@@ -10,7 +10,7 @@ import java.util.List;
 @Repository
 public interface ProductHierarchyRepository extends MongoRepository<ProductHierarchyNode, String> {
 
-	//TODO - Workout a different approach to keep the standard findAll() as it is and have a findByLeafNodeTrue() and use a separate class to invoke findAll()/findByLeafNodeTrue() based on the service
-	@Query(value = "{leafNode : true}")
-	List<ProductHierarchyNode> findAll();
+    //TODO - Workout a different approach to keep the standard findAll() as it is and have a findByLeafNodeTrue() and use a separate class to invoke findAll()/findByLeafNodeTrue() based on the service
+    @Query(value = "{leafNode : true}")
+    List<ProductHierarchyNode> findAll();
 }

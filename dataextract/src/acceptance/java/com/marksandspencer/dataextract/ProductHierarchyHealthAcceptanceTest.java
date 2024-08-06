@@ -29,9 +29,9 @@ public class ProductHierarchyHealthAcceptanceTest {
     @RegisterExtension
     public static final MongoContainerExtension MONGO_CONTAINER_EXTENSION = new MongoContainerExtension();
 
-    private String healthAPI = "/actuator/producthierarchy/dex/health";
+    private String healthApi = "/actuator/producthierarchy/dex/health";
 
-    private String healthReadinessAPI = "/actuator/producthierarchy/dex/health/readiness";
+    private String healthReadinessApi = "/actuator/producthierarchy/dex/health/readiness";
 
     private static final String CONTRACT_RAML_HEALTH_RESPONSE_JSON = "contract/raml/responses/get-health-response.schema.json";
 
@@ -46,7 +46,7 @@ public class ProductHierarchyHealthAcceptanceTest {
     @DisplayName("Testing Health API")
     public void shouldGetHealthEndpoint() {
 
-        given().when().get(getPath(healthAPI))
+        given().when().get(getPath(healthApi))
                 .then()
                 .statusCode(HttpStatus.SC_OK);
     }
@@ -55,7 +55,7 @@ public class ProductHierarchyHealthAcceptanceTest {
     @DisplayName("Testing Health Readiness API")
     public void shouldGetHealthReadinessEndpoint() {
 
-        given().when().get(getPath(healthReadinessAPI))
+        given().when().get(getPath(healthReadinessApi))
                 .then()
                 .statusCode(HttpStatus.SC_OK)
                 .body(matchesJsonSchemaInClasspath(CONTRACT_RAML_HEALTH_RESPONSE_JSON));

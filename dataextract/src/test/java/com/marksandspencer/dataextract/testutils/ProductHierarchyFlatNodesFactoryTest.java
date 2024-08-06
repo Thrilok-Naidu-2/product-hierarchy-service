@@ -95,15 +95,12 @@ public class ProductHierarchyFlatNodesFactoryTest {
         int topLevel = 1;
         int depth = 2;
         int breadth = 2;
-
-        List<ProductHierarchyNode> productHierarchyNodes = ProductHierarchyFlatNodesFactory.buildTree(topLevel, depth, breadth);
+        final List<ProductHierarchyNode> productHierarchyNodes = ProductHierarchyFlatNodesFactory.buildTree(topLevel, depth, breadth);
 
         List<ProductHierarchyNode> expectedNodes = new ArrayList<>();
         expectedNodes.add(createNode("_1"));
-
         expectedNodes.add(createNode("_1", "_1_1"));
         expectedNodes.add(createNode("_1", "_1_2"));
-
         expectedNodes.add(createNode("_1", "_1_1", "_1_1_1"));
         expectedNodes.add(createNode("_1", "_1_1", "_1_1_2"));
         expectedNodes.add(createNode("_1", "_1_2", "_1_2_1"));
@@ -118,18 +115,14 @@ public class ProductHierarchyFlatNodesFactoryTest {
         int topLevel = 1;
         int depth = 2;
         int breadth = 2;
-
-        List<ProductHierarchyNode> productHierarchyNodes = ProductHierarchyFlatNodesFactory.buildTreeWithNonBaseLeafNodes(topLevel, depth, breadth);
+        final List<ProductHierarchyNode> productHierarchyNodes = ProductHierarchyFlatNodesFactory.buildTreeWithNonBaseLeafNodes(topLevel, depth, breadth);
 
         List<ProductHierarchyNode> expectedNodes = new ArrayList<>();
         expectedNodes.add(createNode("_1"));
-
         expectedNodes.add(createNode("_1", "_1_1"));
         expectedNodes.add(createNode("_1", "_1_2"));
-
         expectedNodes.add(createNode("_1", "_1_1", "_1_1_1"));
         expectedNodes.add(createNode("_1", "_1_1", "_1_1_2"));
-
         expectedNodes.get(2).setLeafNode(true);
 
         assertEquals(expectedNodes, productHierarchyNodes);
