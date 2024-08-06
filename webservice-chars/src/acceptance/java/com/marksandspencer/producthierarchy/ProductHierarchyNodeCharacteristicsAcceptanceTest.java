@@ -10,16 +10,16 @@ import io.restassured.response.Response;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.http.HttpStatus;
 import org.json.JSONException;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.api.extension.RegisterExtension;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
@@ -49,7 +49,7 @@ public class ProductHierarchyNodeCharacteristicsAcceptanceTest {
 
     private static final String CONTRACT_RAML_HEALTH_RESPONSE_JSON = "contract/raml/responses/get-health-response.schema.json";
 
-    private String healthAPI = "/actuator/producthierarchychars/health/readiness";
+    private String healthApi = "/actuator/producthierarchychars/health/readiness";
 
     private static final String baseUrl = "http://localhost";
 
@@ -141,7 +141,7 @@ public class ProductHierarchyNodeCharacteristicsAcceptanceTest {
     @Test
     public void shouldGetHealthEndpoint() {
 
-        given().get(getProductHierarchyHealthPath(healthAPI))
+        given().get(getProductHierarchyHealthPath(healthApi))
                 .then()
                 .statusCode(HttpStatus.SC_OK)
                 .body(matchesJsonSchemaInClasspath(CONTRACT_RAML_HEALTH_RESPONSE_JSON));

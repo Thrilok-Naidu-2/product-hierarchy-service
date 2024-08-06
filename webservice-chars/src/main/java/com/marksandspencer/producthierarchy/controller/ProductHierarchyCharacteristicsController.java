@@ -45,13 +45,14 @@ public class ProductHierarchyCharacteristicsController {
 
     /**
      * Get Product Hierarchy Characteristics Listing.
+     *
      * @return {@link NodeCharacteristics}
      */
 
     @Operation(summary = "This will return a list of all the hierarchy and characteristics with some key attributes and the hypermedia for paging.")
     @RequestMapping(value = "/v1/characteristics/listing", method = RequestMethod.GET, produces = "application/json")
     @Parameters({
-            @Parameter( schema = @Schema(implementation = Integer.class), in = QUERY,
+            @Parameter(schema = @Schema(implementation = Integer.class), in = QUERY,
                     description  = "Results page you want to retrieve (0..N)"),
             @Parameter(schema = @Schema(implementation = Integer.class), in = QUERY,
                     description  = "Number of records per page."),

@@ -6,10 +6,12 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.HttpStatusCode;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.context.request.RequestAttributes;
 import org.springframework.web.context.request.WebRequest;
 import org.springframework.web.servlet.NoHandlerFoundException;
 import org.springframework.web.servlet.config.annotation.EnableWebMvc;
@@ -25,57 +27,54 @@ import java.util.UUID;
 public class RestResponseEntityExceptionHandler extends ResponseEntityExceptionHandler {
     private static final String COLON = "  :  ";
 
-    private static final String CONTENTTYPE = "Content-Type";
-
-    private static final String CONTENTTYPE_VAL = "application/json; charset=UTF-8";
-
     private final Logger logger = LoggerFactory.getLogger(this.getClass());
-
-    HttpHeaders headers = new HttpHeaders();
 
     @ExceptionHandler(Exception.class)
     public ResponseEntity<MessageResponse> handleException(final Exception ex) {
         String errorRef = logError(ex);
-        headers.add(CONTENTTYPE, CONTENTTYPE_VAL);
+        HttpHeaders headers = new HttpHeaders();
+        headers.setContentType(MediaType.APPLICATION_JSON);
         return new ResponseEntity<>(new MessageResponse(HttpStatus.INTERNAL_SERVER_ERROR.getReasonPhrase() + COLON + errorRef), headers, HttpStatus.INTERNAL_SERVER_ERROR);
     }
 
     @ExceptionHandler(NoNodeCharacteristicsFoundException.class)
     public ResponseEntity<MessageResponse> noNodeCharacteristicsFoundExceptionHandler(final NoNodeCharacteristicsFoundException ex) {
         logError(ex);
-        headers.add(CONTENTTYPE, CONTENTTYPE_VAL);
+        HttpHeaders headers = new HttpHeaders();
+        headers.setContentType(MediaType.APPLICATION_JSON);
         return new ResponseEntity<>(new MessageResponse(ex.getMessage()), headers, HttpStatus.NOT_FOUND);
     }
 
     @ExceptionHandler(Throwable.class)
     public ResponseEntity<MessageResponse> genericExceptionHandler(final Throwable throwable) {
         String errorRef = logError(throwable);
-        headers.add(CONTENTTYPE, CONTENTTYPE_VAL);
+        HttpHeaders headers = new HttpHeaders();
+        headers.setContentType(MediaType.APPLICATION_JSON);
         return new ResponseEntity<>(new MessageResponse(throwable.getMessage()), headers, HttpStatus.INTERNAL_SERVER_ERROR);
     }
 
     @Override
-    public ResponseEntity<Object> handleExceptionInternal(Exception ex, Object body, HttpHeaders headers, HttpStatus status, WebRequest request) {
-        headers.add(CONTENTTYPE, CONTENTTYPE_VAL);
-        if (HttpStatus.INTERNAL_SERVER_ERROR.equals(status)) {
-            request.setAttribute(WebUtils.ERROR_EXCEPTION_ATTRIBUTE, ex, WebRequest.SCOPE_REQUEST);
+    protected ResponseEntity<Object> handleExceptionInternal(Exception ex, Object body, HttpHeaders headers, HttpStatusCode statusCode, WebRequest request) {
+        if (HttpStatus.INTERNAL_SERVER_ERROR.equals(statusCode)) {
+            request.setAttribute(WebUtils.ERROR_EXCEPTION_ATTRIBUTE, ex, RequestAttributes.SCOPE_REQUEST);
         }
-
+        HttpHeaders customHeader = new HttpHeaders();
+        customHeader.setContentType(MediaType.APPLICATION_JSON);
         String errorRef = logError(ex);
-
-        return new ResponseEntity<Object>(new MessageResponse(status.getReasonPhrase() + COLON + errorRef), headers, status);
+        HttpStatus httpStatus = HttpStatus.valueOf(statusCode.value());
+        return new ResponseEntity<>(new MessageResponse(ex.getMessage() + COLON + errorRef), customHeader, httpStatus);
     }
 
     @Override
-    protected ResponseEntity<Object> handleNoHandlerFoundException(NoHandlerFoundException ex, HttpHeaders headers, HttpStatus status, WebRequest request) {
+    protected ResponseEntity<Object> handleNoHandlerFoundException(NoHandlerFoundException ex, HttpHeaders headers, HttpStatusCode statusCode, WebRequest request) {
         HashMap<String, String> response = new HashMap<>();
         response.put("timestamp", String.valueOf(Instant.now().toEpochMilli()));
         response.put("status", "404");
-        response.put("message", "");
-        response.put("error", "Not Found");
+        response.put("message", "no match found");
         response.put("path", ex.getRequestURL());
-        headers.setContentType(MediaType.APPLICATION_JSON);
-        return new ResponseEntity<>(response, headers, HttpStatus.NOT_FOUND);
+        HttpHeaders customHeader = new HttpHeaders();
+        customHeader.setContentType(MediaType.APPLICATION_JSON);
+        return new ResponseEntity<>(response, customHeader, HttpStatus.NOT_FOUND);
     }
 
     private String logError(Throwable ex) {
