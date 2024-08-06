@@ -14,8 +14,8 @@ import org.springframework.data.mongodb.repository.config.EnableMongoRepositorie
 @EnableAutoConfiguration
 public class DataIntegrityExtractorApplication {
 
-	public static void main(final String[] args) {
-		SpringApplication.run(DataIntegrityExtractorApplication.class, args);
-	}
+    public static void main(final String[] args) {
+        SpringApplication.run(DataIntegrityExtractorApplication.class, args);
+    }
 }
 
