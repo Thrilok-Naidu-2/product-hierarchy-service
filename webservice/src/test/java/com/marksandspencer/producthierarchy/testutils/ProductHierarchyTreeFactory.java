@@ -10,7 +10,7 @@ import java.util.Arrays;
 import java.util.List;
 
 import static java.util.stream.Collectors.toList;
-import static org.springframework.util.Assert.isTrue;
+import static org.apache.commons.lang3.BooleanUtils.isTrue;
 
 //TODO: This class is duplicated in dataextract (as ProductHierarchyFlatNodesFactory). Ideally they should be extracted to a common place and reused. But at least they should be maintained together.
 /**

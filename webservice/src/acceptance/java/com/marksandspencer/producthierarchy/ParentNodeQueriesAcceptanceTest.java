@@ -123,7 +123,7 @@ public class ParentNodeQueriesAcceptanceTest {
 
     private String producthierarchyUri = "/api/producthierarchy/v1/";
 
-    private String postPHPath = "nodes/levels/08/parents/levels/07";
+    private String postPhPath = "nodes/levels/08/parents/levels/07";
 
     private final String nodeId = "F8-F15414";
 
@@ -484,7 +484,7 @@ public class ParentNodeQueriesAcceptanceTest {
                 .pathParam(PARAM_NODE_LEVEL, nodeLevelCode)
                 .pathParam(PARAM_PARENT_NODE_LEVEL, parentLevelCode)
                 .contentType(ContentType.JSON)
-                .body(buildPostBodyRequestValues(NOT_EXISTING_NODE_VALUE, nodeValue1 , nodeValue2))
+                .body(buildPostBodyRequestValues(NOT_EXISTING_NODE_VALUE, nodeValue1, nodeValue2))
                 .when()
                 .post(getParentAtLevelForMultipleChildNodesPath())
                 .then()
@@ -552,7 +552,7 @@ public class ParentNodeQueriesAcceptanceTest {
 
     private List<ProductHierarchyNode> buildDefaultNodes() {
         defaultNodes = new ArrayList<>();
-        for (int i = 0 ; i <= TEST_DEFAULT_NODE_SIZE ; ) {
+        for (int i = 0; i <= TEST_DEFAULT_NODE_SIZE; ) {
             int defaultIndex = randomIndex(testNodes);
             if (isBaseLevel(Integer.parseInt(testNodes.get(defaultIndex).getLevel()))) {
                 defaultNodes.add(testNodes.get(defaultIndex));
@@ -738,7 +738,7 @@ public class ParentNodeQueriesAcceptanceTest {
 
     @Test
     public void shouldThrowExceptionForMalformedJson() {
-        final String path = baseUrl + port + producthierarchyUri + postPHPath ;
+        final String path = baseUrl + port + producthierarchyUri + postPhPath;
         given().config(relaxedValidationConfig).contentType(ContentType.JSON)
                 .body(BODY_POST_MALFORMED_NODEID_JSON)
                 .accept(MediaType.APPLICATION_JSON_VALUE)
