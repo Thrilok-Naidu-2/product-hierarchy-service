@@ -25,6 +25,13 @@ jar {
 
 dependencies {
 
+    implementation "org.apache.commons:commons-lang3"
+    implementation "org.springframework.kafka:spring-kafka"
+    implementation "com.google.guava:guava:31.1-jre"
+    runtimeOnly "org.springframework.boot:spring-boot-starter-jersey"
+    testImplementation "org.springframework.kafka:spring-kafka-test"
+    acceptanceTestImplementation "com.github.docker-java:docker-java:3.4.0"
+
     implementation "com.marksandspencer:common-utils:3.3.2"
     implementation "com.marksandspencer:blob-framework:1.0.8"
     implementation "org.springframework.boot:spring-boot-starter-web"
@@ -33,6 +40,7 @@ dependencies {
     acceptanceTestImplementation 'org.apache.groovy:groovy'
     acceptanceTestImplementation "io.rest-assured:rest-assured"
     acceptanceTestImplementation "io.rest-assured:json-schema-validator"
+    acceptanceTestImplementation "org.json:json:20240303"
     acceptanceTestImplementation ("com.marksandspencer:common-test-utils:3.3.2") {
         exclude group: 'io.confluent.ksql', module: 'ksqldb-api-client'
         exclude group: 'io.confluent.ksql', module: 'ksqldb-udf'
