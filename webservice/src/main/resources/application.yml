@@ -73,5 +73,9 @@ spring:
       on-profile: acceptanceTest
   data:
     mongodb:
-      host: localhost
-      port: 27077
+      host: dev-es-azure-eun-0001-o2trl.azure.mongodb.net
+      username: esdevuser
+      database: dev-es-0001
+      authentication-database: admin
+      replicaSet: dev-es-azure-eun-0001-shard-0
+      port: 27017
