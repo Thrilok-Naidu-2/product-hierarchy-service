@@ -24,9 +24,9 @@ public class ProductHierarchyFactory {
     public static ProductHierarchyNode getProductHierarchy() {
         ProductHierarchyNode productHierarchyNode = new ProductHierarchyNode();
         productHierarchyNode.setValue(VALUE);
-		List<NodeData> parents = new ArrayList<>();
-		NodeData parentNodeDate = new NodeData();
-		parentNodeDate.setDescription(PARENT_DESCRIPTION);
+        final List<NodeData> parents = new ArrayList<>();
+        NodeData parentNodeDate = new NodeData();
+        parentNodeDate.setDescription(PARENT_DESCRIPTION);
         parentNodeDate.setValue(PARENT_VALUE);
         parentNodeDate.setLevel(PARENT_LEVEL);
         LanguageDescription parentLanguageDescription = new LanguageDescription();
@@ -42,9 +42,9 @@ public class ProductHierarchyFactory {
         parentLanguageDescription.setLanguage("EN");
         List<LanguageDescription> languageDescriptions = new ArrayList<>();
         languageDescriptions.add(languageDescription);
-		productHierarchyNode.setDescriptions(languageDescriptions);
-		productHierarchyNode.setLevel(LEVEL);
-		productHierarchyNode.setDescription(DESCRIPTION);
+        productHierarchyNode.setDescriptions(languageDescriptions);
+        productHierarchyNode.setLevel(LEVEL);
+        productHierarchyNode.setDescription(DESCRIPTION);
         return productHierarchyNode;
     }
 }

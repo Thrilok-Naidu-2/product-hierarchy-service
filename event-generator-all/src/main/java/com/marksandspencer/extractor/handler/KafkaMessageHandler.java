@@ -13,51 +13,51 @@ import org.springframework.stereotype.Component;
 
 @Component
 public class KafkaMessageHandler {
-	private KafkaMessageParser kafkaMessageParser;
+    private KafkaMessageParser kafkaMessageParser;
 
-	private EventCreationHandler eventCreationHandler;
-
-
-	private final Logger logger = LoggerFactory.getLogger(this.getClass());
-
-	private static final String OP_DEL = "delete";
+    private EventCreationHandler eventCreationHandler;
 
 
-	@Autowired
-	public KafkaMessageHandler(final KafkaMessageParser kafkaMessageParser, EventCreationHandler eventCreationHandler) {
-		this.kafkaMessageParser = kafkaMessageParser;
-		this.eventCreationHandler = eventCreationHandler;
-	}
+    private final Logger logger = LoggerFactory.getLogger(this.getClass());
 
-	public void process(final ConsumerRecord<?, ?> record) {
-		try {
-			RawProductHierarchyEvent rawProductHierarchyEvent = kafkaMessageParser.unmarshalProductHierarchyMessage(record);
-			logger.info("Message Parsed successfully.");
-			process(rawProductHierarchyEvent);
-		} catch (Exception e) {
-			logger.error("Processing message failed.", e);
-		} finally {
-			MDC.clear();
-		}
-	}
-
-	public void process(final RawProductHierarchyEvent message) {
-		ProductHierarchyNode productHierarchyNode = message.getFullDocument();
-		logWithEventId(message);
-		logWithProducHierarchyId(message);
-		eventCreationHandler.process(message);
-	}
+    private static final String OP_DEL = "delete";
 
 
-	private void logWithEventId(final RawProductHierarchyEvent message) {
-		RawProductHierarchyEvent.IdData idData = message.getId();
-		String data = idData.getData();
-		MDC.put("eventId", data);
+    @Autowired
+    public KafkaMessageHandler(final KafkaMessageParser kafkaMessageParser, EventCreationHandler eventCreationHandler) {
+        this.kafkaMessageParser = kafkaMessageParser;
+        this.eventCreationHandler = eventCreationHandler;
+    }
 
-	}
+    public void process(final ConsumerRecord<?, ?> record) {
+        try {
+            RawProductHierarchyEvent rawProductHierarchyEvent = kafkaMessageParser.unmarshalProductHierarchyMessage(record);
+            logger.info("Message Parsed successfully.");
+            process(rawProductHierarchyEvent);
+        } catch (Exception e) {
+            logger.error("Processing message failed.", e);
+        } finally {
+            MDC.clear();
+        }
+    }
 
-	private void logWithProducHierarchyId(final RawProductHierarchyEvent message) {
-		String productHierarchyId = message.getDocumentKey().getId();
-		MDC.put("productHierarchyId", productHierarchyId);
-	}
+    public void process(final RawProductHierarchyEvent message) {
+        ProductHierarchyNode productHierarchyNode = message.getFullDocument();
+        logWithEventId(message);
+        logWithProducHierarchyId(message);
+        eventCreationHandler.process(message);
+    }
+
+
+    private void logWithEventId(final RawProductHierarchyEvent message) {
+        RawProductHierarchyEvent.IdData idData = message.getId();
+        String data = idData.getData();
+        MDC.put("eventId", data);
+
+    }
+
+    private void logWithProducHierarchyId(final RawProductHierarchyEvent message) {
+        String productHierarchyId = message.getDocumentKey().getId();
+        MDC.put("productHierarchyId", productHierarchyId);
+    }
 }

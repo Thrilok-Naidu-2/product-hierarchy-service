@@ -100,7 +100,7 @@ public class EventCreationHandler {
         productHierarchyNode.setDescription(rawProductHierarchyEvent.getFullDocument().getDescription());
         productHierarchyNode.setDescriptions(rawProductHierarchyEvent.getFullDocument().getDescriptions());
         productHierarchyNode.setParents(rawProductHierarchyEvent.getFullDocument().getParents());
-		return productHierarchyNode;
+        return productHierarchyNode;
 
     }
 
