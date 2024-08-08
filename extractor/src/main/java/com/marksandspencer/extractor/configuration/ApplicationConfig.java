@@ -1,7 +1,9 @@
 package com.marksandspencer.extractor.configuration;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.marksandspencer.extractor.domain.mq.I0160Message;
 import com.marksandspencer.extractor.parser.I0160Parser;
+//import com.marksandspencer.utils.json.util.JsonValidationUtils;
 import com.marksandspencer.utils.json.util.ValidationJsonUtils;
 import com.marksandspencer.utils.middleware.service.DeptDescTranslationService;
 import com.marksandspencer.utils.xstream.CommonUtils;
@@ -18,8 +20,8 @@ import org.springframework.context.annotation.FilterType;
 import org.springframework.data.mongodb.config.EnableMongoAuditing;
 import org.springframework.data.mongodb.repository.config.EnableMongoRepositories;
 
-import javax.net.ssl.SSLContext;
 import java.nio.file.Paths;
+import javax.net.ssl.SSLContext;
 
 
 @EnableMongoAuditing

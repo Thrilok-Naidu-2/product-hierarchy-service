@@ -6,6 +6,6 @@ import org.springframework.stereotype.Repository;
 
 @Repository
 public interface StandAloneDataExtractStatusRepository extends MongoRepository<StandAloneDataExtractStatus, String> {
-	long deleteByExtractName(String extractName);
+    long deleteByExtractName(String extractName);
 
 }

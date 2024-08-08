@@ -1,8 +1,11 @@
 
 package com.marksandspencer.extractor.configuration;
 
-import com.ibm.mq.jms.MQQueueConnectionFactory;
-import com.ibm.msg.client.wmq.WMQConstants;
+import com.ibm.mq.jakarta.jms.MQQueueConnectionFactory;
+import com.ibm.msg.client.jakarta.wmq.WMQConstants;
+import jakarta.jms.ConnectionFactory;
+import jakarta.jms.JMSException;
+import jakarta.jms.Session;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
@@ -12,11 +15,8 @@ import org.springframework.jms.config.DefaultJmsListenerContainerFactory;
 import org.springframework.jms.core.JmsTemplate;
 import org.springframework.transaction.annotation.EnableTransactionManagement;
 
-import javax.jms.ConnectionFactory;
-import javax.jms.JMSException;
-import javax.jms.Session;
-import javax.net.ssl.SSLContext;
 import java.util.function.Consumer;
+import javax.net.ssl.SSLContext;
 
 @Configuration
 @EnableJms
@@ -81,8 +81,8 @@ public class MqSecondaryConfig {
         mqQueueConnectionFactory.setChannel(channel);
         mqQueueConnectionFactory.setPort(port);
         mqQueueConnectionFactory.setQueueManager(queueManager2);
-		mqQueueConnectionFactory.setSSLCipherSuite(sSLCipherSuite);
-		mqQueueConnectionFactory.setSSLSocketFactory(sslContext.getSocketFactory());
+        mqQueueConnectionFactory.setSSLCipherSuite(sSLCipherSuite);
+        mqQueueConnectionFactory.setSSLSocketFactory(sslContext.getSocketFactory());
 
 
         return mqQueueConnectionFactory;

@@ -5,6 +5,7 @@ import com.marksandspencer.extractor.handler.ProductHierarchyDeletionHandler;
 import com.marksandspencer.extractor.handler.ProductHierarchyUpdateHandler;
 import com.marksandspencer.extractor.parser.I0160Parser;
 import com.marksandspencer.extractor.repository.StandAloneDataExtractStatusRepository;
+import jakarta.jms.TextMessage;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -13,18 +14,17 @@ import org.mockito.MockitoAnnotations;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.slf4j.Logger;
 
-import javax.jms.TextMessage;
 import java.io.IOException;
+import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.function.Consumer;
-import java.nio.file.Paths;
 
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.times;
-import static org.mockito.Mockito.doNothing;
-import static org.mockito.Mockito.when;
-import static org.mockito.Mockito.verify;
 import static java.nio.file.Files.readAllBytes;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.doNothing;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
 public class MqListenerTest {

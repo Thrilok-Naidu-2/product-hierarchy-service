@@ -23,6 +23,6 @@ public class ProductHierarchyUpdateHandlerTest {
         newProductHierarchyList.add(new ProductHierarchy());
         productHierarchyUpdateHandler.processNodes(newProductHierarchyList);
 
-        verify(productHierarchyRepository , times(2)).save(new ProductHierarchy());
+        verify(productHierarchyRepository, times(2)).save(new ProductHierarchy());
     }
 }

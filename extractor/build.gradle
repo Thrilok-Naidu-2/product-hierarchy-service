@@ -31,17 +31,23 @@ dependencies {
     implementation "org.springframework:spring-jms"
     implementation "org.springframework.boot:spring-boot-starter-data-mongodb"
     implementation "com.google.guava:guava:31.1-jre"
-    implementation "com.ibm.mq:com.ibm.mq.allclient:9.3.2.0"
-    implementation "com.marksandspencer:common-utils:2.7.16"
-    implementation "com.thoughtworks.xstream:xstream:1.4.20"
-    implementation "io.github.hakky54:sslcontext-kickstart:7.4.11"
+//    implementation "com.ibm.mq:com.ibm.mq.allclient:9.4.0.0"
+    implementation "jakarta.jms:jakarta.jms-api"
+    implementation 'com.ibm.mq:mq-jms-spring-boot-starter:3.3.1'
+    implementation "com.marksandspencer:common-utils:3.3.2"
+    implementation "io.github.hakky54:sslcontext-kickstart:8.3.6"
     implementation "org.springframework.kafka:spring-kafka"
     implementation "org.springframework.boot:spring-boot-starter-tomcat"
+    implementation "ch.qos.logback:logback-access"
 
-    testImplementation "com.github.java-json-tools:json-schema-validator:2.2.14"
-    testImplementation "com.marksandspencer:common-test-utils:2.7.16"
+    testImplementation "org.mockito:mockito-junit-jupiter:5.12.0"
+    testImplementation "com.marksandspencer:common-test-utils:3.3.2"
     testImplementation "junit:junit:4.12"
 
+    acceptanceTestImplementation ("com.marksandspencer:common-test-utils:3.3.2") {
+        exclude group: 'io.confluent.ksql', module: 'ksqldb-api-client'
+        exclude group: 'io.confluent.ksql', module: 'ksqldb-udf'
+    }
     acceptanceTestImplementation "org.apache.activemq:artemis-jms-server"
     acceptanceTestImplementation "org.awaitility:awaitility:4.2.0"
     acceptanceTestImplementation "javax.inject:javax.inject:1"
@@ -50,20 +56,22 @@ dependencies {
 
     implementation 'org.springframework.boot:spring-boot-starter'
     implementation 'org.springframework.boot:spring-boot-starter-data-mongodb'
-    implementation 'org.springframework.boot:spring-boot-starter-logging'
-    implementation 'org.slf4j:slf4j-api'
 
 
-    testImplementation 'ch.qos.logback:logback-classic:1.2.3'
-    testImplementation('org.slf4j:slf4j-simple:2.0.13') {
-        exclude group: 'org.slf4j', module: 'slf4j-simple'
-    }
+//    implementation 'org.springframework.boot:spring-boot-starter-logging'
+//    implementation 'org.slf4j:slf4j-api'
 
-    implementation 'ch.qos.logback:logback-classic:1.2.3'
-    implementation('org.slf4j:slf4j-simple:2.0.13') {
-        exclude group: 'org.slf4j', module: 'slf4j-simple'
-    }
-    implementation "ch.qos.logback:logback-access"
+
+//    testImplementation 'ch.qos.logback:logback-classic:1.2.3'
+//    testImplementation('org.slf4j:slf4j-simple:2.0.13') {
+//        exclude group: 'org.slf4j', module: 'slf4j-simple'
+//    }
+
+//    implementation 'ch.qos.logback:logback-classic:1.2.3'
+//    implementation('org.slf4j:slf4j-simple:2.0.13') {
+//        exclude group: 'org.slf4j', module: 'slf4j-simple'
+//    }
+//F
 
 }
 
@@ -79,6 +87,9 @@ test {
     useJUnitPlatform()
 }
 acceptanceTest {
+    onlyIf {
+        gradle.startParameter.taskNames.contains('acceptanceTest')
+    }
     systemProperties = System.properties
     useJUnitPlatform()
     checkstyleAcceptanceTest.enabled = true
