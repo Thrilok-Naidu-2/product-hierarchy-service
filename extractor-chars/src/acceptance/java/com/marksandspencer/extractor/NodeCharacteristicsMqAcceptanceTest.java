@@ -17,6 +17,7 @@ import com.marksandspencer.test.utils.extensions.services.containers.MongoContai
 import com.marksandspencer.test.utils.extensions.services.containers.MqContainerExtension;
 import com.marksandspencer.utils.middleware.domain.DefaultTaxCode;
 import com.marksandspencer.utils.middleware.service.DefaultTaxCodeService;
+import jakarta.inject.Inject;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
@@ -36,7 +37,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
 import javax.annotation.Resource;
-import javax.inject.Inject;
 
 import static com.marksandspencer.extractor.factory.ProductHierarchyFactory.getI0160Message_withTaxCodeNode;
 import static org.awaitility.Awaitility.await;
