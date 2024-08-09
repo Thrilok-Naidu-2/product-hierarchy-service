@@ -63,22 +63,36 @@ management:
         include: prometheus, health
 
 ---
+#spring:
+#  config:
+#    activate:
+#      on-profile: test
+#  data:
+#    mongodb:
+#      host: localhost
+#      port: 0
+#      database: regDB
+#
+#mq:
+#  host1: localhost
+#  port: 1414
+#  queue: LQ1
+#  queue-manager1: QM1
+#  channel: CONNECT.SVRCONN
+#  username: admin
+#  receive-timeout: 10000
+
 spring:
   config:
     activate:
       on-profile: test
-  data:
-    mongodb:
-      host: localhost
-      port: 0
-      database: regDB
 
 mq:
-  host1: localhost
-  port: 1414
-  queue: LQ1
-  queue-manager1: QM1
-  channel: CONNECT.SVRCONN
+  host1: a2esa101-dev.ets.apps.mnscorpdev.net
+  port: 9414
+  queue: MS_AZ.PRODHIER_CDF_I160.ERQ
+  queue-manager1: A2ESA101
+  channel: ETS.APP.SVRCONN
   username: admin
   receive-timeout: 10000
 
