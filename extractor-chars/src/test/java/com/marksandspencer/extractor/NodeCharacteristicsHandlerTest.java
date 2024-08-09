@@ -48,7 +48,7 @@ public class NodeCharacteristicsHandlerTest {
         final List<NodeCharacteristics> nodeCharacteristicsList = new ArrayList<>(Arrays.asList(nodeCharacteristics));
         handler.processMessages(nodeCharacteristicsList);
 
-        verify(repository , times(1)).save(nodeCharacteristics);
+        verify(repository, times(1)).save(nodeCharacteristics);
     }
 
     @Test
@@ -73,7 +73,7 @@ public class NodeCharacteristicsHandlerTest {
         final List<NodeCharacteristics> nodeCharacteristicsList = Arrays.asList(nodeCharacteristics);
         handler.processMessages(nodeCharacteristicsList);
 
-        verify(repository , times(1)).save(nodeCharacteristics);
+        verify(repository, times(1)).save(nodeCharacteristics);
 
     }
 

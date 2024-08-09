@@ -2,11 +2,7 @@ package com.marksandspencer.extractor.configuration;
 
 import com.marksandspencer.extractor.domain.mq.I0160Message;
 import com.marksandspencer.extractor.parser.I0160Parser;
-import com.marksandspencer.extractor.repository.LookupRepositoryWrapper;
 import com.marksandspencer.utils.json.util.ValidationJsonUtils;
-import com.marksandspencer.utils.middleware.cache.LookupTableCache;
-import com.marksandspencer.utils.middleware.service.DefaultTaxCodeService;
-import com.marksandspencer.utils.middleware.service.impl.DefaultTaxCodeServiceImpl;
 import com.marksandspencer.utils.xstream.CommonUtils;
 import com.marksandspencer.utils.xstream.XStreamFactory;
 import com.thoughtworks.xstream.XStream;
@@ -14,14 +10,19 @@ import com.thoughtworks.xstream.security.NoTypePermission;
 import nl.altindag.ssl.SSLFactory;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.FilterType;
 import org.springframework.data.mongodb.config.EnableMongoAuditing;
+import org.springframework.data.mongodb.repository.config.EnableMongoRepositories;
 
-import javax.net.ssl.SSLContext;
 import java.nio.file.Paths;
+import javax.net.ssl.SSLContext;
 
 @EnableMongoAuditing
 @Configuration
+@EnableMongoRepositories(basePackages = "com.marksandspencer.extractor.repository")
+@ComponentScan(value = {"com.marksandspencer.utils"}, excludeFilters = @ComponentScan.Filter(type = FilterType.REGEX, pattern = "com.marksandspencer.utils.serverless.*"))
 public class ApplicationConfig {
 
     @Bean
@@ -29,15 +30,15 @@ public class ApplicationConfig {
         return new CommonUtils();
     }
 
-    @Bean
-    public LookupTableCache taxCodeCache(LookupRepositoryWrapper taxCodeRepository) {
-        return new LookupTableCache(taxCodeRepository);
-    }
+    //@Bean
+    //public LookupTableCache taxCodeCache(LookupRepositoryWrapper taxCodeRepository) {
+    //   return new LookupTableCache(taxCodeRepository);
+    //}
 
-    @Bean
-    public DefaultTaxCodeService taxCodeService(LookupRepositoryWrapper taxCodeRepository, LookupTableCache taxCodeCache) {
-        return new DefaultTaxCodeServiceImpl(taxCodeRepository, taxCodeCache);
-    }
+    //@Bean
+    //public DefaultTaxCodeService taxCodeService(LookupRepositoryWrapper taxCodeRepository, LookupTableCache taxCodeCache) {
+    //   return new DefaultTaxCodeServiceImpl(taxCodeRepository, taxCodeCache);
+    //}
 
     @Bean
     public I0160Parser i0160Parser(CommonUtils commonUtils) {
