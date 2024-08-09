@@ -103,7 +103,6 @@ jobs:
           name: test-reports-for-${{ github.workflow }}-run-no-${{ github.run_number }}
           path: |
             ./${{env.SERVICE_NAME}}-${{env.APP_NAME}}-test-pr-reports.tar
-
   semgrep-scanning:
     needs: [ test-pr ]
     uses: DigitalInnovation/semgrep-appsec-workflow/.github/workflows/semgrep_webapps.yml@main
