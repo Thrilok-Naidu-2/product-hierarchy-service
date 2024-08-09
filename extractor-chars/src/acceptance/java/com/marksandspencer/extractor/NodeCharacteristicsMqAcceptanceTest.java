@@ -1,7 +1,5 @@
 package com.marksandspencer.extractor;
 
-
-
 import com.marksandspencer.extractor.config.TestMqConfig;
 import com.marksandspencer.extractor.configuration.ApplicationConfig;
 import com.marksandspencer.extractor.domain.persistence.NodeAttribute;
