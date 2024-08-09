@@ -55,6 +55,14 @@ dependencies {
     acceptanceTestImplementation "org.apache.activemq:artemis-jms-server"
     acceptanceTestImplementation "org.awaitility:awaitility:4.2.0"
 
+    acceptanceTestImplementation ("io.confluent.ksql:ksqldb-api-client:7.2.5") {
+        exclude group: "org.slf4j", module: "slf4j-api"
+        exclude group: "org.slf4j", module: "slf4j-log4j12" }
+    acceptanceTestImplementation ("io.confluent.ksql:ksqldb-udf:7.2.5") {
+        exclude group: "org.slf4j", module: "slf4j-api"
+        exclude group: "org.slf4j", module: "slf4j-log4j12" }
+
+
 
 }
 
