@@ -64,7 +64,7 @@ dependencies {
     implementation 'org.springframework.boot:spring-boot-starter-json'
 
     acceptanceTestImplementation "org.apache.activemq:artemis-jakarta-server"
-//    acceptanceTestImplementation 'org.apache.activemq:apache-artemis:2.34.0'
+    acceptanceTestImplementation 'org.apache.activemq:apache-artemis:2.34.0'
     acceptanceTestImplementation "org.awaitility:awaitility:4.2.0"
 
 
