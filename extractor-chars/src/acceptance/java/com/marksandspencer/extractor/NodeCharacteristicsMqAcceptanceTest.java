@@ -60,7 +60,6 @@ public class NodeCharacteristicsMqAcceptanceTest {
     @Autowired
     private JmsTemplate jmsTemplate;
 
-
     @Autowired
     private MqListener listener;
 
