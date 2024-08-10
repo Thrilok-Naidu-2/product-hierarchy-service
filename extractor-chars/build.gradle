@@ -44,7 +44,7 @@ dependencies {
     implementation "org.springframework.boot:spring-boot-starter-tomcat"
     implementation "org.springframework.kafka:spring-kafka"
 
-    implementation 'org.springframework:spring-context:6.1.6'
+//    implementation 'org.springframework:spring-context:6.1.6'
 
     runtimeOnly "org.springframework.boot:spring-boot-starter-jersey"
 
@@ -59,7 +59,8 @@ dependencies {
         exclude group: 'io.confluent.ksql', module: 'ksqldb-udf'
     }
 
-    acceptanceTestImplementation "org.apache.activemq:artemis-jms-server"
+    acceptanceTestImplementation "org.apache.activemq:artemis-jakarta-server"
+    acceptanceTestImplementation 'org.apache.activemq:apache-artemis:2.36.0'
     acceptanceTestImplementation "org.awaitility:awaitility:4.2.0"
 
 }
