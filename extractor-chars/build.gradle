@@ -8,14 +8,6 @@ repositories {
     flatDir {
         dirs "../gradle/dependencies/mq"
     }
-
-    maven {
-        credentials {
-            username repoManagerUsername
-            password repoManagerPassword
-        }
-        url "${repoManagerUrl}/DigitalInnovation/service-whisks/"
-    }
 }
 
 application {
@@ -69,7 +61,7 @@ dependencies {
         exclude group: 'io.confluent.ksql', module: 'ksqldb-udf'
     }
 
-    implementation 'org.springframework.boot:spring-boot-starter-artemis:3.2.6'
+    implementation 'org.springframework.boot:spring-boot-starter-artemis:3.3.1'
     implementation 'org.springframework.boot:spring-boot-starter-json'
 
     acceptanceTestImplementation "org.apache.activemq:artemis-jakarta-server"
