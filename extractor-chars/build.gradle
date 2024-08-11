@@ -32,7 +32,7 @@ dependencies {
     implementation "org.springframework:spring-jms"
     implementation "org.springframework.boot:spring-boot-starter-data-mongodb"
 //    implementation "com.ibm.mq:com.ibm.mq.allclient:9.3.2.0"
-    implementation "jakarta.jms:jakarta.jms-api"
+    implementation 'jakarta.jms:jakarta.jms-api:3.1.0'
     implementation 'com.ibm.mq:mq-jms-spring-boot-starter:3.3.1'
     implementation "com.marksandspencer:common-utils:3.3.2"
     implementation "com.thoughtworks.xstream:xstream:1.4.20"
