@@ -1,4 +1,8 @@
 spring:
+  main:
+    allow-bean-definition-overriding: true
+  config:
+    import: optional:classpath:application-credentials.yml
   kafka:
     bootstrap-servers: localhost:9092
     producer:
@@ -23,10 +27,6 @@ spring:
       concurrency: 2
       ack-mode: MANUAL_IMMEDIATE
       poll-timeout: 10000
-  main:
-    allow-bean-definition-overriding: true
-  config:
-    import: optional:classpath:application-credentials.yml
   # Setting our own beans for what Error Controller to use so we don't want the autoconfig to run
   autoconfigure:
     exclude: com.marksandspencer.logging.LoggingAutoConfiguration
@@ -47,9 +47,9 @@ logging:
 
 kafka:
   timeout: 10000
-  source-event-topic: gts-es-ds-pvt-a2030-product_hierarchy_characteristics-raw_events
-  group: gts-es-ds-product_hierarchy_event_generator-chars-consumer-1
-  dest-event-topic: gts-es-ds-a2030-product_hierarchy_characteristics-full_doc_events
+  source-event-topic: gts-es-ds-a2030-product_hierarchy_characteristics-raw_events_dev
+  group: gts-es-ds-product_hierarchy_event_generator-consumer
+  dest-event-topic: gts-es-ds-a2030-product_hierarchy_characteristics-full_doc_events_dev
 
 management:
   endpoint:
@@ -80,15 +80,18 @@ spring:
     activate:
       on-profile: dev
   kafka:
-    bootstrap-servers: pkc-lz6r3.northeurope.azure.confluent.cloud:9092
+    bootstrap-servers: lkc-38p82m-g3m1vp.northeurope.azure.glb.confluent.cloud:9092
+    producer:
+      buffer-memory: 33554432
+      compression-type: gzip
+      retries: 3
     properties:
       security:
         protocol: SASL_SSL
       sasl:
         mechanism: PLAIN
-kafka:
-  source-event-topic: gts-es-ds-pvt-a2030-product_hierarchy_characteristics-raw_events
-  group: gts-es-ds-product_hierarchy_event_generator-chars-consumer-1
-  dest-event-topic: gts-es-ds-a2030-product_hierarchy_characteristics-full_doc_events
+    source-event-topic: gts-es-ds-a2030-product_hierarchy_characteristics-raw_events_dev
+    group: gts-es-ds-product_hierarchy_event_generator-consumer
+    dest-event-topic: gts-es-ds-a2030-product_hierarchy_characteristics-full_doc_events_dev
 
 ---

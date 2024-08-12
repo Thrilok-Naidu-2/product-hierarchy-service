@@ -15,28 +15,28 @@ import java.util.UUID;
 @Component
 public class KafkaMessageParser {
 
-	ObjectMapper objectMapper;
+    ObjectMapper objectMapper;
 
-	private final Logger logger = LoggerFactory.getLogger(this.getClass());
+    private final Logger logger = LoggerFactory.getLogger(this.getClass());
 
-	@Autowired
-	public KafkaMessageParser(final ObjectMapper objectMapper) {
-		this.objectMapper = objectMapper;
-	}
+    @Autowired
+    public KafkaMessageParser(final ObjectMapper objectMapper) {
+        this.objectMapper = objectMapper;
+    }
 
-	public RawProductHierarchyCharacteristicsEvent unmarshalProductHierarchyMessage(final ConsumerRecord<?, ?> record) {
-		RawProductHierarchyCharacteristicsEvent rawProductHierarchyEvent = null;
-		try {
-			MDC.put("transactionId", UUID.randomUUID().toString());
-			MDC.put("offset", Objects.toString(record.offset()));
-			logger.info("Reading message from Kafka");
-			rawProductHierarchyEvent = objectMapper.readValue(record.value().toString(), RawProductHierarchyCharacteristicsEvent.class);
+    public RawProductHierarchyCharacteristicsEvent unmarshalProductHierarchyMessage(final ConsumerRecord<?, ?> record) {
+        RawProductHierarchyCharacteristicsEvent rawProductHierarchyEvent = null;
+        try {
+            MDC.put("transactionId", UUID.randomUUID().toString());
+            MDC.put("offset", Objects.toString(record.offset()));
+            logger.info("Reading message from Kafka");
+            rawProductHierarchyEvent = objectMapper.readValue(record.value().toString(), RawProductHierarchyCharacteristicsEvent.class);
 
-			logger.info("Message successfully read from Kafka");
-		} catch (Exception e) {
-			logger.error("Message unsuccessfully read from Kafka due to invalid json..", e);
-		}
-		return rawProductHierarchyEvent;
+            logger.info("Message successfully read from Kafka");
+        } catch (Exception e) {
+            logger.error("Message unsuccessfully read from Kafka due to invalid json..", e);
+        }
+        return rawProductHierarchyEvent;
 
-	}
+    }
 }

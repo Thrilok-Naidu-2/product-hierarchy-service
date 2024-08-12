@@ -35,7 +35,7 @@ public class ProductHierarchyCharacteristicsFactory {
         productHierarchyCharacteristicsNode.setGiftReceipt(GIFT_RECEIPT);
         productHierarchyCharacteristicsNode.setWasteDiscountPerc(WASTE_DISCOUNT_PERCENTAGE);
         productHierarchyCharacteristicsNode.setVatTaxCode(VAT_TAX_CODE);
-		List<AttributeValues> attributes = new ArrayList<>();
+        final List<AttributeValues> attributes = new ArrayList<>();
         AttributeValues attributeValues = new AttributeValues();
         attributeValues.setGroup(ATTRIBUTE_GROUP);
         attributeValues.setValue(ATTRIBUTE_VALUE);

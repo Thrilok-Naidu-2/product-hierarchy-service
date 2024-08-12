@@ -35,11 +35,11 @@ public class TestMqConfig {
         return factory;
     }
 
-    //@Bean
-    //public JmsTemplate jmsTemplate(ConnectionFactory connectionFactory) {
-    //    JmsTemplate jmsTemplate = new JmsTemplate(connectionFactory);
-    //    return jmsTemplate;
-    //}
+    @Bean
+    public JmsTemplate jmsTemplate(ConnectionFactory connectionFactory) {
+        JmsTemplate jmsTemplate = new JmsTemplate(connectionFactory);
+        return jmsTemplate;
+    }
 
     @Bean
     public Consumer<String> messageConsumer() {

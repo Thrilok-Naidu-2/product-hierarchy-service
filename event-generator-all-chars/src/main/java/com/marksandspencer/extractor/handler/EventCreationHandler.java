@@ -101,7 +101,7 @@ public class EventCreationHandler {
         productHierarchyCharacteristicsNode.setAttributes(rawProductHierarchyCharacteristicsEvent.getFullDocument().getAttributes());
         productHierarchyCharacteristicsNode.setHospitalityInd(rawProductHierarchyCharacteristicsEvent.getFullDocument().getHospitalityInd());
         productHierarchyCharacteristicsNode.setReportSeqNr(rawProductHierarchyCharacteristicsEvent.getFullDocument().getReportSeqNr());
-		return productHierarchyCharacteristicsNode;
+        return productHierarchyCharacteristicsNode;
 
     }
 
