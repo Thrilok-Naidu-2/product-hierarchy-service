@@ -85,7 +85,6 @@ public class JmsPrimaryConfig {
         mqQueueConnectionFactory.setSSLSocketFactory(sslContext.getSocketFactory());
 
 
-
         return mqQueueConnectionFactory;
     }
 
