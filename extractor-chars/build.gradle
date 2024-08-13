@@ -31,7 +31,6 @@ dependencies {
     implementation "org.apache.commons:commons-lang3"
     implementation "org.springframework:spring-jms"
     implementation "org.springframework.boot:spring-boot-starter-data-mongodb"
-//    implementation "com.ibm.mq:com.ibm.mq.allclient:9.3.2.0"
     implementation 'jakarta.jms:jakarta.jms-api:3.1.0'
     implementation "jakarta.xml.bind:jakarta.xml.bind-api:4.0.2"
     implementation 'com.ibm.mq:mq-jms-spring-boot-starter:3.3.1'
@@ -45,12 +44,9 @@ dependencies {
     implementation "org.springframework.boot:spring-boot-starter-tomcat"
     implementation "org.springframework.kafka:spring-kafka"
 
-//    implementation 'org.springframework:spring-context:6.1.6'
 
     runtimeOnly "org.springframework.boot:spring-boot-starter-jersey"
 
-//    testImplementation 'org.springframework.boot:spring-boot-starter-test'
-//    testImplementation "com.github.java-json-tools:json-schema-validator"
     testImplementation "org.mockito:mockito-junit-jupiter:5.12.0"
     testImplementation ("com.marksandspencer:common-test-utils:3.3.2") {
         exclude group: 'io.confluent.ksql', module: 'ksqldb-api-client'
@@ -66,7 +62,6 @@ dependencies {
     implementation 'org.springframework.boot:spring-boot-starter-json'
 
     acceptanceTestImplementation "org.apache.activemq:artemis-jakarta-server"
-//    acceptanceTestImplementation 'org.apache.activemq:apache-artemis:2.34.0'
     acceptanceTestImplementation "org.awaitility:awaitility:4.2.0"
 
 
