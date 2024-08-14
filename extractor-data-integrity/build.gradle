@@ -33,7 +33,7 @@ dependencies {
     implementation "org.springframework.kafka:spring-kafka"
     implementation "com.google.guava:guava:31.1-jre"
     implementation "com.marksandspencer:common-utils:3.3.2"
-//    implementation "com.thoughtworks.xstream:xstream:1.4.20"
+    implementation "com.thoughtworks.xstream:xstream:1.4.20"
     implementation ("io.confluent.ksql:ksqldb-api-client:7.2.5") {
         exclude group: "org.slf4j", module: "slf4j-api"
         exclude group: "org.slf4j", module: "slf4j-log4j12" }
@@ -45,15 +45,8 @@ dependencies {
 
     testImplementation "org.springframework.kafka:spring-kafka-test"
 
-    acceptanceTestImplementation ("com.marksandspencer:common-test-utils:3.3.2") {
-        exclude group: 'io.confluent.ksql', module: 'ksqldb-api-client'
-        exclude group: 'io.confluent.ksql', module: 'ksqldb-udf'
-    }
-
-    integrationTestImplementation ("com.marksandspencer:common-test-utils:3.3.2") {
-        exclude group: 'io.confluent.ksql', module: 'ksqldb-api-client'
-        exclude group: 'io.confluent.ksql', module: 'ksqldb-udf'
-    }
+    acceptanceTestImplementation "com.marksandspencer:common-test-utils:3.3.2"
+    integrationTestImplementation "com.marksandspencer:common-test-utils:3.3.2"
 
 }
 

@@ -84,7 +84,7 @@ spring:
     mongodb:
       productHierarchyCollectionName: ProductHierarchy
   kafka:
-    bootstrap-servers: pkc-lz6r3.northeurope.azure.confluent.cloud:9092
+    bootstrap-servers: lkc-38p82m-g3m1vp.northeurope.azure.glb.confluent.cloud:9092
     properties:
       security:
         protocol: SASL_SSL
@@ -93,7 +93,7 @@ spring:
 
 kafka:
   topic: gts-es-ds-i0882-pvt
-  group: gts-es-ds-producthierarchy_ext_data_int_i0882-consumer_1
+  group: gts-es-ds-producthierarchy_ext_data_int_i0882-consumer
   handler:
      baseProductUrl: producthierarchy-service.dev.platform.mnscorp.net
 
@@ -110,5 +110,5 @@ spring:
       poll-timeout: 300000
 
 kafka:
-  group: gts-es-ds-producthierarchy_ext_data_int_i0882-consumer_1
+  group: gts-es-ds-producthierarchy_ext_data_int_i0882-consumer
   topic: gts-es-ds-i0882-pvt
