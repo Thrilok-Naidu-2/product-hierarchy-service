@@ -93,7 +93,7 @@ spring:
 
 kafka:
   topic: gts-es-ds-i0882-pvt
-  group: gts-es-ds-producthierarchy_ext_data_int_i0882-consumer
+  group: gts-es-ds-producthierarchy_ext_data_int_i0882-consumer_1
   handler:
      baseProductUrl: producthierarchy-service.dev.platform.mnscorp.net
 
@@ -110,5 +110,5 @@ spring:
       poll-timeout: 300000
 
 kafka:
-  group: gts-es-ds-producthierarchy_ext_data_int_i0882-consumer
+  group: gts-es-ds-producthierarchy_ext_data_int_i0882-consumer_1
   topic: gts-es-ds-i0882-pvt
