@@ -92,14 +92,10 @@ spring:
         mechanism: PLAIN
 
 kafka:
-  topic: gts-integ-intsvcs-a2645-i0016_product-fromsap_dev
+  topic: gts-es-ds-i0882-pvt
   group: gts-es-ds-producthierarchy_ext_data_int_i0882-consumer
   handler:
      baseProductUrl: producthierarchy-service.dev.platform.mnscorp.net
-
-ksqlDB:
-  api-key: QR2HIZAJ6GDCCFA2
-  secret: 5A/ZVslfwQL9IHs62TmV2f1x/LF0QbTMPiqt/mDZHmau+1DBzPGwwhaOs9R0U/0L
 
 ---
 
@@ -115,8 +111,4 @@ spring:
 
 kafka:
   group: gts-es-ds-producthierarchy_ext_data_int_i0882-consumer
-  topic: gts-integ-intsvcs-a2645-i0016_product-fromsap_dev
-
-ksqlDB:
-  api-key: QR2HIZAJ6GDCCFA2
-  secret: 5A/ZVslfwQL9IHs62TmV2f1x/LF0QbTMPiqt/mDZHmau+1DBzPGwwhaOs9R0U/0L
+  topic: gts-es-ds-i0882-pvt
