@@ -75,7 +75,6 @@ management:
       exposure:
         include: prometheus, health
 ---
-
 spring:
   config:
     activate:
@@ -98,7 +97,6 @@ kafka:
      baseProductUrl: producthierarchy-service.dev.platform.mnscorp.net
 
 ---
-
 spring:
   config:
     activate:
