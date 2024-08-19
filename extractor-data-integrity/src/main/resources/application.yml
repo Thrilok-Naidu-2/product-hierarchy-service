@@ -20,7 +20,6 @@ spring:
       max-poll-records: 10
       heartbeat-interval: 10000
       properties:
-        max.poll.interval.ms: 10000
         session.timeout.ms: 30000
     listener:
       concurrency: 2
@@ -36,21 +35,18 @@ spring:
     serialization:
       write-dates-as-timestamps: false
 logging:
-  pattern:
-    dateformat: yyyy-MM-dd HH:mm:ss.SSS
   level:
     root: ERROR
     com.marksandspencer: INFO
     producthierarchy-service-extractor-dataintegrity-aop: OFF
 
 kafka:
-#  timeout: 60000
+  timeout: 60000
   topic: gts-es-ds-i0882-pvt
   group: gts-es-ds-producthierarchy_ext_data_int_i0882-consumer
-#  concurrency: 2
-#  handler:
-#    baseProductUrl: producthierarchy-service-local.dev.platform.mnscorp.net
-
+  concurrency: 2
+  handler:
+    baseProductUrl: producthierarchy-service-local.dev.platform.mnscorp.net
 ksqlDB:
   host: pksqlc-pjrx2.northeurope.azure.confluent.cloud
   port: 443
@@ -59,8 +55,8 @@ ksqlDB:
   eventWindowInHours: 12
   productHierarchyFullDocumentEventStream: PRODUCTHIERARCHY_FULL_DOC_EVENTS_STREAM
   productHierarchyCharsFullDocumentEventStream: PRODUCTHIERARCHY_CHAR_FULL_DOC_EVENTS_STREAM
-#server:
-#  port: 8080
+server:
+  port: 8080
 
 management:
   endpoint:
