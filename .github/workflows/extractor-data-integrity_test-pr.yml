@@ -76,7 +76,6 @@ jobs:
 
   integration-test:
     runs-on: es-selfhosted
-    needs: [ initialize ]
     steps:
       - name: Azure Key Vault Secrets For Product Hierarchy service
         uses: DigitalInnovation/cloud-devsecops-pipelineactions/workflows/vault/getakvsecrets@latest
