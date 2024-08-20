@@ -1,6 +1,6 @@
 product:
   dataintegrity:
-    shouldEnableEventStreamRecon: true
+    shouldEnableEventStreamRecon: false
 spring:
   main:
     allow-bean-definition-overriding: true
