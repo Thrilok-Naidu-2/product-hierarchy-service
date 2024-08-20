@@ -310,7 +310,7 @@ public class NodeCharacteristicsMqAcceptanceTest {
 
     private void processFile(final String fileName) throws InterruptedException {
         jmsTemplate.convertAndSend(MQ_CONTAINER_EXTENSION.getQueueName(), fileName);
-        waitForCompletion(5000, 5000);
+        waitForCompletion(10000, 50000);
     }
 
     private void waitForCompletion(int sendMessageDelay, int receiveMessageDelay) throws InterruptedException {

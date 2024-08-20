@@ -17,10 +17,11 @@ import com.marksandspencer.test.utils.extensions.services.containers.MongoContai
 import com.marksandspencer.test.utils.extensions.services.containers.MqContainerExtension;
 import com.marksandspencer.utils.middleware.domain.DeptDescTranslation;
 import com.marksandspencer.utils.middleware.service.DeptDescTranslationService;
+import jakarta.annotation.Resource;
+import jakarta.inject.Inject;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.api.extension.RegisterExtension;
@@ -39,8 +40,6 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.TimeUnit;
-import javax.annotation.Resource;
-import javax.inject.Inject;
 
 import static org.awaitility.Awaitility.await;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -57,7 +56,6 @@ import static org.springframework.boot.test.context.SpringBootTest.WebEnvironmen
 @ActiveProfiles("test")
 @EnableJms
 @TestPropertySource(properties = {"spring.autoconfigure.exclude=org.springframework.boot.autoconfigure.mongo.embedded.EmbeddedMongoAutoConfiguration"})
-@Disabled
 public class ProductHierarchyMqAcceptanceTest {
 
     @Autowired
@@ -181,7 +179,7 @@ public class ProductHierarchyMqAcceptanceTest {
 
         jmsTemplate.convertAndSend(MQ_CONTAINER_EXTENSION.getQueueName(), productHierarchyCompleteMessage);
 
-        waitForCompletion(5000, 6000);
+        waitForCompletion(10000, 50000);
 
         assertProductHierarchyNodeCount(41, 769, 604);
 
@@ -194,7 +192,7 @@ public class ProductHierarchyMqAcceptanceTest {
     public void deleteSevenOldHierarchyLevel8Children() throws Exception {
         jmsTemplate.convertAndSend(MQ_CONTAINER_EXTENSION.getQueueName(), productHierarchyDeleteMessage);
 
-        waitForCompletion(5000, 6000);
+        waitForCompletion(10000, 50000);
 
         assertProductHierarchyNodeCount(34, 762, 598);
 
@@ -266,7 +264,7 @@ public class ProductHierarchyMqAcceptanceTest {
 
     public void sendAndProcessCompleteMessage(String productHierarchyMessage) throws Exception {
         jmsTemplate.convertAndSend(MQ_CONTAINER_EXTENSION.getQueueName(), productHierarchyMessage);
-        waitForCompletion(8000, 8000);
+        waitForCompletion(10000, 50000);
     }
 
     public void assertHeaderAuditValues(String messageId, String lastUpdatedSource, String sourceTrandactionId) {

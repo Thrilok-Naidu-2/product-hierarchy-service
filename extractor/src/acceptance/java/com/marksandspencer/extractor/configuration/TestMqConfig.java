@@ -2,6 +2,8 @@ package com.marksandspencer.extractor.configuration;
 
 import jakarta.jms.ConnectionFactory;
 import jakarta.jms.Session;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.jms.annotation.EnableJms;
@@ -48,6 +50,11 @@ public class TestMqConfig {
 
     public boolean hasReceivedMessages() {
         return !receivedMessages.isEmpty();
+    }
+
+    @Bean
+    public Logger logger() {
+        return LoggerFactory.getLogger("com.marksandspencer.extractor.mq.MqListener");
     }
 
 }
