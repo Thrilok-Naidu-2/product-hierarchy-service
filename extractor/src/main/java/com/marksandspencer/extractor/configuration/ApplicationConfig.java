@@ -1,9 +1,7 @@
 package com.marksandspencer.extractor.configuration;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.marksandspencer.extractor.domain.mq.I0160Message;
 import com.marksandspencer.extractor.parser.I0160Parser;
-//import com.marksandspencer.utils.json.util.JsonValidationUtils;
 import com.marksandspencer.utils.json.util.ValidationJsonUtils;
 import com.marksandspencer.utils.middleware.service.DeptDescTranslationService;
 import com.marksandspencer.utils.xstream.CommonUtils;
