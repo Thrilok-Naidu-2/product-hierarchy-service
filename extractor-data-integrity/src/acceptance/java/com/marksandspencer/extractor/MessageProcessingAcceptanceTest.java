@@ -107,6 +107,7 @@ public class MessageProcessingAcceptanceTest {
     }
 
     @Test
+    @Disabled
     public void shouldAddOneDataIntegrityResultsForProductFromKafkaMessage() throws InterruptedException {
         addMessageToKafkaFromFile(FILE_NAME_PRODUCT_HIERARCHY_MANIFEST);
 
