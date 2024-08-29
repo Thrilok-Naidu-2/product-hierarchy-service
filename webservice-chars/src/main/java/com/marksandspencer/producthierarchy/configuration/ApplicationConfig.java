@@ -1,9 +1,7 @@
 package com.marksandspencer.producthierarchy.configuration;
 
-import ch.qos.logback.access.tomcat.LogbackValve;
 import com.marksandspencer.utils.logging.LoggingFilter;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.boot.web.embedded.tomcat.TomcatServletWebServerFactory;
 import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -41,15 +39,6 @@ public class ApplicationConfig implements WebMvcConfigurer {
         filterRegBean.setEnabled(Boolean.TRUE);
         filterRegBean.setName("Requestloggingfilter");
         return filterRegBean;
-    }
-
-    @Bean
-    public TomcatServletWebServerFactory servletContainer() {
-        final TomcatServletWebServerFactory tomcat = new TomcatServletWebServerFactory();
-        final LogbackValve logbackValve = new LogbackValve();
-        logbackValve.setFilename("logback-access.xml");
-        tomcat.addContextValves(logbackValve);
-        return tomcat;
     }
 
 }

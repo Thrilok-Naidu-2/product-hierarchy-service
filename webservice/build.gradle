@@ -19,8 +19,6 @@ jar {
 }
 
     dependencies {
-
-        implementation "ch.qos.logback:logback-access"
         implementation "org.apache.commons:commons-lang3"
         implementation "org.springframework.boot:spring-boot-starter-data-mongodb"
         implementation "org.springframework.boot:spring-boot-starter-web"
