@@ -1,6 +1,7 @@
 //product-Service-gradle
 plugins {
     id "com.marksandspencer.acceptance-test"
+    id "org.sonarqube"
 }
 
 repositories {
@@ -89,4 +90,18 @@ acceptanceTest {
     checkstyleAcceptanceTest.enabled = true
     check.dependsOn checkstyleMain, checkstyleTest, checkstyleAcceptanceTest
     acceptanceTest.dependsOn checkstyleMain, checkstyleTest, checkstyleAcceptanceTest
+}
+
+tasks.named('sonarqube'){
+    configure {
+        dependsOn -= tasks.named('acceptanceTest')
+    }
+}
+
+gradle.taskGraph.whenReady { taskGraph ->
+    if (taskGraph.hasTask(':sonarqube')) {
+        tasks.sonarqube.configure {
+            dependsOn -= tasks.acceptanceTest
+        }
+    }
 }
