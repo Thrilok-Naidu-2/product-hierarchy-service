@@ -28,14 +28,14 @@ pluginManagement {
     }
 }
 
-//include 'extractor'
+include 'extractor'
 include 'extractor-chars'
-//include "dataextract"
-//include 'webservice'
-//include 'webservice-chars'
-//include 'stackTest'
-//include 'extractor-data-integrity'
-//include 'event-generator-all'
-//include 'event-generator-all-chars'
+include "dataextract"
+include 'webservice'
+include 'webservice-chars'
+include 'stackTest'
+include 'extractor-data-integrity'
+include 'event-generator-all'
+include 'event-generator-all-chars'
 
 rootProject.name = 'producthierarchy-service'
