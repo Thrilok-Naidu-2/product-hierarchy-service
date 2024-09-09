@@ -14,19 +14,14 @@ import com.thoughtworks.xstream.security.NoTypePermission;
 import nl.altindag.ssl.SSLFactory;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.context.annotation.Bean;
-import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.context.annotation.FilterType;
 import org.springframework.data.mongodb.config.EnableMongoAuditing;
-import org.springframework.data.mongodb.repository.config.EnableMongoRepositories;
 
 import java.nio.file.Paths;
 import javax.net.ssl.SSLContext;
 
 @EnableMongoAuditing
 @Configuration
-//@EnableMongoRepositories(basePackages = "com.marksandspencer.extractor.repository")
-//@ComponentScan(value = {"com.marksandspencer.utils"}, excludeFilters = @ComponentScan.Filter(type = FilterType.REGEX, pattern = "com.marksandspencer.utils.serverless.*"))
 public class ApplicationConfig {
 
     @Bean

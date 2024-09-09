@@ -87,10 +87,8 @@ spring:
         protocol: SASL_SSL
       sasl:
         mechanism: PLAIN
-
-kafka:
-  source-event-topic: gts-es-ds-pvt-a2030-product_hierarchy-raw_events_dev
-  group: gts-es-ds-productpack_event-generator-consumer
-  dest-event-topic: gts-es-ds-a2030-product_hierarchy-full_doc_events_dev
+    source-event-topic: gts-es-ds-pvt-a2030-product_hierarchy-raw_events_dev
+    group: gts-es-ds-productpack_event-generator-consumer
+    dest-event-topic: gts-es-ds-a2030-product_hierarchy-full_doc_events_dev
 
 ---
