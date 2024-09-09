@@ -48,9 +48,6 @@ logging:
 kafka:
   source-event-topic: gts-es-ds-pvt-a2030-product_hierarchy-raw_events_dev
   group: gts-es-ds-product_hierarchy_event_generator-consumer
-  acks: all
-  maxrequest-size: "25000000"
-  sendEvents: true
   dest-event-topic: gts-es-ds-a2030-product_hierarchy-full_doc_events_dev
 
 management:

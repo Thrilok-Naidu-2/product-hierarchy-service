@@ -33,6 +33,10 @@ dependencies {
     implementation "org.springframework.boot:spring-boot-autoconfigure"
     implementation "org.springframework.boot:spring-boot-starter-validation"
 
+    //Snyk vulnerablity fix
+    implementation "org.mozilla:rhino:1.7.12"
+    implementation "com.nimbusds:nimbus-jose-jwt:9.37.2"
+
     acceptanceTestImplementation 'org.apache.groovy:groovy'
     acceptanceTestImplementation "io.rest-assured:rest-assured:5.4.0"
     acceptanceTestImplementation "io.rest-assured:json-schema-validator:5.4.0"

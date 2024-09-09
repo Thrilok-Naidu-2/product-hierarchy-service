@@ -9,8 +9,8 @@ spring:
         characteristics: ProductHierarchyCharacteristics
       maxConnectionIdleTimeInMs: 60000
 mq:
-  host: a2esa102-dev.ets.apps.mnscorpdev.net
-  queue-manager: A2ESA102
+  host: a2esa101-dev.ets.apps.mnscorpdev.net
+  queue-manager: A2ESA101
   channel: ETS.APP.SVRCONN
   receive-timeout: 10000
   port: 9414

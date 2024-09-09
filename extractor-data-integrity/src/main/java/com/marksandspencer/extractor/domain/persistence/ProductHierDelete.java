@@ -12,7 +12,7 @@ import java.util.List;
 @Document(collection = "ProductHierarchyCharacteristicsDelete")
 public class ProductHierDelete {
 
-    private List<String> nodeIdList;
+    private List<String> nodeIDList;
 
     @LastModifiedDate
     private Instant lastUpdated;
@@ -25,11 +25,11 @@ public class ProductHierDelete {
 
 
     public List<String> getNodeID() {
-        return nodeIdList;
+        return nodeIDList;
     }
 
     public void setNodeID(List<String> nodeID) {
-        this.nodeIdList = nodeID;
+        this.nodeIDList = nodeID;
     }
 
     public Instant getLastUpdated() {
@@ -63,7 +63,7 @@ public class ProductHierDelete {
     @Override
     public String toString() {
         return new ToStringBuilder(this)
-                .append("nodeIDList", nodeIdList)
+                .append("nodeIDList", nodeIDList)
                 .append("lastUpdated", lastUpdated)
                 .append("lastUpdatedSource", lastUpdatedSource)
                 .append("sourceTransactionId", sourceTransactionId)

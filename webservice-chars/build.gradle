@@ -33,6 +33,10 @@ dependencies {
     implementation 'org.springdoc:springdoc-openapi-starter-webmvc-api:2.6.0'
     implementation "jakarta.xml.bind:jakarta.xml.bind-api:4.0.2"
 
+    //Snyk vulnerablity fix
+    implementation "org.mozilla:rhino:1.7.12"
+    implementation "com.nimbusds:nimbus-jose-jwt:9.37.2"
+
     testImplementation "io.rest-assured:json-schema-validator"
     testImplementation "io.rest-assured:spring-mock-mvc"
 
@@ -76,6 +80,7 @@ integrationTest {
 tasks.named('sonarqube'){
     configure {
         dependsOn -= tasks.named('acceptanceTest')
+        dependsOn -= tasks.named('integrationTest')
     }
 }
 
@@ -83,6 +88,7 @@ gradle.taskGraph.whenReady { taskGraph ->
     if (taskGraph.hasTask(':sonarqube')) {
         tasks.sonarqube.configure {
             dependsOn -= tasks.acceptanceTest
+            dependsOn -= tasks.integrationTest
         }
     }
 }

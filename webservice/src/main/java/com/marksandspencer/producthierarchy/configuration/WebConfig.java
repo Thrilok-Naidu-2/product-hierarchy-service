@@ -29,11 +29,4 @@ public class WebConfig implements WebMvcConfigurer {
         configurer.setUrlPathHelper(urlPathHelper);
     }
 
-    @Bean
-    public FilterRegistrationBean<Filter> slashFilter() {
-        FilterRegistrationBean<Filter> registrationBean = new FilterRegistrationBean<>();
-        registrationBean.setFilter(new SlashFilter());
-        registrationBean.addUrlPatterns("/*");
-        return registrationBean;
-    }
 }

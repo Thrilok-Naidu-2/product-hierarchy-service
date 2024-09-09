@@ -16,7 +16,7 @@ sourceSets {
     }
 }
 
-def springBootVersion = '3.3.2'
+def springBootVersion = '3.3.3'
 
 configurations {
     stackTestImplementation.extendsFrom testImplementation

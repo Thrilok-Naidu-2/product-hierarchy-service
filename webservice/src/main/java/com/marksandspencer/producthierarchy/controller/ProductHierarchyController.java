@@ -51,7 +51,7 @@ public class ProductHierarchyController {
     @Operation(summary = "This will return the details of hierarchy of products with Node Level,Node Value and Parent Node Level")
     @RequestMapping(value = "/v1/nodes/levels/{nodeLevel}/{nodeValue}/parents/levels/{parentNodeLevel}", method = RequestMethod.GET)
     public ResponseEntity<NodeWithParent> getParentAtLevelForNode(
-            @PathVariable(required = false) final String nodeValue,
+            @PathVariable final String nodeValue,
             @PathVariable final String nodeLevel,
             @PathVariable final String parentNodeLevel) {
 

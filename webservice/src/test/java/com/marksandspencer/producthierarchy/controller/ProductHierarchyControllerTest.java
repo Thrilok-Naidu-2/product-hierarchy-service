@@ -1,7 +1,5 @@
 package com.marksandspencer.producthierarchy.controller;
 
-import com.marksandspencer.producthierarchy.configuration.SlashFilter;
-import com.marksandspencer.producthierarchy.configuration.WebConfig;
 import com.marksandspencer.producthierarchy.domain.ProductHierarchyNode;
 import com.marksandspencer.producthierarchy.domain.response.NodeWithChildren;
 import com.marksandspencer.producthierarchy.domain.response.NodeWithParent;
@@ -107,12 +105,12 @@ public class ProductHierarchyControllerTest {
 
     @BeforeEach
     public void setup() {
-        SlashFilter slashFilter = new SlashFilter();
+
         final MockMvcBuilder mocMvcBuilder = MockMvcBuilders
                 .standaloneSetup(new ProductHierarchyController(productHierarchyService))
                 .setCustomArgumentResolvers(new PageableHandlerMethodArgumentResolver())
-                .setControllerAdvice(new RestResponseEntityExceptionHandler())
-                .addFilters(slashFilter);
+                .setControllerAdvice(new RestResponseEntityExceptionHandler());
+                 
         RestAssuredMockMvc.standaloneSetup(mocMvcBuilder);
 
         initTestData();

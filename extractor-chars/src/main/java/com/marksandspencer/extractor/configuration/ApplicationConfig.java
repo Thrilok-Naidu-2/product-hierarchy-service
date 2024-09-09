@@ -21,8 +21,8 @@ import javax.net.ssl.SSLContext;
 
 @EnableMongoAuditing
 @Configuration
-@EnableMongoRepositories(basePackages = "com.marksandspencer.extractor.repository")
-@ComponentScan(value = {"com.marksandspencer.utils"}, excludeFilters = @ComponentScan.Filter(type = FilterType.REGEX, pattern = "com.marksandspencer.utils.serverless.*"))
+//@EnableMongoRepositories(basePackages = "com.marksandspencer.extractor.repository")
+//@ComponentScan(value = {"com.marksandspencer.utils"}, excludeFilters = @ComponentScan.Filter(type = FilterType.REGEX, pattern = "com.marksandspencer.utils.serverless.*"))
 public class ApplicationConfig {
 
     @Bean
