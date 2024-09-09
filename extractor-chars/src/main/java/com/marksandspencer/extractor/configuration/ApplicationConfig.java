@@ -2,7 +2,11 @@ package com.marksandspencer.extractor.configuration;
 
 import com.marksandspencer.extractor.domain.mq.I0160Message;
 import com.marksandspencer.extractor.parser.I0160Parser;
+import com.marksandspencer.extractor.repository.LookupRepositoryWrapper;
 import com.marksandspencer.utils.json.util.ValidationJsonUtils;
+import com.marksandspencer.utils.middleware.cache.LookupTableCache;
+import com.marksandspencer.utils.middleware.service.DefaultTaxCodeService;
+import com.marksandspencer.utils.middleware.service.impl.DefaultTaxCodeServiceImpl;
 import com.marksandspencer.utils.xstream.CommonUtils;
 import com.marksandspencer.utils.xstream.XStreamFactory;
 import com.thoughtworks.xstream.XStream;
@@ -30,15 +34,15 @@ public class ApplicationConfig {
         return new CommonUtils();
     }
 
-    //@Bean
-    //public LookupTableCache taxCodeCache(LookupRepositoryWrapper taxCodeRepository) {
-    //   return new LookupTableCache(taxCodeRepository);
-    //}
+    @Bean
+    public LookupTableCache taxCodeCache(LookupRepositoryWrapper taxCodeRepository) {
+       return new LookupTableCache(taxCodeRepository);
+    }
 
-    //@Bean
-    //public DefaultTaxCodeService taxCodeService(LookupRepositoryWrapper taxCodeRepository, LookupTableCache taxCodeCache) {
-    //   return new DefaultTaxCodeServiceImpl(taxCodeRepository, taxCodeCache);
-    //}
+    @Bean
+    public DefaultTaxCodeService taxCodeService(LookupRepositoryWrapper taxCodeRepository, LookupTableCache taxCodeCache) {
+       return new DefaultTaxCodeServiceImpl(taxCodeRepository, taxCodeCache);
+    }
 
     @Bean
     public I0160Parser i0160Parser(CommonUtils commonUtils) {
