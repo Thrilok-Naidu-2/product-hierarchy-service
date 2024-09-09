@@ -36,12 +36,12 @@ public class ApplicationConfig {
 
     @Bean
     public LookupTableCache taxCodeCache(LookupRepositoryWrapper taxCodeRepository) {
-       return new LookupTableCache(taxCodeRepository);
+        return new LookupTableCache(taxCodeRepository);
     }
 
     @Bean
     public DefaultTaxCodeService taxCodeService(LookupRepositoryWrapper taxCodeRepository, LookupTableCache taxCodeCache) {
-       return new DefaultTaxCodeServiceImpl(taxCodeRepository, taxCodeCache);
+        return new DefaultTaxCodeServiceImpl(taxCodeRepository, taxCodeCache);
     }
 
     @Bean
