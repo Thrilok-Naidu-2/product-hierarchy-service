@@ -12,8 +12,8 @@ import java.util.List;
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public class ProductHierarchyNode {
 
-	@JsonProperty("_id")
-	private String id;
+    @JsonProperty("_id")
+    private String id;
 
     @JsonProperty
     private String level;
@@ -92,9 +92,13 @@ public class ProductHierarchyNode {
 
     @Override
     public boolean equals(final Object o) {
-        if (this == o) return true;
+        if (this == o) {
+            return true;
+        }
 
-        if (o == null || getClass() != o.getClass()) return false;
+        if (o == null || getClass() != o.getClass()) {
+            return false;
+        }
 
         final ProductHierarchyNode node = (ProductHierarchyNode) o;
 

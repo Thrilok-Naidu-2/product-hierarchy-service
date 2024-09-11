@@ -38,5 +38,4 @@ include 'extractor-data-integrity'
 include 'event-generator-all'
 include 'event-generator-all-chars'
 
-
 rootProject.name = 'producthierarchy-service'

@@ -23,57 +23,57 @@ import static org.mockito.Mockito.when;
 @ExtendWith(MockitoExtension.class)
 public class TreeBuilderTest {
 
-	private static final String LEVEL_1 = "01";
+    private static final String LEVEL_1 = "01";
 
-	private static final String VALUE_1 = "value_1";
+    private static final String VALUE_1 = "value_1";
 
-	private static final String DESCRIPTION_1 = "description_1";
+    private static final String DESCRIPTION_1 = "description_1";
 
-	private static final List<LanguageDescription> DESCRIPTIONS_1 = Arrays.asList(new LanguageDescription(DESCRIPTION_1, "EN"));
+    private static final List<LanguageDescription> DESCRIPTIONS_1 = Arrays.asList(new LanguageDescription(DESCRIPTION_1, "EN"));
 
-	@Mock
-	private FlatToTreeTransformer flatToTreeTransformer;
+    @Mock
+    private FlatToTreeTransformer flatToTreeTransformer;
 
-	@Mock
-	private TreeStitcher treeStitcher;
+    @Mock
+    private TreeStitcher treeStitcher;
 
-	@Mock
-	private List<ProductHierarchyNode> entities;
+    @Mock
+    private List<ProductHierarchyNode> entities;
 
-	@Mock
-	private NodeWithChildReferences treeTopNodeMock;
+    @Mock
+    private NodeWithChildReferences treeTopNodeMock;
 
-	@InjectMocks
-	TreeBuilder treeBuilder;
+    @InjectMocks
+    TreeBuilder treeBuilder;
 
-	@Test
-	public void shouldReturnNullIfTopNodeNotFound() {
+    @Test
+    public void shouldReturnNullIfTopNodeNotFound() {
 
-		when(flatToTreeTransformer.process(entities)).thenReturn(emptyList());
+        when(flatToTreeTransformer.process(entities)).thenReturn(emptyList());
 
-		NodeWithChildReferences treeTopNode = treeBuilder.process(entities);
+        NodeWithChildReferences treeTopNode = treeBuilder.process(entities);
 
-		assertNull(treeTopNode);
-	}
+        assertNull(treeTopNode);
+    }
 
-	@Test
-	public void shouldReturnTreeIfTopNodeFound() {
+    @Test
+    public void shouldReturnTreeIfTopNodeFound() {
 
-		NodeWithChildren topNode = treeNode_1();
+        NodeWithChildren topNode = treeNode_1();
 
-		List<NodeWithChildren> nodesWithChildren = asList(topNode);
+        List<NodeWithChildren> nodesWithChildren = asList(topNode);
 
-		when(flatToTreeTransformer.process(entities)).thenReturn(nodesWithChildren);
+        when(flatToTreeTransformer.process(entities)).thenReturn(nodesWithChildren);
 
-		when(treeStitcher.stitchTree(topNode, nodesWithChildren)).thenReturn(treeTopNodeMock);
+        when(treeStitcher.stitchTree(topNode, nodesWithChildren)).thenReturn(treeTopNodeMock);
 
-		NodeWithChildReferences treeTopNode = treeBuilder.process(entities);
+        NodeWithChildReferences treeTopNode = treeBuilder.process(entities);
 
-		assertEquals(treeTopNodeMock, treeTopNode);
-	}
+        assertEquals(treeTopNodeMock, treeTopNode);
+    }
 
-	private NodeWithChildren treeNode_1(NodeData... children) {
-		return new NodeWithChildren(VALUE_1, LEVEL_1, DESCRIPTION_1, DESCRIPTIONS_1, asList(children));
-	}
+    private NodeWithChildren treeNode_1(NodeData... children) {
+        return new NodeWithChildren(VALUE_1, LEVEL_1, DESCRIPTION_1, DESCRIPTIONS_1, asList(children));
+    }
 
 }

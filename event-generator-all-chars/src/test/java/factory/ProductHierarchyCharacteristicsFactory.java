@@ -21,11 +21,11 @@ public class ProductHierarchyCharacteristicsFactory {
 
     private static final String TYPE = "enterpriseservices.producthierarchychars.all";
 
- 	private static final String SOURCE = "/api/producthierarchy/v1";
+    private static final String SOURCE = "/api/producthierarchy/v1";
 
-	private static final String SUBJECT = "/api/producthierarchy/v1/characteristics/";
+    private static final String SUBJECT = "/api/producthierarchy/v1/characteristics/";
 
-	private static final String CONTENT_TYPE = "application/json";
+    private static final String CONTENT_TYPE = "application/json";
 
 
     private static final String ID = "G5-T01";
@@ -77,16 +77,16 @@ public class ProductHierarchyCharacteristicsFactory {
         productHierarchyCharacteristicsNode.setGiftReceipt(GIFT_RECEIPT);
         productHierarchyCharacteristicsNode.setWasteDiscountPerc(WASTE_DISCOUNT_PERCENTAGE);
         productHierarchyCharacteristicsNode.setVatTaxCode(VAT_TAX_CODE);
-		List<AttributeValues> attributes = new ArrayList<>();
-		AttributeValues attributeValuesData = new AttributeValues();
+        final List<AttributeValues> attributes = new ArrayList<>();
+        AttributeValues attributeValuesData = new AttributeValues();
         attributeValuesData.setGroup(ATTRIBUTE_GROUP);
         attributeValuesData.setName(ATTRIBUTE_NAME);
-		attributeValuesData.setValue(ATTRIBUTE_VALUE);
-		attributes.add(attributeValuesData);
+        attributeValuesData.setValue(ATTRIBUTE_VALUE);
+        attributes.add(attributeValuesData);
         productHierarchyCharacteristicsNode.setAttributes(attributes);
         productHierarchyCharacteristicsNode.setHospitalityInd(HOSPITALITY_INDICATOR);
         productHierarchyCharacteristicsNode.setReportSeqNr(REPORT_SEQNR);
-		return productHierarchyCharacteristicsNode;
+        return productHierarchyCharacteristicsNode;
     }
 
     private static com.marksandspencer.extractor.domain.event.ProductHierarchyCharacteristicsNode buildData() {
@@ -97,7 +97,7 @@ public class ProductHierarchyCharacteristicsFactory {
         productHierarchyCharacteristicsNode.setGiftReceipt(GIFT_RECEIPT);
         productHierarchyCharacteristicsNode.setWasteDiscountPerc(WASTE_DISCOUNT_PERCENTAGE);
         productHierarchyCharacteristicsNode.setVatTaxCode(VAT_TAX_CODE);
-        List<AttributeValues> attributes = new ArrayList<>();
+        final List<AttributeValues> attributes = new ArrayList<>();
         AttributeValues attributeValuesData = new AttributeValues();
         attributeValuesData.setGroup(ATTRIBUTE_GROUP);
         attributeValuesData.setName(ATTRIBUTE_NAME);

@@ -71,7 +71,7 @@ public class DataExtractorAsync<T, V> {
             final String jsonExtract = extractUtility.createJsonFile(processedEntities);
 
             logger.debug("Uploading JSON file to blob store");
-            blobManager.uploadFileAndWaitForCompletion(jsonExtract , WAITING_TIME_MS , SLEEPING_TIME_MS);
+            blobManager.uploadFileAndWaitForCompletion(jsonExtract, WAITING_TIME_MS, SLEEPING_TIME_MS);
 
             logger.debug("Setting extract status to {}", COMPLETED);
             statusHelper.setExtractionStatus(COMPLETED);

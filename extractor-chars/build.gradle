@@ -1,6 +1,14 @@
 //product-Service-gradle
 plugins {
     id "com.marksandspencer.acceptance-test"
+    id "org.sonarqube"
+}
+
+repositories {
+    mavenCentral()
+    flatDir {
+        dirs "../gradle/dependencies/mq"
+    }
 }
 
 application {
@@ -19,32 +27,49 @@ jar {
 
 dependencies {
 
-    implementation "com.fasterxml.jackson.core:jackson-databind"
+    implementation "com.fasterxml.jackson.core:jackson-annotations"
+    implementation "com.fasterxml.jackson.datatype:jackson-datatype-jsr310"
     implementation "org.apache.commons:commons-lang3"
     implementation "org.springframework:spring-jms"
     implementation "org.springframework.boot:spring-boot-starter-data-mongodb"
-    implementation "com.ibm.mq:com.ibm.mq.allclient:9.3.2.0"
-    implementation "com.marksandspencer:common-utils:2.7.16"
+    implementation 'jakarta.jms:jakarta.jms-api:3.1.0'
+    implementation "jakarta.xml.bind:jakarta.xml.bind-api:4.0.2"
+    implementation "com.ibm.mq:com.ibm.mq.jakarta.client:9.4.0.0"
+    implementation "com.marksandspencer:common-utils:3.3.3"
     implementation "com.thoughtworks.xstream:xstream:1.4.20"
-    implementation "org.apache.commons:commons-collections4:4.4"
+    implementation 'org.apache.commons:commons-collections4:4.5.0-M2'
     implementation "org.javers:javers-core:6.14.0"
-    implementation "io.github.hakky54:sslcontext-kickstart:7.4.11"
-    implementation 'javax.inject:javax.inject:1'
-    implementation 'com.fasterxml.jackson.core:jackson-core:2.15.2'
+    implementation "io.github.hakky54:sslcontext-kickstart:8.3.6"
+    implementation 'jakarta.inject:jakarta.inject-api:2.0.1'
 
+    //Snyk vulnerablity fix
+    implementation "org.mozilla:rhino:1.7.12"
+    implementation "com.nimbusds:nimbus-jose-jwt:9.37.2"
+
+    implementation "org.apache.commons:commons-configuration2:2.10.1"
 
     runtimeOnly "org.springframework.boot:spring-boot-starter-jersey"
-    runtimeOnly "jakarta.jms:jakarta.jms-api:3.1.0"
 
-    testImplementation "com.github.java-json-tools:json-schema-validator:2.2.14"
-    testImplementation "com.marksandspencer:common-test-utils:2.7.16"
+    testImplementation "org.mockito:mockito-junit-jupiter:5.12.0"
+    testImplementation ("com.marksandspencer:common-test-utils:3.3.3") {
+        exclude group: 'io.confluent.ksql', module: 'ksqldb-api-client'
+        exclude group: 'io.confluent.ksql', module: 'ksqldb-udf'
+    }
 
-    acceptanceTestImplementation "org.apache.activemq:artemis-jms-server"
+    acceptanceTestImplementation ("com.marksandspencer:common-test-utils:3.3.3") {
+        exclude group: 'io.confluent.ksql', module: 'ksqldb-api-client'
+        exclude group: 'io.confluent.ksql', module: 'ksqldb-udf'
+    }
+
+    implementation 'org.springframework.boot:spring-boot-starter-artemis:3.3.1'
+    implementation 'org.springframework.boot:spring-boot-starter-json'
+
+    acceptanceTestImplementation "org.apache.activemq:artemis-jakarta-server"
     acceptanceTestImplementation "org.awaitility:awaitility:4.2.0"
 
-    acceptanceTestRuntimeOnly "de.flapdoodle.embed:de.flapdoodle.embed.mongo"
 
 }
+
 
 bootRun {
     // This line loads all command line arguments into gradle
@@ -60,9 +85,26 @@ test {
 }
 
 acceptanceTest {
+    onlyIf {
+        gradle.startParameter.taskNames.contains('acceptanceTest')
+    }
     systemProperties = System.properties
     useJUnitPlatform()
     checkstyleAcceptanceTest.enabled = true
     check.dependsOn checkstyleMain, checkstyleTest, checkstyleAcceptanceTest
     acceptanceTest.dependsOn checkstyleMain, checkstyleTest, checkstyleAcceptanceTest
+}
+
+tasks.named('sonarqube'){
+    configure {
+        dependsOn -= tasks.named('acceptanceTest')
+    }
+}
+
+gradle.taskGraph.whenReady { taskGraph ->
+    if (taskGraph.hasTask(':sonarqube')) {
+        tasks.sonarqube.configure {
+            dependsOn -= tasks.acceptanceTest
+        }
+    }
 }

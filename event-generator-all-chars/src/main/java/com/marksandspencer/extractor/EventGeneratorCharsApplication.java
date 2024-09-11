@@ -10,7 +10,7 @@ import org.springframework.boot.context.properties.EnableConfigurationProperties
 @EnableAutoConfiguration
 public class EventGeneratorCharsApplication {
 
-	public static void main(final String[] args) {
-		SpringApplication.run(EventGeneratorCharsApplication.class, args);
-	}
+    public static void main(final String[] args) {
+        SpringApplication.run(EventGeneratorCharsApplication.class, args);
+    }
 }

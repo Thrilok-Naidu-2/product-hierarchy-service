@@ -15,32 +15,32 @@ import java.util.concurrent.CountDownLatch;
 @Service
 public class Listener {
 
-	@Autowired
-	private KafkaMessageHandler kafkaMessageHandler;
+    @Autowired
+    private KafkaMessageHandler kafkaMessageHandler;
 
-	public CountDownLatch getLatch() {
-		return latch;
-	}
+    public CountDownLatch getLatch() {
+        return latch;
+    }
 
-	private final Logger logger = LoggerFactory.getLogger(this.getClass());
+    private final Logger logger = LoggerFactory.getLogger(this.getClass());
 
-	private CountDownLatch latch = new CountDownLatch(1);
+    private CountDownLatch latch = new CountDownLatch(1);
 
-	@KafkaListener(id = "${kafka.group}", topics = "${kafka.topic}")
-	public void listen(final ConsumerRecord<?, ?> record, Acknowledgment acknowledgment) {
-		try {
-			kafkaMessageHandler.process(record);
-			latch.countDown();
-		} catch (Exception e) {
-			logger.error("Listener could not process message.", e);
-		} finally {
-			MDC.clear();
-			acknowledgment.acknowledge();
-		}
-	}
+    @KafkaListener(id = "${kafka.group}", topics = "${kafka.topic}")
+    public void listen(final ConsumerRecord<?, ?> record, Acknowledgment acknowledgment) {
+        try {
+            kafkaMessageHandler.process(record);
+            latch.countDown();
+        } catch (Exception e) {
+            logger.error("Listener could not process message.", e);
+        } finally {
+            MDC.clear();
+            acknowledgment.acknowledge();
+        }
+    }
 
-	public void resetLatch() {
-		latch = new CountDownLatch(1);
-	}
+    public void resetLatch() {
+        latch = new CountDownLatch(1);
+    }
 
 }

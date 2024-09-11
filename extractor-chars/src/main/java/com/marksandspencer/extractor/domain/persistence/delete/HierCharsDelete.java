@@ -12,7 +12,7 @@ import java.time.Instant;
 import java.util.List;
 
 @JsonInclude(JsonInclude.Include.NON_NULL)
-@JsonPropertyOrder( {
+@JsonPropertyOrder({
         "nodeID",
         "staffDiscount",
         "giftReceipt",

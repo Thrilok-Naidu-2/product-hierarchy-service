@@ -22,14 +22,14 @@ public class ProductHierarchyFactory {
 
     private static final String TYPE = "enterpriseservices.product.all";
 
- 	private static final String SOURCE = "/api/producthierarchy/v1";
+    private static final String SOURCE = "/api/producthierarchy/v1";
 
-	private static final String SUBJECT = "/api/producthierarchy/v1/id/";
+    private static final String SUBJECT = "/api/producthierarchy/v1/id/";
 
-	private static final String CONTENT_TYPE = "application/json";
+    private static final String CONTENT_TYPE = "application/json";
 
 
-	private static final String VALUE = "F2-FD";
+    private static final String VALUE = "F2-FD";
 
     private static final String DESCRIPTION = "Food";
 
@@ -66,9 +66,9 @@ public class ProductHierarchyFactory {
     private static ProductHierarchyNode buildFullDocument() {
         com.marksandspencer.extractor.domain.kafka.ProductHierarchyNode productHierarchyNode = new com.marksandspencer.extractor.domain.kafka.ProductHierarchyNode();
         productHierarchyNode.setId(VALUE);
-		List<NodeData> parents = new ArrayList<>();
-		NodeData parentNodeDate = new NodeData();
-		parentNodeDate.setDescription(PARENT_DESCRIPTION);
+        final List<NodeData> parents = new ArrayList<>();
+        NodeData parentNodeDate = new NodeData();
+        parentNodeDate.setDescription(PARENT_DESCRIPTION);
         parentNodeDate.setValue(PARENT_VALUE);
         parentNodeDate.setLevel(PARENT_LEVEL);
         LanguageDescription parentLanguageDescription = new LanguageDescription();
@@ -84,20 +84,20 @@ public class ProductHierarchyFactory {
         languageDescription.setLanguage("EN");
         List<LanguageDescription> languageDescriptions = new ArrayList<>();
         languageDescriptions.add(languageDescription);
-		productHierarchyNode.setDescriptions(languageDescriptions);
-		productHierarchyNode.setLevel(LEVEL);
-		productHierarchyNode.setDescription(DESCRIPTION);
-		productHierarchyNode.setSourceTransactionId(IDOC);
-		return productHierarchyNode;
+        productHierarchyNode.setDescriptions(languageDescriptions);
+        productHierarchyNode.setLevel(LEVEL);
+        productHierarchyNode.setDescription(DESCRIPTION);
+        productHierarchyNode.setSourceTransactionId(IDOC);
+        return productHierarchyNode;
     }
 
     private static com.marksandspencer.extractor.domain.event.ProductHierarchyNode buildData() {
 
         com.marksandspencer.extractor.domain.event.ProductHierarchyNode productHierarchyNode = new com.marksandspencer.extractor.domain.event.ProductHierarchyNode();
         productHierarchyNode.setValue(VALUE);
-		List<NodeData> parents = new ArrayList<>();
-		NodeData parentNodeDate = new NodeData();
-		parentNodeDate.setDescription(PARENT_DESCRIPTION);
+        final List<NodeData> parents = new ArrayList<>();
+        NodeData parentNodeDate = new NodeData();
+        parentNodeDate.setDescription(PARENT_DESCRIPTION);
         parentNodeDate.setValue(PARENT_VALUE);
         parentNodeDate.setLevel(PARENT_LEVEL);
         LanguageDescription parentLanguageDescription = new LanguageDescription();
@@ -113,10 +113,10 @@ public class ProductHierarchyFactory {
         languageDescription.setLanguage("EN");
         List<LanguageDescription> languageDescriptions = new ArrayList<>();
         languageDescriptions.add(languageDescription);
-		productHierarchyNode.setDescriptions(languageDescriptions);
-		productHierarchyNode.setLevel(LEVEL);
-		productHierarchyNode.setDescription(DESCRIPTION);
-		return productHierarchyNode;
+        productHierarchyNode.setDescriptions(languageDescriptions);
+        productHierarchyNode.setLevel(LEVEL);
+        productHierarchyNode.setDescription(DESCRIPTION);
+        return productHierarchyNode;
     }
 
     public static ProductHierarchyEvent buildProductHierarchyEvent() {

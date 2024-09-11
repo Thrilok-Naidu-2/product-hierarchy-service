@@ -11,7 +11,6 @@ env:
   APP_NAME: extractor-data-integrity
   APP_CREDENTIALS: ${{secrets.APPLICATION_CREDENTIALS_EXTRACTOR_DATA_INTEGRITY}}
 
-
 jobs:
   test-pr:
     runs-on: es-selfhosted
@@ -36,7 +35,7 @@ jobs:
           secret_keys: extractor-data-integrity-credentials,stacktest-keystore,dev-mq-keystore-password
 
       - name: ============ Checkout the repository Code ========== same as git-repo (get)
-        uses: actions/checkout@v2
+        uses: actions/checkout@v4
         with:
           path: git-repo
 
@@ -73,7 +72,8 @@ jobs:
           REPO_MANAGER_SECRET: ${{secrets.PAT_GITHUB}}
           GRADLE_OPTS: -Dorg.gradle.native=false
 
-      #==========================================================================================
+  # #==========================================================================================
+
       - name: ========== Run Acceptance Test Using Composite workflow ==========
         if: ${{ always() }}
         id: acceptanceTest
@@ -97,7 +97,7 @@ jobs:
         if: ${{ failure() }}
         run: |
           tar -cf ./${{env.SERVICE_NAME}}-${{env.APP_NAME}}-test-pr-reports.tar git-repo/${{env.APP_NAME}}/build/reports
-      - uses: actions/upload-artifact@v2
+      - uses: actions/upload-artifact@v4
         if: ${{ failure() }}
         with:
           name: test-reports-for-${{ github.workflow }}-run-no-${{ github.run_number }}
@@ -146,7 +146,7 @@ jobs:
           ./snyk monitor --file=build.gradle
           echo "----------Snyk Scanning Common Gradle-----------"
           ./snyk test --file=build.gradle
-          echo "----------Navigating to Webservice Directory-----------"
+          echo "----------Navigating to extractor-data-integrity Directory-----------"
           cd extractor-data-integrity
           ls -lrt
           echo "----------Download Latest Snyk CLI-----------"

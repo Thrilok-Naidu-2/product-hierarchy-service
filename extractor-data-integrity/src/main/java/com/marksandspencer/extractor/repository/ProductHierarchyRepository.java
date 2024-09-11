@@ -11,7 +11,7 @@ import org.springframework.stereotype.Repository;
 @Repository
 public interface ProductHierarchyRepository extends MongoRepository<ProductHierarchy, String> {
 
-	long countByLevel(String level);
+    long countByLevel(String level);
 
-	ProductHierarchy findTopByOrderByLastUpdated();
+    ProductHierarchy findTopByOrderByLastUpdated();
 }

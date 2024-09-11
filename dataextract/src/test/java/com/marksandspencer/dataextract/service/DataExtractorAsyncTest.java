@@ -68,7 +68,7 @@ public class DataExtractorAsyncTest {
     }
 
     @Test
-    public void shouldCreateDataExtractWithoutTransformingRetrievedEntities() throws IOException , InterruptedException {
+    public void shouldCreateDataExtractWithoutTransformingRetrievedEntities() throws IOException, InterruptedException {
         when(repository.findAll()).thenReturn(queriedDataList);
         when(extractUtility.createJsonFile(queriedDataList)).thenReturn(JSON_FILE_PATH);
 
@@ -76,7 +76,7 @@ public class DataExtractorAsyncTest {
     }
 
     @Test
-    public void shouldCreateDataExtractWithTransformingRetrievedEntities() throws IOException , InterruptedException {
+    public void shouldCreateDataExtractWithTransformingRetrievedEntities() throws IOException, InterruptedException {
         injectPostQueryEntityProcessor(postQueryEntityProcessor);
 
         when(repository.findAll()).thenReturn(queriedDataList);
@@ -87,7 +87,7 @@ public class DataExtractorAsyncTest {
     }
 
     @Test
-    public void shouldSetStatusFailedIfThereIsExceptionWhenExtractingData() throws IOException , InterruptedException {
+    public void shouldSetStatusFailedIfThereIsExceptionWhenExtractingData() throws IOException, InterruptedException {
         when(repository.findAll()).thenThrow(new IllegalArgumentException("Test exception"));
 
         try {
@@ -97,13 +97,13 @@ public class DataExtractorAsyncTest {
             //nop
         }
 
-        verify(blobManager, never()).uploadFileAndWaitForCompletion(anyString() , anyInt() , anyInt());
+        verify(blobManager, never()).uploadFileAndWaitForCompletion(anyString(), anyInt(), anyInt());
         verify(statusHelper, times(1)).setExtractionStatus(FAILED);
     }
 
     @Test
-    public void shouldSetStatusFailedAfterTimeoutWaitingForBlobToBeReady() throws IOException , InterruptedException {
-        doThrow(new ExtractUploadConfirmationException("Timed out waiting for blob to be ready")).when(blobManager).uploadFileAndWaitForCompletion(null , WAITING_TIME_MS , SLEEPING_TIME_MS);
+    public void shouldSetStatusFailedAfterTimeoutWaitingForBlobToBeReady() throws IOException, InterruptedException {
+        doThrow(new ExtractUploadConfirmationException("Timed out waiting for blob to be ready")).when(blobManager).uploadFileAndWaitForCompletion(null, WAITING_TIME_MS, SLEEPING_TIME_MS);
 
         assertThrows(NoExtractCreatedException.class, () -> asyncExtractor.startFullDataExtractAsync());
 
@@ -119,7 +119,7 @@ public class DataExtractorAsyncTest {
 
         InOrder inOrder = inOrder(blobManager, statusHelper);
 
-        inOrder.verify(blobManager, times(1)).uploadFileAndWaitForCompletion(JSON_FILE_PATH , WAITING_TIME_MS , SLEEPING_TIME_MS);
+        inOrder.verify(blobManager, times(1)).uploadFileAndWaitForCompletion(JSON_FILE_PATH, WAITING_TIME_MS, SLEEPING_TIME_MS);
         inOrder.verify(statusHelper, times(1)).setExtractionStatus(COMPLETED);
     }
 

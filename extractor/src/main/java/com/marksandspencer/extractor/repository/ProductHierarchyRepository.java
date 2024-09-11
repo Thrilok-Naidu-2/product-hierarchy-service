@@ -7,9 +7,9 @@ import org.springframework.stereotype.Repository;
 @Repository
 public interface ProductHierarchyRepository extends MongoRepository<ProductHierarchy, String> {
 
-	int countByLevel(String level);
+    int countByLevel(String level);
 
-	int countByLeafNodeTrue();
+    int countByLeafNodeTrue();
 
-	ProductHierarchy findTopByOrderByLastUpdated();
+    ProductHierarchy findTopByOrderByLastUpdated();
 }

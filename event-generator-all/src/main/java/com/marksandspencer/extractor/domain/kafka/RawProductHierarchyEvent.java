@@ -9,263 +9,263 @@ import org.apache.commons.lang3.builder.ToStringBuilder;
 @JsonInclude(JsonInclude.Include.NON_EMPTY)
 public class RawProductHierarchyEvent {
 
-	@JsonProperty("_id")
-	private IdData id;
+    @JsonProperty("_id")
+    private IdData id;
 
-	private com.marksandspencer.extractor.domain.kafka.ProductHierarchyNode fullDocument;
+    private com.marksandspencer.extractor.domain.kafka.ProductHierarchyNode fullDocument;
 
-	private String operationType;
+    private String operationType;
 
-	private DocumentKey documentKey;
+    private DocumentKey documentKey;
 
-	private ClusterTime clusterTime;
+    private ClusterTime clusterTime;
 
-	public ClusterTime getClusterTime() {
-		return clusterTime;
-	}
+    public ClusterTime getClusterTime() {
+        return clusterTime;
+    }
 
-	public void setClusterTime(final ClusterTime clusterTime) {
-		this.clusterTime = clusterTime;
-	}
+    public void setClusterTime(final ClusterTime clusterTime) {
+        this.clusterTime = clusterTime;
+    }
 
-	public IdData getId() {
-		return id;
-	}
+    public IdData getId() {
+        return id;
+    }
 
-	public void setId(final IdData id) {
-		this.id = id;
-	}
+    public void setId(final IdData id) {
+        this.id = id;
+    }
 
-	public ProductHierarchyNode getFullDocument() {
-		return fullDocument;
-	}
+    public ProductHierarchyNode getFullDocument() {
+        return fullDocument;
+    }
 
-	public void setFullDocument(final ProductHierarchyNode fullDocument) {
-		this.fullDocument = fullDocument;
-	}
+    public void setFullDocument(final ProductHierarchyNode fullDocument) {
+        this.fullDocument = fullDocument;
+    }
 
-	public String getOperationType() {
-		return operationType;
-	}
+    public String getOperationType() {
+        return operationType;
+    }
 
-	public void setOperationType(final String operationType) {
-		this.operationType = operationType;
-	}
+    public void setOperationType(final String operationType) {
+        this.operationType = operationType;
+    }
 
-	public DocumentKey getDocumentKey() {
-		return documentKey;
-	}
+    public DocumentKey getDocumentKey() {
+        return documentKey;
+    }
 
-	public void setDocumentKey(final DocumentKey documentKey) {
-		this.documentKey = documentKey;
-	}
+    public void setDocumentKey(final DocumentKey documentKey) {
+        this.documentKey = documentKey;
+    }
 
-	@Override
-	public boolean equals(Object o) {
-		if (this == o) {
-			return true;
-		}
-		if (o == null || getClass() != o.getClass()) {
-			return false;
-		}
-		RawProductHierarchyEvent that = (RawProductHierarchyEvent) o;
-		return new EqualsBuilder()
-				.append(id, that.id)
-				.append(fullDocument, that.fullDocument)
-				.append(operationType, that.operationType)
-				.append(documentKey, that.documentKey)
-				.isEquals();
-	}
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) {
+            return true;
+        }
+        if (o == null || getClass() != o.getClass()) {
+            return false;
+        }
+        RawProductHierarchyEvent that = (RawProductHierarchyEvent) o;
+        return new EqualsBuilder()
+                .append(id, that.id)
+                .append(fullDocument, that.fullDocument)
+                .append(operationType, that.operationType)
+                .append(documentKey, that.documentKey)
+                .isEquals();
+    }
 
-	@Override
-	public int hashCode() {
-		return new HashCodeBuilder(17, 37)
-				.append(id)
-				.append(fullDocument)
-				.append(operationType)
-				.append(documentKey)
-				.toHashCode();
-	}
+    @Override
+    public int hashCode() {
+        return new HashCodeBuilder(17, 37)
+                .append(id)
+                .append(fullDocument)
+                .append(operationType)
+                .append(documentKey)
+                .toHashCode();
+    }
 
-	@Override
-	public String toString() {
-		return new ToStringBuilder(this)
-				.append("id", id)
-				.append("fullDocument", fullDocument)
-				.append("operationType", operationType)
-				.append("documentKey", documentKey)
-				.toString();
-	}
+    @Override
+    public String toString() {
+        return new ToStringBuilder(this)
+                .append("id", id)
+                .append("fullDocument", fullDocument)
+                .append("operationType", operationType)
+                .append("documentKey", documentKey)
+                .toString();
+    }
 
-	@JsonInclude(JsonInclude.Include.NON_EMPTY)
-	public static class DocumentKey {
-		@JsonProperty("_id")
-		private String id;
+    @JsonInclude(JsonInclude.Include.NON_EMPTY)
+    public static class DocumentKey {
+        @JsonProperty("_id")
+        private String id;
 
-		public String getId() {
-			return id;
-		}
+        public String getId() {
+            return id;
+        }
 
-		public void setId(final String id) {
-			this.id = id;
-		}
+        public void setId(final String id) {
+            this.id = id;
+        }
 
-		@Override
-		public boolean equals(Object o) {
-			if (this == o) {
-				return true;
-			}
-			if (o == null || getClass() != o.getClass()) {
-				return false;
-			}
-			DocumentKey that = (DocumentKey) o;
-			return new EqualsBuilder()
-					.append(id, that.id)
-					.isEquals();
-		}
+        @Override
+        public boolean equals(Object o) {
+            if (this == o) {
+                return true;
+            }
+            if (o == null || getClass() != o.getClass()) {
+                return false;
+            }
+            DocumentKey that = (DocumentKey) o;
+            return new EqualsBuilder()
+                    .append(id, that.id)
+                    .isEquals();
+        }
 
-		@Override
-		public int hashCode() {
-			return new HashCodeBuilder(17, 37)
-					.append(id)
-					.toHashCode();
-		}
+        @Override
+        public int hashCode() {
+            return new HashCodeBuilder(17, 37)
+                    .append(id)
+                    .toHashCode();
+        }
 
-		@Override
-		public String toString() {
-			return new ToStringBuilder(this)
-					.append("id", id)
-					.toString();
-		}
-	}
+        @Override
+        public String toString() {
+            return new ToStringBuilder(this)
+                    .append("id", id)
+                    .toString();
+        }
+    }
 
-	@JsonInclude(JsonInclude.Include.NON_EMPTY)
-	public static class IdData {
+    @JsonInclude(JsonInclude.Include.NON_EMPTY)
+    public static class IdData {
 
-		@JsonProperty("_data")
-		private String data;
+        @JsonProperty("_data")
+        private String data;
 
-		public String getData() {
-			return data;
-		}
+        public String getData() {
+            return data;
+        }
 
-		public void setData(final String data) {
-			this.data = data;
-		}
+        public void setData(final String data) {
+            this.data = data;
+        }
 
-		@Override
-		public boolean equals(Object o) {
-			if (this == o) {
-				return true;
-			}
-			if (o == null || getClass() != o.getClass()) {
-				return false;
-			}
-			IdData that = (IdData) o;
-			return new EqualsBuilder()
-					.append(data, that.data)
-					.isEquals();
-		}
+        @Override
+        public boolean equals(Object o) {
+            if (this == o) {
+                return true;
+            }
+            if (o == null || getClass() != o.getClass()) {
+                return false;
+            }
+            IdData that = (IdData) o;
+            return new EqualsBuilder()
+                    .append(data, that.data)
+                    .isEquals();
+        }
 
-		@Override
-		public int hashCode() {
-			return new HashCodeBuilder(17, 37)
-					.append(data)
-					.toHashCode();
-		}
+        @Override
+        public int hashCode() {
+            return new HashCodeBuilder(17, 37)
+                    .append(data)
+                    .toHashCode();
+        }
 
-		@Override
-		public String toString() {
-			return new ToStringBuilder(this)
-					.append("id", data)
-					.toString();
-		}
-	}
+        @Override
+        public String toString() {
+            return new ToStringBuilder(this)
+                    .append("id", data)
+                    .toString();
+        }
+    }
 
-	@JsonInclude(JsonInclude.Include.NON_EMPTY)
-	public static class ClusterTime {
-		@JsonProperty("$timestamp")
-		private ClusterTimeStamp clusterTimeStamp;
+    @JsonInclude(JsonInclude.Include.NON_EMPTY)
+    public static class ClusterTime {
+        @JsonProperty("$timestamp")
+        private ClusterTimeStamp clusterTimeStamp;
 
-		public ClusterTimeStamp getClusterTimeStamp() {
-			return clusterTimeStamp;
-		}
+        public ClusterTimeStamp getClusterTimeStamp() {
+            return clusterTimeStamp;
+        }
 
-		public void setClusterTimeStamp(ClusterTimeStamp clusterTimeStamp) {
-			this.clusterTimeStamp = clusterTimeStamp;
-		}
+        public void setClusterTimeStamp(ClusterTimeStamp clusterTimeStamp) {
+            this.clusterTimeStamp = clusterTimeStamp;
+        }
 
-		@Override
-		public boolean equals(Object o) {
-			if (this == o) {
-				return true;
-			}
-			if (o == null || getClass() != o.getClass()) {
-				return false;
-			}
-			ClusterTime that = (ClusterTime) o;
-			return new EqualsBuilder()
-					.append(clusterTimeStamp, that.clusterTimeStamp)
-					.isEquals();
-		}
+        @Override
+        public boolean equals(Object o) {
+            if (this == o) {
+                return true;
+            }
+            if (o == null || getClass() != o.getClass()) {
+                return false;
+            }
+            ClusterTime that = (ClusterTime) o;
+            return new EqualsBuilder()
+                    .append(clusterTimeStamp, that.clusterTimeStamp)
+                    .isEquals();
+        }
 
-		@Override
-		public int hashCode() {
-			return new HashCodeBuilder(17, 37)
-					.append(clusterTimeStamp)
-					.toHashCode();
-		}
+        @Override
+        public int hashCode() {
+            return new HashCodeBuilder(17, 37)
+                    .append(clusterTimeStamp)
+                    .toHashCode();
+        }
 
-		@Override
-		public String toString() {
-			return new ToStringBuilder(this)
-					.append("clusterTimeStamp", clusterTimeStamp)
-					.toString();
-		}
-	}
+        @Override
+        public String toString() {
+            return new ToStringBuilder(this)
+                    .append("clusterTimeStamp", clusterTimeStamp)
+                    .toString();
+        }
+    }
 
-	@JsonInclude(JsonInclude.Include.NON_EMPTY)
-	public static class ClusterTimeStamp {
+    @JsonInclude(JsonInclude.Include.NON_EMPTY)
+    public static class ClusterTimeStamp {
 
-		@JsonProperty("t")
-		private long t;
+        @JsonProperty("t")
+        private long t;
 
-		public long getT() {
-			return t;
-		}
+        public long getT() {
+            return t;
+        }
 
-		public void setT(long t) {
-			this.t = t;
-		}
+        public void setT(long t) {
+            this.t = t;
+        }
 
-		@Override
-		public boolean equals(Object o) {
-			if (this == o) {
-				return true;
-			}
-			if (o == null || getClass() != o.getClass()) {
-				return false;
-			}
-			ClusterTimeStamp that = (ClusterTimeStamp) o;
-			return new EqualsBuilder()
-					.append(t, that.t)
-					.isEquals();
-		}
+        @Override
+        public boolean equals(Object o) {
+            if (this == o) {
+                return true;
+            }
+            if (o == null || getClass() != o.getClass()) {
+                return false;
+            }
+            ClusterTimeStamp that = (ClusterTimeStamp) o;
+            return new EqualsBuilder()
+                    .append(t, that.t)
+                    .isEquals();
+        }
 
-		@Override
-		public int hashCode() {
-			return new HashCodeBuilder(17, 37)
-					.append(t)
-					.toHashCode();
-		}
+        @Override
+        public int hashCode() {
+            return new HashCodeBuilder(17, 37)
+                    .append(t)
+                    .toHashCode();
+        }
 
-		@Override
-		public String toString() {
-			return new ToStringBuilder(this)
-					.append("t", t)
-					.toString();
-		}
-	}
+        @Override
+        public String toString() {
+            return new ToStringBuilder(this)
+                    .append("t", t)
+                    .toString();
+        }
+    }
 
 }
 

@@ -13,8 +13,8 @@ public class ProductHierCharsFactory {
     public static List<ProductHierarchyChars> buildHierChars() {
         List<ProductHierarchyChars> prodhierCharList = new ArrayList<>();
         ProductHierarchyChars prodhierChar = new ProductHierarchyChars();
-        ProductHierarchyChars prodhierChar1 = new ProductHierarchyChars();
-        ProductHierarchyChars prodhierChar2 = new ProductHierarchyChars();
+        final ProductHierarchyChars prodhierChar1 = new ProductHierarchyChars();
+        final ProductHierarchyChars prodhierChar2 = new ProductHierarchyChars();
         prodhierChar.setNodeId("F3-EX05");
         prodhierChar.setLastUpdated(Instant.now());
         prodhierCharList.add(prodhierChar);

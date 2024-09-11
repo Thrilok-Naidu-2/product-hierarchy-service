@@ -1,6 +1,6 @@
-//product-Service-gradle
 plugins {
     id "com.marksandspencer.acceptance-test"
+    id "org.sonarqube"
 }
 
 repositories {
@@ -28,42 +28,53 @@ dependencies {
     implementation "com.fasterxml.jackson.core:jackson-annotations"
     implementation "com.fasterxml.jackson.datatype:jackson-datatype-jsr310"
     implementation "org.apache.commons:commons-lang3"
-    implementation "org.springframework:spring-jms"
+    implementation "com.ibm.mq:com.ibm.mq.jakarta.client:9.4.0.0"
+    implementation "org.springframework.boot:spring-boot-starter-artemis"
     implementation "org.springframework.boot:spring-boot-starter-data-mongodb"
     implementation "com.google.guava:guava:31.1-jre"
-    implementation "com.ibm.mq:com.ibm.mq.allclient:9.3.2.0"
-    implementation "com.marksandspencer:common-utils:2.7.16"
-    implementation "com.thoughtworks.xstream:xstream:1.4.20"
-    implementation "io.github.hakky54:sslcontext-kickstart:7.4.11"
+
+    implementation ("com.marksandspencer:common-utils:3.3.3")
+    implementation "io.github.hakky54:sslcontext-kickstart:8.3.6"
     implementation "org.springframework.kafka:spring-kafka"
     implementation "org.springframework.boot:spring-boot-starter-tomcat"
-
-    testImplementation "com.github.java-json-tools:json-schema-validator:2.2.14"
-    testImplementation "com.marksandspencer:common-test-utils:2.7.16"
-    testImplementation "junit:junit:4.12"
-
-    acceptanceTestImplementation "org.apache.activemq:artemis-jms-server"
-    acceptanceTestImplementation "org.awaitility:awaitility:4.2.0"
-    acceptanceTestImplementation "javax.inject:javax.inject:1"
-    acceptanceTestRuntimeOnly "org.springframework.boot:spring-boot-starter-artemis"
-    acceptanceTestRuntimeOnly "org.apache.activemq:artemis-jms-server:2.22.0"
-
-    implementation 'org.springframework.boot:spring-boot-starter'
+    implementation ('org.springframework.boot:spring-boot-starter')
     implementation 'org.springframework.boot:spring-boot-starter-data-mongodb'
     implementation 'org.springframework.boot:spring-boot-starter-logging'
     implementation 'org.slf4j:slf4j-api'
-
-
-    testImplementation 'ch.qos.logback:logback-classic:1.2.3'
-    testImplementation('org.slf4j:slf4j-simple:2.0.13') {
-        exclude group: 'org.slf4j', module: 'slf4j-simple'
-    }
-
-    implementation 'ch.qos.logback:logback-classic:1.2.3'
     implementation('org.slf4j:slf4j-simple:2.0.13') {
         exclude group: 'org.slf4j', module: 'slf4j-simple'
     }
-    implementation "ch.qos.logback:logback-access"
+
+
+    //Snyk vulnerablity fix
+    implementation "org.mozilla:rhino:1.7.12"
+    implementation "com.nimbusds:nimbus-jose-jwt:9.37.2"
+    implementation "org.apache.commons:commons-configuration2:2.10.1"
+
+    testImplementation 'ch.qos.logback:logback-classic:1.2.3'
+    testImplementation "com.github.java-json-tools:json-schema-validator:2.2.14"
+    testImplementation "org.junit.jupiter:junit-jupiter-api:5.11.0"
+    testImplementation('org.slf4j:slf4j-simple:2.0.13') {
+        exclude group: 'org.slf4j', module: 'slf4j-simple'
+    }
+    testImplementation ("com.marksandspencer:common-test-utils:3.3.3"){
+        exclude group: 'io.confluent.ksql', module: 'ksqldb-api-client'
+        exclude group: 'io.confluent.ksql', module: 'ksqldb-udf'
+    }
+
+    acceptanceTestImplementation "org.awaitility:awaitility:4.2.2"
+    acceptanceTestImplementation "jakarta.inject:jakarta.inject-api:2.0.1"
+    acceptanceTestRuntimeOnly "org.springframework.boot:spring-boot-starter-artemis"
+    acceptanceTestRuntimeOnly "org.apache.activemq:artemis-jms-server:2.34.0"
+
+    //Since there are 2 SLF4J providers slf4j-simple and logback-classic
+    //The SLF4J can work only with one provider at runtime
+    //So here we are excluding the logback-classic and using slf4j-simple
+    configurations {
+        all {
+            exclude group: 'ch.qos.logback', module: 'logback-classic'
+        }
+    }
 
 }
 
@@ -84,4 +95,18 @@ acceptanceTest {
     checkstyleAcceptanceTest.enabled = true
     check.dependsOn checkstyleMain, checkstyleTest, checkstyleAcceptanceTest
     acceptanceTest.dependsOn checkstyleMain, checkstyleTest, checkstyleAcceptanceTest
+}
+
+tasks.named('sonarqube'){
+    configure {
+        dependsOn -= tasks.named('acceptanceTest')
+    }
+}
+
+gradle.taskGraph.whenReady { taskGraph ->
+    if (taskGraph.hasTask(':sonarqube')) {
+        tasks.sonarqube.configure {
+            dependsOn -= tasks.acceptanceTest
+        }
+    }
 }

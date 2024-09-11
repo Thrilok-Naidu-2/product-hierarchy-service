@@ -30,10 +30,10 @@ import java.util.List;
 
 import static java.util.Collections.emptyList;
 import static java.util.stream.Collectors.toList;
+import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.equalTo;
 import static org.hamcrest.Matchers.hasSize;
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.hamcrest.MatcherAssert.assertThat;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.when;
 
@@ -198,8 +198,7 @@ public class ProductHierarchyServiceTest {
 
     @Test
     public void shouldGetExceptionIfNoChildrenFound() throws NoNodeFoundException {
-        Assertions.assertThrows(NoNodeFoundException.class, () ->
-        {
+        Assertions.assertThrows(NoNodeFoundException.class, () -> {
             String childLevelCode = getLevelCode(CHILD_LEVEL);
             String parentValue = getDefaultParentValue(PARENT_LEVEL);
             String parentLevelCode = getLevelCode(PARENT_LEVEL);
@@ -275,7 +274,7 @@ public class ProductHierarchyServiceTest {
     private List<ProductHierarchyNode> buildDefaultNodes(List<ProductHierarchyNode>  allNodes) {
         List<ProductHierarchyNode> phTestNodes = new ArrayList<>();
         int index = 0;
-        for (int nodeCount = 0 ; nodeCount < NUM_OF_CHILDREN ; index++) {
+        for (int nodeCount = 0; nodeCount < NUM_OF_CHILDREN; index++) {
             if (isBaseLevel(Integer.parseInt(allNodes.get(index).getLevel()))) {
                 phTestNodes.add(allNodes.get(index));
                 nodeCount++;

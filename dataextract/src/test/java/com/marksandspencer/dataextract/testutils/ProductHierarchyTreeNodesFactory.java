@@ -18,46 +18,46 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class ProductHierarchyTreeNodesFactory {
 
-	public static List<NodeWithChildren> buildFullTree(int breadth) {
+    public static List<NodeWithChildren> buildFullTree(int breadth) {
 
-		return buildTree(DEFAULT_TOP_LEVEL, DEFAULT_DEPTH, breadth);
-	}
+        return buildTree(DEFAULT_TOP_LEVEL, DEFAULT_DEPTH, breadth);
+    }
 
-	public static List<NodeWithChildren> buildTree(int topLevel, int depth, int breadth) {
-		assertTrue(topLevel >= 1 && topLevel <= LEVELS.length - 1);
-		assertTrue((topLevel + depth) <= LEVELS.length);
+    public static List<NodeWithChildren> buildTree(int topLevel, int depth, int breadth) {
+        assertTrue(topLevel >= 1 && topLevel <= LEVELS.length - 1);
+        assertTrue((topLevel + depth) <= LEVELS.length);
 
-		List<NodeWithChildren> nodes = new ArrayList<>();
+        List<NodeWithChildren> nodes = new ArrayList<>();
 
-		buildNodes(1, topLevel, depth, breadth, NODE_ID_BASE, NODE_DESC_BASE, nodes);
+        buildNodes(1, topLevel, depth, breadth, NODE_ID_BASE, NODE_DESC_BASE, nodes);
 
-		sort(nodes);
+        sort(nodes);
 
-		return nodes;
-	}
+        return nodes;
+    }
 
-	private static void buildNodes(int currentIndex, int currentLevel, int depth, int breadth, String parentId, String parentDesc, List<NodeWithChildren> nodes) {
+    private static void buildNodes(int currentIndex, int currentLevel, int depth, int breadth, String parentId, String parentDesc, List<NodeWithChildren> nodes) {
 
-		List<NodeData> children = new ArrayList<>();
+        List<NodeData> children = new ArrayList<>();
 
-		NodeWithChildren node = new NodeWithChildren(
-				createNodeData(currentIndex, currentLevel, parentId, parentDesc),
-				children
-		);
+        NodeWithChildren node = new NodeWithChildren(
+                createNodeData(currentIndex, currentLevel, parentId, parentDesc),
+                children
+        );
 
-		if (!isLeaf(currentLevel, depth)) {
-			for (int i = 1; i <= breadth; i++) {
-				children.add(createNodeData(i, currentLevel + 1, node.getValue(), node.getDescription()));
-				buildNodes(i, currentLevel + 1, depth, breadth, node.getValue(), node.getDescription(), nodes);
-			}
-		}
+        if (!isLeaf(currentLevel, depth)) {
+            for (int i = 1; i <= breadth; i++) {
+                children.add(createNodeData(i, currentLevel + 1, node.getValue(), node.getDescription()));
+                buildNodes(i, currentLevel + 1, depth, breadth, node.getValue(), node.getDescription(), nodes);
+            }
+        }
 
-		nodes.add(node);
-	}
+        nodes.add(node);
+    }
 
-	private static void sort(List<NodeWithChildren> nodes) {
-		nodes.sort(Comparator.comparing(NodeWithChildren::getLevel).thenComparing(NodeWithChildren::getValue));
-		nodes.stream().forEach(node -> node.getChildren().sort(Comparator.comparing(NodeData::getValue)));
-	}
+    private static void sort(List<NodeWithChildren> nodes) {
+        nodes.sort(Comparator.comparing(NodeWithChildren::getLevel).thenComparing(NodeWithChildren::getValue));
+        nodes.stream().forEach(node -> node.getChildren().sort(Comparator.comparing(NodeData::getValue)));
+    }
 
 }

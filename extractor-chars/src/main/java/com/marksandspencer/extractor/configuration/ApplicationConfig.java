@@ -17,8 +17,8 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.data.mongodb.config.EnableMongoAuditing;
 
-import javax.net.ssl.SSLContext;
 import java.nio.file.Paths;
+import javax.net.ssl.SSLContext;
 
 @EnableMongoAuditing
 @Configuration

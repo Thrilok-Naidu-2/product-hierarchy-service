@@ -46,9 +46,9 @@ logging:
 
 
 kafka:
-  source-event-topic: gts-es-ds-pvt-a2030-product_hierarchy-raw_events
-  group: gts-es-ds-product_hierarchy_event_generator-consumer-1
-  dest-event-topic: gts-es-ds-a2030-product_hierarchy-full_doc_events
+  source-event-topic: gts-es-ds-pvt-a2030-product_hierarchy-raw_events_dev
+  group: gts-es-ds-product_hierarchy_event_generator-consumer
+  dest-event-topic: gts-es-ds-a2030-product_hierarchy-full_doc_events_dev
 
 management:
   endpoint:
@@ -72,13 +72,12 @@ management:
         include: prometheus, health
 
 ---
-
 spring:
   config:
     activate:
       on-profile: dev
   kafka:
-    bootstrap-servers: pkc-lz6r3.northeurope.azure.confluent.cloud:9092
+    bootstrap-servers: lkc-38p82m-g3m1vp.northeurope.azure.glb.confluent.cloud:9092
     producer:
       buffer-memory: 33554432
       compression-type: gzip
@@ -88,8 +87,8 @@ spring:
         protocol: SASL_SSL
       sasl:
         mechanism: PLAIN
-    source-event-topic: gts-es-ds-pvt-a2030-product_hierarchy-raw_events
-    group: gts-es-ds-product_hierarchy_event_generator-consumer-1
-    dest-event-topic: gts-es-ds-a2030-product_hierarchy-full_doc_events
+    source-event-topic: gts-es-ds-pvt-a2030-product_hierarchy-raw_events_dev
+    group: gts-es-ds-productpack_event-generator-consumer
+    dest-event-topic: gts-es-ds-a2030-product_hierarchy-full_doc_events_dev
 
 ---

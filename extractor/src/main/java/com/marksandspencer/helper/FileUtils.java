@@ -5,10 +5,10 @@ import com.thoughtworks.xstream.converters.time.LocalDateConverter;
 import com.thoughtworks.xstream.converters.time.LocalDateTimeConverter;
 import com.thoughtworks.xstream.io.xml.StaxDriver;
 
-import java.io.File;
 import java.io.BufferedReader;
-import java.io.FileReader;
+import java.io.File;
 import java.io.FileNotFoundException;
+import java.io.FileReader;
 import java.io.IOException;
 import java.net.URL;
 
@@ -43,7 +43,7 @@ public class FileUtils {
 
 
 
-    public static Object convertXmlStringToObject(final String xml, final Class className, final boolean isClassAliasNeeded , final String classAliasName) {
+    public static Object convertXmlStringToObject(final String xml, final Class className, final boolean isClassAliasNeeded, final String classAliasName) {
         final XStream xStream = new XStream(new StaxDriver());
         xStream.allowTypes(new Class[]{className});
         xStream.ignoreUnknownElements();
@@ -60,15 +60,15 @@ public class FileUtils {
 
     //Overloaded method
     public static Object convertXmlStringToObject(final String xml, final Class className) {
-        return convertXmlStringToObject(xml, className , false , null);
+        return convertXmlStringToObject(xml, className, false, null);
     }
 
     public static Object convertXmlFileToObject(final String fileName, final Class className) {
-        return convertXmlFileToObject(fileName, className , false , null);
+        return convertXmlFileToObject(fileName, className, false, null);
     }
 
     //Overloaded method
-    public static Object convertXmlFileToObject(final String fileName, final Class className, final boolean isClassAliasNeeded , final String classAliasName) {
+    public static Object convertXmlFileToObject(final String fileName, final Class className, final boolean isClassAliasNeeded, final String classAliasName) {
         final String xml = readFile(fileName);
         return convertXmlStringToObject(xml, className, isClassAliasNeeded, classAliasName);
 

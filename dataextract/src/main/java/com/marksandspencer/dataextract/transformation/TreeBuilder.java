@@ -16,32 +16,32 @@ import static com.marksandspencer.dataextract.domain.HierarchyLevel.fromCode;
 @Component
 public class TreeBuilder implements PostQueryEntityProcessor<ProductHierarchyNode, NodeWithChildReferences> {
 
-	private final FlatToTreeTransformer flatToTreeTransformer;
+    private final FlatToTreeTransformer flatToTreeTransformer;
 
-	private final TreeStitcher treeStitcher;
+    private final TreeStitcher treeStitcher;
 
-	@Autowired
-	public TreeBuilder(final FlatToTreeTransformer flatToTreeTransformer, final TreeStitcher treeStitcher) {
-		this.flatToTreeTransformer = flatToTreeTransformer;
-		this.treeStitcher = treeStitcher;
-	}
+    @Autowired
+    public TreeBuilder(final FlatToTreeTransformer flatToTreeTransformer, final TreeStitcher treeStitcher) {
+        this.flatToTreeTransformer = flatToTreeTransformer;
+        this.treeStitcher = treeStitcher;
+    }
 
-	@Override
-	public NodeWithChildReferences process(final List<ProductHierarchyNode> entities) {
+    @Override
+    public NodeWithChildReferences process(final List<ProductHierarchyNode> entities) {
 
-		List<NodeWithChildren> nodesWithChildren = flatToTreeTransformer.process(entities);
+        List<NodeWithChildren> nodesWithChildren = flatToTreeTransformer.process(entities);
 
-		Optional<NodeWithChildren> topNode = getTopNode(nodesWithChildren);
+        Optional<NodeWithChildren> topNode = getTopNode(nodesWithChildren);
 
-		return topNode.map(tn -> treeStitcher.stitchTree(tn, nodesWithChildren)).orElse(null);
-	}
+        return topNode.map(tn -> treeStitcher.stitchTree(tn, nodesWithChildren)).orElse(null);
+    }
 
-	private Optional<NodeWithChildren> getTopNode(List<NodeWithChildren> nodesWithChildren) {
-		return nodesWithChildren.stream().filter(this::isTopNode).findFirst();
-	}
+    private Optional<NodeWithChildren> getTopNode(List<NodeWithChildren> nodesWithChildren) {
+        return nodesWithChildren.stream().filter(this::isTopNode).findFirst();
+    }
 
-	private boolean isTopNode(NodeWithChildren node) {
-		return ORGANISATION == fromCode(node.getLevel());
-	}
+    private boolean isTopNode(NodeWithChildren node) {
+        return ORGANISATION == fromCode(node.getLevel());
+    }
 
 }

@@ -6,11 +6,11 @@ import com.marksandspencer.extractor.repository.DataIntegrityRepository;
 import com.marksandspencer.utils.files.FileUtils;
 import io.confluent.ksql.api.client.Client;
 import io.confluent.ksql.api.client.KsqlObject;
-import org.junit.jupiter.api.TestInstance;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.TestInstance;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
@@ -78,17 +78,17 @@ public class HierarchyFullDocEventPullQueryIntegrationTest {
 
     private static final String enterpriseUrlReplaced = "enterpriseservices.producthierarchy.all.replaced";
 
-	private static final String enterpriseUrlInserted = "enterpriseservices.producthierarchy.all.inserted";
+    private static final String enterpriseUrlInserted = "enterpriseservices.producthierarchy.all.inserted";
 
     private static final String LEVEL = "level";
 
     private static final String type = "TYPE";
 
-	private static final String id = "ID";
+    private static final String id = "ID";
 
-	private static final String enterpriseUrlDeleted = "enterpriseservices.producthierarchy.all.deleted";
+    private static final String enterpriseUrlDeleted = "enterpriseservices.producthierarchy.all.deleted";
 
-	private static final String SUBJECT = "subject";
+    private static final String SUBJECT = "subject";
 
     @Autowired
     private EmbeddedKafkaBroker embeddedKafka;
@@ -156,7 +156,7 @@ public class HierarchyFullDocEventPullQueryIntegrationTest {
         addManifestMessageToKafkaFromFile(FILE_NAME_MISSING_PRODUCTHIER);
         dataIntegrityResults = dataIntegrityRepository.findAll();
         assertEquals("07", dataIntegrityResults.get(0).getMissingProductHierarchyEventsCountByLevel().get(4).getNodeLevel());
-		assertEquals(1, dataIntegrityResults.get(0).getMissingProductHierarchyEventsCountByLevel().get(4).getNodeCount());
+        assertEquals(1, dataIntegrityResults.get(0).getMissingProductHierarchyEventsCountByLevel().get(4).getNodeCount());
         assertEquals("F3-EX13", dataIntegrityResults.get(0).getDeletedProductHierarchyEventSent().get(0));
     }
 
@@ -175,7 +175,7 @@ public class HierarchyFullDocEventPullQueryIntegrationTest {
         listener.resetLatch();
     }
 
-	private CompletableFuture<Void> insert(Collection<KsqlObject> rows) {
+    private CompletableFuture<Void> insert(Collection<KsqlObject> rows) {
         return CompletableFuture.allOf(
                 rows.stream()
                         .map(row -> client.insertInto("PRODUCTHIERARCHY_FULL_DOC_EVENTS_STREAM", row))

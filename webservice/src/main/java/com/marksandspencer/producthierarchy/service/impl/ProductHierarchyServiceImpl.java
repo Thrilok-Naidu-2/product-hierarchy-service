@@ -28,7 +28,7 @@ public class ProductHierarchyServiceImpl implements ProductHierarchyService {
 
     private final ProductHierarchyRepository productHierarchyRepository;
 
-    private static final String CHILD_NODE_LEVEL_08 = "08" ;
+    private static final String CHILD_NODE_LEVEL_08 = "08";
 
     @Autowired
     public ProductHierarchyServiceImpl(ProductHierarchyRepository productHierarchyRepository) {
@@ -55,7 +55,7 @@ public class ProductHierarchyServiceImpl implements ProductHierarchyService {
         return nodesWithParents;
     }
 
-	@Override
+    @Override
     public NodeWithChildren getNodeWithChildrenAtLevel(String nodeValue, String nodeLevel, String childrenLevel, Pageable pageable) {
         Page<ProductHierarchyNode> childNodesPage = findChildNodes(nodeValue, nodeLevel, childrenLevel, pageable);
 

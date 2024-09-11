@@ -16,7 +16,7 @@ sourceSets {
     }
 }
 
-def springBootVersion = '2.7.16'
+def springBootVersion = '3.3.3'
 
 configurations {
     stackTestImplementation.extendsFrom testImplementation
@@ -30,20 +30,25 @@ application {
 dependencies {
     stackTestImplementation "org.apache.httpcomponents:httpclient"
     stackTestImplementation "org.springframework:spring-jms"
-    stackTestImplementation "javax.jms:jms-api:1.1-rev-1"
+    stackTestImplementation "jakarta.jms:jakarta.jms-api"
     stackTestImplementation "org.apache.commons:commons-lang3"
     stackTestImplementation "org.junit.jupiter:junit-jupiter-engine"
     stackTestImplementation "org.junit.platform:junit-platform-launcher:1.2.0"
     stackTestImplementation "org.junit.vintage:junit-vintage-engine:5.2.0"
     stackTestImplementation "org.springframework.boot:spring-boot-starter-test"
     stackTestImplementation "org.springframework.boot:spring-boot-starter-data-mongodb"
-    stackTestImplementation "com.ibm.mq:com.ibm.mq.allclient:9.2.5.0"
-    stackTestImplementation "io.github.hakky54:sslcontext-kickstart:8.1.4"
-    stackTestImplementation "com.marksandspencer:common-utils:2.7.16"
+//    stackTestImplementation 'com.ibm.mq:mq-jms-spring-boot-starter:3.3.1'
+    implementation "com.ibm.mq:com.ibm.mq.jakarta.client:9.4.0.0"
+    stackTestImplementation "io.github.hakky54:sslcontext-kickstart:8.3.6"
+    stackTestImplementation "com.marksandspencer:common-utils:3.3.3"
+    stackTestImplementation ("com.marksandspencer:common-test-utils:3.3.3") {
+        exclude group: 'io.confluent.ksql', module: 'ksqldb-api-client'
+        exclude group: 'io.confluent.ksql', module: 'ksqldb-udf'
+        exclude group: 'org.apache.groovy', module: 'groovy'
+    }
     stackTestImplementation "io.rest-assured:json-schema-validator"
     stackTestImplementation "org.springframework.boot:spring-boot-starter-web"
-    stackTestImplementation "org.skyscreamer:jsonassert:1.5.1"
-
+    stackTestImplementation "org.skyscreamer:jsonassert:1.5.3"
 }
 
 task stackTest(type: Test) {

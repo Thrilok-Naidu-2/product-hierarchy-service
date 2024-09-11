@@ -4,10 +4,9 @@ import com.marksandspencer.producthierarchy.domain.NodeCharacteristics;
 import com.marksandspencer.producthierarchy.repository.ProductHierarchyCharacteristicsRepository;
 import com.marksandspencer.producthierarchy.service.ProductHierarchyCharacteristicsService;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Service;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
-
+import org.springframework.stereotype.Service;
 
 @Service
 public class ProductHierarchyCharacteristicsServiceImpl implements ProductHierarchyCharacteristicsService {

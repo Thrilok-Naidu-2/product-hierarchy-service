@@ -18,8 +18,8 @@ import org.springframework.context.annotation.FilterType;
 import org.springframework.data.mongodb.config.EnableMongoAuditing;
 import org.springframework.data.mongodb.repository.config.EnableMongoRepositories;
 
-import javax.net.ssl.SSLContext;
 import java.nio.file.Paths;
+import javax.net.ssl.SSLContext;
 
 
 @EnableMongoAuditing
