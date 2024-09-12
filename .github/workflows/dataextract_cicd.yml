@@ -6,15 +6,15 @@ on:
     paths:
       - 'dataextract/**'
       - '!dataextract/deployed-versions/**'
-      - '!dataextract/src/integration/**'
+      - '!dataextract/src/acceptance/**'
       - '!dataextract/src/test/**'
 
 
 env:
   SERVICE_NAME: producthierarchy
-  APP_NAME: dataextract
-  APP_TYPE: dataextract
-  TAG_PREFIX: DATAEXTRACT
+  APP_NAME: 
+  APP_TYPE: 
+  TAG_PREFIX: 
 
 jobs:
   initialize:
@@ -59,7 +59,7 @@ jobs:
           subscription_id: ${{ secrets.AZ_SUBID_NPSP }}
           tenent_id: ${{ secrets.AZ_TENANT_ID_NPSP }}
           keyvault: ets-eun-nprod-keyv-0014
-          secret_keys: dataextract-credentials
+          secret_keys: data-extract-credentials
 
       - name: Azure Common Key vault secrets
         uses: DigitalInnovation/cloud-devsecops-pipelineactions/workflows/vault/getakvsecrets@latest
