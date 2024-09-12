@@ -50,7 +50,7 @@ springdoc:
 spring:
   config:
     activate:
-      on-profile: integrationtest
+      on-profile: integrationTest
   data:
     mongodb:
       host: dev-es-azure-eun-0001-o2trl.azure.mongodb.net
