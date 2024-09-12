@@ -12,9 +12,9 @@ on:
 
 env:
   SERVICE_NAME: producthierarchy
-  APP_NAME: 
-  APP_TYPE: 
-  TAG_PREFIX: 
+  APP_NAME: dataextract
+  APP_TYPE: dataextract
+  TAG_PREFIX: dataextract
 
 jobs:
   initialize:
