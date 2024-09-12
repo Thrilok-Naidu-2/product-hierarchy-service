@@ -14,7 +14,7 @@ env:
   SERVICE_NAME: producthierarchy
   APP_NAME: dataextract
   APP_TYPE: dataextract
-  TAG_PREFIX: dataextract
+  TAG_PREFIX: DATAEXTRACT
 
 jobs:
   initialize:
