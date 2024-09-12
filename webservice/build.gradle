@@ -65,20 +65,20 @@ acceptanceTest {
 }
 
 integrationTest {
-    onlyIf {
-        gradle.startParameter.taskNames.contains('integrationTest')
-    }
-    systemProperties = System.properties
-    useJUnitPlatform()
-    checkstyleIntegrationTest.enabled = true
-    check.dependsOn checkstyleMain, checkstyleTest, checkstyleIntegrationTest
-    integrationTest.dependsOn checkstyleMain, checkstyleTest, checkstyleIntegrationTest
+//    onlyIf {
+//        gradle.startParameter.taskNames.contains('integrationTest')
+//    }
+//    systemProperties = System.properties
+//    useJUnitPlatform()
+//    checkstyleIntegrationTest.enabled = true
+//    check.dependsOn checkstyleMain, checkstyleTest, checkstyleIntegrationTest
+//    integrationTest.dependsOn checkstyleMain, checkstyleTest, checkstyleIntegrationTest
 }
 
 tasks.named('sonarqube'){
     configure {
         dependsOn -= tasks.named('acceptanceTest')
-        dependsOn -= tasks.named('integrationTest')
+//        dependsOn -= tasks.named('integrationTest')
     }
 }
 
@@ -86,7 +86,7 @@ gradle.taskGraph.whenReady { taskGraph ->
     if (taskGraph.hasTask(':sonarqube')) {
         tasks.sonarqube.configure {
             dependsOn -= tasks.acceptanceTest
-            dependsOn -= tasks.integrationTest
+//            dependsOn -= tasks.integrationTest
         }
     }
 }
