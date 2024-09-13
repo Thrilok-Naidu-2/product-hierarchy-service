@@ -26,4 +26,5 @@ Trigger new build
 *trigger
   *trigger
 * trigger for test pr  
+* trigger
   
