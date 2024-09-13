@@ -306,7 +306,7 @@ jobs:
     runs-on: es-selfhosted
     continue-on-error: true
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v1
       - name: Azure Key Vault Secrets For Product Hierarchy service
         uses: DigitalInnovation/cloud-devsecops-pipelineactions/workflows/vault/getakvsecrets@latest
         with:
