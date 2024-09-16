@@ -84,4 +84,14 @@ public class RestResponseEntityExceptionHandler extends ResponseEntityExceptionH
 
         return errorRef;
     }
+
+    private String logInfo(Exception ex) {
+        String infoRef = "Error Reference: " + UUID.randomUUID();
+        //purposefully skipping this endpoint exception as its from prometheus which we don't use anymore
+        if (!ex.getMessage().contains("No endpoint GET /metrics")) {
+            logger.info(infoRef, ex);
+        }
+        logger.info(infoRef, ex);
+        return infoRef;
+    }
 }
