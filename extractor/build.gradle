@@ -40,10 +40,10 @@ dependencies {
     implementation ('org.springframework.boot:spring-boot-starter')
     implementation 'org.springframework.boot:spring-boot-starter-data-mongodb'
     implementation 'org.springframework.boot:spring-boot-starter-logging'
-    implementation 'org.slf4j:slf4j-api'
-    implementation('org.slf4j:slf4j-simple:2.0.13') {
-        exclude group: 'org.slf4j', module: 'slf4j-simple'
-    }
+//    implementation 'org.slf4j:slf4j-api'
+//    implementation('org.slf4j:slf4j-simple:2.0.13') {
+//        exclude group: 'org.slf4j', module: 'slf4j-simple'
+//    }
 
 
     //Snyk vulnerablity fix
@@ -70,11 +70,11 @@ dependencies {
     //Since there are 2 SLF4J providers slf4j-simple and logback-classic
     //The SLF4J can work only with one provider at runtime
     //So here we are excluding the logback-classic and using slf4j-simple
-    configurations {
-        all {
-            exclude group: 'ch.qos.logback', module: 'logback-classic'
-        }
-    }
+//    configurations {
+//        all {
+//            exclude group: 'ch.qos.logback', module: 'logback-classic'
+//        }
+//    }
 
 }
 
