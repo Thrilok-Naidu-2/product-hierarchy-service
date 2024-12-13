@@ -31,7 +31,7 @@ pluginManagement {
 include 'extractor'
 include 'extractor-chars'
 include "dataextract"
-//include 'webservice'
+include 'webservice'
 include 'webservice-chars'
 include 'stackTest'
 include 'extractor-data-integrity'
