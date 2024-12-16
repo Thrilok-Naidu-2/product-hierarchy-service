@@ -44,6 +44,7 @@ dependencies {
     //Snyk vulnerablity fix
     implementation "org.mozilla:rhino:1.7.12"
     implementation "com.nimbusds:nimbus-jose-jwt:9.37.2"
+    implementation "com.google.protobuf:protobuf-java:4.28.2"
 
     runtimeOnly "org.springframework.boot:spring-boot-starter-jersey"
 

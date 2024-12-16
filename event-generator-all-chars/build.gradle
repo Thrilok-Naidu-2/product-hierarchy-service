@@ -28,6 +28,7 @@ dependencies {
     //Snyk vulnerablity fix
     implementation "org.mozilla:rhino:1.7.12"
     implementation "com.nimbusds:nimbus-jose-jwt:9.37.2"
+    implementation "com.google.protobuf:protobuf-java:4.28.2"
 
     acceptanceTestImplementation "org.json:json:20240303"
     acceptanceTestImplementation "io.rest-assured:json-schema-validator"
