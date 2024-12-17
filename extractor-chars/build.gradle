@@ -35,7 +35,7 @@ dependencies {
     implementation 'jakarta.jms:jakarta.jms-api:3.1.0'
     implementation "jakarta.xml.bind:jakarta.xml.bind-api:4.0.2"
     implementation "com.ibm.mq:com.ibm.mq.jakarta.client:9.4.1.0"
-    implementation "com.marksandspencer:common-utils:3.3.6"
+    implementation "com.marksandspencer:common-utils:3.3.602"
     implementation "com.thoughtworks.xstream:xstream:1.4.21"
     implementation 'org.apache.commons:commons-collections4:4.5.0-M2'
     implementation 'org.javers:javers-core:7.7.0'
