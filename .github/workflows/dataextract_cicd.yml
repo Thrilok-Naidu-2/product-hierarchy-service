@@ -2,7 +2,7 @@ name: producthierarchy-service-dataextract-cicd
 on:
   push:
     branches:
-      - MFS-PRISMA-UPG
+      - master
     paths:
       - 'dataextract/**'
       - '!dataextract/deployed-versions/**'
@@ -146,150 +146,100 @@ jobs:
           GITHUB_TOKEN: ${{env.sonar-github-token }}
   #  #==========================================================================================
 
-#  build-and-push-image:
-#    runs-on: es-selfhosted
-#    needs: [initialize, unit-and-acceptance-test]
-#    outputs:
-#      LATEST_VERSION: ${{steps.bump-version-file.outputs.bumped_version}}
-#
-#    steps:
-#      - name: Azure Key Vault Secrets For Product hierarchy service
-#        uses: DigitalInnovation/cloud-devsecops-pipelineactions/workflows/vault/getakvsecrets@latest
-#        with:
-#          sp_client_id: ${{ secrets.AZ_CLIENT_ID_NPSP }}
-#          sp_client_secret: ${{ secrets.AZ_CLIENT_SECRET_NPSP}}
-#          subscription_id: ${{ secrets.AZ_SUBID_NPSP }}
-#          tenent_id: ${{ secrets.AZ_TENANT_ID_NPSP }}
-#          keyvault: ets-eun-nprod-keyv-0014
-#          secret_keys: gh-registry-url
-#
-#      - name: Azure Common Key vault secrets
-#        uses: DigitalInnovation/cloud-devsecops-pipelineactions/workflows/vault/getakvsecrets@latest
-#        with:
-#          sp_client_id: ${{ secrets.AZ_CLIENT_ID_NPSP }}
-#          sp_client_secret: ${{ secrets.AZ_CLIENT_SECRET_NPSP}}
-#          subscription_id: ${{ secrets.AZ_SUBID_NPSP }}
-#          tenent_id: ${{ secrets.AZ_TENANT_ID_NPSP }}
-#          keyvault: ets-eun-nprod-keyv-0008
-#          secret_keys: pat-github,gh-registry-pass,gh-registry-user
-#
-#      - name: ============ Checkout the repository Code ========== same as git-repo (get)
-#        uses: actions/checkout@v4
-#        with:
-#          ref: refs/heads/version-${{env.APP_NAME}}
-#          token: ${{env.pat-github}}
-#      - run: |
-#          git config user.email "Y3344667@mnscorp.net"
-#          git config --global user.name "Y3344667"
-#      - name: Bump version
-#        id: bump-version-file
-#        uses: DigitalInnovation/cloud-devsecops-pipelineactions/workflows/CI/bump_version@main
-#        with:
-#          version_file: ./version
-#        env:
-#          GITHUB_TOKEN: ${{ env.pat-github }}
-#
-#      - name: ============ Checkout the repository Code ========== same as git-repo (get)
-#        uses: actions/checkout@v4
-#        with:
-#          path: git-repo
-#      - run: ls -lart
-#      - name: ========== Build and push image to Containder Registry ==========
-#        uses: DigitalInnovation/cloud-devsecops-pipelineactions/workflows/CI@latest
-#        with:
-#          build_file_path: ./git-repo/${{env.APP_NAME}}
-#          build_file_name: gradlew
-#          build_tool: gradle
-#          jdk_version: 17
-#          settings_file_path: .
-#          settings_file_name: settings.gradle
-#          build_phases: jib
-#          build_arguments: -PprojVersion=$APP_VERSION -PrepoManagerPassword=$REPO_MANAGER_SECRET -Pregistry=$DOCKER_REGISTRY_URL
-#          run_code_quality_analysis: false
-#        env:
-#          GRADLE_USER_HOME: ../git-repo/.gradle
-#          REPO_MANAGER_SECRET: ${{env.pat-github}}
-#          DOCKER_REGISTRY_URL: ${{env.gh-registry-url}}
-#          DOCKER_REGISTRY_USERNAME: ${{env.gh-registry-user}}
-#          DOCKER_REGISTRY_PASSWORD: ${{env.gh-registry-pass}}
-#          APP_VERSION: ${{steps.bump-version-file.outputs.bumped_version}}
-#
-#      - name: Revert version bump on jib task failure
-#        if: ${{ failure() }}
-#        run: |
-#          echo $REVERT_VERSION > ./version
-#          git config user.email "Y3344667@mnscorp.net"
-#          git config --global user.name "Y3344667"
-#          git add ./version
-#          git commit -m "Reverting version on jib task failure"
-#          git push origin version-${{env.APP_NAME}}
-#        env:
-#          REVERT_VERSION: ${{needs.initialize.outputs.CURRENT_VERSION}}
-#
-#      - name: tag commit
-#        run: |
-#          cd git-repo
-#          git config user.email "Y3344667@mnscorp.net"
-#          git config --global user.name "Y3344667"
-#          git tag ${{env.TAG_PREFIX}}-$APP_VERSION
-#          git push origin --tags ${{env.TAG_PREFIX}}-$APP_VERSION
-#        env:
-#          APP_VERSION: ${{steps.bump-version-file.outputs.bumped_version}}
+  build-and-push-image:
+    runs-on: es-selfhosted
+    needs: [initialize, unit-and-acceptance-test]
+    outputs:
+      LATEST_VERSION: ${{steps.bump-version-file.outputs.bumped_version}}
+
+    steps:
+      - name: Azure Key Vault Secrets For Product hierarchy service
+        uses: DigitalInnovation/cloud-devsecops-pipelineactions/workflows/vault/getakvsecrets@latest
+        with:
+          sp_client_id: ${{ secrets.AZ_CLIENT_ID_NPSP }}
+          sp_client_secret: ${{ secrets.AZ_CLIENT_SECRET_NPSP}}
+          subscription_id: ${{ secrets.AZ_SUBID_NPSP }}
+          tenent_id: ${{ secrets.AZ_TENANT_ID_NPSP }}
+          keyvault: ets-eun-nprod-keyv-0014
+          secret_keys: gh-registry-url
+
+      - name: Azure Common Key vault secrets
+        uses: DigitalInnovation/cloud-devsecops-pipelineactions/workflows/vault/getakvsecrets@latest
+        with:
+          sp_client_id: ${{ secrets.AZ_CLIENT_ID_NPSP }}
+          sp_client_secret: ${{ secrets.AZ_CLIENT_SECRET_NPSP}}
+          subscription_id: ${{ secrets.AZ_SUBID_NPSP }}
+          tenent_id: ${{ secrets.AZ_TENANT_ID_NPSP }}
+          keyvault: ets-eun-nprod-keyv-0008
+          secret_keys: pat-github,gh-registry-pass,gh-registry-user
+
+      - name: ============ Checkout the repository Code ========== same as git-repo (get)
+        uses: actions/checkout@v4
+        with:
+          ref: refs/heads/version-${{env.APP_NAME}}
+          token: ${{env.pat-github}}
+      - run: |
+          git config user.email "Y3344667@mnscorp.net"
+          git config --global user.name "Y3344667"
+      - name: Bump version
+        id: bump-version-file
+        uses: DigitalInnovation/cloud-devsecops-pipelineactions/workflows/CI/bump_version@main
+        with:
+          version_file: ./version
+        env:
+          GITHUB_TOKEN: ${{ env.pat-github }}
+
+      - name: ============ Checkout the repository Code ========== same as git-repo (get)
+        uses: actions/checkout@v4
+        with:
+          path: git-repo
+      - run: ls -lart
+      - name: ========== Build and push image to Containder Registry ==========
+        uses: DigitalInnovation/cloud-devsecops-pipelineactions/workflows/CI@latest
+        with:
+          build_file_path: ./git-repo/${{env.APP_NAME}}
+          build_file_name: gradlew
+          build_tool: gradle
+          jdk_version: 17
+          settings_file_path: .
+          settings_file_name: settings.gradle
+          build_phases: jib
+          build_arguments: -PprojVersion=$APP_VERSION -PrepoManagerPassword=$REPO_MANAGER_SECRET -Pregistry=$DOCKER_REGISTRY_URL
+          run_code_quality_analysis: false
+        env:
+          GRADLE_USER_HOME: ../git-repo/.gradle
+          REPO_MANAGER_SECRET: ${{env.pat-github}}
+          DOCKER_REGISTRY_URL: ${{env.gh-registry-url}}
+          DOCKER_REGISTRY_USERNAME: ${{env.gh-registry-user}}
+          DOCKER_REGISTRY_PASSWORD: ${{env.gh-registry-pass}}
+          APP_VERSION: ${{steps.bump-version-file.outputs.bumped_version}}
+
+      - name: Revert version bump on jib task failure
+        if: ${{ failure() }}
+        run: |
+          echo $REVERT_VERSION > ./version
+          git config user.email "Y3344667@mnscorp.net"
+          git config --global user.name "Y3344667"
+          git add ./version
+          git commit -m "Reverting version on jib task failure"
+          git push origin version-${{env.APP_NAME}}
+        env:
+          REVERT_VERSION: ${{needs.initialize.outputs.CURRENT_VERSION}}
+
+      - name: tag commit
+        run: |
+          cd git-repo
+          git config user.email "Y3344667@mnscorp.net"
+          git config --global user.name "Y3344667"
+          git tag ${{env.TAG_PREFIX}}-$APP_VERSION
+          git push origin --tags ${{env.TAG_PREFIX}}-$APP_VERSION
+        env:
+          APP_VERSION: ${{steps.bump-version-file.outputs.bumped_version}}
 
   #  #==========================================================================================
 
-#  run-app-sec-scans:
-#    needs: [initialize, build-and-push-image]
-#    runs-on: es-selfhosted
-#    continue-on-error: true
-#    steps:
-#      - uses: actions/checkout@v1
-#      - name: Azure Key Vault Secrets For Product Hierarchy service
-#        uses: DigitalInnovation/cloud-devsecops-pipelineactions/workflows/vault/getakvsecrets@latest
-#        with:
-#          sp_client_id: ${{ secrets.AZ_CLIENT_ID_NPSP }}
-#          sp_client_secret: ${{ secrets.AZ_CLIENT_SECRET_NPSP}}
-#          subscription_id: ${{ secrets.AZ_SUBID_NPSP }}
-#          tenent_id: ${{ secrets.AZ_TENANT_ID_NPSP }}
-#          keyvault: ets-eun-nprod-keyv-0014
-#          secret_keys: gh-registry-url
-#
-#      - name: Azure Common Key vault secrets
-#        uses: DigitalInnovation/cloud-devsecops-pipelineactions/workflows/vault/getakvsecrets@latest
-#        with:
-#          sp_client_id: ${{ secrets.AZ_CLIENT_ID_NPSP }}
-#          sp_client_secret: ${{ secrets.AZ_CLIENT_SECRET_NPSP}}
-#          subscription_id: ${{ secrets.AZ_SUBID_NPSP }}
-#          tenent_id: ${{ secrets.AZ_TENANT_ID_NPSP }}
-#          keyvault: ets-eun-nprod-keyv-0008
-#          secret_keys: fod-api-secret,fod-api-key,fod-release-id,snyk-token,prisma-password,prisma-user,gh-registry-user,gh-registry-pass
-#
-#      - uses: DigitalInnovation/cloud-devsecops-pipelineactions/workflows/appsec@latest
-#        with:
-#          application_name: ${{env.APP_NAME}}
-#          run_dependency_scan: false
-#          dependency_scan_token: ${{ env.snyk-token }}
-#
-#          run_sast_scan: false
-#          sast_release_id: ${{ env.fod-release-id }}
-#          sast_api_key: ${{ env.fod-api-key}}
-#          sast_api_secret: ${{ env.fod-api-secret}}
-#          download_sast_scan_result: true
-#
-#          run_container_scan: true
-#          container_scan_url: https://europe-west3.cloud.twistlock.com/eu-2-143543845
-#          container_scan_user: ${{env.prisma-user}}
-#          container_scan_password: ${{ env.prisma-password }}
-#          image_name: ${{env.SERVICE_NAME}}-service-${{env.APP_NAME}}
-#          image_tag: ${{needs.build-and-push-image.outputs.LATEST_VERSION}}
-#          registry_server: ${{env.gh-registry-url}}
-#          registry_username: ${{env.gh-registry-user}}
-#          registry_password: ${{env.gh-registry-pass}}
-
-  #==========================================================================================
-
   run-app-sec-scans:
-    needs: [ initialize ]
+    needs: [initialize, build-and-push-image]
     runs-on: ubuntu-latest
     continue-on-error: true
     steps:
@@ -314,8 +264,7 @@ jobs:
           container_scan_user: ${{ secrets.PRISMA_USER }}
           container_scan_password: ${{ secrets.PRISMA_PASSWORD }}
           image_name: ${{env.SERVICE_NAME}}-service-${{env.APP_NAME}}
-#          image_tag: ${{needs.build-and-push-image.outputs.LATEST_VERSION}}
-          image_tag: 1.0.212
+          image_tag: ${{needs.build-and-push-image.outputs.LATEST_VERSION}}
           registry_server: ${{ secrets.GH_REGISTRY_URL }}
           registry_username: ${{ secrets.GH_REGISTRY_USER }}
           registry_password: ${{ secrets.GH_REGISTRY_PASS }}
