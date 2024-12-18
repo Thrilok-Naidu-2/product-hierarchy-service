@@ -35,8 +35,8 @@ dependencies {
 
     //Snyk vulnerablity fix
     implementation "org.mozilla:rhino:1.7.15"
-//    implementation "org.springframework:spring-webmvc:6.2.1"
     implementation "com.nimbusds:nimbus-jose-jwt:9.47"
+    implementation "org.springframework:spring-webmvc:6.1.13"
     implementation "com.google.protobuf:protobuf-java:4.29.1"
 
     acceptanceTestImplementation 'org.apache.groovy:groovy'
