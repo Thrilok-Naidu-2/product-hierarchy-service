@@ -3,7 +3,7 @@ on:
   pull_request:
     types: [opened, synchronize, reopened]
     paths:
-      - 'webservice-chars/**'
+      - '!webservice-chars/**'
       - '!webservice-chars/deployed-versions/**'
 
 env:
