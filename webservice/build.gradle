@@ -36,7 +36,7 @@ dependencies {
     //Snyk vulnerablity fix
     implementation "org.mozilla:rhino:1.7.15"
     implementation "com.nimbusds:nimbus-jose-jwt:9.47"
-    implementation "org.springframework:spring-webmvc:6.1.16"
+    implementation "org.springframework:spring-webmvc:6.2.1"
     implementation "com.google.protobuf:protobuf-java:4.29.1"
 
     testImplementation "io.rest-assured:json-schema-validator"
