@@ -34,10 +34,10 @@ dependencies {
     implementation 'jakarta.xml.bind:jakarta.xml.bind-api:4.0.2'
 
     //Snyk vulnerablity fix
-    implementation "org.mozilla:rhino:1.7.12"
-    implementation "com.nimbusds:nimbus-jose-jwt:9.37.2"
-    implementation "org.springframework:spring-webmvc:6.1.14"
-    implementation "com.google.protobuf:protobuf-java:4.28.2"
+    implementation "org.mozilla:rhino:1.7.15"
+    implementation "com.nimbusds:nimbus-jose-jwt:9.47"
+    implementation "org.springframework:spring-webmvc:6.1.16"
+    implementation "com.google.protobuf:protobuf-java:4.29.1"
 
     testImplementation "io.rest-assured:json-schema-validator"
     testImplementation "io.rest-assured:rest-assured"
