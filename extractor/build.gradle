@@ -43,10 +43,10 @@ dependencies {
 
 
     //Snyk vulnerablity fix
-    implementation "org.mozilla:rhino:1.7.12"
-    implementation "com.nimbusds:nimbus-jose-jwt:9.37.2"
-    implementation "org.apache.commons:commons-configuration2:2.10.1"
-    implementation "com.google.protobuf:protobuf-java:4.28.2"
+    implementation "org.mozilla:rhino:1.7.15"
+    implementation "com.nimbusds:nimbus-jose-jwt:9.47"
+    implementation "org.apache.commons:commons-configuration2:2.11.0"
+    implementation "com.google.protobuf:protobuf-java:4.29.1"
 
 
     testImplementation "com.github.java-json-tools:json-schema-validator:2.2.14"
