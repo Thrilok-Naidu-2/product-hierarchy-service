@@ -61,7 +61,7 @@ configure(subprojects.findAll {!it.name.isEmpty()}) {
         // Change this to true to ignore warnings and continue the build, default:false
         ignoreFailures false
         // version of checkstyle to use. Gradle uses older version
-        toolVersion "10.12.4"
+        toolVersion "10.21.0"
         // Use own project checkstyle config, is found at the default checkstyle path config/checkstyle/checkstyle.xml
     }
     checkstyleMain.enabled = true
