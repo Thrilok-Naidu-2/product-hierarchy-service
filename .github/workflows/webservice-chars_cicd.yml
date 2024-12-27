@@ -2,7 +2,7 @@ name: producthierarchy-service-webservice-chars-cicd
 on:
   push:
     branches:
-      - master
+      - main
     paths:
       - 'webservice-chars/**'
       - '!webservice-chars/deployed-versions/**'

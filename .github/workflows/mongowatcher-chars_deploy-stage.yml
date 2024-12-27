@@ -2,7 +2,7 @@ name: producthierarchy-mongowatcher-chars-deploy-stage
 on:
   push:
     branches:
-      - master
+      - main
     paths:
       - 'mongowatcher-chars/deployed-versions/stage.txt'
 

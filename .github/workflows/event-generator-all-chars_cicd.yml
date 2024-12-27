@@ -2,7 +2,7 @@ name: producthierarchy-service-event-generator-all-chars-cicd
 on:
   push:
     branches:
-      - master
+      - main
     paths:
       - 'event-generator-all-chars/**'
       - '!event-generator-all-chars/deployed-versions/**'
