@@ -2,7 +2,7 @@ name: producthierarchy-service-event-generator-all-chars-deploy-stage
 on:
   push:
     branches:
-      - master
+      - main
     paths:
       - 'event-generator-all-chars/deployed-versions/stage.txt'
 

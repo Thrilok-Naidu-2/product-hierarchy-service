@@ -2,7 +2,7 @@ name: producthierarchy-mongowatcher-deploy-dev
 on:
   push:
     branches:
-      - master
+      - main
     paths:
       - 'mongowatcher/deployed-versions/dev.txt'
 
