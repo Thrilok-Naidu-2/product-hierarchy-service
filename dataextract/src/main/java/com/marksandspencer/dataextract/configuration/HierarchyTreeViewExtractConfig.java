@@ -1,8 +1,5 @@
 package com.marksandspencer.dataextract.configuration;
 
-import com.marksandspencer.blob.model.BlobContext;
-import com.marksandspencer.blob.service.BlobManager;
-import com.marksandspencer.blob.service.CloudBlobService;
 import com.marksandspencer.dataextract.controller.ResponseBuilder;
 import com.marksandspencer.dataextract.domain.NodeWithChildReferences;
 import com.marksandspencer.dataextract.domain.ProductHierarchyNode;
@@ -15,6 +12,9 @@ import com.marksandspencer.dataextract.service.DataExtractStatusHelper;
 import com.marksandspencer.dataextract.service.DataExtractorAsync;
 import com.marksandspencer.dataextract.service.impl.DataExtractServiceImpl;
 import com.marksandspencer.dataextract.transformation.TreeBuilder;
+import com.marksandspencer.utils.blob.BlobContext;
+import com.marksandspencer.utils.blob.BlobManager;
+import com.marksandspencer.utils.blob.CloudBlobService;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -29,10 +29,9 @@ public class HierarchyTreeViewExtractConfig {
 
     @Bean
     public BlobContext productHierarchyTreeViewBlobContext(@Value("${storage.blob.resourceContext.productHierarchyTreeViewExtract.blobName}") final String blobName,
-                                                   @Value("${storage.blob.resourceContext.productHierarchyTreeViewExtract.storageAccessPolicyName}") final String storageAccessPolicyName,
                                                    @Value("${storage.blob.resourceContext.productHierarchyTreeViewExtract.containerName}") final String containerName,
                                                    @Value("${storage.blob.resourceContext.productHierarchyTreeViewExtract.extractInterval}") final int extractInterval) {
-        return new BlobContext(blobName, storageAccessPolicyName, containerName, getAccessPolicyDuration(extractInterval));
+        return new BlobContext(blobName, containerName, getAccessPolicyDuration(extractInterval));
     }
 
     private int getAccessPolicyDuration(int extractInterval) {

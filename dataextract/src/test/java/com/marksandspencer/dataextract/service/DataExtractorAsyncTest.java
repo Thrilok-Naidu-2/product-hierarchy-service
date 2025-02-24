@@ -1,11 +1,11 @@
 package com.marksandspencer.dataextract.service;
 
-import com.marksandspencer.blob.exception.ExtractUploadConfirmationException;
-import com.marksandspencer.blob.service.BlobManager;
 import com.marksandspencer.dataextract.exception.NoExtractCreatedException;
 import com.marksandspencer.dataextract.helper.ExtractUtility;
 import com.marksandspencer.dataextract.testdata.TestData;
 import com.marksandspencer.dataextract.testdata.TestData2;
+import com.marksandspencer.utils.blob.BlobManager;
+import com.marksandspencer.utils.blob.exception.ExtractUploadConfirmationException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;

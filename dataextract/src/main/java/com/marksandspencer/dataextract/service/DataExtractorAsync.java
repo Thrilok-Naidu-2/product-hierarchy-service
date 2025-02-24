@@ -1,9 +1,9 @@
 package com.marksandspencer.dataextract.service;
 
-import com.marksandspencer.blob.service.BlobManager;
 import com.marksandspencer.dataextract.domain.status.ExtractStatus;
 import com.marksandspencer.dataextract.exception.NoExtractCreatedException;
 import com.marksandspencer.dataextract.helper.ExtractUtility;
+import com.marksandspencer.utils.blob.BlobManager;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.data.mongodb.repository.MongoRepository;
