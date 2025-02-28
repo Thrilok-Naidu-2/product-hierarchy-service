@@ -33,11 +33,11 @@ public class CharacteristicsExtractConfig {
             @Value("${storage.blob.resourceContext.nodeCharacteristicsExtract.blobName}") final String blobName,
             @Value("${storage.blob.resourceContext.nodeCharacteristicsExtract.containerName}") final String containerName,
             @Value("${storage.blob.resourceContext.nodeCharacteristicsExtract.extractInterval}") final int extractInterval) {
-        return new BlobContext(blobName, containerName, getAccessPolicyDuration(extractInterval));
+        return new BlobContext(blobName, containerName, getAccessDuration(extractInterval));
     }
 
-    private int getAccessPolicyDuration(int extractInterval) {
-        //We keep the access policy valid longer than the extract interval to avoid access problems due to system clock differences
+    private int getAccessDuration(int extractInterval) {
+        //We keep the access valid longer than the extract interval to avoid access problems due to system clock differences
         return extractInterval + 1;
     }
 
