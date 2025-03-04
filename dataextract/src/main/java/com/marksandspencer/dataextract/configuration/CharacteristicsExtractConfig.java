@@ -37,7 +37,7 @@ public class CharacteristicsExtractConfig {
     }
 
     private int getAccessDuration(int extractInterval) {
-        //We keep the access  valid longer than the extract interval to avoid access problems due to system clock differences
+        //We keep the access  valid  longer than the extract interval to avoid access problems due to system clock differences
         return extractInterval + 1;
     }
 
