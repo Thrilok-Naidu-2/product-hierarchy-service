@@ -1,8 +1,6 @@
 package com.marksandspencer.dataextract.configuration;
 
-import com.marksandspencer.blob.model.BlobContext;
-import com.marksandspencer.blob.service.BlobManager;
-import com.marksandspencer.blob.service.CloudBlobService;
+
 import com.marksandspencer.dataextract.controller.ResponseBuilder;
 import com.marksandspencer.dataextract.domain.characteristics.NodeCharacteristics;
 import com.marksandspencer.dataextract.helper.ExtractTimeUtils;
@@ -13,6 +11,9 @@ import com.marksandspencer.dataextract.service.DataExtractService;
 import com.marksandspencer.dataextract.service.DataExtractStatusHelper;
 import com.marksandspencer.dataextract.service.DataExtractorAsync;
 import com.marksandspencer.dataextract.service.impl.DataExtractServiceImpl;
+import com.marksandspencer.utils.blob.BlobContext;
+import com.marksandspencer.utils.blob.BlobManager;
+import com.marksandspencer.utils.blob.CloudBlobService;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -30,14 +31,13 @@ public class CharacteristicsExtractConfig {
     @Bean
     public BlobContext nodeCharacteristicsBlobContext(
             @Value("${storage.blob.resourceContext.nodeCharacteristicsExtract.blobName}") final String blobName,
-            @Value("${storage.blob.resourceContext.nodeCharacteristicsExtract.storageAccessPolicyName}") final String storageAccessPolicyName,
             @Value("${storage.blob.resourceContext.nodeCharacteristicsExtract.containerName}") final String containerName,
             @Value("${storage.blob.resourceContext.nodeCharacteristicsExtract.extractInterval}") final int extractInterval) {
-        return new BlobContext(blobName, storageAccessPolicyName, containerName, getAccessPolicyDuration(extractInterval));
+        return new BlobContext(blobName, containerName, getAccessDuration(extractInterval));
     }
 
-    private int getAccessPolicyDuration(int extractInterval) {
-        //We keep the access policy valid longer than the extract interval to avoid access problems due to system clock differences
+    private int getAccessDuration(int extractInterval) {
+        //We keep the access  valid  longer than the extract interval to avoid access problems due to system clock differences
         return extractInterval + 1;
     }
 

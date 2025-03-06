@@ -10,6 +10,9 @@ env:
   SERVICE_NAME: producthierarchy
   APP_NAME: dataextract
   APP_CREDENTIALS: ${{secrets.APPLICATION_CREDENTIALS_DATAEXTRACT}}}
+  AZURE_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
+  AZURE_CLIENT_SECRET: ${{ secrets.BLOB_AZURE_CLIENT_SECRET }}
+  AZURE_CLIENT_ID: ${{ secrets.BLOB_AZURE_CLIENT_ID }}
 
 
 jobs:
@@ -70,7 +73,7 @@ jobs:
           build_arguments: -PrepoManagerPassword=$REPO_MANAGER_SECRET -Dspring.config.import=optional:/tmp/application-credentials.yml
         env:
           GRADLE_USER_HOME: ../git-repo/.gradle
-          REPO_MANAGER_SECRET: ${{secrets.PAT_GITHUB}}
+          REPO_MANAGER_SECRET: ${{env.pat-github}}
           GRADLE_OPTS: -Dorg.gradle.native=false
 
       #==========================================================================================

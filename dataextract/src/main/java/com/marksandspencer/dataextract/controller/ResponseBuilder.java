@@ -1,6 +1,5 @@
 package com.marksandspencer.dataextract.controller;
 
-import com.marksandspencer.blob.service.BlobManager;
 import com.marksandspencer.dataextract.domain.response.CompletedResponse;
 import com.marksandspencer.dataextract.domain.response.DataExtractResponse;
 import com.marksandspencer.dataextract.domain.response.ErrorResponse;
@@ -8,6 +7,7 @@ import com.marksandspencer.dataextract.domain.response.OngoingResponse;
 import com.marksandspencer.dataextract.domain.status.DataExtractStatus;
 import com.marksandspencer.dataextract.domain.status.ExtractStatus;
 import com.marksandspencer.dataextract.helper.ExtractTimeUtils;
+import com.marksandspencer.utils.blob.BlobManager;
 import org.apache.commons.lang3.NotImplementedException;
 import org.springframework.http.HttpStatus;
 
@@ -118,6 +118,6 @@ public class ResponseBuilder {
     }
 
     private String getSasUrl() {
-        return blobManager.getSharedAccessSignatureUriWithPolicy();
+        return blobManager.getUserDelegationSasUri();
     }
 }
