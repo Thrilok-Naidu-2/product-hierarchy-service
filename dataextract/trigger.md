@@ -39,3 +39,4 @@
   *trigger
 * trigger for test pr  
 * trigger for sonar
+* Trigger NR Agent Removal

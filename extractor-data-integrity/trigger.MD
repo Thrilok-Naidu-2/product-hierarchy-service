@@ -28,4 +28,5 @@ Trigger new build
 * trigger for test pr  
 * trigger
 * trigger for sonar
+* Trigger NR Agent Removal
   
